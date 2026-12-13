@@ -1,0 +1,73 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Initial domain outline. Add PostGIS-specific migrations for geography columns
+// and spatial indexes; Prisma's schema alone does not express every PostGIS feature.
+enum UserStatus {
+  PENDING
+  ACTIVE
+  SUSPENDED
+  DELETED
+}
+
+enum ListingStatus {
+  DRAFT
+  PENDING_REVIEW
+  PUBLISHED
+  PAUSED
+  REJECTED
+  ARCHIVED
+}
+
+enum PropertyCategory {
+  RENTAL
+  SALE
+  LAND
+  COMMERCIAL
+  SHORT_STAY
+  DEVELOPMENT
+}
+
+model User {
+  id           String     @id @default(cuid())
+  email        String     @unique
+  passwordHash String
+  fullName     String
+  phone        String?
+  status       UserStatus @default(PENDING)
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+  listings     Listing[]
+}
+
+model Listing {
+  id              String           @id @default(cuid())
+  slug            String           @unique
+  title           String
+  description     String
+  category        PropertyCategory
+  status          ListingStatus    @default(DRAFT)
+  priceAmount     Decimal          @db.Decimal(14, 2)
+  currency        String           @default("KES")
+  county          String
+  locality        String
+  addressLabel    String?
+  bedrooms        Int?
+  bathrooms       Int?
+  landSizeValue   Decimal?         @db.Decimal(12, 2)
+  landSizeUnit    String?
+  advertiserId    String
+  advertiser      User             @relation(fields: [advertiserId], references: [id])
+  publishedAt     DateTime?
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+
+  @@index([status, category, county])
+  @@index([advertiserId])
+}

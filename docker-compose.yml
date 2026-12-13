@@ -1,0 +1,34 @@
+services:
+  postgres:
+    image: postgis/postgis:16-3.4
+    container_name: kejalens-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: kejalens
+      POSTGRES_USER: kejalens
+      POSTGRES_PASSWORD: kejalens_dev_only
+    ports:
+      - "5432:5432"
+    volumes:
+      - kejalens_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U kejalens -d kejalens"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  meilisearch:
+    image: getmeili/meilisearch:v1.12
+    container_name: kejalens-meilisearch
+    restart: unless-stopped
+    environment:
+      MEILI_MASTER_KEY: change_this_local_dev_key
+      MEILI_ENV: development
+    ports:
+      - "7700:7700"
+    volumes:
+      - kejalens_searchdata:/meili_data
+
+volumes:
+  kejalens_pgdata:
+  kejalens_searchdata:

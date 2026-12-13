@@ -1,0 +1,17 @@
+{
+  "name": "kejalens",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -n web,api -c cyan,green \"npm run dev -w @kejalens/web\" \"npm run start:dev -w @kejalens/api\"",
+    "build": "npm run build -w @kejalens/web && npm run build -w @kejalens/api",
+    "typecheck": "npm run typecheck -w @kejalens/web && npm run typecheck -w @kejalens/api"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2",
+    "typescript": "^5.7.3"
+  }
+}
