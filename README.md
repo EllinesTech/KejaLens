@@ -156,3 +156,4 @@ Services:
 - Verification labels must describe exactly what was checked; they do not prove ownership or title.
 - Integrations such as M-Pesa, maps, email/SMS and object storage are not yet selected.
 - Before production: complete security review, Kenyan legal review, ODPC privacy assessment, operational readiness, and deployment hardening.
+# KejaLens
