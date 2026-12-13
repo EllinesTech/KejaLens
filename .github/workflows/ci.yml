@@ -1,0 +1,74 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+      - 'milestone/**'
+  pull_request:
+    branches:
+      - main
+      - 'milestone/**'
+
+jobs:
+  ci:
+    name: Install / Build / Lint / Type-check / Test
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgis/postgis:16-3.4
+        env:
+          POSTGRES_DB: kejalens
+          POSTGRES_USER: kejalens
+          POSTGRES_PASSWORD: kejalens_dev_only
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U kejalens -d kejalens"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+      meilisearch:
+        image: getmeili/meilisearch:v1.12
+        env:
+          MEILI_MASTER_KEY: ci_test_key
+          MEILI_ENV: development
+        ports:
+          - 7700:7700
+
+    env:
+      NODE_ENV: test
+      DATABASE_URL: postgresql://kejalens:kejalens_dev_only@localhost:5432/kejalens?schema=public
+      MEILISEARCH_HOST: http://localhost:7700
+      MEILISEARCH_MASTER_KEY: ci_test_key
+      API_PORT: 4000
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate Prisma client
+        run: npx prisma generate --schema database/schema.prisma
+
+      - name: Build
+        run: npm run build
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Type-check
+        run: npm run type-check
+
+      - name: Unit tests
+        run: npm test

@@ -1,50 +1,158 @@
-# KejaLens™ — Development Starter
+# KejaLens™ — Development Monorepo
 
-**Find. Rent. Buy. Invest. See Property Clearly.**  
-Designed by Ellines Tech.
+**Find. Rent. Buy. Invest. See Property Clearly.**
+Designed by Ellines Tech · Domain: kejalens.ellines.co.ke
 
-This is the initial monorepo foundation for KejaLens. It is a development scaffold, not a production-ready marketplace.
+---
 
-## Approved baseline
-- Web: Next.js + React + TypeScript
-- API: NestJS + Fastify
-- Database: PostgreSQL + PostGIS
-- Search: Meilisearch
-- Delivery: installable PWA (implementation follows)
-- Local infrastructure: Docker Compose
+## Prerequisites
+
+| Tool | Minimum version |
+|------|----------------|
+| Node.js | 20 LTS (22 LTS recommended) |
+| npm | 10+ |
+| Docker Engine + Compose plugin | latest stable |
+
+---
 
 ## Repository layout
-- `apps/web` — public marketplace frontend
-- `apps/api` — backend API
-- `database` — Prisma schema and migrations
-- `infra` — local service configuration
-- `docs` — architecture and delivery notes
 
-## Requirements
-- Node.js 22 LTS
-- npm 10+
-- Docker Engine and Docker Compose plugin
-
-## Start infrastructure
-```bash
-cp .env.example .env
-docker compose up -d postgres meilisearch
+```
+kejalens-app/
+├── apps/
+│   ├── web/          # Next.js 15 + React 19 public marketplace
+│   └── api/          # NestJS 10 + Fastify REST API
+├── database/
+│   ├── schema.prisma # Prisma schema (source of truth for DB shape)
+│   └── migrations/   # Prisma migration files (generated)
+├── docs/             # Architecture, setup and decision records
+├── .github/workflows/ci.yml
+├── docker-compose.yml          # PostgreSQL + Meilisearch
+├── docker-compose.override.yml # Adminer DB UI (dev only)
+├── .env.example                # Variable reference — commit this
+└── tsconfig.base.json          # Shared strict TypeScript settings
 ```
 
-## Install and run
+---
+
+## First-time setup
+
 ```bash
+# 1. Clone and enter the repo
+git clone <repo-url> kejalens-app
+cd kejalens-app
+
+# 2. Copy environment template
+cp .env.example .env.development
+
+# 3. Install all workspace dependencies
 npm install
-npm run dev
-```
-Web: http://localhost:3000  
-API: http://localhost:4000/api/v1/health
 
-## Important
+# 4. Start local infrastructure (Postgres + Meilisearch + Adminer)
+docker compose up -d
+
+# 5. Generate Prisma client
+npx prisma generate --schema database/schema.prisma
+
+# 6. Run the initial database migration
+npx prisma migrate dev --name init --schema database/schema.prisma
+```
+
+See [docs/SETUP.md](docs/SETUP.md) for a detailed first-contributor guide.
+
+---
+
+## Running the apps
+
+```bash
+# Both apps in parallel (web on :3000, API on :4000)
+npm run dev
+
+# Web app only
+npm run dev -w @kejalens/web
+
+# API only
+npm run start:dev -w @kejalens/api
+```
+
+Endpoints:
+- Web: http://localhost:3000
+- API health: http://localhost:4000/api/v1/health
+- API DB health: http://localhost:4000/api/v1/health/db
+- API search health: http://localhost:4000/api/v1/health/search
+- Adminer (DB UI): http://localhost:8080
+
+---
+
+## Running tests
+
+```bash
+# All tests (API Jest + Web Vitest)
+npm test
+
+# API tests only
+npm test -w @kejalens/api
+
+# Web tests only
+npm test -w @kejalens/web
+```
+
+---
+
+## Code quality
+
+```bash
+# Lint (zero warnings enforced)
+npm run lint
+
+# Auto-fix lint issues
+npm run lint:fix
+
+# Type-check both apps
+npm run type-check
+
+# Format all source files
+npm run format
+```
+
+---
+
+## Building for production
+
+```bash
+npm run build
+```
+
+Output: `apps/web/.next/` and `apps/api/dist/`.
+
+---
+
+## Docker infrastructure
+
+```bash
+# Start all services
+docker compose up -d
+
+# Stop all services
+docker compose down
+
+# Destroy volumes (wipes DB and search data)
+docker compose down -v
+```
+
+Services:
+| Service | Port | Description |
+|---------|------|-------------|
+| PostgreSQL 16 + PostGIS | 5432 | Primary database |
+| Meilisearch v1.12 | 7700 | Search index |
+| Adminer 4.8.1 | 8080 | DB admin UI (dev only) |
+
+---
+
+## Important restrictions
+
 - Do not add real customer data or production secrets to this repository.
 - Do not enable rent/deposit collection, property negotiation, estate agency, property management, or conveyancing in Stage 1.
-- Verification labels must describe exactly what was checked; identity checks do not prove ownership or title.
-- Integrations such as M-Pesa, Paystack, maps, email/SMS and object storage remain unselected until explicitly approved.
-- Before production, complete security review, Kenyan legal review, privacy/ODPC assessment, operational readiness, backups, monitoring and deployment hardening.
-
-## First milestone
-Establish a reproducible local development environment, then implement public property discovery and the listing lifecycle behind tested API contracts.
+- Verification labels must describe exactly what was checked; they do not prove ownership or title.
+- Integrations such as M-Pesa, maps, email/SMS and object storage are not yet selected.
+- Before production: complete security review, Kenyan legal review, ODPC privacy assessment, operational readiness, and deployment hardening.

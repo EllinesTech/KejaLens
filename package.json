@@ -8,10 +8,28 @@
   "scripts": {
     "dev": "concurrently -n web,api -c cyan,green \"npm run dev -w @kejalens/web\" \"npm run start:dev -w @kejalens/api\"",
     "build": "npm run build -w @kejalens/web && npm run build -w @kejalens/api",
-    "typecheck": "npm run typecheck -w @kejalens/web && npm run typecheck -w @kejalens/api"
+    "type-check": "npm run typecheck -w @kejalens/web && npm run typecheck -w @kejalens/api",
+    "lint": "eslint apps --ext .ts,.tsx --max-warnings 0",
+    "lint:fix": "eslint apps --ext .ts,.tsx --fix",
+    "format": "prettier --write \"apps/**/*.{ts,tsx,json,css,md}\"",
+    "format:check": "prettier --check \"apps/**/*.{ts,tsx,json,css,md}\"",
+    "test": "npm run test -w @kejalens/api && npm run test -w @kejalens/web",
+    "prisma:generate": "prisma generate --schema database/schema.prisma",
+    "prisma:migrate": "prisma migrate dev --schema database/schema.prisma"
   },
   "devDependencies": {
+    "@typescript-eslint/eslint-plugin": "^7.18.0",
+    "@typescript-eslint/parser": "^7.18.0",
     "concurrently": "^9.1.2",
+    "eslint": "^8.57.1",
+    "prettier": "^3.5.3",
     "typescript": "^5.7.3"
+  },
+  "allowScripts": {
+    "@nestjs/core@10.4.22": true,
+    "@prisma/client@6.19.3": true,
+    "prisma@6.19.3": true,
+    "@prisma/engines@6.19.3": true,
+    "esbuild@0.28.2": true
   }
 }

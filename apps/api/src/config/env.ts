@@ -1,0 +1,34 @@
+import { z } from 'zod';
+
+const envSchema = z.object({
+  NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
+  API_PORT: z.coerce.number().int().positive().default(4000),
+  DATABASE_URL: z.string().url('DATABASE_URL must be a valid URL'),
+  MEILISEARCH_HOST: z.string().url('MEILISEARCH_HOST must be a valid URL'),
+  MEILISEARCH_MASTER_KEY: z.string().min(1, 'MEILISEARCH_MASTER_KEY is required'),
+  WEB_ORIGIN: z.string().optional(),
+});
+
+export type Env = z.infer<typeof envSchema>;
+
+let _env: Env;
+
+export function getEnv(): Env {
+  if (!_env) {
+    const result = envSchema.safeParse(process.env);
+    if (!result.success) {
+      const issues = result.error.issues
+        .map((i) => `  ${i.path.join('.')}: ${i.message}`)
+        .join('\n');
+      throw new Error(`Environment validation failed:\n${issues}`);
+    }
+    _env = result.data;
+  }
+  return _env;
+}
+
+export const env = new Proxy({} as Env, {
+  get(_target, prop: string) {
+    return getEnv()[prop as keyof Env];
+  },
+});
