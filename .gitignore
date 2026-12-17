@@ -9,3 +9,8 @@ coverage
 .env*.local
 .DS_Store
 *.log
+
+# local agent/workflow state
+.agents
+.worktrees
+*.tsbuildinfo
