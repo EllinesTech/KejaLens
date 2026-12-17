@@ -1,2 +1,45 @@
-:root{--green:#0d5b46;--deep:#073e32;--copper:#bd7652;--ink:#17251f;--muted:#63736b;--cream:#f7f8f4}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--cream);color:var(--ink);font-family:Arial,Helvetica,sans-serif}.topbar{height:82px;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(22px,7vw,104px);background:#fff}.brand{text-decoration:none;color:var(--deep);font-size:25px;font-weight:800;letter-spacing:-1px}.brand span:last-of-type{color:var(--copper)}.brand sup{font-size:10px}.brand-mark{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--green);color:white;margin-right:7px;font-size:20px}.topbar nav{display:flex;align-items:center;gap:30px}.topbar nav a{color:#34463e;text-decoration:none;font-size:14px}.topbar nav .login{border:1px solid #d8e1db;border-radius:8px;padding:11px 18px}.hero{padding:105px 22px 92px;text-align:center;background:radial-gradient(ellipse at 50% 0%,#e2eee5 0%,#f7f8f4 66%)}.eyebrow{color:var(--copper);font-size:11px;font-weight:800;letter-spacing:2px}.hero h1{font-size:clamp(46px,7vw,82px);line-height:1.02;letter-spacing:-4px;margin:22px 0;color:var(--deep)}.hero h1 em{font-family:Georgia,serif;font-weight:400;color:var(--copper)}.hero>p{max-width:620px;margin:0 auto;color:var(--muted);font-size:17px;line-height:1.7}.search{display:flex;max-width:760px;margin:35px auto 20px;padding:7px;background:#fff;border:1px solid #e0e7e1;border-radius:12px;box-shadow:0 12px 40px #143b2412}.search input{flex:1;min-width:0;border:0;outline:0;padding:0 16px;font-size:15px}.search button{border:0;border-radius:8px;background:var(--green);color:white;padding:16px 23px;font-weight:700;cursor:pointer}.quicklinks{display:flex;justify-content:center;flex-wrap:wrap;gap:10px}.quicklinks a{color:#42584d;text-decoration:none;border:1px solid #dce5dd;background:#ffffffb8;border-radius:30px;padding:9px 14px;font-size:12px}.intro{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:end;padding:90px clamp(22px,10vw,150px)}.intro h2{font-size:42px;line-height:1.12;letter-spacing:-1.8px;color:var(--deep);margin:16px 0 0}.intro p{font-size:16px;line-height:1.8;color:var(--muted);max-width:520px}.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;padding:0 clamp(22px,10vw,150px) 100px}.steps article{background:#fff;border:1px solid #e6ebe5;border-radius:14px;padding:28px}.steps b{color:var(--copper);font-size:12px;letter-spacing:1px}.steps h3{font-size:22px;color:var(--deep);margin:18px 0 8px}.steps p{color:var(--muted);line-height:1.7;font-size:14px}footer{display:flex;justify-content:space-between;gap:20px;padding:28px clamp(22px,7vw,104px);background:var(--deep);color:#dce9df;font-size:12px}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}@media(max-width:700px){.topbar{height:70px}.topbar nav{gap:14px}.topbar nav a:first-child,.topbar nav a:nth-child(2){display:none}.hero{padding:75px 18px}.hero h1{letter-spacing:-2px}.search{flex-direction:column;gap:7px}.search input{padding:14px}.intro{grid-template-columns:1fr;gap:12px;padding:65px 24px}.intro h2{font-size:35px}.steps{grid-template-columns:1fr;padding:0 24px 65px}footer{flex-direction:column}}
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* KejaLens brand design tokens. Font variables (--font-inter, --font-playfair)
+   are injected at runtime by next/font in app/layout.tsx. */
+:root {
+  --color-primary: #1b5e3b;
+  --color-primary-hover: #2d7a56;
+  --color-accent: #c4622d;
+  --color-accent-light: #e07b45;
+  --color-background: #faf7f2;
+  --color-surface: #f0ebe3;
+  --color-ink: #1a1a1a;
+  --color-ink-secondary: #4a4a4a;
+  --color-muted: #9e9e9e;
+  --color-success: #2d7a56;
+  --color-warning: #f59e0b;
+  --color-error: #ef4444;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --radius-2xl: 1.5rem;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-background font-sans text-ink antialiased;
+  }
+}
