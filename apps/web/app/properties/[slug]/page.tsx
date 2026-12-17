@@ -25,6 +25,16 @@ import { Input } from '../../../components/ui/Input';
 import { PropertyGrid } from '../../../components/property/PropertyGrid';
 import type { PropertyCardProps } from '../../../components/property/PropertyCard';
 
+export const dynamic = 'force-static';
+
+export async function generateStaticParams() {
+  return [
+    { slug: 'demo-apartment-westlands' },
+    { slug: 'demo-house-karen' },
+    { slug: 'demo-apartment-nyali' },
+  ];
+}
+
 export const metadata: Metadata = {
   title: 'Property Detail | KejaLens',
   description: 'View property details, images, amenities and contact the agent on KejaLens.',
