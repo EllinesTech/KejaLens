@@ -31,8 +31,8 @@ docker compose version
 ## 2. Clone and enter the repo
 
 ```bash
-git clone <repo-url> kejalens-app
-cd kejalens-app
+git clone <repo-url>
+cd KejaLens
 git checkout milestone/0-foundation
 ```
 

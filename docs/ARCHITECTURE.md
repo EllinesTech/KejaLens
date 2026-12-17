@@ -20,7 +20,7 @@ Designed by Ellines Tech · kejalens.ellines.co.ke
 ## Monorepo layout
 
 ```
-kejalens-app/              npm workspace root
+./                        repo root — npm workspace root
 ├── apps/
 │   ├── web/               @kejalens/web
 │   └── api/               @kejalens/api

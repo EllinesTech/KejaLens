@@ -18,7 +18,7 @@ Designed by Ellines Tech · Domain: kejalens.ellines.co.ke
 ## Repository layout
 
 ```
-kejalens-app/
+./                       # repo root — npm workspace root
 ├── apps/
 │   ├── web/          # Next.js 15 + React 19 public marketplace
 │   └── api/          # NestJS 10 + Fastify REST API
@@ -39,8 +39,8 @@ kejalens-app/
 
 ```bash
 # 1. Clone and enter the repo
-git clone <repo-url> kejalens-app
-cd kejalens-app
+git clone <repo-url>
+cd KejaLens
 
 # 2. Copy environment template
 cp .env.example .env.development
@@ -123,7 +123,10 @@ npm run format
 npm run build
 ```
 
-Output: `apps/web/.next/` and `apps/api/dist/`.
+Output: `apps/web/out/` (static export for Cloudflare Pages) and `apps/api/dist/`.
+
+The web workspace only: `npm run build -w @kejalens/web` produces the static
+export in `apps/web/out/`, which is the directory Cloudflare Pages serves.
 
 ---
 
