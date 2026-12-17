@@ -7,6 +7,7 @@ const envSchema = z.object({
   MEILISEARCH_HOST: z.string().url('MEILISEARCH_HOST must be a valid URL'),
   MEILISEARCH_MASTER_KEY: z.string().min(1, 'MEILISEARCH_MASTER_KEY is required'),
   WEB_ORIGIN: z.string().optional(),
+  INTERNAL_API_TOKEN: z.string().min(1).default('kejalens_local_dev_internal'),
 });
 
 export type Env = z.infer<typeof envSchema>;
