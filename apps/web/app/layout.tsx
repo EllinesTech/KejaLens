@@ -1,12 +1,42 @@
 import type { Metadata } from 'next';
+import { Inter, Playfair_Display } from 'next/font/google';
 import './globals.css';
+
+const inter = Inter({
+  subsets: ['latin'],
+  variable: '--font-inter',
+  display: 'swap',
+});
+
+const playfair = Playfair_Display({
+  subsets: ['latin'],
+  variable: '--font-playfair',
+  display: 'swap',
+});
 
 export const metadata: Metadata = {
   title: 'KejaLens™ | Find. Rent. Buy. Invest.',
   description: 'Discover rentals, homes, land and commercial property across Kenya.',
   applicationName: 'KejaLens',
+  metadataBase: new URL('https://kejalens.ellines.co.ke'),
+  openGraph: {
+    title: 'KejaLens™ | Find. Rent. Buy. Invest.',
+    description: 'Discover rentals, homes, land and commercial property across Kenya.',
+    siteName: 'KejaLens™',
+    images: ['/brand/logo.png'],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'KejaLens™ | Find. Rent. Buy. Invest.',
+    description: 'Discover rentals, homes, land and commercial property across Kenya.',
+    images: ['/brand/logo.png'],
+  },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en-KE"><body>{children}</body></html>;
+  return (
+    <html lang="en-KE" className={`${inter.variable} ${playfair.variable}`}>
+      <body>{children}</body>
+    </html>
+  );
 }
