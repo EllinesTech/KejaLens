@@ -1,0 +1,74 @@
+import { Prisma } from '@prisma/client';
+import { toListingDocument } from './listing-document.mapper';
+
+describe('toListingDocument', () => {
+  it('maps a Prisma Listing row to a flat document with Decimal fields as strings', () => {
+    const listing = {
+      id: 'cku-listing-1',
+      slug: 'kileleshwa-2-bedroom-rental',
+      title: 'Bright 2-bedroom apartment in Kileleshwa',
+      description: 'A modern two bedroom apartment with ample parking and 24/7 security.',
+      category: 'RENTAL',
+      status: 'PUBLISHED',
+      priceAmount: new Prisma.Decimal('65000.00'),
+      currency: 'KES',
+      county: 'Nairobi',
+      locality: 'Kileleshwa',
+      addressLabel: 'Oloitokitok Road',
+      bedrooms: 2,
+      bathrooms: 1,
+      landSizeValue: new Prisma.Decimal('0.25'),
+      landSizeUnit: 'acre',
+      advertiserId: 'cku-user-1',
+      publishedAt: new Date('2026-12-01T00:00:00.000Z'),
+    };
+
+    const doc = toListingDocument(listing);
+
+    expect(doc).toEqual({
+      id: 'cku-listing-1',
+      slug: 'kileleshwa-2-bedroom-rental',
+      title: 'Bright 2-bedroom apartment in Kileleshwa',
+      description: 'A modern two bedroom apartment with ample parking and 24/7 security.',
+      category: 'RENTAL',
+      status: 'PUBLISHED',
+      priceAmount: '65000.00',
+      currency: 'KES',
+      county: 'Nairobi',
+      locality: 'Kileleshwa',
+      addressLabel: 'Oloitokitok Road',
+      bedrooms: 2,
+      bathrooms: 1,
+      landSizeValue: '0.25',
+      landSizeUnit: 'acre',
+    });
+    expect(typeof doc.priceAmount).toBe('string');
+    expect(doc.landSizeValue).toBe('0.25');
+  });
+
+  it('maps absent optional spatial/land fields to null', () => {
+    const doc = toListingDocument({
+      id: 'cku-listing-2',
+      slug: 'kitengela-plot-sale',
+      title: 'Half acre plot for sale in Kitengela',
+      description: 'Ready title deed plot on tarmac road access near Kitengela town.',
+      category: 'LAND',
+      status: 'PUBLISHED',
+      priceAmount: new Prisma.Decimal('2500000.00'),
+      currency: 'KES',
+      county: 'Kajiado',
+      locality: 'Kitengela',
+      addressLabel: null,
+      bedrooms: null,
+      bathrooms: null,
+      landSizeValue: null,
+      landSizeUnit: null,
+    });
+
+    expect(doc.addressLabel).toBeNull();
+    expect(doc.bedrooms).toBeNull();
+    expect(doc.bathrooms).toBeNull();
+    expect(doc.landSizeValue).toBeNull();
+    expect(doc.landSizeUnit).toBeNull();
+  });
+});
