@@ -1,6 +1,11 @@
 -- Defensive: ensure PostGIS exists on fresh containers (e.g. CI) before the geography column below.
 CREATE EXTENSION IF NOT EXISTS postgis;
 
+-- Defensive: ensure PostGIS is available before creating the geography column
+-- below. Harmless locally (extension already enabled) and makes the migration
+-- self-contained on a fresh PostGIS container (e.g. CI).
+CREATE EXTENSION IF NOT EXISTS postgis;
+
 -- CreateEnum
 CREATE TYPE "UserStatus" AS ENUM ('PENDING', 'ACTIVE', 'SUSPENDED', 'DELETED');
 
@@ -66,6 +71,11 @@ CREATE INDEX "Listing_advertiserId_idx" ON "Listing"("advertiserId");
 
 -- AddForeignKey
 ALTER TABLE "Listing" ADD CONSTRAINT "Listing_advertiserId_fkey" FOREIGN KEY ("advertiserId") REFERENCES "User"("id") ON DELETE RESTRICT ON UPDATE CASCADE;
+
+-- CreateIndex (hand-finished): GiST index on the PostGIS geography column to
+-- back proximity queries (ST_DWithin) and KNN (<->) ordering on Listing.location.
+CREATE INDEX IF NOT EXISTS "listing_location_gist" ON "Listing" USING GIST ("location");
+
 
 -- Spatial index: GiST over the geography(Point,4326) location column maintained via raw SQL.
 CREATE INDEX IF NOT EXISTS "listing_location_gist" ON "Listing" USING GIST (location);
