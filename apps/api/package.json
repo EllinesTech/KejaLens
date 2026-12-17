@@ -3,9 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "start:dev": "nest start --watch",
+    "start:dev": "dotenv -e ../../.env.development -- nest start --watch",
     "build": "nest build",
-    "start": "node dist/main",
+    "start": "dotenv -e ../../.env.development -- node dist/main",
     "typecheck": "tsc --noEmit",
     "test": "jest --passWithNoTests",
     "test:watch": "jest --watch",

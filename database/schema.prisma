@@ -68,6 +68,14 @@ model Listing {
   createdAt       DateTime         @default(now())
   updatedAt       DateTime         @updatedAt
 
+  // Spatial fields: latitude/longitude are the source of truth; location is a
+  // PostGIS geography(Point,4326) column maintained via raw SQL
+  // (ST_SetSRID(ST_MakePoint(lng, lat), 4326)::geography) and indexed with GIST.
+  latitude        Decimal?         @db.Decimal(9, 6)
+  longitude       Decimal?         @db.Decimal(9, 6)
+  /// @Unsupported: PostGIS geography column; written via raw SQL, read as raw bytes.
+  location        Unsupported("geography(Point,4326)")?
+
   @@index([status, category, county])
   @@index([advertiserId])
 }

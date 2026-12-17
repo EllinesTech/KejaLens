@@ -51,12 +51,20 @@ npm install
 # 4. Start local infrastructure (Postgres + Meilisearch + Adminer)
 docker compose up -d
 
-# 5. Generate Prisma client
-npx prisma generate --schema database/schema.prisma
+# 5. Generate Prisma client (loads .env.development automatically)
+npm run prisma:generate
 
-# 6. Run the initial database migration
-npx prisma migrate dev --name init --schema database/schema.prisma
+# 6. Apply database migrations (loads .env.development automatically)
+npm run prisma:migrate
+
+# Check migration state at any time
+npm run prisma:migrate:status
 ```
+
+Notes:
+- The npm scripts above load `.env.development` via `dotenv-cli`, so no manual `export` is needed.
+- Plain `npx prisma ...` invocations still read env vars from the process environment; export them first (`export $(cat .env.development | xargs)`) if you use them.
+- `.env.development` also carries `INTERNAL_API_TOKEN` (local dev value `kejalens_local_dev_internal`), used by the API's internal write guard; it is a dev convenience, not a production credential.
 
 See [docs/SETUP.md](docs/SETUP.md) for a detailed first-contributor guide.
 

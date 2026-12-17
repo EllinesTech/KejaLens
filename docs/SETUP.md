@@ -56,8 +56,9 @@ The variables used:
 | `MEILISEARCH_HOST` | Meilisearch base URL | `http://localhost:7700` |
 | `MEILISEARCH_MASTER_KEY` | Meilisearch auth key | `change_this_local_dev_key` |
 | `WEB_ORIGIN` | Allowed CORS origin for the API | `http://localhost:3000` |
+| `INTERNAL_API_TOKEN` | Shared token for the API's internal write guard (`x-internal-token` header) | `kejalens_local_dev_internal` |
 
-Both apps validate these at startup using Zod and will fail fast with a clear error if a required variable is missing.
+Both apps validate these at startup using Zod and will fail fast with a clear error if a required variable is missing. The npm scripts below load `.env.development` through `dotenv-cli`, so nothing needs to be exported manually.
 
 ---
 
@@ -93,20 +94,23 @@ docker compose ps   # check STATUS is "healthy" for postgres
 ## 6. Generate the Prisma client
 
 ```bash
-npx prisma generate --schema database/schema.prisma
+npm run prisma:generate
 ```
 
-This generates the TypeScript client into `node_modules/@prisma/client`.
+This generates the TypeScript client into `node_modules/@prisma/client`. The script loads `.env.development` via `dotenv-cli`, so `DATABASE_URL` is available without any manual export.
 
 ---
 
-## 7. Run the initial database migration
+## 7. Apply database migrations
 
 ```bash
-npx prisma migrate dev --name init --schema database/schema.prisma
+npm run prisma:migrate           # prisma migrate dev — creates/applies migrations
+npm run prisma:migrate:status    # prisma migrate status — shows applied migrations
 ```
 
-This creates the `User` and `Listing` tables plus their indexes. The migration files are saved to `database/migrations/`.
+These load `.env.development` via `dotenv-cli` as well. They create the `User` and `Listing` tables, their indexes, the `latitude`/`longitude` decimal columns, and the PostGIS `geography(Point,4326)` `location` column with its GiST index. Migration files are saved to `database/migrations/`.
+
+Plain `npx prisma ...` commands still read env vars from the process environment; if you use them instead of the npm scripts, export the vars first (`export $(cat .env.development | xargs)`).
 
 ---
 
@@ -157,7 +161,7 @@ npm test             # All tests — must pass
 
 **`DATABASE_URL` validation error at API startup**
 - Make sure `.env.development` is present and `DATABASE_URL` is set.
-- The API reads env vars from the process environment. Export them: `export $(cat .env.development | xargs)` or use a tool like `dotenv-cli`.
+- The API's `start:dev`/`start` scripts and all root prisma scripts load `.env.development` via `dotenv-cli` automatically. Only if you launch the process some other way (e.g. plain `npx prisma ...`) do you need to export the vars: `export $(cat .env.development | xargs)`.
 
 **`prisma generate` fails**
 - Ensure `prisma` and `@prisma/client` are installed: `npm install`.
