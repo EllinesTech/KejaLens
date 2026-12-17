@@ -60,7 +60,7 @@ export function Footer() {
             <a href="/" aria-label="KejaLens home">
               <Image
                 src="/brand/logo.png"
-                alt="KejaLens logo"
+                alt="KejaLens"
                 width={130}
                 height={44}
                 className="h-10 w-auto object-contain brightness-0 invert"
