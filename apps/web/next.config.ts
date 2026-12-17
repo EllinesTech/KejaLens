@@ -1,5 +1,4 @@
 import type { NextConfig } from 'next';
-
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   // Cloudflare Pages serves static assets only; produce a static export.
@@ -8,7 +7,13 @@ const nextConfig: NextConfig = {
   // exports cannot run. Unoptimized images keep `next/image` working.
   images: {
     unoptimized: true,
+    remotePatterns: [
+      {
+        protocol: 'https',
+        hostname: 'images.unsplash.com',
+        pathname: '/**',
+      },
+    ],
   },
 };
-
 export default nextConfig;

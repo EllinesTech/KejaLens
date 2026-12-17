@@ -9,9 +9,7 @@ import {
   SearchListingsQuery,
   UpdateListingBody,
 } from './listings.dto';
-
 const SEED_ADVERTISER_EMAIL = 'seed@kejalens.internal';
-
 function slugifyTitle(title: string): string {
   const base = title
     .toLowerCase()
@@ -21,14 +19,12 @@ function slugifyTitle(title: string): string {
   const suffix = Math.random().toString(36).slice(2, 8);
   return `${base || 'listing'}-${suffix}`;
 }
-
 @Injectable()
 export class ListingsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly searchService: SearchService,
   ) {}
-
   async findAll(query: ListListingsQuery): Promise<Listing[]> {
     if (query.lat !== undefined && query.lng !== undefined) {
       const { lat, lng, radiusKm, page, pageSize } = query;
@@ -48,7 +44,6 @@ export class ListingsService {
         OFFSET ${offset}`;
       return rows;
     }
-
     const where: Prisma.ListingWhereInput = { status: 'PUBLISHED' };
     if (query.category) {
       where.category = query.category;
@@ -59,7 +54,6 @@ export class ListingsService {
     if (query.bedrooms !== undefined) {
       where.bedrooms = { gte: query.bedrooms };
     }
-
     return this.prisma.listing.findMany({
       where,
       skip: (query.page - 1) * query.pageSize,
@@ -67,7 +61,6 @@ export class ListingsService {
       orderBy: { createdAt: 'desc' },
     });
   }
-
   async findOneById(id: string): Promise<Listing> {
     const listing = await this.prisma.listing.findUnique({ where: { id } });
     if (!listing) {
@@ -75,7 +68,6 @@ export class ListingsService {
     }
     return listing;
   }
-
   async create(body: CreateListingBody): Promise<Listing> {
     const advertiser = await this.prisma.user.upsert({
       where: { email: SEED_ADVERTISER_EMAIL },
@@ -87,7 +79,6 @@ export class ListingsService {
         status: 'ACTIVE',
       },
     });
-
     const listing = await this.prisma.listing.create({
       data: {
         title: body.title,
@@ -108,18 +99,15 @@ export class ListingsService {
         publishedAt: body.status === 'PUBLISHED' ? new Date() : null,
       },
     });
-
     await this.setLocation(listing.id, body.longitude, body.latitude);
     await this.searchService.indexListingDocument(toListingDocument(listing));
     return listing;
   }
-
   async update(id: string, body: UpdateListingBody): Promise<Listing> {
     const existing = await this.prisma.listing.findUnique({ where: { id } });
     if (!existing) {
       throw new NotFoundException(`Listing ${id} not found`);
     }
-
     const data: Prisma.ListingUpdateInput = {};
     if (body.title !== undefined) data.title = body.title;
     if (body.description !== undefined) data.description = body.description;
@@ -139,9 +127,7 @@ export class ListingsService {
     if (body.bathrooms !== undefined) data.bathrooms = body.bathrooms ?? null;
     if (body.latitude !== undefined) data.latitude = body.latitude;
     if (body.longitude !== undefined) data.longitude = body.longitude;
-
     const listing = await this.prisma.listing.update({ where: { id }, data });
-
     const latitude = listing.latitude === null ? null : Number(listing.latitude);
     const longitude = listing.longitude === null ? null : Number(listing.longitude);
     const latitudeChanged = body.latitude !== undefined && body.latitude !== latitude;
@@ -149,11 +135,9 @@ export class ListingsService {
     if ((latitudeChanged || longitudeChanged) && latitude !== null && longitude !== null) {
       await this.setLocation(id, longitude, latitude);
     }
-
     await this.searchService.indexListingDocument(toListingDocument(listing));
     return listing;
   }
-
   async searchListings(query: SearchListingsQuery): Promise<{
     query: string;
     total: number;
@@ -165,7 +149,6 @@ export class ListingsService {
     });
     return { query: query.q, total: hits.length, hits };
   }
-
   private async setLocation(id: string, longitude: number, latitude: number): Promise<void> {
     await this.prisma.$executeRaw`
       UPDATE "Listing"
