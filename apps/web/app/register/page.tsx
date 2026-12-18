@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
 import { Navbar } from '../../components/layout/Navbar';
 import { Footer } from '../../components/layout/Footer';
 import { Input } from '../../components/ui/Input';
@@ -21,15 +22,25 @@ export default function RegisterPage() {
   return (
     <>
       <Navbar />
-      <main className="min-h-screen bg-surface flex items-center justify-center py-16 px-4">
+      <main className="min-h-screen bg-surface flex flex-col items-center justify-center py-16 px-4 gap-4">
+        {/* Back to site */}
+        <div className="w-full max-w-md">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline"
+          >
+            ← Back to Site
+          </Link>
+        </div>
+
         <div className="w-full max-w-md bg-white rounded-2xl shadow-sm border border-surface p-8 flex flex-col gap-6">
           {/* Logo */}
           <div className="flex justify-center">
             <Image
               src="/brand/logo.png"
-              alt="KejaLens"
-              width={140}
-              height={48}
+              alt="KejaLens™"
+              width={2172}
+              height={724}
               className="h-12 w-auto object-contain"
             />
           </div>
@@ -82,6 +93,7 @@ export default function RegisterPage() {
               Log in
             </a>
           </p>
+
         </div>
       </main>
       <Footer />

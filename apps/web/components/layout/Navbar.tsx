@@ -25,9 +25,9 @@ export function Navbar() {
         <a href="/" className="shrink-0" aria-label="KejaLens home">
           <Image
             src="/brand/logo.png"
-            alt="KejaLens logo"
-            width={260}
-            height={87}
+            alt="KejaLens™"
+            width={2172}
+            height={724}
             priority
             className="w-56 h-auto object-contain"
           />
