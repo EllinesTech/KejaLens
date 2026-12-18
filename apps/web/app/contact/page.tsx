@@ -75,10 +75,22 @@ export default function ContactPage() {
                       <div>
                         <p className="text-sm font-medium text-ink">Email</p>
                         <a
-                          href="mailto:hello@kejalens.co.ke"
+                          href="mailto:kejalens@ellines.co.ke"
                           className="text-sm text-ink-secondary hover:text-primary transition-colors"
                         >
-                          hello@kejalens.co.ke
+                          kejalens@ellines.co.ke
+                        </a>
+                        <a
+                          href="mailto:info@ellines.co.ke"
+                          className="text-sm text-ink-secondary hover:text-primary transition-colors block mt-1"
+                        >
+                          info@ellines.co.ke
+                        </a>
+                        <a
+                          href="mailto:kejalens@gmail.com"
+                          className="text-sm text-ink-secondary hover:text-primary transition-colors block mt-1"
+                        >
+                          kejalens@gmail.com
                         </a>
                       </div>
                     </div>
@@ -87,10 +99,22 @@ export default function ContactPage() {
                       <div>
                         <p className="text-sm font-medium text-ink">Phone</p>
                         <a
-                          href="tel:+254700000000"
-                          className="text-sm text-ink-secondary hover:text-primary transition-colors"
+                          href="tel:+254728807213"
+                          className="text-sm text-ink-secondary hover:text-primary transition-colors block"
                         >
-                          +254 700 000 000
+                          +254 728 807 213
+                        </a>
+                        <a
+                          href="tel:+254748255466"
+                          className="text-sm text-ink-secondary hover:text-primary transition-colors block mt-1"
+                        >
+                          +254 748 255 466 <span className="text-xs">(Business WhatsApp / Call)</span>
+                        </a>
+                        <a
+                          href="tel:+254715660702"
+                          className="text-sm text-ink-secondary hover:text-primary transition-colors block mt-1"
+                        >
+                          +254 715 660 702 <span className="text-xs">(Marketing — WhatsApp / Call)</span>
                         </a>
                       </div>
                     </div>
@@ -104,17 +128,28 @@ export default function ContactPage() {
                     <h3 className="font-semibold text-ink text-sm">Chat on WhatsApp</h3>
                   </div>
                   <p className="text-sm text-ink-secondary">
-                    For faster responses, message us directly on WhatsApp. Available Monday to Friday, 8am–6pm.
+                    For faster responses, message us on WhatsApp. Available Monday to Friday, 8am–6pm.
                   </p>
-                  <a
-                    href="https://wa.me/254700000000?text=Hello%20KejaLens%2C%20I%20need%20help%20with..."
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center gap-2 rounded-lg font-medium px-5 py-2.5 text-sm bg-[#25D366] text-white hover:bg-[#1ebe59] transition-colors w-full sm:w-auto"
-                  >
-                    <MessageCircle size={16} />
-                    Open WhatsApp
-                  </a>
+                  <div className="flex flex-col sm:flex-row gap-3">
+                    <a
+                      href="https://wa.me/254748255466?text=Hello%20KejaLens%2C%20I%20need%20help%20with..."
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center justify-center gap-2 rounded-lg font-medium px-5 py-2.5 text-sm bg-[#25D366] text-white hover:bg-[#1ebe59] transition-colors"
+                    >
+                      <MessageCircle size={16} />
+                      Business WhatsApp
+                    </a>
+                    <a
+                      href="https://wa.me/254715660702?text=Hello%2C%20I%20would%20like%20to%20enquire%20about%20KejaLens..."
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center justify-center gap-2 rounded-lg font-medium px-5 py-2.5 text-sm border border-[#25D366] text-[#25D366] hover:bg-[#25D366]/10 transition-colors"
+                    >
+                      <MessageCircle size={16} />
+                      Marketing Team
+                    </a>
+                  </div>
                 </div>
               </div>
             </div>

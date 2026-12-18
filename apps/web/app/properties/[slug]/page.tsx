@@ -240,7 +240,7 @@ export default function PropertyDetailPage() {
                     Send Enquiry
                   </Button>
                   <a
-                    href="https://wa.me/254700000000?text=I%20am%20interested%20in%20this%20property%20on%20KejaLens"
+                    href="https://wa.me/254748255466?text=I%20am%20interested%20in%20this%20property%20on%20KejaLens"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center justify-center gap-2 rounded-lg font-medium px-5 py-2.5 text-base bg-[#25D366] text-white hover:bg-[#1ebe59] transition-colors"
@@ -259,9 +259,9 @@ export default function PropertyDetailPage() {
                     <span className="text-xl font-serif text-ink-secondary">JM</span>
                   </div>
                   <div>
-                    <p className="font-semibold text-ink text-sm">James Muriithi</p>
-                    <p className="text-xs text-ink-secondary">Muriithi Real Estate</p>
-                    <p className="text-xs text-ink-secondary mt-0.5">+254 712 345 678</p>
+                    <p className="font-semibold text-ink text-sm">KejaLens Team</p>
+                    <p className="text-xs text-ink-secondary">Ellines Tech</p>
+                    <a href="tel:+254728807213" className="text-xs text-ink-secondary hover:text-primary transition-colors mt-0.5 block">+254 728 807 213</a>
                   </div>
                 </div>
               </div>

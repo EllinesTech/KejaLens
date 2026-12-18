@@ -31,9 +31,9 @@ const values = [
 ];
 
 const team = [
-  { initials: 'EM', name: 'Ellines Media', role: 'Product & Design' },
-  { initials: 'KD', name: 'Keja Dev', role: 'Engineering' },
-  { initials: 'PN', name: 'Property Network', role: 'Operations' },
+  { initials: 'ET', name: 'Ellines Tech', role: 'Engineering & Product', href: 'https://tech.ellines.co.ke' },
+  { initials: 'EG', name: 'Ellines Group', role: 'Strategy & Operations', href: 'https://ellines.co.ke' },
+  { initials: 'KL', name: 'KejaLens Team', role: 'Property & Marketing', href: '/contact' },
 ];
 
 export default function AboutPage() {
@@ -90,16 +90,16 @@ export default function AboutPage() {
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <h2 className="font-serif text-3xl text-ink text-center mb-12">The Team</h2>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-8 max-w-3xl mx-auto">
-              {team.map(({ initials, name, role }) => (
-                <div key={name} className="flex flex-col items-center gap-3 text-center">
-                  <div className="w-20 h-20 rounded-full bg-surface flex items-center justify-center">
+              {team.map(({ initials, name, role, href }) => (
+                <a key={name} href={href} target={href.startsWith('http') ? '_blank' : undefined} rel={href.startsWith('http') ? 'noopener noreferrer' : undefined} className="flex flex-col items-center gap-3 text-center group">
+                  <div className="w-20 h-20 rounded-full bg-surface flex items-center justify-center group-hover:bg-primary/10 transition-colors">
                     <span className="font-serif text-2xl text-ink-secondary">{initials}</span>
                   </div>
                   <div>
-                    <p className="font-semibold text-ink text-sm">{name}</p>
+                    <p className="font-semibold text-ink text-sm group-hover:text-primary transition-colors">{name}</p>
                     <p className="text-xs text-ink-secondary">{role}</p>
                   </div>
-                </div>
+                </a>
               ))}
             </div>
             <p className="mt-8 text-center text-xs text-muted italic">

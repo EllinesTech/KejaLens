@@ -25,10 +25,10 @@ const legalLinks = [
 ];
 
 const socialLinks = [
-  { label: 'Facebook', href: 'https://facebook.com' },
-  { label: 'Twitter', href: 'https://twitter.com' },
-  { label: 'Instagram', href: 'https://instagram.com' },
-  { label: 'LinkedIn', href: 'https://linkedin.com' },
+  { label: 'Facebook', href: 'https://facebook.com/kejalens' },
+  { label: 'Twitter / X', href: 'https://twitter.com/kejalens' },
+  { label: 'Instagram', href: 'https://instagram.com/kejalens' },
+  { label: 'LinkedIn', href: 'https://linkedin.com/company/ellines-tech' },
 ];
 
 function FooterLinkList({ links }: { links: { label: string; href: string }[] }) {
@@ -69,15 +69,29 @@ export function Footer() {
             <p className="text-sm text-white/60 leading-relaxed">
               Find. Rent. Buy. Invest. See Property Clearly.
             </p>
+            <div className="flex flex-col gap-1 text-xs text-white/50">
+              <a href="mailto:kejalens@ellines.co.ke" className="hover:text-white transition-colors">kejalens@ellines.co.ke</a>
+              <a href="mailto:info@ellines.co.ke" className="hover:text-white transition-colors">info@ellines.co.ke</a>
+              <a href="tel:+254748255466" className="hover:text-white transition-colors">+254 748 255 466</a>
+            </div>
             <p className="text-xs text-white/40">
-              Designed by{' '}
+              Built by{' '}
+              <a
+                href="https://tech.ellines.co.ke"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-white/60 hover:text-white transition-colors"
+              >
+                Ellines Tech
+              </a>
+              {' '}·{' '}
               <a
                 href="https://ellines.co.ke"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-white/60 hover:text-white transition-colors"
               >
-                Ellines Tech
+                Ellines Group
               </a>
             </p>
           </div>
