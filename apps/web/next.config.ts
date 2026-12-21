@@ -10,14 +10,8 @@ const nextConfig: NextConfig = {
   // is not. Unoptimized images keep `next/image` working.
 
   images: {
+    // No remotePatterns: all photography is self-hosted under public/images.
     unoptimized: true,
-    remotePatterns: [
-      {
-        protocol: 'https',
-        hostname: 'images.unsplash.com',
-        pathname: '/**',
-      },
-    ],
   },
 };
 
