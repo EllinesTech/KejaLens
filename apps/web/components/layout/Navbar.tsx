@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import Image from 'next/image';
+import { usePathname } from 'next/navigation';
 import { Menu, X } from 'lucide-react';
 import { Button, ButtonLink } from '../ui/Button';
 
@@ -17,6 +18,10 @@ const navLinks = [
 
 export function Navbar() {
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const pathname = usePathname();
+
+  const isActive = (href: string) =>
+    href === '/' ? pathname === '/' : pathname === href;
 
   return (
     <header className="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-surface">
@@ -39,7 +44,12 @@ export function Navbar() {
             <li key={link.href}>
               <a
                 href={link.href}
-                className="text-sm font-medium text-ink-secondary hover:text-primary transition-colors"
+                aria-current={isActive(link.href) ? 'page' : undefined}
+                className={
+                  isActive(link.href)
+                    ? 'text-sm font-medium text-primary border-b-2 border-primary pb-1 transition-colors'
+                    : 'text-sm font-medium text-ink-secondary hover:text-primary transition-colors'
+                }
               >
                 {link.label}
               </a>
@@ -78,7 +88,12 @@ export function Navbar() {
             <a
               key={link.href}
               href={link.href}
-              className="text-sm font-medium text-ink-secondary hover:text-primary py-2 transition-colors"
+              aria-current={isActive(link.href) ? 'page' : undefined}
+              className={
+                isActive(link.href)
+                  ? 'text-sm font-medium text-primary border-b-2 border-primary pb-1 py-2 transition-colors'
+                  : 'text-sm font-medium text-ink-secondary hover:text-primary py-2 transition-colors'
+              }
               onClick={() => setDrawerOpen(false)}
             >
               {link.label}
