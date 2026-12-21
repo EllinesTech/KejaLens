@@ -27,6 +27,7 @@ Designed by Ellines Tech · Domain: kejalens.ellines.co.ke
 │   └── migrations/   # Prisma migration files (generated)
 ├── docs/             # Architecture, setup and decision records
 ├── pnpm-workspace.yaml # pnpm workspace + dependency build approvals
+├── wrangler.json / wrangler.toml # Cloudflare Pages deploy configs (repo root)
 ├── docker-compose.yml          # PostgreSQL + Meilisearch
 ├── docker-compose.override.yml # Adminer DB UI (dev only)
 ├── .env.example                # Variable reference — commit this
@@ -131,15 +132,15 @@ npm run format
 npm run build
 ```
 
-Output: `apps/web/out/` (static export for Cloudflare Pages). Use
-`npm run build:api` to build the Docker-hosted API into `apps/api/dist/`.
+Output: `apps/web/out/` (static export for Cloudflare Pages) and `apps/api/dist/`.
 
 The web workspace build — `npm run build -w @kejalens/web` — produces the
 static export in `apps/web/out`, which is the directory Cloudflare Pages
 publishes. Deployment happens on push to `main` through Cloudflare's Git
 integration (build command `npm run build -w @kejalens/web`, output directory
-`apps/web/out`); no repo-side Wrangler config is needed, and there are no
-GitHub Actions workflows.
+`apps/web/out`). The root `wrangler.json` / `wrangler.toml` are Pages configs
+declaring `pages_build_output_dir = "apps/web/out"`, matching the dashboard
+output directory; there are no GitHub Actions workflows.
 
 ---
 
