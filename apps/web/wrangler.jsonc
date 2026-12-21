@@ -1,0 +1,13 @@
+{
+  // KejaLens web — Cloudflare Workers deployment via @opennextjs/cloudflare.
+  // Build from apps/web: `npm run cf:build` (outputs to .open-next/).
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "kejalens",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-17",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  }
+}

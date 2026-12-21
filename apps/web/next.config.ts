@@ -2,10 +2,11 @@ import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
-  // Cloudflare Pages serves static assets only; produce a static export.
-  output: 'export',
-  // The default image optimizer requires a Node server, which static
-  // exports cannot run. Unoptimized images keep `next/image` working.
+  // Deployed to Cloudflare Workers via @opennextjs/cloudflare (OpenNext),
+  // which runs the Next.js server build inside a Worker. Do not use
+  // `output: 'export'` — the app needs SSR/server capabilities.
+  // The default image optimizer requires a Node server, which the Workers
+  // runtime is not. Unoptimized images keep `next/image` working.
   images: {
     unoptimized: true,
     remotePatterns: [

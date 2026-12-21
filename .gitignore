@@ -15,3 +15,9 @@ coverage
 .agents/
 .worktrees/
 *.tsbuildinfo
+# OpenNext / Cloudflare build output and local runtime state
+.open-next
+.worker-next
+.wrangler
+.dev.vars*
+!.dev.vars.example

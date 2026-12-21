@@ -1,4 +1,15 @@
 {
+  // KejaLens — Cloudflare Workers (OpenNext) deployment, rooted at the monorepo root.
+  // The Worker itself is built from apps/web (`opennextjs-cloudflare build`);
+  // this root config lets `npx wrangler deploy` run from the repo root, where
+  // Cloudflare Workers Builds executes the deploy command.
+  "$schema": "node_modules/wrangler/config-schema.json",
   "name": "kejalens",
-  "pages_build_output_dir": "apps/web/out"
+  "main": "apps/web/.open-next/worker.js",
+  "compatibility_date": "2026-12-17",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": "apps/web/.open-next/assets",
+    "binding": "ASSETS"
+  }
 }
