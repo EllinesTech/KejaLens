@@ -2,7 +2,7 @@
 
 Repo: `EllinesTech/KejaLens` (`https://github.com/EllinesTech/KejaLens.git`)
 Branch: `main` (the branch Cloudflare builds)
-Fix commit: `48cabcc52cce71f90e91dbf3bc0d0644b86a759c` (see "Delivery" below)
+Fix commit: `68eb5611d0f2b2cd0b8a9299746365fbb81c1295` (pushed to `origin/main`; the branch tip at delivery time is `5507789`, which additionally removes the GitHub Actions workflow in favor of Cloudflare's Git integration — see "Delivery" below)
 
 ## 1. Root cause (with evidence)
 
@@ -128,5 +128,5 @@ If the existing project was created as a Pages project, recreate it as a Workers
 ## 10. Delivery
 
 - Branch: `main` (fast-forwarded from `a8271ba`).
-- Fix commit: `48cabcc52cce71f90e91dbf3bc0d0644b86a759c` — message: `fix: configure @opennextjs/cloudflare adapter for Cloudflare Workers deployment`.
+- Fix commit: `68eb5611d0f2b2cd0b8a9299746365fbb81c1295` — message: `fix: configure @opennextjs/cloudflare adapter for Cloudflare Workers deployment`. Pushed to `origin/main` on top of `a8271ba`; the delivered branch tip is `5507789` (`ci: remove GitHub Actions workflow - deploys via Cloudflare Git integration on push to main`).
 - Commit contents: only the files listed in §4 (deployment configuration, lockfile, ignore rules, env documentation, and this report). No deletions, no placeholder `app/` directory, no stack change, no backend/database/Docker change, no secrets.
