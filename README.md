@@ -26,7 +26,7 @@ Designed by Ellines Tech · Domain: kejalens.ellines.co.ke
 │   ├── schema.prisma # Prisma schema (source of truth for DB shape)
 │   └── migrations/   # Prisma migration files (generated)
 ├── docs/             # Architecture, setup and decision records
-├── .github/workflows/ci.yml
+├── pnpm-workspace.yaml # pnpm workspace + dependency build approvals
 ├── docker-compose.yml          # PostgreSQL + Meilisearch
 ├── docker-compose.override.yml # Adminer DB UI (dev only)
 ├── .env.example                # Variable reference — commit this
@@ -131,10 +131,15 @@ npm run format
 npm run build
 ```
 
-Output: `apps/web/out/` (static export for Cloudflare Pages) and `apps/api/dist/`.
+Output: `apps/web/out/` (static export for Cloudflare Pages). Use
+`npm run build:api` to build the Docker-hosted API into `apps/api/dist/`.
 
-The web workspace only: `npm run build -w @kejalens/web` produces the static
-export in `apps/web/out/`, which is the directory Cloudflare Pages serves.
+The web workspace build — `npm run build -w @kejalens/web` — produces the
+static export in `apps/web/out`, which is the directory Cloudflare Pages
+publishes. Deployment happens on push to `main` through Cloudflare's Git
+integration (build command `npm run build -w @kejalens/web`, output directory
+`apps/web/out`); no repo-side Wrangler config is needed, and there are no
+GitHub Actions workflows.
 
 ---
 

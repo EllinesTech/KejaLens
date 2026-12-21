@@ -26,14 +26,6 @@
     "dotenv-cli": "^11.1.0",
     "eslint": "^8.57.1",
     "prettier": "^3.5.3",
-    "typescript": "^5.7.3",
-    "wrangler": "^4.176.1"
-  },
-  "allowScripts": {
-    "@nestjs/core@10.4.22": true,
-    "@prisma/client@6.19.3": true,
-    "prisma@6.19.3": true,
-    "@prisma/engines@6.19.3": true,
-    "esbuild@0.28.2": true
+    "typescript": "^5.7.3"
   }
 }

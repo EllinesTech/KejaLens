@@ -1,12 +1,13 @@
 import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
+  output: 'export',
   poweredByHeader: false,
-  // Deployed to Cloudflare Workers via @opennextjs/cloudflare (OpenNext),
-  // which runs the Next.js server build inside a Worker. Do not use
-  // `output: 'export'` — the app needs SSR/server capabilities.
-  // The default image optimizer requires a Node server, which the Workers
-  // runtime is not. Unoptimized images keep `next/image` working.
+  // Static export for Cloudflare Pages: the build writes plain HTML/JS/CSS
+  // to `apps/web/out`, which the Pages project uploads as its output dir.
+  // The default image optimizer requires a Node server, which static export
+  // is not. Unoptimized images keep `next/image` working.
+
   images: {
     unoptimized: true,
     remotePatterns: [
