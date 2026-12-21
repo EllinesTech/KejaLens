@@ -17,4 +17,16 @@ describe('HomePage', () => {
     render(<HomePage />);
     expect(screen.getByText(/Ellines Tech/i)).toBeInTheDocument();
   });
+
+  it('renders the landing hero heading', () => {
+    render(<HomePage />);
+    expect(
+      screen.getByRole('heading', { level: 1, name: /find a place that feels like yours/i })
+    ).toBeInTheDocument();
+  });
+
+  it('links to the image credits page', () => {
+    render(<HomePage />);
+    expect(screen.getByRole('link', { name: /image credits/i })).toBeInTheDocument();
+  });
 });

@@ -19,6 +19,8 @@ const config: Config = {
         success: '#2D7A56',
         warning: '#F59E0B',
         error: '#EF4444',
+        night: '#0E2A1E',
+        'night-deep': '#0A1F16',
       },
       fontFamily: {
         sans: ['var(--font-inter)', 'ui-sans-serif', 'system-ui'],

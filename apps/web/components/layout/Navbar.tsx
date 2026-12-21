@@ -25,7 +25,7 @@ export function Navbar() {
 
   return (
     <header className="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-surface">
-      <nav className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 flex items-center justify-between h-24">
+      <nav className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 flex items-center justify-between h-20">
         {/* Logo */}
         <a href="/" className="shrink-0" aria-label="KejaLens home">
           <Image
@@ -34,7 +34,7 @@ export function Navbar() {
             width={240}
             height={80}
             priority
-            className="h-20 w-auto object-contain"
+            className="h-14 w-auto object-contain"
           />
         </a>
 

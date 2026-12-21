@@ -22,6 +22,7 @@ const legalLinks = [
   { label: 'Privacy Policy', href: '/privacy' },
   { label: 'Terms', href: '/terms' },
   { label: 'Cookie Policy', href: '/cookies' },
+  { label: 'Image Credits', href: '/image-credits' },
 ];
 
 const socialLinks = [
@@ -52,7 +53,7 @@ export function Footer() {
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className="bg-ink text-white">
+    <footer className="bg-gradient-to-b from-night to-night-deep text-white">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-14">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
           {/* Brand column */}
