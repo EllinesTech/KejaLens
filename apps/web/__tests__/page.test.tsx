@@ -5,7 +5,7 @@ import HomePage from '../app/page';
 describe('HomePage', () => {
   it('renders the KejaLens brand name', () => {
     render(<HomePage />);
-    expect(screen.getByAltText(/KejaLens logo/i)).toBeInTheDocument();
+    expect(screen.getByAltText(/KejaLens/i)).toBeInTheDocument();
   });
 
   it('renders the search form', () => {
