@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import Image from 'next/image';
 import { Navbar } from '../../components/layout/Navbar';
 import { Footer } from '../../components/layout/Footer';
 import { FilterPanel, FilterValues } from '../../components/search/FilterPanel';
@@ -14,7 +15,7 @@ const demoProperties: PropertyCardProps[] = [
     id: 'buy-1',
     slug: 'demo-3bed-lavington-nairobi',
     title: '3-Bedroom Townhouse, Lavington',
-    imageUrl: 'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=800&q=80',
+    imageUrl: '/images/properties/townhouse.jpg',
     category: 'SALE',
     priceAmount: '14500000',
     currency: 'KES',
@@ -29,7 +30,7 @@ const demoProperties: PropertyCardProps[] = [
     id: 'buy-2',
     slug: 'demo-5bed-runda-nairobi',
     title: '5-Bedroom Villa, Runda',
-    imageUrl: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=800&q=80',
+    imageUrl: '/images/properties/villa.jpg',
     category: 'SALE',
     priceAmount: '45000000',
     currency: 'KES',
@@ -44,7 +45,7 @@ const demoProperties: PropertyCardProps[] = [
     id: 'buy-3',
     slug: 'demo-4bed-nyali-mombasa',
     title: '4-Bedroom Maisonette, Nyali',
-    imageUrl: 'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?w=800&q=80',
+    imageUrl: '/images/properties/development.jpg',
     category: 'SALE',
     priceAmount: '22000000',
     currency: 'KES',
@@ -59,7 +60,7 @@ const demoProperties: PropertyCardProps[] = [
     id: 'buy-4',
     slug: 'demo-2bed-thika-road-nairobi',
     title: '2-Bedroom Apartment, Thika Road',
-    imageUrl: 'https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=800&q=80',
+    imageUrl: '/images/properties/apartment-interior.jpg',
     category: 'SALE',
     priceAmount: '7500000',
     currency: 'KES',
@@ -87,10 +88,19 @@ export default function BuyPage() {
       <Navbar />
       <main>
         {/* Hero */}
-        <section className="bg-surface py-16">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 text-center">
-            <h1 className="font-serif text-4xl text-ink mb-3">Properties for Sale</h1>
-            <p className="text-ink-secondary text-base max-w-xl mx-auto">
+        <section className="relative py-24">
+          <Image
+            src="/images/properties/house-exterior.jpg"
+            alt="Family house for sale in Kenya"
+            fill
+            priority
+            className="object-cover"
+            sizes="100vw"
+          />
+          <div className="absolute inset-0 bg-black/55" />
+          <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 text-center">
+            <h1 className="font-serif text-4xl text-white mb-3">Properties for Sale</h1>
+            <p className="text-white/80 text-base max-w-xl mx-auto">
               Find your dream home — houses, apartments, townhouses and villas for sale across Kenya.
             </p>
           </div>

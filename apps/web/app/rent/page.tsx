@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import Image from 'next/image';
 import { Navbar } from '../../components/layout/Navbar';
 import { Footer } from '../../components/layout/Footer';
 import { FilterPanel, FilterValues } from '../../components/search/FilterPanel';
@@ -14,7 +15,7 @@ const demoProperties: PropertyCardProps[] = [
     id: 'rent-1',
     slug: 'demo-3bed-westlands-nairobi',
     title: '3-Bedroom Apartment in Westlands',
-    imageUrl: 'https://images.unsplash.com/photo-1600596542815-0c92b4ced5e9?w=800&q=80',
+    imageUrl: '/images/properties/modern-house.jpg',
     category: 'RENTAL',
     priceAmount: '85000',
     currency: 'KES',
@@ -29,7 +30,7 @@ const demoProperties: PropertyCardProps[] = [
     id: 'rent-2',
     slug: 'demo-4bed-karen-nairobi',
     title: '4-Bedroom Family House in Karen',
-    imageUrl: 'https://images.unsplash.com/photo-1570129477492-45c003dc604f?w=800&q=80',
+    imageUrl: '/images/properties/house-exterior.jpg',
     category: 'RENTAL',
     priceAmount: '180000',
     currency: 'KES',
@@ -44,7 +45,7 @@ const demoProperties: PropertyCardProps[] = [
     id: 'rent-3',
     slug: 'demo-2bed-nyali-mombasa',
     title: '2-Bedroom Apartment, Nyali',
-    imageUrl: 'https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=800&q=80',
+    imageUrl: '/images/properties/apartment-interior.jpg',
     category: 'RENTAL',
     priceAmount: '55000',
     currency: 'KES',
@@ -59,7 +60,7 @@ const demoProperties: PropertyCardProps[] = [
     id: 'rent-4',
     slug: 'demo-studio-kilimani-nairobi',
     title: '1-Bedroom Studio, Kilimani',
-    imageUrl: 'https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?w=800&q=80',
+    imageUrl: '/images/properties/studio.jpg',
     category: 'RENTAL',
     priceAmount: '35000',
     currency: 'KES',
@@ -87,10 +88,19 @@ export default function RentPage() {
       <Navbar />
       <main>
         {/* Hero */}
-        <section className="bg-surface py-16">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 text-center">
-            <h1 className="font-serif text-4xl text-ink mb-3">Houses for Rent</h1>
-            <p className="text-ink-secondary text-base max-w-xl mx-auto">
+        <section className="relative py-24">
+          <Image
+            src="/images/properties/apartment-interior.jpg"
+            alt="Modern apartment interior in Nairobi"
+            fill
+            priority
+            className="object-cover"
+            sizes="100vw"
+          />
+          <div className="absolute inset-0 bg-black/55" />
+          <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 text-center">
+            <h1 className="font-serif text-4xl text-white mb-3">Houses for Rent</h1>
+            <p className="text-white/80 text-base max-w-xl mx-auto">
               Find your next home — apartments, houses, studios and townhouses for rent across Kenya.
             </p>
           </div>

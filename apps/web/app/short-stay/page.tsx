@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import Image from 'next/image';
 import { Navbar } from '../../components/layout/Navbar';
 import { Footer } from '../../components/layout/Footer';
 import { FilterPanel, FilterValues } from '../../components/search/FilterPanel';
@@ -14,7 +15,7 @@ const demoProperties: PropertyCardProps[] = [
     id: 'ss-1',
     slug: 'demo-beachfront-diani-kwale',
     title: 'Beachfront Cottage, Diani',
-    imageUrl: 'https://images.unsplash.com/photo-1499793983690-e29da59ef1c2?w=800&q=80',
+    imageUrl: '/images/properties/beach-cottage.jpg',
     category: 'SHORT_STAY',
     priceAmount: '12000',
     currency: 'KES',
@@ -29,7 +30,7 @@ const demoProperties: PropertyCardProps[] = [
     id: 'ss-2',
     slug: 'demo-studio-airbnb-kilimani',
     title: 'Modern Studio, Kilimani',
-    imageUrl: 'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=800&q=80',
+    imageUrl: '/images/properties/luxury-apartment.jpg',
     category: 'SHORT_STAY',
     priceAmount: '4500',
     currency: 'KES',
@@ -44,7 +45,7 @@ const demoProperties: PropertyCardProps[] = [
     id: 'ss-3',
     slug: 'demo-lakeside-kisumu',
     title: 'Lakeside Retreat, Kisumu',
-    imageUrl: 'https://images.unsplash.com/photo-1534430480872-3498386e7856?w=800&q=80',
+    imageUrl: '/images/properties/lakeside.jpg',
     category: 'SHORT_STAY',
     priceAmount: '8000',
     currency: 'KES',
@@ -59,7 +60,7 @@ const demoProperties: PropertyCardProps[] = [
     id: 'ss-4',
     slug: 'demo-serviced-apt-upperhill',
     title: 'Serviced Apartment, Upper Hill',
-    imageUrl: 'https://images.unsplash.com/photo-1564078516393-cf04bd966897?w=800&q=80',
+    imageUrl: '/images/properties/serviced-apartment.jpg',
     category: 'SHORT_STAY',
     priceAmount: '7500',
     currency: 'KES',
@@ -87,10 +88,19 @@ export default function ShortStayPage() {
       <Navbar />
       <main>
         {/* Hero */}
-        <section className="bg-surface py-16">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 text-center">
-            <h1 className="font-serif text-4xl text-ink mb-3">Short Stay</h1>
-            <p className="text-ink-secondary text-base max-w-xl mx-auto">
+        <section className="relative py-24">
+          <Image
+            src="/images/properties/short-stay.jpg"
+            alt="Furnished short-stay apartment"
+            fill
+            priority
+            className="object-cover"
+            sizes="100vw"
+          />
+          <div className="absolute inset-0 bg-black/55" />
+          <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 text-center">
+            <h1 className="font-serif text-4xl text-white mb-3">Short Stay</h1>
+            <p className="text-white/80 text-base max-w-xl mx-auto">
               Furnished apartments, cottages and serviced units for nightly and weekly stays across Kenya.
             </p>
           </div>

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import Image from 'next/image';
 import { Navbar } from '../../components/layout/Navbar';
 import { Footer } from '../../components/layout/Footer';
 import { FilterPanel, FilterValues } from '../../components/search/FilterPanel';
@@ -14,7 +15,7 @@ const demoProperties: PropertyCardProps[] = [
     id: 'land-1',
     slug: 'demo-5acre-limuru-kiambu',
     title: '5-Acre Land Parcel, Limuru',
-    imageUrl: 'https://images.unsplash.com/photo-1582407947304-fd86f028f716?w=800&q=80',
+    imageUrl: '/images/properties/land-field.jpg',
     category: 'LAND',
     priceAmount: '12000000',
     currency: 'KES',
@@ -27,7 +28,7 @@ const demoProperties: PropertyCardProps[] = [
     id: 'land-2',
     slug: 'demo-2acre-thika-kiambu',
     title: '2-Acre Plot, Thika',
-    imageUrl: 'https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=800&q=80',
+    imageUrl: '/images/properties/land.jpg',
     category: 'LAND',
     priceAmount: '4800000',
     currency: 'KES',
@@ -40,7 +41,7 @@ const demoProperties: PropertyCardProps[] = [
     id: 'land-3',
     slug: 'demo-halfacre-ruiru-kiambu',
     title: '0.5-Acre Residential Plot, Ruiru',
-    imageUrl: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=800&q=80',
+    imageUrl: '/images/properties/land-plot.jpg',
     category: 'LAND',
     priceAmount: '2200000',
     currency: 'KES',
@@ -53,7 +54,7 @@ const demoProperties: PropertyCardProps[] = [
     id: 'land-4',
     slug: 'demo-10acre-kajiado',
     title: '10-Acre Farm Land, Kajiado',
-    imageUrl: 'https://images.unsplash.com/photo-1529419412599-7bb870e11810?w=800&q=80',
+    imageUrl: '/images/properties/farm-land.jpg',
     category: 'LAND',
     priceAmount: '18500000',
     currency: 'KES',
@@ -79,10 +80,19 @@ export default function LandPage() {
       <Navbar />
       <main>
         {/* Hero */}
-        <section className="bg-surface py-16">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 text-center">
-            <h1 className="font-serif text-4xl text-ink mb-3">Land for Sale</h1>
-            <p className="text-ink-secondary text-base max-w-xl mx-auto">
+        <section className="relative py-24">
+          <Image
+            src="/images/properties/land.jpg"
+            alt="Land parcels across Kenya"
+            fill
+            priority
+            className="object-cover"
+            sizes="100vw"
+          />
+          <div className="absolute inset-0 bg-black/55" />
+          <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 text-center">
+            <h1 className="font-serif text-4xl text-white mb-3">Land for Sale</h1>
+            <p className="text-white/80 text-base max-w-xl mx-auto">
               Discover agricultural, residential and commercial land parcels across Kenya&apos;s 47 counties.
             </p>
           </div>

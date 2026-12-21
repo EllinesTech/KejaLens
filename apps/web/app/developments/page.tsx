@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import Image from 'next/image';
 import { Navbar } from '../../components/layout/Navbar';
 import { Footer } from '../../components/layout/Footer';
 import { FilterPanel, FilterValues } from '../../components/search/FilterPanel';
@@ -14,7 +15,7 @@ const demoProperties: PropertyCardProps[] = [
     id: 'dev-1',
     slug: 'demo-ridgeview-runda-nairobi',
     title: 'The Ridgeview Residences, Runda',
-    imageUrl: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=800&q=80',
+    imageUrl: '/images/properties/villa.jpg',
     category: 'DEVELOPMENT',
     priceAmount: '18000000',
     currency: 'KES',
@@ -29,7 +30,7 @@ const demoProperties: PropertyCardProps[] = [
     id: 'dev-2',
     slug: 'demo-azure-ocean-nyali',
     title: 'Azure Ocean Suites, Nyali',
-    imageUrl: 'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?w=800&q=80',
+    imageUrl: '/images/properties/development.jpg',
     category: 'DEVELOPMENT',
     priceAmount: '8000000',
     currency: 'KES',
@@ -44,7 +45,7 @@ const demoProperties: PropertyCardProps[] = [
     id: 'dev-3',
     slug: 'demo-greenpark-athi-river',
     title: 'Green Park Estate, Athi River',
-    imageUrl: 'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=800&q=80',
+    imageUrl: '/images/properties/townhouse.jpg',
     category: 'DEVELOPMENT',
     priceAmount: '6500000',
     currency: 'KES',
@@ -72,10 +73,19 @@ export default function DevelopmentsPage() {
       <Navbar />
       <main>
         {/* Hero */}
-        <section className="bg-surface py-16">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 text-center">
-            <h1 className="font-serif text-4xl text-ink mb-3">New Developments</h1>
-            <p className="text-ink-secondary text-base max-w-xl mx-auto">
+        <section className="relative py-24">
+          <Image
+            src="/images/properties/development.jpg"
+            alt="New property development in Kenya"
+            fill
+            priority
+            className="object-cover"
+            sizes="100vw"
+          />
+          <div className="absolute inset-0 bg-black/55" />
+          <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 text-center">
+            <h1 className="font-serif text-4xl text-white mb-3">New Developments</h1>
+            <p className="text-white/80 text-base max-w-xl mx-auto">
               Off-plan and newly completed residential developments from Kenya&apos;s leading developers.
             </p>
           </div>

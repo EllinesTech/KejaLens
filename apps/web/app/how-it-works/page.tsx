@@ -17,7 +17,7 @@ const steps = [
     title: 'Search',
     description:
       'Enter a location, property type or keyword. Use our filters to narrow by price, bedrooms and county. KejaLens searches thousands of verified listings across Kenya\'s 47 counties in real time.',
-    image: 'https://images.unsplash.com/photo-1486325212027-8081e485255e?w=800&q=80',
+    image: '/images/hero/nairobi-skyline.jpg',
     imageAlt: 'Searching for property in Nairobi',
   },
   {
@@ -26,7 +26,7 @@ const steps = [
     title: 'Discover',
     description:
       'View detailed listing pages with photo galleries, accurate pricing in KES, key specifications and neighbourhood context. Every listing includes the county, locality and verification status so you know what you\'re looking at.',
-    image: 'https://images.unsplash.com/photo-1600596542815-0c92b4ced5e9?w=800&q=80',
+    image: '/images/properties/apartment-interior.jpg',
     imageAlt: 'Browsing a detailed property listing',
   },
   {
@@ -35,7 +35,7 @@ const steps = [
     title: 'Connect',
     description:
       'Enquire directly through the listing page or chat on WhatsApp. You reach the verified landlord, property owner or agent — no anonymous middlemen, no inflated fees hidden in the process.',
-    image: 'https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=800&q=80',
+    image: '/images/about/office.jpg',
     imageAlt: 'Connecting with a property agent',
   },
 ];
@@ -74,10 +74,19 @@ export default function HowItWorksPage() {
       <Navbar />
       <main>
         {/* Hero */}
-        <section className="bg-surface py-16">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 text-center">
-            <h1 className="font-serif text-4xl text-ink mb-3">How KejaLens Works</h1>
-            <p className="text-ink-secondary text-base max-w-xl mx-auto">
+        <section className="relative py-24">
+          <Image
+            src="/images/how-it-works/process.jpg"
+            alt="The KejaLens property search process"
+            fill
+            priority
+            className="object-cover"
+            sizes="100vw"
+          />
+          <div className="absolute inset-0 bg-black/55" />
+          <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 text-center">
+            <h1 className="font-serif text-4xl text-white mb-3">How KejaLens Works</h1>
+            <p className="text-white/80 text-base max-w-xl mx-auto">
               Three simple steps to find your next home, investment or commercial space.
             </p>
           </div>

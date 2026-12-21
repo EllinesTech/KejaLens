@@ -1,12 +1,13 @@
 import React from 'react';
+import Image from 'next/image';
 import type { Metadata } from 'next';
-import { ShieldCheck, MapPin, Users } from 'lucide-react';
+import { ShieldCheck, MapPin, Users, ExternalLink } from 'lucide-react';
 import { Navbar } from '../../components/layout/Navbar';
 import { Footer } from '../../components/layout/Footer';
 
 export const metadata: Metadata = {
   title: 'About Us | KejaLens',
-  description: 'Learn about KejaLens — Kenya\'s premium property marketplace built by Ellines Tech.',
+  description: 'KejaLens is Kenya\'s premium property marketplace — designed, built and operated by Ellines Tech, part of Ellines Group.',
 };
 
 const values = [
@@ -30,10 +31,34 @@ const values = [
   },
 ];
 
-const team = [
-  { initials: 'ET', name: 'Ellines Tech', role: 'Engineering & Product', href: 'https://tech.ellines.co.ke' },
-  { initials: 'EG', name: 'Ellines Group', role: 'Strategy & Operations', href: 'https://ellines.co.ke' },
-  { initials: 'KL', name: 'KejaLens Team', role: 'Property & Marketing', href: '/contact' },
+const builders = [
+  {
+    initials: 'ET',
+    name: 'Ellines Tech',
+    role: 'Engineering & Product',
+    href: 'https://tech.ellines.co.ke',
+    external: true,
+    description:
+      'The technology arm of Ellines Group. Ellines Tech designs and builds digital products for East Africa. KejaLens is one of their flagship platforms.',
+  },
+  {
+    initials: 'EG',
+    name: 'Ellines Group',
+    role: 'Strategy & Operations',
+    href: 'https://ellines.co.ke',
+    external: true,
+    description:
+      'The parent group behind Ellines Tech and other ventures. Ellines Group drives the strategic direction of KejaLens.',
+  },
+  {
+    initials: 'KL',
+    name: 'KejaLens Team',
+    role: 'Property, Marketing & Customer Success',
+    href: '/contact',
+    external: false,
+    description:
+      'The dedicated team managing listings, partnerships and customer relationships across Kenya.',
+  },
 ];
 
 export default function AboutPage() {
@@ -42,27 +67,52 @@ export default function AboutPage() {
       <Navbar />
       <main>
         {/* Hero */}
-        <section className="bg-surface py-16">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 text-center">
-            <h1 className="font-serif text-4xl text-ink mb-4">About KejaLens</h1>
-            <p className="text-ink-secondary text-base max-w-2xl mx-auto">
-              KejaLens is a premium Kenyan property marketplace designed to make finding, renting and
-              buying property in Kenya clearer, safer and faster.
+        <section className="relative py-28">
+          <Image
+            src="/images/about/hero.jpg"
+            alt="Modern buildings in Nairobi, Kenya"
+            fill
+            priority
+            className="object-cover"
+            sizes="100vw"
+          />
+          <div className="absolute inset-0 bg-black/55" />
+          <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 text-center">
+            <h1 className="font-serif text-4xl md:text-5xl text-white mb-4">About KejaLens</h1>
+            <p className="text-white/80 text-base md:text-lg max-w-2xl mx-auto">
+              Kenya&apos;s premium property marketplace — see property clearly.
             </p>
           </div>
         </section>
 
-        {/* Mission */}
+        {/* Our Story / Mission */}
         <section className="bg-background py-16">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="max-w-3xl mx-auto text-center">
-              <h2 className="font-serif text-3xl text-ink mb-6">Our Mission</h2>
-              <p className="text-ink-secondary leading-relaxed">
-                Property in Kenya is one of the most significant financial decisions a person can make.
-                We built KejaLens to bring clarity and trust to that process — a platform where verified
-                listings, transparent pricing and direct connections with landlords, owners and agents
-                make the journey straightforward. Find. Rent. Buy. Invest. See Property Clearly.
-              </p>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+              <div className="relative h-72 md:h-96 rounded-2xl overflow-hidden">
+                <Image
+                  src="/images/about/office.jpg"
+                  alt="The KejaLens team workspace"
+                  fill
+                  className="object-cover"
+                  sizes="(max-width: 1024px) 100vw, 50vw"
+                />
+              </div>
+              <div className="flex flex-col gap-5">
+                <h2 className="font-serif text-3xl text-ink">Our Story</h2>
+                <p className="text-ink-secondary leading-relaxed">
+                  KejaLens was created to solve a problem every Kenyan property seeker knows well:
+                  searching for a home, land or commercial space means navigating unclear prices,
+                  unverified listings and anonymous middlemen. We set out to change that.
+                </p>
+                <h3 className="font-serif text-2xl text-ink">Our Mission</h3>
+                <p className="text-ink-secondary leading-relaxed">
+                  KejaLens is Kenya&apos;s premium property marketplace. We bring clarity and trust to
+                  property search — verified listings, transparent KES pricing and direct connections
+                  with landlords, owners and agents across all 47 counties. Find. Rent. Buy. Invest.
+                  See Property Clearly.
+                </p>
+              </div>
             </div>
           </div>
         </section>
@@ -85,26 +135,42 @@ export default function AboutPage() {
           </div>
         </section>
 
-        {/* Team */}
+        {/* Built by */}
         <section className="bg-background py-16">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <h2 className="font-serif text-3xl text-ink text-center mb-12">The Team</h2>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-8 max-w-3xl mx-auto">
-              {team.map(({ initials, name, role, href }) => (
-                <a key={name} href={href} target={href.startsWith('http') ? '_blank' : undefined} rel={href.startsWith('http') ? 'noopener noreferrer' : undefined} className="flex flex-col items-center gap-3 text-center group">
-                  <div className="w-20 h-20 rounded-full bg-surface flex items-center justify-center group-hover:bg-primary/10 transition-colors">
-                    <span className="font-serif text-2xl text-ink-secondary">{initials}</span>
+            <div className="max-w-2xl mx-auto text-center mb-12">
+              <h2 className="font-serif text-3xl text-ink mb-4">Who Builds KejaLens</h2>
+              <p className="text-ink-secondary leading-relaxed">
+                KejaLens is designed and engineered by Ellines Tech, one of the companies under
+                Ellines Group, and run day to day by the KejaLens team in Kenya.
+              </p>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+              {builders.map(({ initials, name, role, href, external, description }) => (
+                <a
+                  key={name}
+                  href={href}
+                  target={external ? '_blank' : undefined}
+                  rel={external ? 'noopener noreferrer' : undefined}
+                  className="group bg-white rounded-2xl border border-surface p-6 flex flex-col gap-4 hover:shadow-md transition-shadow duration-200"
+                >
+                  <div className="flex items-center gap-4">
+                    <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center shrink-0 group-hover:bg-primary/20 transition-colors">
+                      <span className="font-serif text-xl text-primary font-semibold">{initials}</span>
+                    </div>
+                    <div>
+                      <p className="font-semibold text-ink">{name}</p>
+                      <p className="text-xs text-ink-secondary">{role}</p>
+                    </div>
                   </div>
-                  <div>
-                    <p className="font-semibold text-ink text-sm group-hover:text-primary transition-colors">{name}</p>
-                    <p className="text-xs text-ink-secondary">{role}</p>
-                  </div>
+                  <p className="text-ink-secondary text-sm leading-relaxed">{description}</p>
+                  <span className="mt-auto inline-flex items-center gap-1.5 text-sm font-medium text-primary">
+                    {external ? 'Visit website' : 'Contact the team'}
+                    <ExternalLink size={14} className={external ? '' : 'hidden'} />
+                  </span>
                 </a>
               ))}
             </div>
-            <p className="mt-8 text-center text-xs text-muted italic">
-              Team profiles are illustrative — updated at launch.
-            </p>
           </div>
         </section>
       </main>

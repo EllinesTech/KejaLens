@@ -57,7 +57,7 @@ const featuredProperties: PropertyCardProps[] = [
     id: 'demo-1',
     slug: 'demo-3bed-westlands-nairobi',
     title: '3-Bedroom Apartment in Westlands',
-    imageUrl: 'https://images.unsplash.com/photo-1600596542815-0c92b4ced5e9?w=800&q=80',
+    imageUrl: '/images/properties/modern-house.jpg',
     category: 'RENTAL',
     priceAmount: '85000',
     currency: 'KES',
@@ -72,7 +72,7 @@ const featuredProperties: PropertyCardProps[] = [
     id: 'demo-2',
     slug: 'demo-4bed-karen-nairobi',
     title: '4-Bedroom Family House in Karen',
-    imageUrl: 'https://images.unsplash.com/photo-1570129477492-45c003dc604f?w=800&q=80',
+    imageUrl: '/images/properties/house-exterior.jpg',
     category: 'RENTAL',
     priceAmount: '180000',
     currency: 'KES',
@@ -87,7 +87,7 @@ const featuredProperties: PropertyCardProps[] = [
     id: 'demo-3',
     slug: 'demo-2bed-nyali-mombasa',
     title: '2-Bedroom Apartment, Nyali',
-    imageUrl: 'https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=800&q=80',
+    imageUrl: '/images/properties/apartment-interior.jpg',
     category: 'RENTAL',
     priceAmount: '55000',
     currency: 'KES',
@@ -102,7 +102,7 @@ const featuredProperties: PropertyCardProps[] = [
     id: 'demo-4',
     slug: 'demo-commercial-cbd-nairobi',
     title: 'Prime Commercial Space, CBD Nairobi',
-    imageUrl: 'https://images.unsplash.com/photo-1486325212027-8081e485255e?w=800&q=80',
+    imageUrl: '/images/properties/commercial.jpg',
     category: 'COMMERCIAL',
     priceAmount: '250000',
     currency: 'KES',
@@ -115,7 +115,7 @@ const featuredProperties: PropertyCardProps[] = [
     id: 'demo-5',
     slug: 'demo-5acre-limuru-kiambu',
     title: '5-Acre Land Parcel, Limuru',
-    imageUrl: 'https://images.unsplash.com/photo-1582407947304-fd86f028f716?w=800&q=80',
+    imageUrl: '/images/properties/land-field.jpg',
     category: 'LAND',
     priceAmount: '12000000',
     currency: 'KES',
@@ -128,7 +128,7 @@ const featuredProperties: PropertyCardProps[] = [
     id: 'demo-6',
     slug: 'demo-studio-kilimani-nairobi',
     title: '1-Bedroom Studio, Kilimani',
-    imageUrl: 'https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?w=800&q=80',
+    imageUrl: '/images/properties/studio.jpg',
     category: 'RENTAL',
     priceAmount: '35000',
     currency: 'KES',
@@ -146,7 +146,7 @@ const latestListings: PropertyCardProps[] = [
     id: 'demo-7',
     slug: 'demo-3bed-lavington-nairobi',
     title: '3-Bedroom Townhouse, Lavington',
-    imageUrl: 'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=800&q=80',
+    imageUrl: '/images/properties/townhouse.jpg',
     category: 'SALE',
     priceAmount: '14500000',
     currency: 'KES',
@@ -161,7 +161,7 @@ const latestListings: PropertyCardProps[] = [
     id: 'demo-8',
     slug: 'demo-beachfront-diani-kwale',
     title: 'Beachfront Cottage, Diani',
-    imageUrl: 'https://images.unsplash.com/photo-1499793983690-e29da59ef1c2?w=800&q=80',
+    imageUrl: '/images/properties/beach-cottage.jpg',
     category: 'SHORT_STAY',
     priceAmount: '12000',
     currency: 'KES',
@@ -176,7 +176,7 @@ const latestListings: PropertyCardProps[] = [
     id: 'demo-9',
     slug: 'demo-warehouse-mlolongo-machakos',
     title: 'Industrial Warehouse, Mlolongo',
-    imageUrl: 'https://images.unsplash.com/photo-1587351021759-3e566b6af7cc?w=800&q=80',
+    imageUrl: '/images/properties/warehouse.jpg',
     category: 'COMMERCIAL',
     priceAmount: '350000',
     currency: 'KES',
@@ -188,46 +188,14 @@ const latestListings: PropertyCardProps[] = [
 ];
 
 const popularLocations = [
-  {
-    name: 'Nairobi',
-    count: '4,200+',
-    photo: 'photo-1611348524140-53c9a25263d6?w=600&q=80',
-  },
-  {
-    name: 'Mombasa',
-    count: '1,800+',
-    photo: 'photo-1589308078059-be1415eab4c3?w=600&q=80',
-  },
-  {
-    name: 'Kisumu',
-    count: '620+',
-    photo: 'photo-1534430480872-3498386e7856?w=600&q=80',
-  },
-  {
-    name: 'Nakuru',
-    count: '480+',
-    photo: 'photo-1559827260-dc66d52bef19?w=600&q=80',
-  },
-  {
-    name: 'Karen',
-    count: '310+',
-    photo: 'photo-1570129477492-45c003dc604f?w=600&q=80',
-  },
-  {
-    name: 'Westlands',
-    count: '540+',
-    photo: 'photo-1600596542815-0c92b4ced5e9?w=600&q=80',
-  },
-  {
-    name: 'Kilimani',
-    count: '390+',
-    photo: 'photo-1600047509807-ba8f99d2cdde?w=600&q=80',
-  },
-  {
-    name: 'Thika',
-    count: '260+',
-    photo: 'photo-1582407947304-fd86f028f716?w=600&q=80',
-  },
+  { name: 'Nairobi',    count: '4,200+', photo: '/images/hero/nairobi-skyline.jpg' },
+  { name: 'Mombasa',    count: '1,800+', photo: '/images/properties/mombasa.jpg' },
+  { name: 'Kisumu',     count: '620+',   photo: '/images/properties/lakeside.jpg' },
+  { name: 'Nakuru',     count: '480+',   photo: '/images/properties/nakuru.jpg' },
+  { name: 'Karen',      count: '310+',   photo: '/images/properties/house-exterior.jpg' },
+  { name: 'Westlands',  count: '540+',   photo: '/images/properties/modern-house.jpg' },
+  { name: 'Kilimani',   count: '390+',   photo: '/images/properties/studio.jpg' },
+  { name: 'Thika',      count: '260+',   photo: '/images/properties/land-field.jpg' },
 ];
 
 const premiumDevelopments = [
@@ -236,14 +204,14 @@ const premiumDevelopments = [
     name: 'The Ridgeview Residences',
     location: 'Runda, Nairobi',
     priceRange: 'KES 18M – 45M',
-    photo: 'photo-1600585154340-be6161a56a0c?w=1200&q=80',
+    photo: '/images/properties/villa.jpg',
   },
   {
     id: 'dev-2',
     name: 'Azure Ocean Suites',
     location: 'Nyali, Mombasa',
     priceRange: 'KES 8M – 22M',
-    photo: 'photo-1545324418-cc1a3fa10c00?w=1200&q=80',
+    photo: '/images/properties/development.jpg',
   },
 ];
 
@@ -311,7 +279,7 @@ export default function HomePage() {
         <section className="relative min-h-screen flex flex-col items-center justify-center text-center px-4">
           {/* Background image */}
           <Image
-            src="https://images.unsplash.com/photo-1486325212027-8081e485255e?w=1600&q=80"
+            src="/images/properties/commercial.jpg"
             alt="Kenyan cityscape"
             fill
             priority
@@ -426,7 +394,7 @@ export default function HomePage() {
                   className="relative shrink-0 w-48 md:w-auto h-48 rounded-xl overflow-hidden group"
                 >
                   <Image
-                    src={`https://images.unsplash.com/${photo}`}
+                    src={photo}
                     alt={name}
                     fill
                     className="object-cover transition-transform duration-300 group-hover:scale-105"
@@ -462,7 +430,7 @@ export default function HomePage() {
                   className="relative h-72 rounded-2xl overflow-hidden group"
                 >
                   <Image
-                    src={`https://images.unsplash.com/${photo}`}
+                    src={photo}
                     alt={name}
                     fill
                     className="object-cover transition-transform duration-300 group-hover:scale-105"

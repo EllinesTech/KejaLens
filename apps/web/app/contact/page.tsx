@@ -1,4 +1,5 @@
 import React from 'react';
+import Image from 'next/image';
 import type { Metadata } from 'next';
 import { MapPin, Mail, Phone, MessageCircle } from 'lucide-react';
 import { Navbar } from '../../components/layout/Navbar';
@@ -17,10 +18,19 @@ export default function ContactPage() {
       <Navbar />
       <main>
         {/* Hero */}
-        <section className="bg-surface py-16">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 text-center">
-            <h1 className="font-serif text-4xl text-ink mb-3">Get in Touch</h1>
-            <p className="text-ink-secondary text-base max-w-xl mx-auto">
+        <section className="relative py-24">
+          <Image
+            src="/images/contact/nairobi.jpg"
+            alt="Nairobi, Kenya — home of KejaLens"
+            fill
+            priority
+            className="object-cover"
+            sizes="100vw"
+          />
+          <div className="absolute inset-0 bg-black/55" />
+          <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 text-center">
+            <h1 className="font-serif text-4xl text-white mb-3">Get in Touch</h1>
+            <p className="text-white/80 text-base max-w-xl mx-auto">
               Have a question about a listing, need help with your account or want to partner with us? We&apos;re here.
             </p>
           </div>

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import Image from 'next/image';
 import { Navbar } from '../../components/layout/Navbar';
 import { Footer } from '../../components/layout/Footer';
 import { FilterPanel, FilterValues } from '../../components/search/FilterPanel';
@@ -14,7 +15,7 @@ const demoProperties: PropertyCardProps[] = [
     id: 'com-1',
     slug: 'demo-commercial-cbd-nairobi',
     title: 'Prime Commercial Space, CBD Nairobi',
-    imageUrl: 'https://images.unsplash.com/photo-1486325212027-8081e485255e?w=800&q=80',
+    imageUrl: '/images/properties/commercial.jpg',
     category: 'COMMERCIAL',
     priceAmount: '250000',
     currency: 'KES',
@@ -27,7 +28,7 @@ const demoProperties: PropertyCardProps[] = [
     id: 'com-2',
     slug: 'demo-warehouse-mlolongo-machakos',
     title: 'Industrial Warehouse, Mlolongo',
-    imageUrl: 'https://images.unsplash.com/photo-1587351021759-3e566b6af7cc?w=800&q=80',
+    imageUrl: '/images/properties/warehouse.jpg',
     category: 'COMMERCIAL',
     priceAmount: '350000',
     currency: 'KES',
@@ -40,7 +41,7 @@ const demoProperties: PropertyCardProps[] = [
     id: 'com-3',
     slug: 'demo-office-westlands-nairobi',
     title: 'Modern Office Suite, Westlands',
-    imageUrl: 'https://images.unsplash.com/photo-1497366216548-37526070297c?w=800&q=80',
+    imageUrl: '/images/about/office.jpg',
     category: 'COMMERCIAL',
     priceAmount: '120000',
     currency: 'KES',
@@ -53,7 +54,7 @@ const demoProperties: PropertyCardProps[] = [
     id: 'com-4',
     slug: 'demo-retail-kisumu',
     title: 'Retail Unit, Kisumu CBD',
-    imageUrl: 'https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=800&q=80',
+    imageUrl: '/images/properties/retail.jpg',
     category: 'COMMERCIAL',
     priceAmount: '80000',
     currency: 'KES',
@@ -79,10 +80,19 @@ export default function CommercialPage() {
       <Navbar />
       <main>
         {/* Hero */}
-        <section className="bg-surface py-16">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 text-center">
-            <h1 className="font-serif text-4xl text-ink mb-3">Commercial Properties</h1>
-            <p className="text-ink-secondary text-base max-w-xl mx-auto">
+        <section className="relative py-24">
+          <Image
+            src="/images/properties/commercial.jpg"
+            alt="Commercial buildings in Nairobi"
+            fill
+            priority
+            className="object-cover"
+            sizes="100vw"
+          />
+          <div className="absolute inset-0 bg-black/55" />
+          <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 text-center">
+            <h1 className="font-serif text-4xl text-white mb-3">Commercial Properties</h1>
+            <p className="text-white/80 text-base max-w-xl mx-auto">
               Office spaces, retail units, warehouses and industrial properties for rent and sale across Kenya.
             </p>
           </div>

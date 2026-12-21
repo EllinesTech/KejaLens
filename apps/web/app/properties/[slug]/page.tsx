@@ -45,7 +45,7 @@ const similarProperties: PropertyCardProps[] = [
     id: 'sim-1',
     slug: 'demo-3bed-westlands-nairobi',
     title: '3-Bedroom Apartment in Westlands',
-    imageUrl: 'https://images.unsplash.com/photo-1600596542815-0c92b4ced5e9?w=800&q=80',
+    imageUrl: '/images/properties/modern-house.jpg',
     category: 'RENTAL',
     priceAmount: '85000',
     currency: 'KES',
@@ -60,7 +60,7 @@ const similarProperties: PropertyCardProps[] = [
     id: 'sim-2',
     slug: 'demo-studio-kilimani-nairobi',
     title: '1-Bedroom Studio, Kilimani',
-    imageUrl: 'https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?w=800&q=80',
+    imageUrl: '/images/properties/studio.jpg',
     category: 'RENTAL',
     priceAmount: '35000',
     currency: 'KES',
@@ -75,7 +75,7 @@ const similarProperties: PropertyCardProps[] = [
     id: 'sim-3',
     slug: 'demo-2bed-nyali-mombasa',
     title: '2-Bedroom Apartment, Nyali',
-    imageUrl: 'https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=800&q=80',
+    imageUrl: '/images/properties/apartment-interior.jpg',
     category: 'RENTAL',
     priceAmount: '55000',
     currency: 'KES',
@@ -110,7 +110,7 @@ export default function PropertyDetailPage() {
             {/* Large image */}
             <div className="col-span-2 row-span-2 relative">
               <Image
-                src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=800&q=80"
+                src="/images/properties/villa.jpg"
                 alt="Property main image"
                 fill
                 priority
@@ -121,7 +121,7 @@ export default function PropertyDetailPage() {
             {/* Small top-right */}
             <div className="relative">
               <Image
-                src="https://images.unsplash.com/photo-1600596542815-0c92b4ced5e9?w=800&q=80"
+                src="/images/properties/modern-house.jpg"
                 alt="Property interior"
                 fill
                 className="object-cover"
@@ -131,7 +131,7 @@ export default function PropertyDetailPage() {
             {/* Small bottom-right */}
             <div className="relative">
               <Image
-                src="https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=800&q=80"
+                src="/images/properties/apartment-interior.jpg"
                 alt="Property bedroom"
                 fill
                 className="object-cover"
