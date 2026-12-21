@@ -18,17 +18,18 @@ export default function ContactPage() {
       <Navbar />
       <main>
         {/* Hero */}
-        <section className="relative py-24">
+        <section className="relative py-24 overflow-hidden">
           <Image
             src="/images/contact/nairobi.jpg"
-            alt="Nairobi, Kenya — home of KejaLens"
+            alt="Aerial view of the Nairobi skyline, the home city of the KejaLens team"
             fill
             priority
             className="object-cover"
             sizes="100vw"
           />
-          <div className="absolute inset-0 bg-black/55" />
+          <div className="absolute inset-0 bg-gradient-to-b from-night/90 via-black/50 to-night-deep" />
           <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 text-center">
+            <span className="section-kicker block mb-2">We&apos;re here to help</span>
             <h1 className="font-serif text-4xl text-white mb-3">Get in Touch</h1>
             <p className="text-white/80 text-base max-w-xl mx-auto">
               Have a question about a listing, need help with your account or want to partner with us? We&apos;re here.

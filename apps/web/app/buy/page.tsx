@@ -51,7 +51,7 @@ const demoProperties: PropertyCardProps[] = [
     id: 'prop-4bed-nyali-sale',
     slug: '4bed-nyali-mombasa',
     title: '4-Bedroom Maisonette, Nyali',
-    imageUrl: '/images/properties/development.jpg',
+    imageUrl: '/images/properties/mombasa.jpg',
     category: 'SALE',
     priceAmount: '22000000',
     currency: 'KES',
@@ -118,17 +118,18 @@ function BuyContent() {
       <Navbar />
       <main>
         {/* Hero */}
-        <section className="relative py-24">
+        <section className="relative py-24 overflow-hidden">
           <Image
             src="/images/properties/house-exterior.jpg"
-            alt="Family house for sale in Kenya"
+            alt="Residential family house exterior standing in for homes listed for sale"
             fill
             priority
             className="object-cover"
             sizes="100vw"
           />
-          <div className="absolute inset-0 bg-black/55" />
+          <div className="absolute inset-0 bg-gradient-to-b from-night/90 via-black/50 to-night-deep" />
           <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 text-center">
+            <span className="section-kicker block mb-2">Buy with clarity</span>
             <h1 className="font-serif text-4xl text-white mb-3">Properties for Sale</h1>
             <p className="text-white/80 text-base max-w-xl mx-auto">
               Find your dream home — houses, apartments, townhouses and villas for sale across Kenya.

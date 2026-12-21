@@ -17,8 +17,8 @@ const steps = [
     title: 'Search',
     description:
       'Enter a location, property type or keyword. Use our filters to narrow by price, bedrooms and county. KejaLens searches thousands of verified listings across Kenya\'s 47 counties in real time.',
-    image: '/images/hero/nairobi-skyline.jpg',
-    imageAlt: 'Searching for property in Nairobi',
+    image: '/images/people/professional-keys.jpg',
+    imageAlt: 'Young Black Kenyan man using his smartphone to search for property in a city park',
   },
   {
     num: '02',
@@ -27,7 +27,7 @@ const steps = [
     description:
       'View detailed listing pages with photo galleries, accurate pricing in KES, key specifications and neighbourhood context. Every listing includes the county, locality and verification status so you know what you\'re looking at.',
     image: '/images/properties/apartment-interior.jpg',
-    imageAlt: 'Browsing a detailed property listing',
+    imageAlt: 'Modern living room interior of a listed Kenyan apartment',
   },
   {
     num: '03',
@@ -35,8 +35,8 @@ const steps = [
     title: 'Connect',
     description:
       'Enquire directly through the listing page or chat on WhatsApp. You reach the verified landlord, property owner or agent — no anonymous middlemen, no inflated fees hidden in the process.',
-    image: '/images/about/office.jpg',
-    imageAlt: 'Connecting with a property agent',
+    image: '/images/people/agent-meeting.jpg',
+    imageAlt: 'Black property professional holding a For Sale sign while meeting a client outside a building',
   },
 ];
 
@@ -74,17 +74,18 @@ export default function HowItWorksPage() {
       <Navbar />
       <main>
         {/* Hero */}
-        <section className="relative py-24">
+        <section className="relative py-24 overflow-hidden">
           <Image
-            src="https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=1600&q=80"
-            alt="A Black African woman representing the KejaLens property search process"
+            src="/images/how-it-works/process.jpg"
+            alt="Professionals working together in a modern office"
             fill
             priority
             className="object-cover"
             sizes="100vw"
           />
-          <div className="absolute inset-0 bg-black/55" />
+          <div className="absolute inset-0 bg-gradient-to-b from-night/90 via-black/50 to-night-deep" />
           <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 text-center">
+            <span className="section-kicker block mb-2">Search · Discover · Connect</span>
             <h1 className="font-serif text-4xl text-white mb-3">How KejaLens Works</h1>
             <p className="text-white/80 text-base max-w-xl mx-auto">
               Three simple steps to find your next home, investment or commercial space.

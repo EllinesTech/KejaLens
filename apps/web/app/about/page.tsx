@@ -67,17 +67,18 @@ export default function AboutPage() {
       <Navbar />
       <main>
         {/* Hero */}
-        <section className="relative py-28">
+        <section className="relative py-28 overflow-hidden">
           <Image
             src="/images/about/hero.jpg"
-            alt="Modern buildings in Nairobi, Kenya"
+            alt="Nairobi cityscape at dusk with the city lights coming on"
             fill
             priority
             className="object-cover"
             sizes="100vw"
           />
-          <div className="absolute inset-0 bg-black/55" />
+          <div className="absolute inset-0 bg-gradient-to-b from-night/90 via-black/50 to-night-deep" />
           <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 text-center">
+            <span className="section-kicker block mb-2">See property clearly</span>
             <h1 className="font-serif text-4xl md:text-5xl text-white mb-4">About KejaLens</h1>
             <p className="text-white/80 text-base md:text-lg max-w-2xl mx-auto">
               Kenya&apos;s premium property marketplace — see property clearly.
@@ -91,8 +92,8 @@ export default function AboutPage() {
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
               <div className="relative h-72 md:h-96 rounded-2xl overflow-hidden">
                 <Image
-                  src="/images/about/office.jpg"
-                  alt="The KejaLens team workspace"
+                  src="/images/people/homeowner-apartment.jpg"
+                  alt="Smiling Black African woman standing in her apartment"
                   fill
                   className="object-cover"
                   sizes="(max-width: 1024px) 100vw, 50vw"

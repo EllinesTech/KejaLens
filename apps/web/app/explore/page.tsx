@@ -138,17 +138,18 @@ function ExploreContent() {
       <Navbar />
       <main>
         {/* Hero */}
-        <section className="relative py-24">
+        <section className="relative py-24 overflow-hidden">
           <Image
             src="/images/hero/nairobi-skyline.jpg"
-            alt="Nairobi skyline"
+            alt="Nairobi skyline with the KICC tower rising over the city"
             fill
             priority
             className="object-cover"
             sizes="100vw"
           />
-          <div className="absolute inset-0 bg-black/55" />
+          <div className="absolute inset-0 bg-gradient-to-b from-night/90 via-black/50 to-night-deep" />
           <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 text-center">
+            <span className="section-kicker block mb-2">All categories, all counties</span>
             <h1 className="font-serif text-4xl text-white mb-3">Explore Properties</h1>
             <p className="text-white/80 text-base max-w-xl mx-auto">
               Browse thousands of verified listings across Kenya — rentals, sales, land and commercial spaces.

@@ -17,7 +17,7 @@ const demoProperties: PropertyCardProps[] = [
     id: 'prop-5acre-limuru',
     slug: '5acre-limuru-kiambu',
     title: '5-Acre Land Parcel, Limuru',
-    imageUrl: '/images/properties/land-field.jpg',
+    imageUrl: '/images/properties/farm-land.jpg',
     category: 'LAND',
     priceAmount: '12000000',
     currency: 'KES',
@@ -62,7 +62,7 @@ const demoProperties: PropertyCardProps[] = [
     id: 'prop-10acre-kajiado',
     slug: '10acre-kajiado',
     title: '10-Acre Farm Land, Kajiado',
-    imageUrl: '/images/properties/farm-land.jpg',
+    imageUrl: '/images/properties/land-field.jpg',
     category: 'LAND',
     priceAmount: '18500000',
     currency: 'KES',
@@ -110,17 +110,18 @@ function LandContent() {
       <Navbar />
       <main>
         {/* Hero */}
-        <section className="relative py-24">
+        <section className="relative py-24 overflow-hidden">
           <Image
-            src="/images/properties/land.jpg"
-            alt="Land parcels across Kenya"
+            src="/images/properties/land-plot.jpg"
+            alt="Open, cleared land plot ready for development in Kenya"
             fill
             priority
             className="object-cover"
             sizes="100vw"
           />
-          <div className="absolute inset-0 bg-black/55" />
+          <div className="absolute inset-0 bg-gradient-to-b from-night/90 via-black/50 to-night-deep" />
           <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 text-center">
+            <span className="section-kicker block mb-2">Plots, farms & parcels</span>
             <h1 className="font-serif text-4xl text-white mb-3">Land for Sale</h1>
             <p className="text-white/80 text-base max-w-xl mx-auto">
               Discover agricultural, residential and commercial land parcels across Kenya&apos;s 47 counties.
