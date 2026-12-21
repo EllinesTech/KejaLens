@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { Suspense, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { Navbar } from '../../components/layout/Navbar';
 import { Footer } from '../../components/layout/Footer';
@@ -198,8 +198,17 @@ function matchesQuery(property: PropertyCardProps, q: string): boolean {
 }
 
 export default function ExplorePage() {
+  return (
+    <Suspense fallback={null}>
+      <ExplorePageContent />
+    </Suspense>
+  );
+}
+
+function ExplorePageContent() {
   const searchParams = useSearchParams();
   const initialQuery = searchParams.get('q') ?? '';
+  const initialLocation = searchParams.get('location') ?? '';
 
   const [filters, setFilters] = useState<FilterValues>({
     selectedCategory: '',
@@ -209,6 +218,7 @@ export default function ExplorePage() {
     minBedrooms: '',
   });
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const searchLabel = [initialQuery, initialLocation].filter(Boolean).join(' · ');
 
   // Apply client-side filters and search query to the demo dataset
   const filtered = allDemoProperties.filter((p) => {
@@ -222,6 +232,15 @@ export default function ExplorePage() {
     }
     if (filters.minBedrooms === '5+' && (p.bedrooms ?? 0) < 5) return false;
     if (!matchesQuery(p, initialQuery)) return false;
+    if (
+      initialLocation &&
+      !(
+        p.locality.toLowerCase().includes(initialLocation.toLowerCase()) ||
+        p.county.toLowerCase().includes(initialLocation.toLowerCase())
+      )
+    ) {
+      return false;
+    }
     return true;
   });
 
@@ -254,6 +273,9 @@ export default function ExplorePage() {
                 {initialQuery && (
                   <span className="ml-1 text-primary">for "{initialQuery}"</span>
                 )}
+                {initialLocation && !initialQuery && (
+                  <span className="ml-1 text-primary">in "{initialLocation}"</span>
+                )}
               </p>
               <Button
                 variant="secondary"
@@ -277,8 +299,8 @@ export default function ExplorePage() {
                 <div className="hidden lg:flex items-center justify-between mb-6">
                   <p className="text-sm text-ink-secondary">
                     {filtered.length} {filtered.length === 1 ? 'property' : 'properties'}
-                    {initialQuery && (
-                      <span className="ml-1 text-primary">matching "{initialQuery}"</span>
+                    {(initialQuery || initialLocation) && (
+                      <span className="ml-1 text-primary">matching "{searchLabel}"</span>
                     )}
                   </p>
                 </div>

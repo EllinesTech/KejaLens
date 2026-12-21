@@ -17,6 +17,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/about',
     '/contact',
     '/how-it-works',
+    '/pricing',
+    '/post-property',
+    '/terms',
+    '/privacy',
+    '/forgot-password',
   ];
 
   return routes.map((route) => ({

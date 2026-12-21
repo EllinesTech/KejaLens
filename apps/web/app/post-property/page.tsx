@@ -1,6 +1,5 @@
 'use client';
 import React, { useState } from 'react';
-import type { Metadata } from 'next';
 import { Navbar } from '../../components/layout/Navbar';
 import { Footer } from '../../components/layout/Footer';
 import { Input } from '../../components/ui/Input';

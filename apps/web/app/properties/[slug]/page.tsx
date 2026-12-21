@@ -27,12 +27,37 @@ import type { PropertyCardProps } from '../../../components/property/PropertyCar
 
 export const dynamic = 'force-static';
 
+// Every slug referenced by a PropertyCard anywhere in the demo dataset must be
+// listed here so the static export emits a page for each listing link.
 export async function generateStaticParams() {
   return [
-    { slug: 'demo-apartment-westlands' },
-    { slug: 'demo-house-karen' },
-    { slug: 'demo-apartment-nyali' },
-  ];
+    'demo-apartment-westlands',
+    'demo-house-karen',
+    'demo-apartment-nyali',
+    'demo-3bed-westlands-nairobi',
+    'demo-4bed-karen-nairobi',
+    'demo-2bed-nyali-mombasa',
+    'demo-commercial-cbd-nairobi',
+    'demo-5acre-limuru-kiambu',
+    'demo-studio-kilimani-nairobi',
+    'demo-3bed-lavington-nairobi',
+    'demo-beachfront-diani-kwale',
+    'demo-warehouse-mlolongo-machakos',
+    'demo-5bed-runda-nairobi',
+    'demo-4bed-nyali-mombasa',
+    'demo-2bed-thika-road-nairobi',
+    'demo-studio-airbnb-kilimani',
+    'demo-lakeside-kisumu',
+    'demo-serviced-apt-upperhill',
+    'demo-2acre-thika-kiambu',
+    'demo-halfacre-ruiru-kiambu',
+    'demo-10acre-kajiado',
+    'demo-office-westlands-nairobi',
+    'demo-retail-kisumu',
+    'demo-ridgeview-runda-nairobi',
+    'demo-azure-ocean-nyali',
+    'demo-greenpark-athi-river',
+  ].map((slug) => ({ slug }));
 }
 
 export const metadata: Metadata = {
@@ -218,7 +243,7 @@ export default function PropertyDetailPage() {
                     loading="lazy"
                     allowFullScreen
                     referrerPolicy="no-referrer-when-downgrade"
-                    src="https://www.google.com/maps/embed/v1/place?key=AIzaSyD-9tSrke72PouQMnMX-a7eZSW0jkFMBWY&q=Karen,Nairobi,Kenya&zoom=14"
+                    src="https://maps.google.com/maps?q=Karen,Nairobi,Kenya&z=14&output=embed"
                   />
                 </div>
                 <p className="mt-2 text-xs text-muted">Karen, Nairobi County</p>

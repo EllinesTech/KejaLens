@@ -7,7 +7,7 @@
   ],
   "scripts": {
     "dev": "concurrently -n web,api -c cyan,green \"npm run dev -w @kejalens/web\" \"npm run start:dev -w @kejalens/api\"",
-    "build": "npm run build -w @kejalens/web && npm run build -w @kejalens/api",
+    "build": "npm run prisma:generate && npm run build -w @kejalens/web && npm run build -w @kejalens/api",
     "type-check": "npm run typecheck -w @kejalens/web && npm run typecheck -w @kejalens/api",
     "lint": "eslint apps --ext .ts,.tsx --max-warnings 0",
     "lint:fix": "eslint apps --ext .ts,.tsx --fix",
