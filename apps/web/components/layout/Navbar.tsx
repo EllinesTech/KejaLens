@@ -3,15 +3,16 @@
 import React, { useState } from 'react';
 import Image from 'next/image';
 import { Menu, X } from 'lucide-react';
-import { Button, ButtonLink } from '../ui/Button';
+import { ButtonLink } from '../ui/Button';
 
 const navLinks = [
-  { label: 'Explore', href: '/properties' },
-  { label: 'Rent', href: '/properties?category=RENTAL' },
-  { label: 'Buy', href: '/properties?category=SALE' },
-  { label: 'Land', href: '/properties?category=LAND' },
-  { label: 'Commercial', href: '/properties?category=COMMERCIAL' },
-  { label: 'Developments', href: '/properties?category=DEVELOPMENT' },
+  { label: 'Explore', href: '/explore' },
+  { label: 'Rent', href: '/rent' },
+  { label: 'Buy', href: '/buy' },
+  { label: 'Short Stay', href: '/short-stay' },
+  { label: 'Land', href: '/land' },
+  { label: 'Commercial', href: '/commercial' },
+  { label: 'Pricing', href: '/pricing' },
 ];
 
 export function Navbar() {
@@ -48,9 +49,9 @@ export function Navbar() {
 
         {/* Desktop CTA */}
         <div className="hidden md:flex items-center gap-3">
-          <Button variant="ghost" size="sm">
-            <a href="/post-property">Post Property</a>
-          </Button>
+          <ButtonLink href="/post-property" variant="ghost" size="sm">
+            Post Property
+          </ButtonLink>
           <ButtonLink href="/login" variant="secondary" size="sm">
             Log In
           </ButtonLink>

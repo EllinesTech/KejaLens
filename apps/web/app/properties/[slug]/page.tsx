@@ -206,13 +206,22 @@ export default function PropertyDetailPage() {
                 </div>
               </div>
 
-              {/* Map placeholder */}
+              {/* Map */}
               <div>
                 <h2 className="font-serif text-xl text-ink mb-4">Location</h2>
-                <div className="relative h-56 rounded-xl bg-surface flex flex-col items-center justify-center gap-2 border border-surface">
-                  <MapPin size={28} className="text-muted" />
-                  <p className="text-sm text-ink-secondary">Interactive map coming soon</p>
+                <div className="relative h-56 rounded-xl overflow-hidden border border-surface">
+                  <iframe
+                    title="Property location map"
+                    width="100%"
+                    height="100%"
+                    style={{ border: 0 }}
+                    loading="lazy"
+                    allowFullScreen
+                    referrerPolicy="no-referrer-when-downgrade"
+                    src="https://www.google.com/maps/embed/v1/place?key=AIzaSyD-9tSrke72PouQMnMX-a7eZSW0jkFMBWY&q=Karen,Nairobi,Kenya&zoom=14"
+                  />
                 </div>
+                <p className="mt-2 text-xs text-muted">Karen, Nairobi County</p>
               </div>
             </div>
 

@@ -3,19 +3,21 @@ import Image from 'next/image';
 import { Globe } from 'lucide-react';
 
 const exploreLinks = [
-  { label: 'Rent', href: '/properties?category=RENTAL' },
-  { label: 'Buy', href: '/properties?category=SALE' },
-  { label: 'Land', href: '/properties?category=LAND' },
-  { label: 'Commercial', href: '/properties?category=COMMERCIAL' },
-  { label: 'Short Stay', href: '/properties?category=SHORT_STAY' },
-  { label: 'Developments', href: '/properties?category=DEVELOPMENT' },
+  { label: 'Rent', href: '/rent' },
+  { label: 'Buy', href: '/buy' },
+  { label: 'Land', href: '/land' },
+  { label: 'Commercial', href: '/commercial' },
+  { label: 'Short Stay', href: '/short-stay' },
+  { label: 'Developments', href: '/developments' },
 ];
 
 const companyLinks = [
   { label: 'About', href: '/about' },
   { label: 'How it Works', href: '/how-it-works' },
+  { label: 'Pricing', href: '/pricing' },
   { label: 'Contact', href: '/contact' },
-  { label: 'Careers', href: '/careers' },
+  { label: 'Post a Property', href: '/post-property' },
+  { label: 'Dashboard', href: '/dashboard' },
 ];
 
 const legalLinks = [
