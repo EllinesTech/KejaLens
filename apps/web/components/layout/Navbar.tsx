@@ -7,12 +7,12 @@ import { Button, ButtonLink } from '../ui/Button';
 
 const navLinks = [
   { label: 'Home', href: '/' },
-  { label: 'Explore', href: '/properties' },
-  { label: 'Rent', href: '/properties?category=RENTAL' },
-  { label: 'Buy', href: '/properties?category=SALE' },
-  { label: 'Land', href: '/properties?category=LAND' },
-  { label: 'Commercial', href: '/properties?category=COMMERCIAL' },
-  { label: 'Developments', href: '/properties?category=DEVELOPMENT' },
+  { label: 'Explore', href: '/explore' },
+  { label: 'Rent', href: '/rent' },
+  { label: 'Buy', href: '/buy' },
+  { label: 'Land', href: '/land' },
+  { label: 'Commercial', href: '/commercial' },
+  { label: 'Developments', href: '/developments' },
 ];
 
 export function Navbar() {
@@ -20,16 +20,16 @@ export function Navbar() {
 
   return (
     <header className="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-surface">
-      <nav className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 flex items-center justify-between h-20">
+      <nav className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 flex items-center justify-between h-24">
         {/* Logo */}
         <a href="/" className="shrink-0" aria-label="KejaLens home">
           <Image
             src="/brand/logo.png"
             alt="KejaLens™"
-            width={2172}
-            height={724}
+            width={240}
+            height={80}
             priority
-            className="w-56 h-auto object-contain"
+            className="h-20 w-auto object-contain"
           />
         </a>
 

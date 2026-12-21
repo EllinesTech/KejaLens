@@ -11,7 +11,7 @@ interface SearchBarProps {
 
 export function SearchBar({
   defaultValue = '',
-  action = '/properties',
+  action = '/explore',
   placeholder = 'Search by location, property type…',
 }: SearchBarProps) {
   const [focused, setFocused] = useState(false);
