@@ -25,6 +25,14 @@ export const metadata: Metadata = {
   description: 'Discover rentals, homes, land and commercial property across Kenya.',
   applicationName: 'KejaLens',
   metadataBase: new URL('https://kejalens.ellines.co.ke'),
+  icons: {
+    icon: [
+      { url: '/brand/icon.png', sizes: '32x32', type: 'image/png' },
+    ],
+    apple: [
+      { url: '/brand/icon.png', sizes: '180x180', type: 'image/png' },
+    ],
+  },
   openGraph: {
     title: 'KejaLens™ | Find. Rent. Buy. Invest.',
     description: 'Discover rentals, homes, land and commercial property across Kenya.',
