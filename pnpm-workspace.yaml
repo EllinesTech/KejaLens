@@ -1,4 +1,18 @@
 packages:
   - apps/*
 allowBuilds:
+  '@nestjs/core': true
+  '@prisma/client': true
+  '@prisma/engines': true
   esbuild: true
+  prisma: true
+minimumReleaseAgeExclude:
+  - '@cloudflare/workers-utils@0.67.1'
+  - miniflare@5.20261217.0
+  - wrangler@4.176.1
+onlyBuiltDependencies:
+  - '@nestjs/core'
+  - '@prisma/client'
+  - '@prisma/engines'
+  - esbuild
+  - prisma
