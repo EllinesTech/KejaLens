@@ -25,10 +25,10 @@ export function Navbar() {
           <Image
             src="/brand/logo.png"
             alt="KejaLens logo"
-            width={140}
-            height={48}
+            width={180}
+            height={60}
             priority
-            className="h-10 w-auto object-contain"
+            className="h-14 w-auto object-contain"
           />
         </a>
 
