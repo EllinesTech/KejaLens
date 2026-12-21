@@ -291,14 +291,6 @@ export default function HomePage() {
 
           {/* Content */}
           <div className="relative z-10 w-full max-w-3xl mx-auto flex flex-col items-center gap-6">
-            <Image
-              src="/brand/logo.png"
-              alt="KejaLens™"
-              width={2172}
-              height={724}
-              priority
-              className="h-16 w-auto object-contain"
-            />
             <span className="text-sm tracking-widest font-medium text-accent uppercase">
               Kenya Property, Made Clearer
             </span>
@@ -390,7 +382,7 @@ export default function HomePage() {
               {popularLocations.map(({ name, count, photo }) => (
                 <Link
                   key={name}
-                  href={`/properties?location=${encodeURIComponent(name)}`}
+                  href={`/explore?location=${encodeURIComponent(name)}`}
                   className="relative shrink-0 w-48 md:w-auto h-48 rounded-xl overflow-hidden group"
                 >
                   <Image
