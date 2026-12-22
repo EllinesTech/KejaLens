@@ -1,8 +1,6 @@
 'use client';
-
 import React from 'react';
-import { KENYA_COUNTIES, getSubAreas } from '../../lib/counties';
-import type { PropertyCardProps } from '../property/PropertyCard';
+import { COUNTY_NAMES, getSubAreas } from '../../lib/counties';
 
 type PropertyCategory =
   | 'RENTAL'
@@ -24,7 +22,7 @@ const categoryOptions: { value: PropertyCategory; label: string }[] = [
 export interface FilterValues {
   selectedCategory: PropertyCategory | '';
   selectedCounty: string;
-  selectedSubArea?: string;
+  selectedSubArea: string;
   minPrice: string;
   maxPrice: string;
   minBedrooms: string;
@@ -35,10 +33,17 @@ interface FilterPanelProps extends FilterValues {
 }
 
 /** Apply the current FilterPanel selections to a list of properties. */
-export function applyFilters(
-  properties: PropertyCardProps[],
+export function applyFilters<T extends {
+  category: PropertyCategory;
+  county?: string;
+  locality?: string;
+  subArea?: string;
+  priceAmount: string;
+  bedrooms?: number;
+}>(
+  properties: T[],
   filters: FilterValues
-): PropertyCardProps[] {
+): T[] {
   const minPrice = Number(filters.minPrice);
   const maxPrice = Number(filters.maxPrice);
   const minBedrooms = Number(filters.minBedrooms.replace('+', ''));
@@ -46,7 +51,7 @@ export function applyFilters(
   return properties.filter((p) => {
     if (filters.selectedCategory && p.category !== filters.selectedCategory) return false;
     if (filters.selectedCounty && p.county !== filters.selectedCounty) return false;
-    if (filters.selectedSubArea && p.locality !== filters.selectedSubArea) return false;
+    if (filters.selectedSubArea && p.subArea !== filters.selectedSubArea && p.locality !== filters.selectedSubArea) return false;
     if (minPrice > 0 && Number(p.priceAmount) < minPrice) return false;
     if (maxPrice > 0 && Number(p.priceAmount) > maxPrice) return false;
     if (minBedrooms > 0 && (p.bedrooms ?? 0) < minBedrooms) return false;
@@ -63,7 +68,7 @@ export function FilterPanel({
   minBedrooms,
   onChange,
 }: FilterPanelProps) {
-  const subAreas = getSubAreas(selectedCounty ?? '');
+  const subAreas = getSubAreas(selectedCounty);
 
   return (
     <aside className="flex flex-col gap-6 bg-white rounded-2xl border border-surface p-5 shadow-sm">
@@ -91,14 +96,14 @@ export function FilterPanel({
 
       {/* County */}
       <div>
-        <h3 className="text-sm font-semibold text-ink mb-3">County / Area</h3>
+        <h3 className="text-sm font-semibold text-ink mb-3">County</h3>
         <select
           value={selectedCounty}
           onChange={(e) => onChange({ selectedCounty: e.target.value, selectedSubArea: '' })}
           className="w-full rounded-lg border border-surface px-3 py-2.5 text-sm text-ink bg-white focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
         >
           <option value="">All counties</option>
-          {KENYA_COUNTIES.map(({ county }) => (
+          {COUNTY_NAMES.map((county) => (
             <option key={county} value={county}>
               {county}
             </option>

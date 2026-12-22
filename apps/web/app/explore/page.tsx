@@ -1,17 +1,18 @@
 'use client';
-
-import React, { useEffect, useState } from 'react';
+import React, { Suspense, useState } from 'react';
 import Image from 'next/image';
+import { useRouter, usePathname, useSearchParams } from 'next/navigation';
 import { Navbar } from '../../components/layout/Navbar';
 import { Footer } from '../../components/layout/Footer';
-import { FilterPanel, FilterValues, applyFilters } from '../../components/search/FilterPanel';
+import { FilterPanel, FilterValues } from '../../components/search/FilterPanel';
 import { COUNTY_NAMES } from '../../lib/counties';
 import { PropertyGrid } from '../../components/property/PropertyGrid';
 import { Button } from '../../components/ui/Button';
 import type { PropertyCardProps } from '../../components/property/PropertyCard';
+import { filterListings } from '../../lib/filter';
 import { SlidersHorizontal, X } from 'lucide-react';
 
-const properties: PropertyCardProps[] = [
+const demoProperties: PropertyCardProps[] = [
   {
     id: 'prop-3bed-westlands',
     slug: '3bed-westlands-nairobi',
@@ -64,31 +65,73 @@ const properties: PropertyCardProps[] = [
     locality: 'CBD',
     status: 'PUBLISHED',
   },
+  {
+    id: 'exp-5',
+    slug: 'demo-studio-kilimani-nairobi',
+    title: '1-Bedroom Studio, Kilimani',
+    imageUrl: '/images/properties/studio.jpg',
+    category: 'RENTAL',
+    priceAmount: '35000',
+    currency: 'KES',
+    county: 'Nairobi',
+    locality: 'Kilimani',
+    subArea: 'Kilimani',
+    lat: -1.2921,
+    lng: 36.784,
+    bedrooms: 1,
+    bathrooms: 1,
+    status: 'PUBLISHED',
+    isDemo: true,
+  },
+  {
+    id: 'exp-6',
+    slug: 'demo-2acre-thika-kiambu',
+    title: '2-Acre Plot, Thika',
+    imageUrl: '/images/properties/land.jpg',
+    category: 'LAND',
+    priceAmount: '4800000',
+    currency: 'KES',
+    county: 'Kiambu',
+    locality: 'Thika',
+    subArea: 'Thika Town',
+    lat: -1.045,
+    lng: 37.09,
+    status: 'PUBLISHED',
+    isDemo: true,
+  },
 ];
 
-export default function ExplorePage() {
-  const [filters, setFilters] = useState<FilterValues>({
-    selectedCategory: '',
-    selectedCounty: '',
-    selectedSubArea: '',
-    minPrice: '',
-    maxPrice: '',
-    minBedrooms: '',
-  });
+function ExploreContent() {
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const visibleProperties = applyFilters(properties, filters);
+  const locationParam = searchParams.get('location') || '';
+  const locationCounty = COUNTY_NAMES.includes(locationParam) ? locationParam : '';
 
-  /* Pre-select a county when the page is opened via a county link (e.g. /explore?location=Nairobi). */
-  useEffect(() => {
-    const locationParam = new URLSearchParams(window.location.search).get('location');
-    if (!locationParam) return;
-    const match = COUNTY_NAMES.find(
-      (county) => county.toLowerCase() === locationParam.toLowerCase()
-    );
-    if (match) {
-      setFilters((f) => (f.selectedCounty === match ? f : { ...f, selectedCounty: match }));
-    }
-  }, []);
+  const filters: FilterValues = {
+    selectedCategory: (searchParams.get('category') as FilterValues['selectedCategory']) || '',
+    selectedCounty: searchParams.get('county') || locationCounty,
+    selectedSubArea: searchParams.get('subArea') || (!locationCounty && locationParam ? locationParam : ''),
+    minPrice: searchParams.get('minPrice') || '',
+    maxPrice: searchParams.get('maxPrice') || '',
+    minBedrooms: searchParams.get('minBedrooms') || '',
+  };
+
+  function handleFilterChange(updated: Partial<FilterValues>) {
+    const next = { ...filters, ...updated };
+    const params = new URLSearchParams();
+    if (next.selectedCategory) params.set('category', next.selectedCategory);
+    if (next.selectedCounty) params.set('county', next.selectedCounty);
+    if (next.selectedSubArea) params.set('subArea', next.selectedSubArea);
+    if (next.minPrice) params.set('minPrice', next.minPrice);
+    if (next.maxPrice) params.set('maxPrice', next.maxPrice);
+    if (next.minBedrooms) params.set('minBedrooms', next.minBedrooms);
+    const qs = params.toString();
+    router.replace(pathname + (qs ? '?' + qs : ''));
+  }
+
+  const visibleProperties = filterListings(demoProperties, filters);
 
   return (
     <>
@@ -128,16 +171,32 @@ export default function ExplorePage() {
                 {sidebarOpen ? 'Close' : 'Filters'}
               </Button>
             </div>
-
             <div className="flex gap-8">
               {/* Sidebar */}
               <aside className={['w-72 shrink-0', sidebarOpen ? 'block' : 'hidden', 'lg:block'].join(' ')}>
-                <FilterPanel {...filters} onChange={(u) => setFilters((f) => ({ ...f, ...u }))} />
+                <FilterPanel {...filters} onChange={handleFilterChange} />
               </aside>
-
               {/* Grid */}
               <div className="flex-1 min-w-0">
-                <PropertyGrid properties={visibleProperties} columns={3} />
+                {visibleProperties.length === 0 ? (
+                  <div className="flex flex-col items-center justify-center py-20 text-center">
+                    <p className="text-ink-secondary text-sm">No properties match your filters.</p>
+                    <button
+                      type="button"
+                      onClick={() => router.replace(pathname)}
+                      className="mt-4 text-sm text-primary hover:underline"
+                    >
+                      Clear filters
+                    </button>
+                  </div>
+                ) : (
+                  <>
+                    <p className="hidden lg:block text-sm text-ink-secondary mb-4">
+                      {visibleProperties.length} {visibleProperties.length === 1 ? 'property' : 'properties'}
+                    </p>
+                    <PropertyGrid properties={visibleProperties} columns={3} />
+                  </>
+                )}
               </div>
             </div>
           </div>
@@ -145,5 +204,17 @@ export default function ExplorePage() {
       </main>
       <Footer />
     </>
+  );
+}
+
+export default function ExplorePage() {
+  return (
+    <Suspense fallback={
+      <div className="min-h-screen flex items-center justify-center">
+        <p className="text-ink-secondary text-sm">Loading…</p>
+      </div>
+    }>
+      <ExploreContent />
+    </Suspense>
   );
 }

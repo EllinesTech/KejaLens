@@ -1,4 +1,5 @@
 import type { MetadataRoute } from 'next';
+import { getAllSlugs } from '../lib/listings';
 
 export const dynamic = 'force-static';
 
@@ -15,6 +16,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/short-stay',
     '/developments',
     '/about',
+    '/image-credits',
     '/contact',
     '/how-it-works',
     '/post-property',
@@ -26,7 +28,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/cookies',
   ];
 
-  return routes.map((route) => ({
+  const listingRoutes = getAllSlugs().map((slug) => `/properties/${slug}`);
+
+  return [...routes, ...listingRoutes].map((route) => ({
     url: `${baseUrl}${route}`,
     lastModified: new Date(),
     changeFrequency: 'weekly',

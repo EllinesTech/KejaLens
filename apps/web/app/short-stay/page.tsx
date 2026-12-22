@@ -1,16 +1,18 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { Suspense, useState } from 'react';
 import Image from 'next/image';
+import { useRouter, usePathname, useSearchParams } from 'next/navigation';
 import { Navbar } from '../../components/layout/Navbar';
 import { Footer } from '../../components/layout/Footer';
-import { FilterPanel, FilterValues, applyFilters } from '../../components/search/FilterPanel';
+import { FilterPanel, FilterValues } from '../../components/search/FilterPanel';
 import { PropertyGrid } from '../../components/property/PropertyGrid';
 import { Button } from '../../components/ui/Button';
 import type { PropertyCardProps } from '../../components/property/PropertyCard';
+import { filterListings } from '../../lib/filter';
 import { SlidersHorizontal, X } from 'lucide-react';
 
-const properties: PropertyCardProps[] = [
+const demoProperties: PropertyCardProps[] = [
   {
     id: 'prop-beachfront-diani',
     slug: 'beachfront-diani-kwale',
@@ -21,6 +23,9 @@ const properties: PropertyCardProps[] = [
     currency: 'KES',
     county: 'Kwale',
     locality: 'Diani',
+    subArea: 'Msambweni',
+    lat: -4.283,
+    lng: 39.596,
     bedrooms: 2,
     bathrooms: 1,
     status: 'PUBLISHED',
@@ -35,6 +40,9 @@ const properties: PropertyCardProps[] = [
     currency: 'KES',
     county: 'Nairobi',
     locality: 'Kilimani',
+    subArea: 'Kilimani',
+    lat: -1.2921,
+    lng: 36.784,
     bedrooms: 1,
     bathrooms: 1,
     status: 'PUBLISHED',
@@ -49,6 +57,9 @@ const properties: PropertyCardProps[] = [
     currency: 'KES',
     county: 'Kisumu',
     locality: 'Milimani',
+    subArea: 'Kisumu Central',
+    lat: -0.1022,
+    lng: 34.76,
     bedrooms: 2,
     bathrooms: 2,
     status: 'PUBLISHED',
@@ -63,23 +74,44 @@ const properties: PropertyCardProps[] = [
     currency: 'KES',
     county: 'Nairobi',
     locality: 'Upper Hill',
+    subArea: 'Kibra',
+    lat: -1.2921,
+    lng: 36.81,
     bedrooms: 1,
     bathrooms: 1,
     status: 'PUBLISHED',
   },
 ];
 
-export default function ShortStayPage() {
-  const [filters, setFilters] = useState<FilterValues>({
-    selectedCategory: 'SHORT_STAY',
-    selectedCounty: '',
-    selectedSubArea: '',
-    minPrice: '',
-    maxPrice: '',
-    minBedrooms: '',
-  });
+function ShortStayContent() {
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const visibleProperties = applyFilters(properties, filters);
+
+  const filters: FilterValues = {
+    selectedCategory: (searchParams.get('category') as FilterValues['selectedCategory']) || '',
+    selectedCounty: searchParams.get('county') || '',
+    selectedSubArea: searchParams.get('subArea') || '',
+    minPrice: searchParams.get('minPrice') || '',
+    maxPrice: searchParams.get('maxPrice') || '',
+    minBedrooms: searchParams.get('minBedrooms') || '',
+  };
+
+  function handleFilterChange(updated: Partial<FilterValues>) {
+    const next = { ...filters, ...updated };
+    const params = new URLSearchParams();
+    if (next.selectedCategory) params.set('category', next.selectedCategory);
+    if (next.selectedCounty) params.set('county', next.selectedCounty);
+    if (next.selectedSubArea) params.set('subArea', next.selectedSubArea);
+    if (next.minPrice) params.set('minPrice', next.minPrice);
+    if (next.maxPrice) params.set('maxPrice', next.maxPrice);
+    if (next.minBedrooms) params.set('minBedrooms', next.minBedrooms);
+    const qs = params.toString();
+    router.replace(pathname + (qs ? '?' + qs : ''));
+  }
+
+  const visibleProperties = filterListings(demoProperties, filters);
 
   return (
     <>
@@ -121,10 +153,28 @@ export default function ShortStayPage() {
 
             <div className="flex gap-8">
               <aside className={['w-72 shrink-0', sidebarOpen ? 'block' : 'hidden', 'lg:block'].join(' ')}>
-                <FilterPanel {...filters} onChange={(u) => setFilters((f) => ({ ...f, ...u }))} />
+                <FilterPanel {...filters} onChange={handleFilterChange} />
               </aside>
               <div className="flex-1 min-w-0">
-                <PropertyGrid properties={visibleProperties} columns={3} />
+                {visibleProperties.length === 0 ? (
+                  <div className="flex flex-col items-center justify-center py-20 text-center">
+                    <p className="text-ink-secondary text-sm">No properties match your filters.</p>
+                    <button
+                      type="button"
+                      onClick={() => router.replace(pathname)}
+                      className="mt-4 text-sm text-primary hover:underline"
+                    >
+                      Clear filters
+                    </button>
+                  </div>
+                ) : (
+                  <>
+                    <p className="hidden lg:block text-sm text-ink-secondary mb-4">
+                      {visibleProperties.length} {visibleProperties.length === 1 ? 'property' : 'properties'}
+                    </p>
+                    <PropertyGrid properties={visibleProperties} columns={3} />
+                  </>
+                )}
               </div>
             </div>
           </div>
@@ -132,5 +182,17 @@ export default function ShortStayPage() {
       </main>
       <Footer />
     </>
+  );
+}
+
+export default function ShortStayPage() {
+  return (
+    <Suspense fallback={
+      <div className="min-h-screen flex items-center justify-center">
+        <p className="text-ink-secondary text-sm">Loading…</p>
+      </div>
+    }>
+      <ShortStayContent />
+    </Suspense>
   );
 }

@@ -24,6 +24,7 @@ import { SearchBar } from '../components/property/SearchBar';
 import { PropertyGrid } from '../components/property/PropertyGrid';
 import { ButtonLink } from '../components/ui/Button';
 import type { PropertyCardProps } from '../components/property/PropertyCard';
+import { COUNTY_NAMES } from '../lib/counties';
 
 // ─── Data ────────────────────────────────────────────────────────────────────
 
@@ -372,7 +373,11 @@ export default function HomePage() {
               {popularLocations.map(({ name, count, photo }) => (
                 <Link
                   key={name}
-                  href={`/explore?location=${encodeURIComponent(name)}`}
+                  href={
+                    COUNTY_NAMES.includes(name)
+                      ? `/explore?county=${encodeURIComponent(name)}`
+                      : `/explore?subArea=${encodeURIComponent(name)}`
+                  }
                   className="relative shrink-0 w-48 md:w-auto h-48 rounded-xl overflow-hidden group"
                 >
                   <Image
