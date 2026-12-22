@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import Image from 'next/image';
 import { Navbar } from '../../components/layout/Navbar';
 import { Footer } from '../../components/layout/Footer';
-import { FilterPanel, FilterValues } from '../../components/search/FilterPanel';
+import { FilterPanel, FilterValues, applyFilters } from '../../components/search/FilterPanel';
 import { PropertyGrid } from '../../components/property/PropertyGrid';
 import { Button } from '../../components/ui/Button';
 import type { PropertyCardProps } from '../../components/property/PropertyCard';
@@ -59,11 +59,13 @@ export default function DevelopmentsPage() {
   const [filters, setFilters] = useState<FilterValues>({
     selectedCategory: 'DEVELOPMENT',
     selectedCounty: '',
+    selectedSubArea: '',
     minPrice: '',
     maxPrice: '',
     minBedrooms: '',
   });
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const visibleProperties = applyFilters(properties, filters);
 
   return (
     <>
@@ -92,7 +94,7 @@ export default function DevelopmentsPage() {
         <section className="bg-background py-10">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="flex items-center justify-between mb-6 lg:hidden">
-              <p className="text-sm text-ink-secondary">{properties.length} properties</p>
+              <p className="text-sm text-ink-secondary">{visibleProperties.length} properties</p>
               <Button
                 variant="secondary"
                 size="sm"
@@ -108,7 +110,7 @@ export default function DevelopmentsPage() {
                 <FilterPanel {...filters} onChange={(u) => setFilters((f) => ({ ...f, ...u }))} />
               </aside>
               <div className="flex-1 min-w-0">
-                <PropertyGrid properties={properties} columns={3} />
+                <PropertyGrid properties={visibleProperties} columns={3} />
               </div>
             </div>
           </div>

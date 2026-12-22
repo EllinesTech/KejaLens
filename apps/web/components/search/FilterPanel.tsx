@@ -1,6 +1,8 @@
 'use client';
 
 import React from 'react';
+import { KENYA_COUNTIES, getSubAreas } from '../../lib/counties';
+import type { PropertyCardProps } from '../property/PropertyCard';
 
 type PropertyCategory =
   | 'RENTAL'
@@ -19,25 +21,10 @@ const categoryOptions: { value: PropertyCategory; label: string }[] = [
   { value: 'DEVELOPMENT', label: 'Development' },
 ];
 
-const countyOptions = [
-  'Nairobi',
-  'Mombasa',
-  'Kisumu',
-  'Nakuru',
-  'Eldoret',
-  'Thika',
-  'Nyeri',
-  'Karen',
-  'Kiambu',
-  'Machakos',
-  'Kajiado',
-  'Murang\'a',
-  'Other',
-];
-
 export interface FilterValues {
   selectedCategory: PropertyCategory | '';
   selectedCounty: string;
+  selectedSubArea?: string;
   minPrice: string;
   maxPrice: string;
   minBedrooms: string;
@@ -47,14 +34,37 @@ interface FilterPanelProps extends FilterValues {
   onChange: (updated: Partial<FilterValues>) => void;
 }
 
+/** Apply the current FilterPanel selections to a list of properties. */
+export function applyFilters(
+  properties: PropertyCardProps[],
+  filters: FilterValues
+): PropertyCardProps[] {
+  const minPrice = Number(filters.minPrice);
+  const maxPrice = Number(filters.maxPrice);
+  const minBedrooms = Number(filters.minBedrooms.replace('+', ''));
+
+  return properties.filter((p) => {
+    if (filters.selectedCategory && p.category !== filters.selectedCategory) return false;
+    if (filters.selectedCounty && p.county !== filters.selectedCounty) return false;
+    if (filters.selectedSubArea && p.locality !== filters.selectedSubArea) return false;
+    if (minPrice > 0 && Number(p.priceAmount) < minPrice) return false;
+    if (maxPrice > 0 && Number(p.priceAmount) > maxPrice) return false;
+    if (minBedrooms > 0 && (p.bedrooms ?? 0) < minBedrooms) return false;
+    return true;
+  });
+}
+
 export function FilterPanel({
   selectedCategory,
   selectedCounty,
+  selectedSubArea,
   minPrice,
   maxPrice,
   minBedrooms,
   onChange,
 }: FilterPanelProps) {
+  const subAreas = getSubAreas(selectedCounty ?? '');
+
   return (
     <aside className="flex flex-col gap-6 bg-white rounded-2xl border border-surface p-5 shadow-sm">
       {/* Category */}
@@ -84,16 +94,32 @@ export function FilterPanel({
         <h3 className="text-sm font-semibold text-ink mb-3">County / Area</h3>
         <select
           value={selectedCounty}
-          onChange={(e) => onChange({ selectedCounty: e.target.value })}
+          onChange={(e) => onChange({ selectedCounty: e.target.value, selectedSubArea: '' })}
           className="w-full rounded-lg border border-surface px-3 py-2.5 text-sm text-ink bg-white focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
         >
           <option value="">All counties</option>
-          {countyOptions.map((county) => (
+          {KENYA_COUNTIES.map(({ county }) => (
             <option key={county} value={county}>
               {county}
             </option>
           ))}
         </select>
+
+        {/* Sub-area selector — shown when a county with known sub-areas is selected */}
+        {subAreas.length > 0 && (
+          <select
+            value={selectedSubArea ?? ''}
+            onChange={(e) => onChange({ selectedSubArea: e.target.value })}
+            className="mt-2 w-full rounded-lg border border-surface px-3 py-2.5 text-sm text-ink bg-white focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
+          >
+            <option value="">All areas in {selectedCounty}</option>
+            {subAreas.map((area) => (
+              <option key={area} value={area}>
+                {area}
+              </option>
+            ))}
+          </select>
+        )}
       </div>
 
       {/* Price range */}

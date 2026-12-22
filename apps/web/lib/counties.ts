@@ -34,7 +34,7 @@ export const KENYA_COUNTIES: KenyaCounty[] = [
   { county: 'Turkana', subAreas: ['Kibish', 'Loima', 'Turkana Central', 'Turkana East', 'Turkana North', 'Turkana South', 'Turkana West'] },
   { county: 'West Pokot', subAreas: ['Kacheliba', 'Kapenguria', 'Pokot South', 'Sigor'] },
   { county: 'Samburu', subAreas: ['Samburu Central', 'Samburu East', 'Samburu North'] },
-  { county: 'Trans-Nzoia', subAreas: ['Cherangany', 'Endebess', 'Kiminini', 'Kwanza', 'Trans-Zoia East', 'Trans-Zoia West'] },
+  { county: 'Trans-Nzoia', subAreas: ['Cherangany', 'Endebess', 'Kiminini', 'Kwanza', 'Trans-Nzoia East', 'Trans-Nzoia West'] },
   { county: 'Uasin Gishu', subAreas: ['Ainabkoi', 'Kapseret', 'Kesses', 'Moiben', 'Soy', 'Turbo'] },
   { county: 'Elgeyo-Marakwet', subAreas: ['Keiyo North', 'Keiyo South', 'Marakwet East', 'Marakwet West'] },
   { county: 'Nandi', subAreas: ['Aldai', 'Chesumei', 'Emgwen', 'Mosop', 'Nandi Hills', 'Tindiret'] },
