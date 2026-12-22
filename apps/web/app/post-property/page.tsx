@@ -1,5 +1,5 @@
 'use client';
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Navbar } from '../../components/layout/Navbar';
@@ -8,6 +8,7 @@ import { Input } from '../../components/ui/Input';
 import { Button, ButtonLink } from '../../components/ui/Button';
 import { Home, Key, Trees, Building, Hotel, Layers } from 'lucide-react';
 import { COUNTY_NAMES, getSubAreas } from '../../lib/counties';
+import { getCustomAreas, addCustomArea, toTitleCase } from '../../lib/customAreas';
 import LocationPickerLoader from '../../components/map/LocationPickerLoader';
 
 type Category = 'RENTAL' | 'SALE' | 'LAND' | 'COMMERCIAL' | 'SHORT_STAY' | 'DEVELOPMENT';
@@ -25,14 +26,57 @@ export default function PostPropertyPage() {
   const [category, setCategory] = useState<Category>('RENTAL');
   const [county, setCounty] = useState('');
   const [subArea, setSubArea] = useState('');
+  const [customAreaInput, setCustomAreaInput] = useState('');
   const [lat, setLat] = useState<number | null>(null);
   const [lng, setLng] = useState<number | null>(null);
 
+  // Community-added areas for the selected county — loaded client-side only
+  const [communityAreas, setCommunityAreas] = useState<string[]>([]);
+
   const subAreas = getSubAreas(county);
+
+  // Reload community areas whenever the county changes
+  useEffect(() => {
+    setCommunityAreas(getCustomAreas(county));
+  }, [county]);
+
+  // All areas for the current county: official + community-added
+  const allAreas = [...subAreas, ...communityAreas];
+
+  // Check whether the typed custom area already exists in the combined list
+  const trimmedInput = customAreaInput.trim();
+  const titledInput = trimmedInput ? toTitleCase(trimmedInput) : '';
+  const alreadyInList =
+    titledInput.length >= 2 &&
+    allAreas.some((a) => a.toLowerCase() === trimmedInput.toLowerCase());
 
   function handleCountyChange(value: string) {
     setCounty(value);
     setSubArea('');
+    setCustomAreaInput('');
+  }
+
+  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+
+    // Determine the effective sub_area: custom input overrides dropdown
+    let effectiveSubArea = subArea;
+    if (trimmedInput.length >= 2 && !alreadyInList) {
+      const saved = addCustomArea(county, trimmedInput);
+      if (saved) {
+        effectiveSubArea = saved;
+        // Update the community areas list in state so the dropdown reflects it
+        setCommunityAreas(getCustomAreas(county));
+      }
+    } else if (trimmedInput.length >= 2 && alreadyInList) {
+      // User typed an area that already exists — just use it
+      effectiveSubArea = titledInput;
+    }
+
+    // TODO: wire up to real API submission
+    // The form data would include effectiveSubArea as sub_area
+    console.log('Submitting with sub_area:', effectiveSubArea);
+    alert('Listing submitted! (sub_area: ' + effectiveSubArea + ')');
   }
 
   return (
@@ -88,7 +132,7 @@ export default function PostPropertyPage() {
             </div>
 
             {/* Form */}
-            <form className="flex flex-col gap-5">
+            <form className="flex flex-col gap-5" onSubmit={handleSubmit}>
               <Input
                 id="prop-title"
                 label="Property Title"
@@ -127,12 +171,55 @@ export default function PostPropertyPage() {
                     className="block w-full rounded-lg border border-surface px-3 py-2.5 text-sm text-ink bg-white focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     <option value="">{county ? 'Select sub-area' : '— select county first —'}</option>
-                    {subAreas.map((a) => (
-                      <option key={a} value={a}>{a}</option>
-                    ))}
+                    {subAreas.length > 0 && (
+                      <optgroup label="Official Areas">
+                        {subAreas.map((a) => (
+                          <option key={a} value={a}>{a}</option>
+                        ))}
+                      </optgroup>
+                    )}
+                    {communityAreas.length > 0 && (
+                      <optgroup label="Community Added">
+                        {communityAreas.map((a) => (
+                          <option key={a} value={a}>{a}</option>
+                        ))}
+                      </optgroup>
+                    )}
                   </select>
                 </div>
               </div>
+
+              {/* Custom area input — only shown after a county is selected */}
+              {county && (
+                <div className="flex flex-col gap-1">
+                  <label htmlFor="prop-custom-area" className="text-sm font-medium text-ink">
+                    Area not listed? Add it here
+                  </label>
+                  <input
+                    id="prop-custom-area"
+                    type="text"
+                    value={customAreaInput}
+                    onChange={(e) => setCustomAreaInput(e.target.value)}
+                    placeholder="e.g. Mathare, Ruaka Estate..."
+                    className="block w-full rounded-lg border border-surface px-3 py-2.5 text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
+                  />
+                  {alreadyInList && (
+                    <p className="text-xs text-amber-600 mt-0.5">
+                      Already in list — select it from the dropdown above.
+                    </p>
+                  )}
+                  {!alreadyInList && trimmedInput.length > 0 && trimmedInput.length < 2 && (
+                    <p className="text-xs text-red-500 mt-0.5">
+                      Please enter at least 2 characters.
+                    </p>
+                  )}
+                  {!alreadyInList && trimmedInput.length >= 2 && (
+                    <p className="text-xs text-green-600 mt-0.5">
+                      &ldquo;{titledInput}&rdquo; will be added as a new area for {county}.
+                    </p>
+                  )}
+                </div>
+              )}
 
               {/* Location picker map */}
               <div className="flex flex-col gap-2">

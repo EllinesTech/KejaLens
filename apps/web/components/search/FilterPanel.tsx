@@ -1,6 +1,7 @@
 'use client';
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { COUNTY_NAMES, getSubAreas } from '../../lib/counties';
+import { getCustomAreas } from '../../lib/customAreas';
 
 type PropertyCategory =
   | 'RENTAL'
@@ -70,6 +71,13 @@ export function FilterPanel({
 }: FilterPanelProps) {
   const subAreas = getSubAreas(selectedCounty);
 
+  // Community-added areas — loaded client-side only to avoid SSR issues
+  const [communityAreas, setCommunityAreas] = useState<string[]>([]);
+
+  useEffect(() => {
+    setCommunityAreas(getCustomAreas(selectedCounty));
+  }, [selectedCounty]);
+
   return (
     <aside className="flex flex-col gap-6 bg-white rounded-2xl border border-surface p-5 shadow-sm">
       {/* Category */}
@@ -111,18 +119,31 @@ export function FilterPanel({
         </select>
 
         {/* Sub-area selector — shown when a county with known sub-areas is selected */}
-        {subAreas.length > 0 && (
+        {(subAreas.length > 0 || communityAreas.length > 0) && (
           <select
             value={selectedSubArea ?? ''}
             onChange={(e) => onChange({ selectedSubArea: e.target.value })}
             className="mt-2 w-full rounded-lg border border-surface px-3 py-2.5 text-sm text-ink bg-white focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
           >
             <option value="">All areas in {selectedCounty}</option>
-            {subAreas.map((area) => (
-              <option key={area} value={area}>
-                {area}
-              </option>
-            ))}
+            {subAreas.length > 0 && (
+              <optgroup label="Official Areas">
+                {subAreas.map((area) => (
+                  <option key={area} value={area}>
+                    {area}
+                  </option>
+                ))}
+              </optgroup>
+            )}
+            {communityAreas.length > 0 && (
+              <optgroup label="Community Added">
+                {communityAreas.map((area) => (
+                  <option key={area} value={area}>
+                    {area}
+                  </option>
+                ))}
+              </optgroup>
+            )}
           </select>
         )}
       </div>
