@@ -10,10 +10,10 @@ import { Button } from '../../components/ui/Button';
 import type { PropertyCardProps } from '../../components/property/PropertyCard';
 import { SlidersHorizontal, X } from 'lucide-react';
 
-const demoProperties: PropertyCardProps[] = [
+const properties: PropertyCardProps[] = [
   {
-    id: 'dev-1',
-    slug: 'demo-ridgeview-runda-nairobi',
+    id: 'prop-ridgeview-runda',
+    slug: 'ridgeview-runda-nairobi',
     title: 'The Ridgeview Residences, Runda',
     imageUrl: '/images/properties/villa.jpg',
     category: 'DEVELOPMENT',
@@ -24,11 +24,10 @@ const demoProperties: PropertyCardProps[] = [
     bedrooms: 3,
     bathrooms: 3,
     status: 'PUBLISHED',
-    isDemo: true,
   },
   {
-    id: 'dev-2',
-    slug: 'demo-azure-ocean-nyali',
+    id: 'prop-azure-ocean-nyali',
+    slug: 'azure-ocean-nyali',
     title: 'Azure Ocean Suites, Nyali',
     imageUrl: '/images/properties/development.jpg',
     category: 'DEVELOPMENT',
@@ -39,11 +38,10 @@ const demoProperties: PropertyCardProps[] = [
     bedrooms: 2,
     bathrooms: 2,
     status: 'PUBLISHED',
-    isDemo: true,
   },
   {
-    id: 'dev-3',
-    slug: 'demo-greenpark-athi-river',
+    id: 'prop-greenpark-athi-river',
+    slug: 'greenpark-athi-river',
     title: 'Green Park Estate, Athi River',
     imageUrl: '/images/properties/townhouse.jpg',
     category: 'DEVELOPMENT',
@@ -54,7 +52,6 @@ const demoProperties: PropertyCardProps[] = [
     bedrooms: 3,
     bathrooms: 2,
     status: 'PUBLISHED',
-    isDemo: true,
   },
 ];
 
@@ -95,7 +92,7 @@ export default function DevelopmentsPage() {
         <section className="bg-background py-10">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="flex items-center justify-between mb-6 lg:hidden">
-              <p className="text-sm text-ink-secondary">{demoProperties.length} properties</p>
+              <p className="text-sm text-ink-secondary">{properties.length} properties</p>
               <Button
                 variant="secondary"
                 size="sm"
@@ -111,7 +108,7 @@ export default function DevelopmentsPage() {
                 <FilterPanel {...filters} onChange={(u) => setFilters((f) => ({ ...f, ...u }))} />
               </aside>
               <div className="flex-1 min-w-0">
-                <PropertyGrid properties={demoProperties} columns={3} />
+                <PropertyGrid properties={properties} columns={3} />
               </div>
             </div>
           </div>

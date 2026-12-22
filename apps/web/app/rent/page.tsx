@@ -10,10 +10,10 @@ import { Button } from '../../components/ui/Button';
 import type { PropertyCardProps } from '../../components/property/PropertyCard';
 import { SlidersHorizontal, X } from 'lucide-react';
 
-const demoProperties: PropertyCardProps[] = [
+const properties: PropertyCardProps[] = [
   {
-    id: 'rent-1',
-    slug: 'demo-3bed-westlands-nairobi',
+    id: 'prop-3bed-westlands',
+    slug: '3bed-westlands-nairobi',
     title: '3-Bedroom Apartment in Westlands',
     imageUrl: '/images/properties/modern-house.jpg',
     category: 'RENTAL',
@@ -24,12 +24,11 @@ const demoProperties: PropertyCardProps[] = [
     bedrooms: 3,
     bathrooms: 2,
     status: 'PUBLISHED',
-    isDemo: true,
   },
   {
-    id: 'rent-2',
-    slug: 'demo-4bed-karen-nairobi',
-    title: '4-Bedroom Family House in Karen',
+    id: 'prop-4bed-karen',
+    slug: '4bed-karen-nairobi',
+    title: '4-Bedroom Family House, Karen',
     imageUrl: '/images/properties/house-exterior.jpg',
     category: 'RENTAL',
     priceAmount: '180000',
@@ -39,11 +38,10 @@ const demoProperties: PropertyCardProps[] = [
     bedrooms: 4,
     bathrooms: 3,
     status: 'PUBLISHED',
-    isDemo: true,
   },
   {
-    id: 'rent-3',
-    slug: 'demo-2bed-nyali-mombasa',
+    id: 'prop-2bed-nyali-rental',
+    slug: '2bed-nyali-mombasa',
     title: '2-Bedroom Apartment, Nyali',
     imageUrl: '/images/properties/apartment-interior.jpg',
     category: 'RENTAL',
@@ -54,11 +52,10 @@ const demoProperties: PropertyCardProps[] = [
     bedrooms: 2,
     bathrooms: 1,
     status: 'PUBLISHED',
-    isDemo: true,
   },
   {
-    id: 'rent-4',
-    slug: 'demo-studio-kilimani-nairobi',
+    id: 'prop-studio-kilimani',
+    slug: 'studio-kilimani-nairobi',
     title: '1-Bedroom Studio, Kilimani',
     imageUrl: '/images/properties/studio.jpg',
     category: 'RENTAL',
@@ -69,7 +66,6 @@ const demoProperties: PropertyCardProps[] = [
     bedrooms: 1,
     bathrooms: 1,
     status: 'PUBLISHED',
-    isDemo: true,
   },
 ];
 
@@ -110,7 +106,7 @@ export default function RentPage() {
         <section className="bg-background py-10">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="flex items-center justify-between mb-6 lg:hidden">
-              <p className="text-sm text-ink-secondary">{demoProperties.length} properties</p>
+              <p className="text-sm text-ink-secondary">{properties.length} properties</p>
               <Button
                 variant="secondary"
                 size="sm"
@@ -126,7 +122,7 @@ export default function RentPage() {
                 <FilterPanel {...filters} onChange={(u) => setFilters((f) => ({ ...f, ...u }))} />
               </aside>
               <div className="flex-1 min-w-0">
-                <PropertyGrid properties={demoProperties} columns={3} />
+                <PropertyGrid properties={properties} columns={3} />
               </div>
             </div>
           </div>

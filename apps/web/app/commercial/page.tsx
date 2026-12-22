@@ -10,10 +10,10 @@ import { Button } from '../../components/ui/Button';
 import type { PropertyCardProps } from '../../components/property/PropertyCard';
 import { SlidersHorizontal, X } from 'lucide-react';
 
-const demoProperties: PropertyCardProps[] = [
+const properties: PropertyCardProps[] = [
   {
-    id: 'com-1',
-    slug: 'demo-commercial-cbd-nairobi',
+    id: 'prop-commercial-cbd',
+    slug: 'commercial-cbd-nairobi',
     title: 'Prime Commercial Space, CBD Nairobi',
     imageUrl: '/images/properties/commercial.jpg',
     category: 'COMMERCIAL',
@@ -22,11 +22,10 @@ const demoProperties: PropertyCardProps[] = [
     county: 'Nairobi',
     locality: 'CBD',
     status: 'PUBLISHED',
-    isDemo: true,
   },
   {
-    id: 'com-2',
-    slug: 'demo-warehouse-mlolongo-machakos',
+    id: 'prop-warehouse-mlolongo',
+    slug: 'warehouse-mlolongo-machakos',
     title: 'Industrial Warehouse, Mlolongo',
     imageUrl: '/images/properties/warehouse.jpg',
     category: 'COMMERCIAL',
@@ -35,11 +34,10 @@ const demoProperties: PropertyCardProps[] = [
     county: 'Machakos',
     locality: 'Mlolongo',
     status: 'PUBLISHED',
-    isDemo: true,
   },
   {
-    id: 'com-3',
-    slug: 'demo-office-westlands-nairobi',
+    id: 'prop-office-westlands',
+    slug: 'office-westlands-nairobi',
     title: 'Modern Office Suite, Westlands',
     imageUrl: '/images/about/office.jpg',
     category: 'COMMERCIAL',
@@ -48,11 +46,10 @@ const demoProperties: PropertyCardProps[] = [
     county: 'Nairobi',
     locality: 'Westlands',
     status: 'PUBLISHED',
-    isDemo: true,
   },
   {
-    id: 'com-4',
-    slug: 'demo-retail-kisumu',
+    id: 'prop-retail-kisumu',
+    slug: 'retail-kisumu',
     title: 'Retail Unit, Kisumu CBD',
     imageUrl: '/images/properties/retail.jpg',
     category: 'COMMERCIAL',
@@ -61,7 +58,6 @@ const demoProperties: PropertyCardProps[] = [
     county: 'Kisumu',
     locality: 'CBD',
     status: 'PUBLISHED',
-    isDemo: true,
   },
 ];
 
@@ -102,7 +98,7 @@ export default function CommercialPage() {
         <section className="bg-background py-10">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="flex items-center justify-between mb-6 lg:hidden">
-              <p className="text-sm text-ink-secondary">{demoProperties.length} properties</p>
+              <p className="text-sm text-ink-secondary">{properties.length} properties</p>
               <Button
                 variant="secondary"
                 size="sm"
@@ -118,7 +114,7 @@ export default function CommercialPage() {
                 <FilterPanel {...filters} onChange={(u) => setFilters((f) => ({ ...f, ...u }))} />
               </aside>
               <div className="flex-1 min-w-0">
-                <PropertyGrid properties={demoProperties} columns={3} />
+                <PropertyGrid properties={properties} columns={3} />
               </div>
             </div>
           </div>

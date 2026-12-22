@@ -55,7 +55,6 @@ export function PropertyCard({
   locality,
   bedrooms,
   bathrooms,
-  isDemo = false,
 }: PropertyCardProps) {
   return (
     <a
@@ -73,7 +72,6 @@ export function PropertyCard({
         />
         <div className="absolute top-3 left-3 flex gap-2">
           <Badge variant="accent">{categoryLabels[category]}</Badge>
-          {isDemo && <Badge variant="neutral">Demo</Badge>}
         </div>
       </div>
 

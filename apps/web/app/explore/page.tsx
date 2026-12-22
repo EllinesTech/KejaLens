@@ -10,10 +10,10 @@ import { Button } from '../../components/ui/Button';
 import type { PropertyCardProps } from '../../components/property/PropertyCard';
 import { SlidersHorizontal, X } from 'lucide-react';
 
-const demoProperties: PropertyCardProps[] = [
+const properties: PropertyCardProps[] = [
   {
-    id: 'exp-1',
-    slug: 'demo-3bed-westlands-nairobi',
+    id: 'prop-3bed-westlands',
+    slug: '3bed-westlands-nairobi',
     title: '3-Bedroom Apartment in Westlands',
     imageUrl: '/images/properties/modern-house.jpg',
     category: 'RENTAL',
@@ -24,12 +24,11 @@ const demoProperties: PropertyCardProps[] = [
     bedrooms: 3,
     bathrooms: 2,
     status: 'PUBLISHED',
-    isDemo: true,
   },
   {
-    id: 'exp-2',
-    slug: 'demo-4bed-karen-nairobi',
-    title: '4-Bedroom Family House in Karen',
+    id: 'prop-4bed-karen',
+    slug: '4bed-karen-nairobi',
+    title: '4-Bedroom Family House, Karen',
     imageUrl: '/images/properties/house-exterior.jpg',
     category: 'RENTAL',
     priceAmount: '180000',
@@ -39,11 +38,10 @@ const demoProperties: PropertyCardProps[] = [
     bedrooms: 4,
     bathrooms: 3,
     status: 'PUBLISHED',
-    isDemo: true,
   },
   {
-    id: 'exp-3',
-    slug: 'demo-5acre-limuru-kiambu',
+    id: 'prop-5acre-limuru',
+    slug: '5acre-limuru-kiambu',
     title: '5-Acre Land Parcel, Limuru',
     imageUrl: '/images/properties/land-field.jpg',
     category: 'LAND',
@@ -52,11 +50,10 @@ const demoProperties: PropertyCardProps[] = [
     county: 'Kiambu',
     locality: 'Limuru',
     status: 'PUBLISHED',
-    isDemo: true,
   },
   {
-    id: 'exp-4',
-    slug: 'demo-commercial-cbd-nairobi',
+    id: 'prop-commercial-cbd',
+    slug: 'commercial-cbd-nairobi',
     title: 'Prime Commercial Space, CBD Nairobi',
     imageUrl: '/images/properties/commercial.jpg',
     category: 'COMMERCIAL',
@@ -65,7 +62,6 @@ const demoProperties: PropertyCardProps[] = [
     county: 'Nairobi',
     locality: 'CBD',
     status: 'PUBLISHED',
-    isDemo: true,
   },
 ];
 
@@ -107,7 +103,7 @@ export default function ExplorePage() {
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             {/* Mobile filter toggle */}
             <div className="flex items-center justify-between mb-6 lg:hidden">
-              <p className="text-sm text-ink-secondary">{demoProperties.length} properties</p>
+              <p className="text-sm text-ink-secondary">{properties.length} properties</p>
               <Button
                 variant="secondary"
                 size="sm"
@@ -126,7 +122,7 @@ export default function ExplorePage() {
 
               {/* Grid */}
               <div className="flex-1 min-w-0">
-                <PropertyGrid properties={demoProperties} columns={3} />
+                <PropertyGrid properties={properties} columns={3} />
               </div>
             </div>
           </div>

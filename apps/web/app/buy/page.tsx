@@ -10,10 +10,10 @@ import { Button } from '../../components/ui/Button';
 import type { PropertyCardProps } from '../../components/property/PropertyCard';
 import { SlidersHorizontal, X } from 'lucide-react';
 
-const demoProperties: PropertyCardProps[] = [
+const properties: PropertyCardProps[] = [
   {
-    id: 'buy-1',
-    slug: 'demo-3bed-lavington-nairobi',
+    id: 'prop-3bed-lavington',
+    slug: '3bed-lavington-nairobi',
     title: '3-Bedroom Townhouse, Lavington',
     imageUrl: '/images/properties/townhouse.jpg',
     category: 'SALE',
@@ -24,11 +24,10 @@ const demoProperties: PropertyCardProps[] = [
     bedrooms: 3,
     bathrooms: 2,
     status: 'PUBLISHED',
-    isDemo: true,
   },
   {
-    id: 'buy-2',
-    slug: 'demo-5bed-runda-nairobi',
+    id: 'prop-5bed-runda',
+    slug: '5bed-runda-nairobi',
     title: '5-Bedroom Villa, Runda',
     imageUrl: '/images/properties/villa.jpg',
     category: 'SALE',
@@ -39,11 +38,10 @@ const demoProperties: PropertyCardProps[] = [
     bedrooms: 5,
     bathrooms: 4,
     status: 'PUBLISHED',
-    isDemo: true,
   },
   {
-    id: 'buy-3',
-    slug: 'demo-4bed-nyali-mombasa',
+    id: 'prop-4bed-nyali-sale',
+    slug: '4bed-nyali-mombasa',
     title: '4-Bedroom Maisonette, Nyali',
     imageUrl: '/images/properties/development.jpg',
     category: 'SALE',
@@ -54,11 +52,10 @@ const demoProperties: PropertyCardProps[] = [
     bedrooms: 4,
     bathrooms: 3,
     status: 'PUBLISHED',
-    isDemo: true,
   },
   {
-    id: 'buy-4',
-    slug: 'demo-2bed-thika-road-nairobi',
+    id: 'prop-2bed-thika-road',
+    slug: '2bed-thika-road-nairobi',
     title: '2-Bedroom Apartment, Thika Road',
     imageUrl: '/images/properties/apartment-interior.jpg',
     category: 'SALE',
@@ -69,7 +66,6 @@ const demoProperties: PropertyCardProps[] = [
     bedrooms: 2,
     bathrooms: 2,
     status: 'PUBLISHED',
-    isDemo: true,
   },
 ];
 
@@ -110,7 +106,7 @@ export default function BuyPage() {
         <section className="bg-background py-10">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="flex items-center justify-between mb-6 lg:hidden">
-              <p className="text-sm text-ink-secondary">{demoProperties.length} properties</p>
+              <p className="text-sm text-ink-secondary">{properties.length} properties</p>
               <Button
                 variant="secondary"
                 size="sm"
@@ -126,7 +122,7 @@ export default function BuyPage() {
                 <FilterPanel {...filters} onChange={(u) => setFilters((f) => ({ ...f, ...u }))} />
               </aside>
               <div className="flex-1 min-w-0">
-                <PropertyGrid properties={demoProperties} columns={3} />
+                <PropertyGrid properties={properties} columns={3} />
               </div>
             </div>
           </div>

@@ -106,9 +106,9 @@ export default async function PropertyDetailPage({
     notFound();
   }
 
-  // Pick up to 3 similar listings (same category, different slug)
+  // Pick up to 3 similar listings (same category, different slug, canonical only)
   const similar = catalogue
-    .filter((l) => l.slug !== slug && l.category === listing.category)
+    .filter((l) => l.slug !== slug && l.category === listing.category && !l.slug.startsWith('demo-'))
     .slice(0, 3)
     .map((l) => ({ ...l }));
 

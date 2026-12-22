@@ -10,10 +10,10 @@ import { Button } from '../../components/ui/Button';
 import type { PropertyCardProps } from '../../components/property/PropertyCard';
 import { SlidersHorizontal, X } from 'lucide-react';
 
-const demoProperties: PropertyCardProps[] = [
+const properties: PropertyCardProps[] = [
   {
-    id: 'ss-1',
-    slug: 'demo-beachfront-diani-kwale',
+    id: 'prop-beachfront-diani',
+    slug: 'beachfront-diani-kwale',
     title: 'Beachfront Cottage, Diani',
     imageUrl: '/images/properties/beach-cottage.jpg',
     category: 'SHORT_STAY',
@@ -24,11 +24,10 @@ const demoProperties: PropertyCardProps[] = [
     bedrooms: 2,
     bathrooms: 1,
     status: 'PUBLISHED',
-    isDemo: true,
   },
   {
-    id: 'ss-2',
-    slug: 'demo-studio-airbnb-kilimani',
+    id: 'prop-studio-airbnb-kilimani',
+    slug: 'studio-airbnb-kilimani',
     title: 'Modern Studio, Kilimani',
     imageUrl: '/images/properties/luxury-apartment.jpg',
     category: 'SHORT_STAY',
@@ -39,11 +38,10 @@ const demoProperties: PropertyCardProps[] = [
     bedrooms: 1,
     bathrooms: 1,
     status: 'PUBLISHED',
-    isDemo: true,
   },
   {
-    id: 'ss-3',
-    slug: 'demo-lakeside-kisumu',
+    id: 'prop-lakeside-kisumu',
+    slug: 'lakeside-kisumu',
     title: 'Lakeside Retreat, Kisumu',
     imageUrl: '/images/properties/lakeside.jpg',
     category: 'SHORT_STAY',
@@ -54,11 +52,10 @@ const demoProperties: PropertyCardProps[] = [
     bedrooms: 2,
     bathrooms: 2,
     status: 'PUBLISHED',
-    isDemo: true,
   },
   {
-    id: 'ss-4',
-    slug: 'demo-serviced-apt-upperhill',
+    id: 'prop-serviced-apt-upperhill',
+    slug: 'serviced-apt-upperhill',
     title: 'Serviced Apartment, Upper Hill',
     imageUrl: '/images/properties/serviced-apartment.jpg',
     category: 'SHORT_STAY',
@@ -69,7 +66,6 @@ const demoProperties: PropertyCardProps[] = [
     bedrooms: 1,
     bathrooms: 1,
     status: 'PUBLISHED',
-    isDemo: true,
   },
 ];
 
@@ -110,7 +106,7 @@ export default function ShortStayPage() {
         <section className="bg-background py-10">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="flex items-center justify-between mb-6 lg:hidden">
-              <p className="text-sm text-ink-secondary">{demoProperties.length} properties</p>
+              <p className="text-sm text-ink-secondary">{properties.length} properties</p>
               <Button
                 variant="secondary"
                 size="sm"
@@ -126,7 +122,7 @@ export default function ShortStayPage() {
                 <FilterPanel {...filters} onChange={(u) => setFilters((f) => ({ ...f, ...u }))} />
               </aside>
               <div className="flex-1 min-w-0">
-                <PropertyGrid properties={demoProperties} columns={3} />
+                <PropertyGrid properties={properties} columns={3} />
               </div>
             </div>
           </div>

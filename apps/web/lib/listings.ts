@@ -6,14 +6,6 @@
 
 import type { PropertyCardProps } from '../components/property/PropertyCard';
 
-type PropertyCategory =
-  | 'RENTAL'
-  | 'SALE'
-  | 'LAND'
-  | 'COMMERCIAL'
-  | 'SHORT_STAY'
-  | 'DEVELOPMENT';
-
 export interface ListingDetail extends PropertyCardProps {
   description: string;
   area?: string;
@@ -31,7 +23,7 @@ const catalogue: ListingDetail[] = [
   // ── RENTALS ──────────────────────────────────────────────────────────────
   {
     id: 'prop-3bed-westlands',
-    slug: 'demo-3bed-westlands-nairobi',
+    slug: '3bed-westlands-nairobi',
     title: '3-Bedroom Apartment in Westlands',
     imageUrl: '/images/properties/modern-house.jpg',
     images: [
@@ -57,7 +49,7 @@ const catalogue: ListingDetail[] = [
   },
   {
     id: 'prop-4bed-karen',
-    slug: 'demo-4bed-karen-nairobi',
+    slug: '4bed-karen-nairobi',
     title: '4-Bedroom Family House, Karen',
     imageUrl: '/images/properties/house-exterior.jpg',
     images: [
@@ -83,7 +75,7 @@ const catalogue: ListingDetail[] = [
   },
   {
     id: 'prop-2bed-nyali-rental',
-    slug: 'demo-2bed-nyali-mombasa',
+    slug: '2bed-nyali-mombasa',
     title: '2-Bedroom Apartment, Nyali',
     imageUrl: '/images/properties/apartment-interior.jpg',
     images: [
@@ -109,7 +101,7 @@ const catalogue: ListingDetail[] = [
   },
   {
     id: 'prop-studio-kilimani',
-    slug: 'demo-studio-kilimani-nairobi',
+    slug: 'studio-kilimani-nairobi',
     title: '1-Bedroom Studio, Kilimani',
     imageUrl: '/images/properties/studio.jpg',
     images: [
@@ -137,7 +129,7 @@ const catalogue: ListingDetail[] = [
   // ── SALE ──────────────────────────────────────────────────────────────────
   {
     id: 'prop-3bed-lavington',
-    slug: 'demo-3bed-lavington-nairobi',
+    slug: '3bed-lavington-nairobi',
     title: '3-Bedroom Townhouse, Lavington',
     imageUrl: '/images/properties/townhouse.jpg',
     images: [
@@ -163,7 +155,7 @@ const catalogue: ListingDetail[] = [
   },
   {
     id: 'prop-5bed-runda',
-    slug: 'demo-5bed-runda-nairobi',
+    slug: '5bed-runda-nairobi',
     title: '5-Bedroom Villa, Runda',
     imageUrl: '/images/properties/villa.jpg',
     images: [
@@ -189,7 +181,7 @@ const catalogue: ListingDetail[] = [
   },
   {
     id: 'prop-4bed-nyali-sale',
-    slug: 'demo-4bed-nyali-mombasa',
+    slug: '4bed-nyali-mombasa',
     title: '4-Bedroom Maisonette, Nyali',
     imageUrl: '/images/properties/development.jpg',
     images: [
@@ -215,7 +207,7 @@ const catalogue: ListingDetail[] = [
   },
   {
     id: 'prop-2bed-thika-road',
-    slug: 'demo-2bed-thika-road-nairobi',
+    slug: '2bed-thika-road-nairobi',
     title: '2-Bedroom Apartment, Thika Road',
     imageUrl: '/images/properties/apartment-interior.jpg',
     images: [
@@ -243,7 +235,7 @@ const catalogue: ListingDetail[] = [
   // ── SHORT STAY ───────────────────────────────────────────────────────────
   {
     id: 'prop-beachfront-diani',
-    slug: 'demo-beachfront-diani-kwale',
+    slug: 'beachfront-diani-kwale',
     title: 'Beachfront Cottage, Diani',
     imageUrl: '/images/properties/beach-cottage.jpg',
     images: [
@@ -269,7 +261,7 @@ const catalogue: ListingDetail[] = [
   },
   {
     id: 'prop-studio-airbnb-kilimani',
-    slug: 'demo-studio-airbnb-kilimani',
+    slug: 'studio-airbnb-kilimani',
     title: 'Modern Studio, Kilimani',
     imageUrl: '/images/properties/luxury-apartment.jpg',
     images: [
@@ -295,7 +287,7 @@ const catalogue: ListingDetail[] = [
   },
   {
     id: 'prop-lakeside-kisumu',
-    slug: 'demo-lakeside-kisumu',
+    slug: 'lakeside-kisumu',
     title: 'Lakeside Retreat, Kisumu',
     imageUrl: '/images/properties/lakeside.jpg',
     images: [
@@ -321,7 +313,7 @@ const catalogue: ListingDetail[] = [
   },
   {
     id: 'prop-serviced-apt-upperhill',
-    slug: 'demo-serviced-apt-upperhill',
+    slug: 'serviced-apt-upperhill',
     title: 'Serviced Apartment, Upper Hill',
     imageUrl: '/images/properties/serviced-apartment.jpg',
     images: [
@@ -349,7 +341,7 @@ const catalogue: ListingDetail[] = [
   // ── LAND ──────────────────────────────────────────────────────────────────
   {
     id: 'prop-5acre-limuru',
-    slug: 'demo-5acre-limuru-kiambu',
+    slug: '5acre-limuru-kiambu',
     title: '5-Acre Land Parcel, Limuru',
     imageUrl: '/images/properties/land-field.jpg',
     images: [
@@ -372,7 +364,7 @@ const catalogue: ListingDetail[] = [
   },
   {
     id: 'prop-2acre-thika',
-    slug: 'demo-2acre-thika-kiambu',
+    slug: '2acre-thika-kiambu',
     title: '2-Acre Plot, Thika',
     imageUrl: '/images/properties/land.jpg',
     images: [
@@ -395,7 +387,7 @@ const catalogue: ListingDetail[] = [
   },
   {
     id: 'prop-halfacre-ruiru',
-    slug: 'demo-halfacre-ruiru-kiambu',
+    slug: 'halfacre-ruiru-kiambu',
     title: '0.5-Acre Residential Plot, Ruiru',
     imageUrl: '/images/properties/land-plot.jpg',
     images: [
@@ -418,7 +410,7 @@ const catalogue: ListingDetail[] = [
   },
   {
     id: 'prop-10acre-kajiado',
-    slug: 'demo-10acre-kajiado',
+    slug: '10acre-kajiado',
     title: '10-Acre Farm Land, Kajiado',
     imageUrl: '/images/properties/farm-land.jpg',
     images: [
@@ -443,7 +435,7 @@ const catalogue: ListingDetail[] = [
   // ── COMMERCIAL ───────────────────────────────────────────────────────────
   {
     id: 'prop-office-westlands',
-    slug: 'demo-office-westlands-nairobi',
+    slug: 'office-westlands-nairobi',
     title: 'Modern Office Suite, Westlands',
     imageUrl: '/images/about/office.jpg',
     images: [
@@ -467,7 +459,7 @@ const catalogue: ListingDetail[] = [
   },
   {
     id: 'prop-retail-kisumu',
-    slug: 'demo-retail-kisumu',
+    slug: 'retail-kisumu',
     title: 'Retail Unit, Kisumu CBD',
     imageUrl: '/images/properties/retail.jpg',
     images: [
@@ -491,7 +483,7 @@ const catalogue: ListingDetail[] = [
   },
   {
     id: 'prop-warehouse-mlolongo',
-    slug: 'demo-warehouse-mlolongo-machakos',
+    slug: 'warehouse-mlolongo-machakos',
     title: 'Industrial Warehouse, Mlolongo',
     imageUrl: '/images/properties/warehouse.jpg',
     images: [
@@ -515,7 +507,7 @@ const catalogue: ListingDetail[] = [
   },
   {
     id: 'prop-commercial-cbd',
-    slug: 'demo-commercial-cbd-nairobi',
+    slug: 'commercial-cbd-nairobi',
     title: 'Prime Commercial Space, CBD Nairobi',
     imageUrl: '/images/properties/commercial.jpg',
     images: [
@@ -541,7 +533,7 @@ const catalogue: ListingDetail[] = [
   // ── DEVELOPMENTS ─────────────────────────────────────────────────────────
   {
     id: 'prop-ridgeview-runda',
-    slug: 'demo-ridgeview-runda-nairobi',
+    slug: 'ridgeview-runda-nairobi',
     title: 'The Ridgeview Residences, Runda',
     imageUrl: '/images/properties/villa.jpg',
     images: [
@@ -567,7 +559,7 @@ const catalogue: ListingDetail[] = [
   },
   {
     id: 'prop-azure-ocean-nyali',
-    slug: 'demo-azure-ocean-nyali',
+    slug: 'azure-ocean-nyali',
     title: 'Azure Ocean Suites, Nyali',
     imageUrl: '/images/properties/development.jpg',
     images: [
@@ -593,7 +585,7 @@ const catalogue: ListingDetail[] = [
   },
   {
     id: 'prop-greenpark-athi-river',
-    slug: 'demo-greenpark-athi-river',
+    slug: 'greenpark-athi-river',
     title: 'Green Park Estate, Athi River',
     imageUrl: '/images/properties/townhouse.jpg',
     images: [
@@ -617,34 +609,9 @@ const catalogue: ListingDetail[] = [
       'Green Park Estate is an affordable residential development in Athi River, offering 3-bedroom maisonettes within a secure, fully serviced estate. Each unit has a private garden, covered parking, and modern fittings. The estate includes a primary school site, medical centre, shopping arcade, and playgrounds. Easy access to Mombasa Road and SGR station.',
     amenities: ['Parking', '24/7 Security', 'Private Garden', 'Borehole Water', 'School Site', 'Shopping Arcade'],
   },
-  {
-    id: 'prop-beachfront-diani-dev',
-    slug: 'demo-beachfront-diani-kwale',
-    title: 'Beachfront Cottage, Diani',
-    imageUrl: '/images/properties/beach-cottage.jpg',
-    images: [
-      '/images/properties/beach-cottage.jpg',
-      '/images/properties/mombasa.jpg',
-      '/images/properties/lakeside.jpg',
-    ],
-    category: 'SHORT_STAY',
-    priceAmount: '12000',
-    currency: 'KES',
-    priceLabel: 'KES 12,000',
-    priceSuffix: '/ night',
-    county: 'Kwale',
-    locality: 'Diani',
-    bedrooms: 2,
-    bathrooms: 1,
-    area: '80 m²',
-    yearBuilt: '2016',
-    status: 'PUBLISHED',
-    description:
-      'Charming beachfront cottage just steps from Diani Beach. The cottage sleeps up to 4 guests and features a private veranda overlooking the ocean, fully equipped kitchen, and a tropical garden. Ideal for couples or small families seeking a coastal retreat. Minimum stay 2 nights.',
-    amenities: ['Beach Access', 'Private Veranda', 'Fully Equipped Kitchen', 'Parking', 'Housekeeping'],
-  },
 
   // ── LEGACY / PREVIOUSLY REGISTERED SLUGS ─────────────────────────────────
+  // These redirect-compatible entries keep old demo-prefixed URLs working.
   {
     id: 'prop-apartment-westlands-legacy',
     slug: 'demo-apartment-westlands',
@@ -723,6 +690,585 @@ const catalogue: ListingDetail[] = [
       'Well-finished 2-bedroom apartment in Nyali, Mombasa. The unit offers an open-plan lounge and dining area, a fully fitted kitchen, and a private balcony. The complex includes a swimming pool, children\'s play area, and 24-hour security.',
     amenities: ['Swimming Pool', 'Parking', '24/7 Security', 'Borehole Water', 'Fibre Internet'],
   },
+  // Legacy slugs for the old demo- prefixed primary slugs
+  {
+    id: 'prop-3bed-westlands-legacy',
+    slug: 'demo-3bed-westlands-nairobi',
+    title: '3-Bedroom Apartment in Westlands',
+    imageUrl: '/images/properties/modern-house.jpg',
+    images: [
+      '/images/properties/modern-house.jpg',
+      '/images/properties/apartment-interior.jpg',
+      '/images/properties/studio.jpg',
+    ],
+    category: 'RENTAL',
+    priceAmount: '85000',
+    currency: 'KES',
+    priceLabel: 'KES 85,000',
+    priceSuffix: '/ month',
+    county: 'Nairobi',
+    locality: 'Westlands',
+    bedrooms: 3,
+    bathrooms: 2,
+    area: '145 m²',
+    yearBuilt: '2020',
+    status: 'PUBLISHED',
+    description:
+      'Modern 3-bedroom apartment in the heart of Westlands, Nairobi. The unit features an open-plan kitchen with fitted appliances, spacious en-suite master bedroom, two additional bedrooms, and a large balcony with city views. The building offers 24/7 security, covered parking, and high-speed fibre internet.',
+    amenities: ['Fibre Internet', 'Parking', '24/7 Security', 'Backup Power', 'Borehole Water', 'Gym Access'],
+  },
+  {
+    id: 'prop-4bed-karen-legacy',
+    slug: 'demo-4bed-karen-nairobi',
+    title: '4-Bedroom Family House, Karen',
+    imageUrl: '/images/properties/house-exterior.jpg',
+    images: [
+      '/images/properties/house-exterior.jpg',
+      '/images/properties/modern-house.jpg',
+      '/images/properties/apartment-interior.jpg',
+    ],
+    category: 'RENTAL',
+    priceAmount: '180000',
+    currency: 'KES',
+    priceLabel: 'KES 180,000',
+    priceSuffix: '/ month',
+    county: 'Nairobi',
+    locality: 'Karen',
+    bedrooms: 4,
+    bathrooms: 3,
+    area: '320 m²',
+    yearBuilt: '2019',
+    status: 'PUBLISHED',
+    description:
+      'Spacious 4-bedroom family home set within a secure gated community in Karen. The property features an open-plan living and dining area, a modern kitchen with granite countertops, and a master suite with an en-suite bathroom. The well-maintained garden is ideal for families, and the double garage provides ample parking.',
+    amenities: ['Fibre Internet', 'Parking', '24/7 Security', 'Backup Power', 'Borehole Water', 'Landscaped Gardens'],
+  },
+  {
+    id: 'prop-2bed-nyali-rental-legacy',
+    slug: 'demo-2bed-nyali-mombasa',
+    title: '2-Bedroom Apartment, Nyali',
+    imageUrl: '/images/properties/apartment-interior.jpg',
+    images: [
+      '/images/properties/apartment-interior.jpg',
+      '/images/properties/mombasa.jpg',
+      '/images/properties/studio.jpg',
+    ],
+    category: 'RENTAL',
+    priceAmount: '55000',
+    currency: 'KES',
+    priceLabel: 'KES 55,000',
+    priceSuffix: '/ month',
+    county: 'Mombasa',
+    locality: 'Nyali',
+    bedrooms: 2,
+    bathrooms: 1,
+    area: '95 m²',
+    yearBuilt: '2018',
+    status: 'PUBLISHED',
+    description:
+      'Well-finished 2-bedroom apartment in Nyali, Mombasa.',
+    amenities: ['Swimming Pool', 'Parking', '24/7 Security', 'Borehole Water', 'Fibre Internet'],
+  },
+  {
+    id: 'prop-studio-kilimani-legacy',
+    slug: 'demo-studio-kilimani-nairobi',
+    title: '1-Bedroom Studio, Kilimani',
+    imageUrl: '/images/properties/studio.jpg',
+    images: [
+      '/images/properties/studio.jpg',
+      '/images/properties/apartment-interior.jpg',
+      '/images/properties/luxury-apartment.jpg',
+    ],
+    category: 'RENTAL',
+    priceAmount: '35000',
+    currency: 'KES',
+    priceLabel: 'KES 35,000',
+    priceSuffix: '/ month',
+    county: 'Nairobi',
+    locality: 'Kilimani',
+    bedrooms: 1,
+    bathrooms: 1,
+    area: '55 m²',
+    yearBuilt: '2021',
+    status: 'PUBLISHED',
+    description:
+      'Contemporary 1-bedroom studio apartment in Kilimani.',
+    amenities: ['Fibre Internet', 'Parking', '24/7 Security', 'Backup Power', 'Rooftop Access'],
+  },
+  {
+    id: 'prop-3bed-lavington-legacy',
+    slug: 'demo-3bed-lavington-nairobi',
+    title: '3-Bedroom Townhouse, Lavington',
+    imageUrl: '/images/properties/townhouse.jpg',
+    images: [
+      '/images/properties/townhouse.jpg',
+      '/images/properties/modern-house.jpg',
+      '/images/properties/apartment-interior.jpg',
+    ],
+    category: 'SALE',
+    priceAmount: '14500000',
+    currency: 'KES',
+    priceLabel: 'KES 14,500,000',
+    priceSuffix: '',
+    county: 'Nairobi',
+    locality: 'Lavington',
+    bedrooms: 3,
+    bathrooms: 2,
+    area: '210 m²',
+    yearBuilt: '2022',
+    status: 'PUBLISHED',
+    description:
+      '3-bedroom townhouse in a secure development in Lavington.',
+    amenities: ['Fibre Internet', 'Parking', '24/7 Security', 'Landscaped Gardens', 'Borehole Water'],
+  },
+  {
+    id: 'prop-5bed-runda-legacy',
+    slug: 'demo-5bed-runda-nairobi',
+    title: '5-Bedroom Villa, Runda',
+    imageUrl: '/images/properties/villa.jpg',
+    images: [
+      '/images/properties/villa.jpg',
+      '/images/properties/house-exterior.jpg',
+      '/images/properties/modern-house.jpg',
+    ],
+    category: 'SALE',
+    priceAmount: '45000000',
+    currency: 'KES',
+    priceLabel: 'KES 45,000,000',
+    priceSuffix: '',
+    county: 'Nairobi',
+    locality: 'Runda',
+    bedrooms: 5,
+    bathrooms: 4,
+    area: '580 m²',
+    yearBuilt: '2017',
+    status: 'PUBLISHED',
+    description:
+      'Magnificent 5-bedroom villa in Runda.',
+    amenities: ['Swimming Pool', 'Parking', '24/7 Security', 'Backup Power', 'Borehole Water', 'Landscaped Gardens', "Chef's Kitchen", 'Gym Room'],
+  },
+  {
+    id: 'prop-4bed-nyali-sale-legacy',
+    slug: 'demo-4bed-nyali-mombasa',
+    title: '4-Bedroom Maisonette, Nyali',
+    imageUrl: '/images/properties/development.jpg',
+    images: [
+      '/images/properties/development.jpg',
+      '/images/properties/mombasa.jpg',
+      '/images/properties/apartment-interior.jpg',
+    ],
+    category: 'SALE',
+    priceAmount: '22000000',
+    currency: 'KES',
+    priceLabel: 'KES 22,000,000',
+    priceSuffix: '',
+    county: 'Mombasa',
+    locality: 'Nyali',
+    bedrooms: 4,
+    bathrooms: 3,
+    area: '280 m²',
+    yearBuilt: '2021',
+    status: 'PUBLISHED',
+    description:
+      'Beautifully finished 4-bedroom maisonette in Nyali, Mombasa.',
+    amenities: ['Parking', '24/7 Security', 'Swimming Pool', 'Clubhouse', 'Fibre Internet', 'Borehole Water'],
+  },
+  {
+    id: 'prop-2bed-thika-road-legacy',
+    slug: 'demo-2bed-thika-road-nairobi',
+    title: '2-Bedroom Apartment, Thika Road',
+    imageUrl: '/images/properties/apartment-interior.jpg',
+    images: [
+      '/images/properties/apartment-interior.jpg',
+      '/images/properties/studio.jpg',
+      '/images/properties/modern-house.jpg',
+    ],
+    category: 'SALE',
+    priceAmount: '7500000',
+    currency: 'KES',
+    priceLabel: 'KES 7,500,000',
+    priceSuffix: '',
+    county: 'Nairobi',
+    locality: 'Kasarani',
+    bedrooms: 2,
+    bathrooms: 2,
+    area: '90 m²',
+    yearBuilt: '2023',
+    status: 'PUBLISHED',
+    description:
+      'Affordable 2-bedroom apartment off Thika Road in Kasarani.',
+    amenities: ['Parking', '24/7 Security', 'Fibre Internet', 'Backup Power'],
+  },
+  {
+    id: 'prop-beachfront-diani-legacy',
+    slug: 'demo-beachfront-diani-kwale',
+    title: 'Beachfront Cottage, Diani',
+    imageUrl: '/images/properties/beach-cottage.jpg',
+    images: [
+      '/images/properties/beach-cottage.jpg',
+      '/images/properties/mombasa.jpg',
+      '/images/properties/lakeside.jpg',
+    ],
+    category: 'SHORT_STAY',
+    priceAmount: '12000',
+    currency: 'KES',
+    priceLabel: 'KES 12,000',
+    priceSuffix: '/ night',
+    county: 'Kwale',
+    locality: 'Diani',
+    bedrooms: 2,
+    bathrooms: 1,
+    area: '80 m²',
+    yearBuilt: '2016',
+    status: 'PUBLISHED',
+    description:
+      'Charming beachfront cottage just steps from Diani Beach. The cottage sleeps up to 4 guests and features a private veranda overlooking the ocean, fully equipped kitchen, and a tropical garden. Ideal for couples or small families seeking a coastal retreat. Minimum stay 2 nights.',
+    amenities: ['Beach Access', 'Private Veranda', 'Fully Equipped Kitchen', 'Parking', 'Housekeeping'],
+  },
+  {
+    id: 'prop-studio-airbnb-kilimani-legacy',
+    slug: 'demo-studio-airbnb-kilimani',
+    title: 'Modern Studio, Kilimani',
+    imageUrl: '/images/properties/luxury-apartment.jpg',
+    images: [
+      '/images/properties/luxury-apartment.jpg',
+      '/images/properties/studio.jpg',
+      '/images/properties/apartment-interior.jpg',
+    ],
+    category: 'SHORT_STAY',
+    priceAmount: '4500',
+    currency: 'KES',
+    priceLabel: 'KES 4,500',
+    priceSuffix: '/ night',
+    county: 'Nairobi',
+    locality: 'Kilimani',
+    bedrooms: 1,
+    bathrooms: 1,
+    area: '45 m²',
+    yearBuilt: '2022',
+    status: 'PUBLISHED',
+    description:
+      'Fully furnished modern studio in Kilimani.',
+    amenities: ['Fibre Internet', 'Smart TV', 'Fully Equipped Kitchenette', 'Parking', '24/7 Concierge'],
+  },
+  {
+    id: 'prop-lakeside-kisumu-legacy',
+    slug: 'demo-lakeside-kisumu',
+    title: 'Lakeside Retreat, Kisumu',
+    imageUrl: '/images/properties/lakeside.jpg',
+    images: [
+      '/images/properties/lakeside.jpg',
+      '/images/properties/beach-cottage.jpg',
+      '/images/properties/studio.jpg',
+    ],
+    category: 'SHORT_STAY',
+    priceAmount: '8000',
+    currency: 'KES',
+    priceLabel: 'KES 8,000',
+    priceSuffix: '/ night',
+    county: 'Kisumu',
+    locality: 'Milimani',
+    bedrooms: 2,
+    bathrooms: 2,
+    area: '100 m²',
+    yearBuilt: '2019',
+    status: 'PUBLISHED',
+    description:
+      'Tranquil lakeside retreat in Milimani, Kisumu.',
+    amenities: ['Lake Views', 'Private Deck', 'Fully Equipped Kitchen', 'Parking', 'Housekeeping', 'Fibre Internet'],
+  },
+  {
+    id: 'prop-serviced-apt-upperhill-legacy',
+    slug: 'demo-serviced-apt-upperhill',
+    title: 'Serviced Apartment, Upper Hill',
+    imageUrl: '/images/properties/serviced-apartment.jpg',
+    images: [
+      '/images/properties/serviced-apartment.jpg',
+      '/images/properties/luxury-apartment.jpg',
+      '/images/properties/apartment-interior.jpg',
+    ],
+    category: 'SHORT_STAY',
+    priceAmount: '7500',
+    currency: 'KES',
+    priceLabel: 'KES 7,500',
+    priceSuffix: '/ night',
+    county: 'Nairobi',
+    locality: 'Upper Hill',
+    bedrooms: 1,
+    bathrooms: 1,
+    area: '60 m²',
+    yearBuilt: '2021',
+    status: 'PUBLISHED',
+    description:
+      'Fully serviced studio apartment in Upper Hill.',
+    amenities: ['Fibre Internet', 'Smart TV', 'Gym', 'Rooftop Terrace', 'Daily Housekeeping', '24/7 Concierge', 'Parking'],
+  },
+  {
+    id: 'prop-5acre-limuru-legacy',
+    slug: 'demo-5acre-limuru-kiambu',
+    title: '5-Acre Land Parcel, Limuru',
+    imageUrl: '/images/properties/land-field.jpg',
+    images: [
+      '/images/properties/land-field.jpg',
+      '/images/properties/land.jpg',
+      '/images/properties/farm-land.jpg',
+    ],
+    category: 'LAND',
+    priceAmount: '12000000',
+    currency: 'KES',
+    priceLabel: 'KES 12,000,000',
+    priceSuffix: '',
+    county: 'Kiambu',
+    locality: 'Limuru',
+    area: '5 acres',
+    status: 'PUBLISHED',
+    description:
+      '5-acre land parcel in Limuru, Kiambu County.',
+    amenities: ['Road Frontage', 'Fully Fenced', 'Borehole', 'Title Deed Ready'],
+  },
+  {
+    id: 'prop-2acre-thika-legacy',
+    slug: 'demo-2acre-thika-kiambu',
+    title: '2-Acre Plot, Thika',
+    imageUrl: '/images/properties/land.jpg',
+    images: [
+      '/images/properties/land.jpg',
+      '/images/properties/land-field.jpg',
+      '/images/properties/land-plot.jpg',
+    ],
+    category: 'LAND',
+    priceAmount: '4800000',
+    currency: 'KES',
+    priceLabel: 'KES 4,800,000',
+    priceSuffix: '',
+    county: 'Kiambu',
+    locality: 'Thika',
+    area: '2 acres',
+    status: 'PUBLISHED',
+    description:
+      '2-acre land parcel in Thika.',
+    amenities: ['Tarmac Road Access', 'Flat Terrain', 'Partially Fenced', 'Title Deed Ready'],
+  },
+  {
+    id: 'prop-halfacre-ruiru-legacy',
+    slug: 'demo-halfacre-ruiru-kiambu',
+    title: '0.5-Acre Residential Plot, Ruiru',
+    imageUrl: '/images/properties/land-plot.jpg',
+    images: [
+      '/images/properties/land-plot.jpg',
+      '/images/properties/land.jpg',
+      '/images/properties/land-field.jpg',
+    ],
+    category: 'LAND',
+    priceAmount: '2200000',
+    currency: 'KES',
+    priceLabel: 'KES 2,200,000',
+    priceSuffix: '',
+    county: 'Kiambu',
+    locality: 'Ruiru',
+    area: '0.5 acres',
+    status: 'PUBLISHED',
+    description:
+      'Residential plot in Ruiru township.',
+    amenities: ['Water at Boundary', 'Electricity at Boundary', 'Level Plot', 'Title Deed Ready'],
+  },
+  {
+    id: 'prop-10acre-kajiado-legacy',
+    slug: 'demo-10acre-kajiado',
+    title: '10-Acre Farm Land, Kajiado',
+    imageUrl: '/images/properties/farm-land.jpg',
+    images: [
+      '/images/properties/farm-land.jpg',
+      '/images/properties/land-field.jpg',
+      '/images/properties/land.jpg',
+    ],
+    category: 'LAND',
+    priceAmount: '18500000',
+    currency: 'KES',
+    priceLabel: 'KES 18,500,000',
+    priceSuffix: '',
+    county: 'Kajiado',
+    locality: 'Kitengela',
+    area: '10 acres',
+    status: 'PUBLISHED',
+    description:
+      '10-acre agricultural parcel in Kitengela, Kajiado County.',
+    amenities: ['Murram Road Access', 'Power Lines Nearby', 'Flat Terrain', 'Title Deed Ready'],
+  },
+  {
+    id: 'prop-office-westlands-legacy',
+    slug: 'demo-office-westlands-nairobi',
+    title: 'Modern Office Suite, Westlands',
+    imageUrl: '/images/about/office.jpg',
+    images: [
+      '/images/about/office.jpg',
+      '/images/properties/commercial.jpg',
+      '/images/properties/modern-house.jpg',
+    ],
+    category: 'COMMERCIAL',
+    priceAmount: '120000',
+    currency: 'KES',
+    priceLabel: 'KES 120,000',
+    priceSuffix: '/ month',
+    county: 'Nairobi',
+    locality: 'Westlands',
+    area: '180 m²',
+    yearBuilt: '2020',
+    status: 'PUBLISHED',
+    description:
+      'Open-plan office suite in Westlands.',
+    amenities: ['Fibre Internet', 'Parking', '24/7 Security', 'Backup Generator', 'Shared Boardroom', 'Lifts'],
+  },
+  {
+    id: 'prop-retail-kisumu-legacy',
+    slug: 'demo-retail-kisumu',
+    title: 'Retail Unit, Kisumu CBD',
+    imageUrl: '/images/properties/retail.jpg',
+    images: [
+      '/images/properties/retail.jpg',
+      '/images/properties/commercial.jpg',
+      '/images/properties/warehouse.jpg',
+    ],
+    category: 'COMMERCIAL',
+    priceAmount: '80000',
+    currency: 'KES',
+    priceLabel: 'KES 80,000',
+    priceSuffix: '/ month',
+    county: 'Kisumu',
+    locality: 'CBD',
+    area: '120 m²',
+    yearBuilt: '2015',
+    status: 'PUBLISHED',
+    description:
+      'Ground-floor retail unit in Kisumu CBD.',
+    amenities: ['High Footfall', 'Street Frontage', 'Storage Room', 'Parking Nearby'],
+  },
+  {
+    id: 'prop-warehouse-mlolongo-legacy',
+    slug: 'demo-warehouse-mlolongo-machakos',
+    title: 'Industrial Warehouse, Mlolongo',
+    imageUrl: '/images/properties/warehouse.jpg',
+    images: [
+      '/images/properties/warehouse.jpg',
+      '/images/properties/commercial.jpg',
+      '/images/properties/retail.jpg',
+    ],
+    category: 'COMMERCIAL',
+    priceAmount: '350000',
+    currency: 'KES',
+    priceLabel: 'KES 350,000',
+    priceSuffix: '/ month',
+    county: 'Machakos',
+    locality: 'Mlolongo',
+    area: '1,200 m²',
+    yearBuilt: '2018',
+    status: 'PUBLISHED',
+    description:
+      'Large industrial warehouse in Mlolongo.',
+    amenities: ['Loading Bays', '3-Phase Power', 'Office Annex', 'Hardstand Yard', '24/7 Security', 'CCTV'],
+  },
+  {
+    id: 'prop-commercial-cbd-legacy',
+    slug: 'demo-commercial-cbd-nairobi',
+    title: 'Prime Commercial Space, CBD Nairobi',
+    imageUrl: '/images/properties/commercial.jpg',
+    images: [
+      '/images/properties/commercial.jpg',
+      '/images/about/office.jpg',
+      '/images/properties/retail.jpg',
+    ],
+    category: 'COMMERCIAL',
+    priceAmount: '250000',
+    currency: 'KES',
+    priceLabel: 'KES 250,000',
+    priceSuffix: '/ month',
+    county: 'Nairobi',
+    locality: 'CBD',
+    area: '400 m²',
+    yearBuilt: '2012',
+    status: 'PUBLISHED',
+    description:
+      'Prime commercial premises in the Nairobi Central Business District.',
+    amenities: ['Fibre Internet', 'Parking', '24/7 Security', 'Backup Generator', 'High Footfall', 'Mezzanine Level'],
+  },
+  {
+    id: 'prop-ridgeview-runda-legacy',
+    slug: 'demo-ridgeview-runda-nairobi',
+    title: 'The Ridgeview Residences, Runda',
+    imageUrl: '/images/properties/villa.jpg',
+    images: [
+      '/images/properties/villa.jpg',
+      '/images/properties/house-exterior.jpg',
+      '/images/properties/modern-house.jpg',
+    ],
+    category: 'DEVELOPMENT',
+    priceAmount: '18000000',
+    currency: 'KES',
+    priceLabel: 'KES 18M – 45M',
+    priceSuffix: '',
+    county: 'Nairobi',
+    locality: 'Runda',
+    bedrooms: 3,
+    bathrooms: 3,
+    area: '250 – 580 m²',
+    yearBuilt: '2024',
+    status: 'PUBLISHED',
+    description:
+      'Boutique development of 24 luxury units in Runda, Nairobi.',
+    amenities: ['Swimming Pool', 'Gym', 'Clubhouse', 'Smart Home', 'Landscaped Gardens', '24/7 Security', 'Parking', 'Backup Power'],
+  },
+  {
+    id: 'prop-azure-ocean-nyali-legacy',
+    slug: 'demo-azure-ocean-nyali',
+    title: 'Azure Ocean Suites, Nyali',
+    imageUrl: '/images/properties/development.jpg',
+    images: [
+      '/images/properties/development.jpg',
+      '/images/properties/mombasa.jpg',
+      '/images/properties/apartment-interior.jpg',
+    ],
+    category: 'DEVELOPMENT',
+    priceAmount: '8000000',
+    currency: 'KES',
+    priceLabel: 'KES 8M – 22M',
+    priceSuffix: '',
+    county: 'Mombasa',
+    locality: 'Nyali',
+    bedrooms: 2,
+    bathrooms: 2,
+    area: '80 – 220 m²',
+    yearBuilt: '2024',
+    status: 'PUBLISHED',
+    description:
+      'Off-plan beachside development in Nyali, Mombasa.',
+    amenities: ['Infinity Pool', 'Ocean Views', 'Private Balconies', '24/7 Security', 'Parking', 'Gym', 'Fibre Internet'],
+  },
+  {
+    id: 'prop-greenpark-athi-river-legacy',
+    slug: 'demo-greenpark-athi-river',
+    title: 'Green Park Estate, Athi River',
+    imageUrl: '/images/properties/townhouse.jpg',
+    images: [
+      '/images/properties/townhouse.jpg',
+      '/images/properties/house-exterior.jpg',
+      '/images/properties/land-field.jpg',
+    ],
+    category: 'DEVELOPMENT',
+    priceAmount: '6500000',
+    currency: 'KES',
+    priceLabel: 'KES 6,500,000',
+    priceSuffix: '',
+    county: 'Machakos',
+    locality: 'Athi River',
+    bedrooms: 3,
+    bathrooms: 2,
+    area: '140 m²',
+    yearBuilt: '2024',
+    status: 'PUBLISHED',
+    description:
+      'Affordable residential development in Athi River.',
+    amenities: ['Parking', '24/7 Security', 'Private Garden', 'Borehole Water', 'School Site', 'Shopping Arcade'],
+  },
 ];
 
 /** Index by slug for O(1) lookup. */
@@ -737,6 +1283,11 @@ export function getListingBySlug(slug: string): ListingDetail | undefined {
 
 export function getAllSlugs(): string[] {
   return catalogue.map((l) => l.slug);
+}
+
+/** Returns only the canonical (non-legacy) listings for display in grids. */
+export function getCanonicalListings(): ListingDetail[] {
+  return catalogue.filter((l) => !l.slug.startsWith('demo-'));
 }
 
 export { catalogue };

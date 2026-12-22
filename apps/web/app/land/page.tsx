@@ -10,10 +10,10 @@ import { Button } from '../../components/ui/Button';
 import type { PropertyCardProps } from '../../components/property/PropertyCard';
 import { SlidersHorizontal, X } from 'lucide-react';
 
-const demoProperties: PropertyCardProps[] = [
+const properties: PropertyCardProps[] = [
   {
-    id: 'land-1',
-    slug: 'demo-5acre-limuru-kiambu',
+    id: 'prop-5acre-limuru',
+    slug: '5acre-limuru-kiambu',
     title: '5-Acre Land Parcel, Limuru',
     imageUrl: '/images/properties/land-field.jpg',
     category: 'LAND',
@@ -22,11 +22,10 @@ const demoProperties: PropertyCardProps[] = [
     county: 'Kiambu',
     locality: 'Limuru',
     status: 'PUBLISHED',
-    isDemo: true,
   },
   {
-    id: 'land-2',
-    slug: 'demo-2acre-thika-kiambu',
+    id: 'prop-2acre-thika',
+    slug: '2acre-thika-kiambu',
     title: '2-Acre Plot, Thika',
     imageUrl: '/images/properties/land.jpg',
     category: 'LAND',
@@ -35,11 +34,10 @@ const demoProperties: PropertyCardProps[] = [
     county: 'Kiambu',
     locality: 'Thika',
     status: 'PUBLISHED',
-    isDemo: true,
   },
   {
-    id: 'land-3',
-    slug: 'demo-halfacre-ruiru-kiambu',
+    id: 'prop-halfacre-ruiru',
+    slug: 'halfacre-ruiru-kiambu',
     title: '0.5-Acre Residential Plot, Ruiru',
     imageUrl: '/images/properties/land-plot.jpg',
     category: 'LAND',
@@ -48,11 +46,10 @@ const demoProperties: PropertyCardProps[] = [
     county: 'Kiambu',
     locality: 'Ruiru',
     status: 'PUBLISHED',
-    isDemo: true,
   },
   {
-    id: 'land-4',
-    slug: 'demo-10acre-kajiado',
+    id: 'prop-10acre-kajiado',
+    slug: '10acre-kajiado',
     title: '10-Acre Farm Land, Kajiado',
     imageUrl: '/images/properties/farm-land.jpg',
     category: 'LAND',
@@ -61,7 +58,6 @@ const demoProperties: PropertyCardProps[] = [
     county: 'Kajiado',
     locality: 'Kitengela',
     status: 'PUBLISHED',
-    isDemo: true,
   },
 ];
 
@@ -102,7 +98,7 @@ export default function LandPage() {
         <section className="bg-background py-10">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="flex items-center justify-between mb-6 lg:hidden">
-              <p className="text-sm text-ink-secondary">{demoProperties.length} properties</p>
+              <p className="text-sm text-ink-secondary">{properties.length} properties</p>
               <Button
                 variant="secondary"
                 size="sm"
@@ -118,7 +114,7 @@ export default function LandPage() {
                 <FilterPanel {...filters} onChange={(u) => setFilters((f) => ({ ...f, ...u }))} />
               </aside>
               <div className="flex-1 min-w-0">
-                <PropertyGrid properties={demoProperties} columns={3} />
+                <PropertyGrid properties={properties} columns={3} />
               </div>
             </div>
           </div>

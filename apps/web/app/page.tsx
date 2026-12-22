@@ -54,8 +54,8 @@ const propertyCategories = [
 
 const featuredProperties: PropertyCardProps[] = [
   {
-    id: 'demo-1',
-    slug: 'demo-3bed-westlands-nairobi',
+    id: 'prop-3bed-westlands',
+    slug: '3bed-westlands-nairobi',
     title: '3-Bedroom Apartment in Westlands',
     imageUrl: '/images/properties/modern-house.jpg',
     category: 'RENTAL',
@@ -66,12 +66,11 @@ const featuredProperties: PropertyCardProps[] = [
     bedrooms: 3,
     bathrooms: 2,
     status: 'PUBLISHED',
-    isDemo: true,
   },
   {
-    id: 'demo-2',
-    slug: 'demo-4bed-karen-nairobi',
-    title: '4-Bedroom Family House in Karen',
+    id: 'prop-4bed-karen',
+    slug: '4bed-karen-nairobi',
+    title: '4-Bedroom Family House, Karen',
     imageUrl: '/images/properties/house-exterior.jpg',
     category: 'RENTAL',
     priceAmount: '180000',
@@ -81,11 +80,10 @@ const featuredProperties: PropertyCardProps[] = [
     bedrooms: 4,
     bathrooms: 3,
     status: 'PUBLISHED',
-    isDemo: true,
   },
   {
-    id: 'demo-3',
-    slug: 'demo-2bed-nyali-mombasa',
+    id: 'prop-2bed-nyali-rental',
+    slug: '2bed-nyali-mombasa',
     title: '2-Bedroom Apartment, Nyali',
     imageUrl: '/images/properties/apartment-interior.jpg',
     category: 'RENTAL',
@@ -96,11 +94,10 @@ const featuredProperties: PropertyCardProps[] = [
     bedrooms: 2,
     bathrooms: 1,
     status: 'PUBLISHED',
-    isDemo: true,
   },
   {
-    id: 'demo-4',
-    slug: 'demo-commercial-cbd-nairobi',
+    id: 'prop-commercial-cbd',
+    slug: 'commercial-cbd-nairobi',
     title: 'Prime Commercial Space, CBD Nairobi',
     imageUrl: '/images/properties/commercial.jpg',
     category: 'COMMERCIAL',
@@ -109,11 +106,10 @@ const featuredProperties: PropertyCardProps[] = [
     county: 'Nairobi',
     locality: 'CBD',
     status: 'PUBLISHED',
-    isDemo: true,
   },
   {
-    id: 'demo-5',
-    slug: 'demo-5acre-limuru-kiambu',
+    id: 'prop-5acre-limuru',
+    slug: '5acre-limuru-kiambu',
     title: '5-Acre Land Parcel, Limuru',
     imageUrl: '/images/properties/land-field.jpg',
     category: 'LAND',
@@ -122,11 +118,10 @@ const featuredProperties: PropertyCardProps[] = [
     county: 'Kiambu',
     locality: 'Limuru',
     status: 'PUBLISHED',
-    isDemo: true,
   },
   {
-    id: 'demo-6',
-    slug: 'demo-studio-kilimani-nairobi',
+    id: 'prop-studio-kilimani',
+    slug: 'studio-kilimani-nairobi',
     title: '1-Bedroom Studio, Kilimani',
     imageUrl: '/images/properties/studio.jpg',
     category: 'RENTAL',
@@ -137,14 +132,13 @@ const featuredProperties: PropertyCardProps[] = [
     bedrooms: 1,
     bathrooms: 1,
     status: 'PUBLISHED',
-    isDemo: true,
   },
 ];
 
 const latestListings: PropertyCardProps[] = [
   {
-    id: 'demo-7',
-    slug: 'demo-3bed-lavington-nairobi',
+    id: 'prop-3bed-lavington',
+    slug: '3bed-lavington-nairobi',
     title: '3-Bedroom Townhouse, Lavington',
     imageUrl: '/images/properties/townhouse.jpg',
     category: 'SALE',
@@ -155,11 +149,10 @@ const latestListings: PropertyCardProps[] = [
     bedrooms: 3,
     bathrooms: 2,
     status: 'PUBLISHED',
-    isDemo: true,
   },
   {
-    id: 'demo-8',
-    slug: 'demo-beachfront-diani-kwale',
+    id: 'prop-beachfront-diani',
+    slug: 'beachfront-diani-kwale',
     title: 'Beachfront Cottage, Diani',
     imageUrl: '/images/properties/beach-cottage.jpg',
     category: 'SHORT_STAY',
@@ -170,11 +163,10 @@ const latestListings: PropertyCardProps[] = [
     bedrooms: 2,
     bathrooms: 1,
     status: 'PUBLISHED',
-    isDemo: true,
   },
   {
-    id: 'demo-9',
-    slug: 'demo-warehouse-mlolongo-machakos',
+    id: 'prop-warehouse-mlolongo',
+    slug: 'warehouse-mlolongo-machakos',
     title: 'Industrial Warehouse, Mlolongo',
     imageUrl: '/images/properties/warehouse.jpg',
     category: 'COMMERCIAL',
@@ -183,7 +175,6 @@ const latestListings: PropertyCardProps[] = [
     county: 'Machakos',
     locality: 'Mlolongo',
     status: 'PUBLISHED',
-    isDemo: true,
   },
 ];
 
@@ -201,6 +192,7 @@ const popularLocations = [
 const premiumDevelopments = [
   {
     id: 'dev-1',
+    slug: 'ridgeview-runda-nairobi',
     name: 'The Ridgeview Residences',
     location: 'Runda, Nairobi',
     priceRange: 'KES 18M – 45M',
@@ -208,6 +200,7 @@ const premiumDevelopments = [
   },
   {
     id: 'dev-2',
+    slug: 'azure-ocean-nyali',
     name: 'Azure Ocean Suites',
     location: 'Nyali, Mombasa',
     priceRange: 'KES 8M – 22M',
@@ -334,9 +327,6 @@ export default function HomePage() {
                 </div>
               ))}
             </div>
-            <p className="mt-5 text-center text-xs italic text-white/50">
-              Figures illustrative — updated at launch.
-            </p>
           </div>
         </section>
 
@@ -416,7 +406,7 @@ export default function HomePage() {
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <h2 className="font-serif text-3xl text-ink mb-8">Premium Developments</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {premiumDevelopments.map(({ id, name, location, priceRange, photo }) => (
+              {premiumDevelopments.map(({ id, slug, name, location, priceRange, photo }) => (
                 <div
                   key={id}
                   className="relative h-72 rounded-2xl overflow-hidden group"
@@ -435,7 +425,7 @@ export default function HomePage() {
                       <p className="text-white/70 text-sm mt-1">{location}</p>
                       <p className="text-accent font-semibold text-sm mt-1">{priceRange}</p>
                     </div>
-                    <ButtonLink href="/developments" variant="primary" size="sm">
+                    <ButtonLink href={`/properties/${slug}`} variant="primary" size="sm">
                       View Development
                     </ButtonLink>
                   </div>
