@@ -1,5 +1,4 @@
 import React from 'react';
-import Image from 'next/image';
 import type { Metadata } from 'next';
 import {
   BedDouble,
@@ -15,6 +14,7 @@ import { Badge } from '../../../components/ui/Badge';
 import { Button } from '../../../components/ui/Button';
 import { Input } from '../../../components/ui/Input';
 import { PropertyGrid } from '../../../components/property/PropertyGrid';
+import { PropertyGallery } from '../../../components/property/PropertyGallery';
 import type { PropertyCardProps } from '../../../components/property/PropertyCard';
 import PropertyMapLoader from '../../../components/map/PropertyMapLoader';
 import { getListingBySlug, getAllSlugs, catalogue } from '../../../lib/listings';
@@ -116,40 +116,11 @@ export default async function PropertyDetailPage({
       <Navbar />
       <main className="bg-background">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-10">
-          {/* Gallery */}
-          <div className="grid grid-cols-3 grid-rows-2 gap-3 h-[420px] rounded-2xl overflow-hidden">
-            {/* Large main image */}
-            <div className="col-span-2 row-span-2 relative">
-              <Image
-                src={listing.imageUrl}
-                alt={`${listing.title} — main photo`}
-                fill
-                priority
-                className="object-cover"
-                sizes="(max-width: 768px) 100vw, 66vw"
-              />
-            </div>
-            {/* Top-right */}
-            <div className="relative">
-              <Image
-                src={listing.images?.[1] ?? listing.imageUrl}
-                alt={`${listing.title} — photo 2`}
-                fill
-                className="object-cover"
-                sizes="33vw"
-              />
-            </div>
-            {/* Bottom-right */}
-            <div className="relative">
-              <Image
-                src={listing.images?.[2] ?? listing.imageUrl}
-                alt={`${listing.title} — photo 3`}
-                fill
-                className="object-cover"
-                sizes="33vw"
-              />
-            </div>
-          </div>
+          {/* Gallery — clicking any image opens the full-screen lightbox viewer */}
+          <PropertyGallery
+            images={listing.images?.length ? listing.images : [listing.imageUrl]}
+            title={listing.title}
+          />
 
           <div className="mt-8 grid grid-cols-1 lg:grid-cols-3 gap-10">
             {/* Left — main info */}
