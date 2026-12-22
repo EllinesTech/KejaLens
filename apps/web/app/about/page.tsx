@@ -92,8 +92,8 @@ export default function AboutPage() {
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
               <div className="relative h-72 md:h-96 rounded-2xl overflow-hidden">
                 <Image
-                  src="/images/people/homeowner-apartment.jpg"
-                  alt="Smiling Black African woman standing in her apartment"
+                  src="/images/people/professional-outdoor.jpg"
+                  alt="Black African professional standing outdoors in a modern urban setting"
                   fill
                   className="object-cover"
                   sizes="(max-width: 1024px) 100vw, 50vw"

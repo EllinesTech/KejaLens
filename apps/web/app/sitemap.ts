@@ -1,5 +1,5 @@
 import type { MetadataRoute } from 'next';
-import { getAllSlugs } from '../lib/listings';
+import { getCanonicalListings } from '../lib/listings';
 
 export const dynamic = 'force-static';
 
@@ -28,7 +28,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/cookies',
   ];
 
-  const listingRoutes = getAllSlugs().map((slug) => `/properties/${slug}`);
+  const listingRoutes = getCanonicalListings().map((l) => `/properties/${l.slug}`);
 
   return [...routes, ...listingRoutes].map((route) => ({
     url: `${baseUrl}${route}`,

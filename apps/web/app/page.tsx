@@ -355,8 +355,8 @@ const whyKejaLens = [
 
 const lifestyleCards = [
   {
-    photo: '/images/people/professional-keys.jpg',
-    photoAlt: 'Young Black Kenyan man smiling while using his smartphone in a city park',
+    photo: '/images/people/woman-phone-city.jpg',
+    photoAlt: 'Black African woman smiling while browsing her phone outdoors in the city',
     title: 'Search on the move',
     caption: 'Browse rentals, land and commercial spaces from your phone, wherever in Kenya you are.',
   },
@@ -456,6 +456,9 @@ export default function HomePage() {
                 </div>
               ))}
             </div>
+            <p className="mt-6 text-center text-xs text-white/50">
+              Figures illustrative — updated at launch.
+            </p>
           </div>
         </section>
 

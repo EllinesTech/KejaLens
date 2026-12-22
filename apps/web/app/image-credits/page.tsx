@@ -217,6 +217,18 @@ const groups: { title: string; blurb: string; credits: Credit[] }[] = [
         photographer: 'PICHA Stock',
         page: 'https://www.pexels.com/photo/3894387/',
       },
+      {
+        file: 'people/woman-phone-city.jpg',
+        subject: 'Black African woman using her phone outdoors in the city',
+        photographer: 'Pexels contributor',
+        page: 'https://www.pexels.com/photo/7735385/',
+      },
+      {
+        file: 'people/professional-outdoor.jpg',
+        subject: 'Black African professional standing in a modern urban setting',
+        photographer: 'Pexels contributor',
+        page: 'https://www.pexels.com/photo/5386419/',
+      },
     ],
   },
 ];

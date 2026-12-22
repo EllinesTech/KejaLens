@@ -7,8 +7,7 @@ required — we credit anyway. Every file below was downloaded from the Pexels p
 its listed photo page.
 
 Listing, property and neighbourhood photos are **illustrative**: they represent the type of
-property or place shown and are not photographs of the actual advertised properties, which are
-demo listings until launch.
+property or place shown and are not photographs of the actual advertised properties.
 
 Photographers marked "Pexels contributor" are credited by name on the linked photo page; the
 page URL is the canonical credit location for those photos.
@@ -45,6 +44,8 @@ page URL is the canonical credit location for those photos.
 | apps/web/public/images/people/professional-keys.jpg | Young Black man using his smartphone in a city park | https://www.pexels.com/photo/young-black-man-smiling-while-using-smartphone-in-city-park-6146927/ | Pexels contributor | Pexels License |
 | apps/web/public/images/people/agent-meeting.jpg | Black professional holding a "For Sale" sign outside a building | https://www.pexels.com/photo/signe-enseigne-architecte-debout-7937749/ | Pexels contributor | Pexels License |
 | apps/web/public/images/people/homeowner-apartment.jpg | Smiling African woman portrait | https://www.pexels.com/photo/3894387/ | PICHA Stock | Pexels License |
+| apps/web/public/images/people/woman-phone-city.jpg | Black African woman using her phone outdoors in the city | https://www.pexels.com/photo/7735385/ | Pexels contributor | Pexels License |
+| apps/web/public/images/people/professional-outdoor.jpg | Black African professional standing in a modern urban setting | https://www.pexels.com/photo/5386419/ | Pexels contributor | Pexels License |
 
 ## Provenance history
 
