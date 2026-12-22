@@ -76,8 +76,8 @@ export default function HowItWorksPage() {
         {/* Hero */}
         <section className="relative py-24">
           <Image
-            src="/images/how-it-works/process.jpg"
-            alt="The KejaLens property search process"
+            src="https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=1600&q=80"
+            alt="A Black African woman representing the KejaLens property search process"
             fill
             priority
             className="object-cover"
