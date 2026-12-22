@@ -19,22 +19,13 @@ import {
 } from 'lucide-react';
 import { Navbar } from '../components/layout/Navbar';
 import { Footer } from '../components/layout/Footer';
-import { SearchBar } from '../components/property/SearchBar';
+import { HeroSearchWidget } from '../components/property/HeroSearchWidget';
 import { PropertyGrid } from '../components/property/PropertyGrid';
 import { ButtonLink } from '../components/ui/Button';
 import type { PropertyCardProps } from '../components/property/PropertyCard';
 import { COUNTY_NAMES } from '../lib/counties';
 
 // ─── Data ────────────────────────────────────────────────────────────────────
-
-const categoryQuickLinks = [
-  { label: 'Houses for Rent', href: '/rent',       icon: Home },
-  { label: 'For Sale',        href: '/buy',        icon: Key },
-  { label: 'Land',            href: '/land',       icon: Trees },
-  { label: 'Commercial',      href: '/commercial', icon: Building },
-  { label: 'Short Stay',      href: '/short-stay', icon: Hotel },
-  { label: 'Developments',    href: '/developments', icon: Layers },
-];
 
 // Hero trust row: each claim maps to behaviour that exists in the product today —
 // listings move PENDING_REVIEW → PUBLISHED after review, prices render in KES,
@@ -394,43 +385,30 @@ export default function HomePage() {
             className="object-cover"
             sizes="100vw"
           />
-          {/* Layered ink-to-emerald gradient overlay */}
-          <div className="absolute inset-0 bg-gradient-to-b from-night/90 via-black/50 to-night-deep" />
+          {/* Layered ink-to-emerald gradient overlay — slightly darker so search card pops */}
+          <div className="absolute inset-0 bg-gradient-to-b from-night/95 via-black/65 to-night-deep" />
           {/* Subtle tech grid layer */}
           <div className="grid-overlay absolute inset-0 opacity-60" aria-hidden="true" />
 
           {/* Content */}
-          <div className="relative z-10 w-full max-w-3xl mx-auto flex flex-col items-center gap-6 motion-rise">
-            <span className="section-kicker">Kenya Property, Made Clearer</span>
+          <div className="relative z-10 w-full max-w-3xl mx-auto flex flex-col items-center gap-6 hero-fade-up">
+            {/* Tagline badge */}
+            <span className="inline-flex items-center bg-[#14532d] text-white/90 text-xs font-semibold uppercase tracking-[0.18em] px-3 py-1 rounded-full">
+              Kenya Property, Made Clearer
+            </span>
+
             <h1 className="font-serif text-4xl md:text-6xl text-white leading-tight">
               Find a Place That Feels Like Yours
             </h1>
             <p className="text-white/80 text-base md:text-lg max-w-xl">
-              Homes, rentals, land and commercial spaces across Kenya — listings reviewed before
-              they publish, priced in KES.
+              Explore verified homes, land and commercial spaces across all 47 counties — priced in KES, no guesswork.
             </p>
 
-            {/* Search bar on a glass panel */}
-            <div className="glass-card w-full max-w-2xl p-3 sm:p-4">
-              <SearchBar />
-            </div>
-
-            {/* Category quick-link pills */}
-            <div className="flex flex-wrap justify-center gap-2 mt-2">
-              {categoryQuickLinks.map(({ label, href, icon: Icon }) => (
-                <Link
-                  key={href}
-                  href={href}
-                  className="inline-flex items-center gap-1.5 bg-white/15 hover:bg-white/25 backdrop-blur text-white text-sm font-medium px-4 py-2 rounded-full border border-white/20 transition-colors duration-150"
-                >
-                  <Icon size={14} />
-                  {label}
-                </Link>
-              ))}
-            </div>
+            {/* Modern search widget: two-field card + category icon cards */}
+            <HeroSearchWidget />
 
             {/* Trust row grounded in real product behaviour */}
-            <ul className="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
+            <ul className="mt-2 flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
               {heroTrustItems.map(({ label, icon: Icon }) => (
                 <li
                   key={label}
