@@ -25,8 +25,8 @@ describe('HomePage', () => {
     ).toBeInTheDocument();
   });
 
-  it('links to the image credits page', () => {
+  it('does not link to the image credits page', () => {
     render(<HomePage />);
-    expect(screen.getByRole('link', { name: /image credits/i })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /image credits/i })).not.toBeInTheDocument();
   });
 });

@@ -16,7 +16,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/short-stay',
     '/developments',
     '/about',
-    '/image-credits',
     '/contact',
     '/how-it-works',
     '/post-property',
