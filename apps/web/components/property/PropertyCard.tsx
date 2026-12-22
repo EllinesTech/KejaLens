@@ -23,6 +23,9 @@ export interface PropertyCardProps {
   currency: 'KES';
   county: string;
   locality: string;
+  subArea?: string | null;
+  lat?: number | null;
+  lng?: number | null;
   bedrooms?: number;
   bathrooms?: number;
   status: ListingStatus;

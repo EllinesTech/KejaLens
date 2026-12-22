@@ -25,8 +25,8 @@ export function filterListings(
     }
 
     if (selectedSubArea) {
-      if (!listing.locality) return false;
-      if (listing.locality.toLowerCase() !== selectedSubArea.toLowerCase()) return false;
+      const candidates = [listing.subArea, listing.locality].filter(Boolean) as string[];
+      if (!candidates.some((c) => c.toLowerCase() === selectedSubArea.toLowerCase())) return false;
     }
 
     if (minPrice) {
