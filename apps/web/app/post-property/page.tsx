@@ -8,6 +8,7 @@ import { Footer } from '../../components/layout/Footer';
 import { Input } from '../../components/ui/Input';
 import { Button, ButtonLink } from '../../components/ui/Button';
 import { Home, Key, Trees, Building, Hotel, Layers } from 'lucide-react';
+import { KENYA_COUNTIES, getSubAreas } from '../../lib/counties';
 
 type Category = 'RENTAL' | 'SALE' | 'LAND' | 'COMMERCIAL' | 'SHORT_STAY' | 'DEVELOPMENT';
 
@@ -22,6 +23,8 @@ const categories: { value: Category; label: string; icon: React.ElementType }[] 
 
 export default function PostPropertyPage() {
   const [category, setCategory] = useState<Category>('RENTAL');
+  const [selectedCounty, setSelectedCounty] = useState('');
+  const subAreas = getSubAreas(selectedCounty);
 
   return (
     <>
@@ -83,10 +86,57 @@ export default function PostPropertyPage() {
                 placeholder="e.g. 3-Bedroom Apartment in Westlands"
                 required
               />
+
+              {/* County + Area dropdowns */}
               <div className="grid grid-cols-2 gap-4">
-                <Input id="prop-county" label="County" placeholder="e.g. Nairobi" required />
-                <Input id="prop-locality" label="Locality / Area" placeholder="e.g. Westlands" required />
+                <div className="flex flex-col gap-1">
+                  <label htmlFor="prop-county" className="text-sm font-medium text-ink">
+                    County <span className="text-red-500">*</span>
+                  </label>
+                  <select
+                    id="prop-county"
+                    name="county"
+                    required
+                    value={selectedCounty}
+                    onChange={(e) => setSelectedCounty(e.target.value)}
+                    className="block w-full rounded-lg border border-surface px-3 py-2.5 text-sm text-ink bg-white focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
+                  >
+                    <option value="">Select county</option>
+                    {KENYA_COUNTIES.map(({ county }) => (
+                      <option key={county} value={county}>{county}</option>
+                    ))}
+                  </select>
+                </div>
+                <div className="flex flex-col gap-1">
+                  <label htmlFor="prop-locality" className="text-sm font-medium text-ink">
+                    Area / Sub-location <span className="text-red-500">*</span>
+                  </label>
+                  {subAreas.length > 0 ? (
+                    <select
+                      id="prop-locality"
+                      name="locality"
+                      required
+                      className="block w-full rounded-lg border border-surface px-3 py-2.5 text-sm text-ink bg-white focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
+                    >
+                      <option value="">Select area</option>
+                      {subAreas.map((area) => (
+                        <option key={area} value={area}>{area}</option>
+                      ))}
+                    </select>
+                  ) : (
+                    <input
+                      id="prop-locality"
+                      name="locality"
+                      type="text"
+                      required
+                      placeholder={selectedCounty ? 'Enter specific area' : 'Select county first'}
+                      disabled={!selectedCounty}
+                      className="block w-full rounded-lg border border-surface px-3 py-2.5 text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent disabled:opacity-50"
+                    />
+                  )}
+                </div>
               </div>
+
               <Input
                 id="prop-price"
                 label={category === 'RENTAL' || category === 'SHORT_STAY' ? 'Monthly Rent (KES)' : 'Asking Price (KES)'}

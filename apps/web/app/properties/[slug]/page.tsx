@@ -1,5 +1,6 @@
 import React from 'react';
 import Image from 'next/image';
+import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import {
   BedDouble,
@@ -16,6 +17,9 @@ import {
   Trees,
   UtensilsCrossed,
   Dumbbell,
+  WavesLadder,
+  Building2,
+  Layers,
 } from 'lucide-react';
 import { Navbar } from '../../../components/layout/Navbar';
 import { Footer } from '../../../components/layout/Footer';
@@ -23,106 +27,93 @@ import { Badge } from '../../../components/ui/Badge';
 import { Button } from '../../../components/ui/Button';
 import { Input } from '../../../components/ui/Input';
 import { PropertyGrid } from '../../../components/property/PropertyGrid';
-import type { PropertyCardProps } from '../../../components/property/PropertyCard';
+import { getListingBySlug, getAllSlugs, catalogue } from '../../../lib/listings';
 
 export const dynamic = 'force-static';
 
 export async function generateStaticParams() {
-  return [
-    { slug: 'demo-apartment-westlands' },
-    { slug: 'demo-house-karen' },
-    { slug: 'demo-apartment-nyali' },
-    { slug: 'demo-3bed-westlands-nairobi' },
-    { slug: 'demo-4bed-karen-nairobi' },
-    { slug: 'demo-3bed-lavington-nairobi' },
-    { slug: 'demo-5bed-runda-nairobi' },
-    { slug: 'demo-2bed-thika-road-nairobi' },
-    { slug: 'demo-2bed-nyali-mombasa' },
-    { slug: 'demo-4bed-nyali-mombasa' },
-    { slug: 'demo-studio-kilimani-nairobi' },
-    { slug: 'demo-studio-airbnb-kilimani' },
-    { slug: 'demo-serviced-apt-upperhill' },
-    { slug: 'demo-5acre-limuru-kiambu' },
-    { slug: 'demo-2acre-thika-kiambu' },
-    { slug: 'demo-halfacre-ruiru-kiambu' },
-    { slug: 'demo-10acre-kajiado' },
-    { slug: 'demo-office-westlands-nairobi' },
-    { slug: 'demo-retail-kisumu' },
-    { slug: 'demo-warehouse-mlolongo-machakos' },
-    { slug: 'demo-commercial-cbd-nairobi' },
-    { slug: 'demo-ridgeview-runda-nairobi' },
-    { slug: 'demo-azure-ocean-nyali' },
-    { slug: 'demo-greenpark-athi-river' },
-    { slug: 'demo-beachfront-diani-kwale' },
-    { slug: 'demo-lakeside-kisumu' },
-  ];
+  return getAllSlugs().map((slug) => ({ slug }));
 }
 
-export const metadata: Metadata = {
-  title: 'Property Detail | KejaLens',
-  description: 'View property details, images, amenities and contact the agent on KejaLens.',
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const listing = getListingBySlug(slug);
+  if (!listing) {
+    return { title: 'Property Not Found | KejaLens' };
+  }
+  return {
+    title: `${listing.title} | KejaLens`,
+    description: listing.description.slice(0, 155),
+  };
+}
+
+const amenityIconMap: Record<string, React.ComponentType<{ size?: number; className?: string }>> = {
+  'Fibre Internet': Wifi,
+  'Wi-Fi': Wifi,
+  'Parking': Car,
+  '24/7 Security': Shield,
+  '24/7 Concierge': Shield,
+  'Backup Power': Zap,
+  'Backup Generator': Zap,
+  'Borehole Water': Droplets,
+  'Landscaped Gardens': Trees,
+  "Chef's Kitchen": UtensilsCrossed,
+  'Fully Equipped Kitchen': UtensilsCrossed,
+  'Fully Equipped Kitchenette': UtensilsCrossed,
+  'Gym Access': Dumbbell,
+  'Gym': Dumbbell,
+  'Gym Room': Dumbbell,
+  'Swimming Pool': WavesLadder,
+  'Infinity Pool': WavesLadder,
+  'Clubhouse': Building2,
+  'Rooftop Terrace': Layers,
+  'Rooftop Access': Layers,
 };
 
-const similarProperties: PropertyCardProps[] = [
-  {
-    id: 'sim-1',
-    slug: 'demo-3bed-westlands-nairobi',
-    title: '3-Bedroom Apartment in Westlands',
-    imageUrl: '/images/properties/modern-house.jpg',
-    category: 'RENTAL',
-    priceAmount: '85000',
-    currency: 'KES',
-    county: 'Nairobi',
-    locality: 'Westlands',
-    bedrooms: 3,
-    bathrooms: 2,
-    status: 'PUBLISHED',
-    isDemo: true,
-  },
-  {
-    id: 'sim-2',
-    slug: 'demo-studio-kilimani-nairobi',
-    title: '1-Bedroom Studio, Kilimani',
-    imageUrl: '/images/properties/studio.jpg',
-    category: 'RENTAL',
-    priceAmount: '35000',
-    currency: 'KES',
-    county: 'Nairobi',
-    locality: 'Kilimani',
-    bedrooms: 1,
-    bathrooms: 1,
-    status: 'PUBLISHED',
-    isDemo: true,
-  },
-  {
-    id: 'sim-3',
-    slug: 'demo-2bed-nyali-mombasa',
-    title: '2-Bedroom Apartment, Nyali',
-    imageUrl: '/images/properties/apartment-interior.jpg',
-    category: 'RENTAL',
-    priceAmount: '55000',
-    currency: 'KES',
-    county: 'Mombasa',
-    locality: 'Nyali',
-    bedrooms: 2,
-    bathrooms: 1,
-    status: 'PUBLISHED',
-    isDemo: true,
-  },
-];
+function AmenityIcon({ name }: { name: string }) {
+  const Icon = amenityIconMap[name] ?? Shield;
+  return <Icon size={16} className="text-primary shrink-0" />;
+}
 
-const amenities = [
-  { icon: Wifi, label: 'Fibre Internet' },
-  { icon: Car, label: 'Parking' },
-  { icon: Shield, label: '24/7 Security' },
-  { icon: Zap, label: 'Backup Power' },
-  { icon: Droplets, label: 'Borehole Water' },
-  { icon: Trees, label: 'Landscaped Gardens' },
-  { icon: UtensilsCrossed, label: "Chef's Kitchen" },
-  { icon: Dumbbell, label: 'Gym Access' },
-];
+function formatPrice(amount: string): string {
+  const num = parseFloat(amount);
+  if (isNaN(num)) return amount;
+  return num.toLocaleString('en-KE', { maximumFractionDigits: 0 });
+}
 
-export default function PropertyDetailPage() {
+const categoryLabels: Record<string, string> = {
+  RENTAL: 'Rental',
+  SALE: 'For Sale',
+  LAND: 'Land',
+  COMMERCIAL: 'Commercial',
+  SHORT_STAY: 'Short Stay',
+  DEVELOPMENT: 'Development',
+};
+
+export default async function PropertyDetailPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
+  const listing = getListingBySlug(slug);
+
+  if (!listing) {
+    notFound();
+  }
+
+  // Pick up to 3 similar listings (same category, different slug)
+  const similar = catalogue
+    .filter((l) => l.slug !== slug && l.category === listing.category)
+    .slice(0, 3)
+    .map((l) => ({ ...l }));
+
+  const [mainImage, secondImage, thirdImage] = listing.images;
+
   return (
     <>
       <Navbar />
@@ -130,32 +121,32 @@ export default function PropertyDetailPage() {
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-10">
           {/* Gallery */}
           <div className="grid grid-cols-3 grid-rows-2 gap-3 h-[420px] rounded-2xl overflow-hidden">
-            {/* Large image */}
+            {/* Large main image */}
             <div className="col-span-2 row-span-2 relative">
               <Image
-                src="/images/properties/villa.jpg"
-                alt="Property main image"
+                src={mainImage}
+                alt={`${listing.title} — main photo`}
                 fill
                 priority
                 className="object-cover"
                 sizes="(max-width: 768px) 100vw, 66vw"
               />
             </div>
-            {/* Small top-right */}
+            {/* Top-right */}
             <div className="relative">
               <Image
-                src="/images/properties/modern-house.jpg"
-                alt="Property interior"
+                src={secondImage ?? mainImage}
+                alt={`${listing.title} — photo 2`}
                 fill
                 className="object-cover"
                 sizes="33vw"
               />
             </div>
-            {/* Small bottom-right */}
+            {/* Bottom-right */}
             <div className="relative">
               <Image
-                src="/images/properties/apartment-interior.jpg"
-                alt="Property bedroom"
+                src={thirdImage ?? mainImage}
+                alt={`${listing.title} — photo 3`}
                 fill
                 className="object-cover"
                 sizes="33vw"
@@ -169,72 +160,84 @@ export default function PropertyDetailPage() {
               {/* Title & badges */}
               <div>
                 <div className="flex flex-wrap items-center gap-2 mb-3">
-                  <Badge variant="accent">Rental</Badge>
+                  <Badge variant="accent">{categoryLabels[listing.category] ?? listing.category}</Badge>
                   <Badge variant="success">Verified</Badge>
-                  <Badge variant="neutral">Demo</Badge>
                 </div>
-                <h1 className="font-serif text-3xl text-ink">
-                  4-Bedroom Family House, Karen
-                </h1>
+                <h1 className="font-serif text-3xl text-ink">{listing.title}</h1>
                 <p className="mt-2 flex items-center gap-1.5 text-ink-secondary text-sm">
                   <MapPin size={14} className="shrink-0" />
-                  Karen, Nairobi County
+                  {listing.locality}, {listing.county} County
                 </p>
-                <p className="mt-3 text-2xl font-semibold text-primary">KES 180,000 / month</p>
+                <p className="mt-3 text-2xl font-semibold text-primary">
+                  {listing.currency} {formatPrice(listing.priceAmount)}
+                  {listing.priceSuffix && (
+                    <span className="text-base font-normal text-ink-secondary"> {listing.priceSuffix}</span>
+                  )}
+                </p>
               </div>
 
               {/* Key stats */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-                {[
-                  { icon: BedDouble, label: '4 Bedrooms' },
-                  { icon: Bath, label: '3 Bathrooms' },
-                  { icon: Maximize2, label: '320 m²' },
-                  { icon: Calendar, label: 'Built 2019' },
-                ].map(({ icon: Icon, label }) => (
-                  <div
-                    key={label}
-                    className="flex flex-col items-center gap-2 bg-surface rounded-xl p-4 text-center"
-                  >
-                    <Icon size={20} className="text-primary" />
-                    <span className="text-sm font-medium text-ink">{label}</span>
+                {listing.bedrooms !== undefined && (
+                  <div className="flex flex-col items-center gap-2 bg-surface rounded-xl p-4 text-center">
+                    <BedDouble size={20} className="text-primary" />
+                    <span className="text-sm font-medium text-ink">
+                      {listing.bedrooms} {listing.bedrooms === 1 ? 'Bedroom' : 'Bedrooms'}
+                    </span>
                   </div>
-                ))}
+                )}
+                {listing.bathrooms !== undefined && (
+                  <div className="flex flex-col items-center gap-2 bg-surface rounded-xl p-4 text-center">
+                    <Bath size={20} className="text-primary" />
+                    <span className="text-sm font-medium text-ink">
+                      {listing.bathrooms} {listing.bathrooms === 1 ? 'Bathroom' : 'Bathrooms'}
+                    </span>
+                  </div>
+                )}
+                {listing.area && (
+                  <div className="flex flex-col items-center gap-2 bg-surface rounded-xl p-4 text-center">
+                    <Maximize2 size={20} className="text-primary" />
+                    <span className="text-sm font-medium text-ink">{listing.area}</span>
+                  </div>
+                )}
+                {listing.yearBuilt && (
+                  <div className="flex flex-col items-center gap-2 bg-surface rounded-xl p-4 text-center">
+                    <Calendar size={20} className="text-primary" />
+                    <span className="text-sm font-medium text-ink">Built {listing.yearBuilt}</span>
+                  </div>
+                )}
               </div>
 
               {/* Description */}
               <div>
                 <h2 className="font-serif text-xl text-ink mb-3">About this property</h2>
-                <p className="text-ink-secondary text-sm leading-relaxed">
-                  This spacious 4-bedroom family home is set within a secure gated community in Karen,
-                  Nairobi. The property features an open-plan living and dining area, a modern kitchen
-                  with granite countertops, and a master suite with an en-suite bathroom. The well-maintained
-                  garden is ideal for families, and the double garage provides ample parking. Located minutes
-                  from Karen shopping centre, international schools and Langata Road.
-                </p>
-                <p className="mt-3 text-xs text-muted italic">
-                  This is demonstration content. Property details are illustrative only.
-                </p>
+                <p className="text-ink-secondary text-sm leading-relaxed">{listing.description}</p>
               </div>
 
               {/* Amenities */}
-              <div>
-                <h2 className="font-serif text-xl text-ink mb-4">Amenities</h2>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-                  {amenities.map(({ icon: Icon, label }) => (
-                    <div key={label} className="flex items-center gap-2 text-sm text-ink-secondary">
-                      <Icon size={16} className="text-primary shrink-0" />
-                      {label}
-                    </div>
-                  ))}
+              {listing.amenities.length > 0 && (
+                <div>
+                  <h2 className="font-serif text-xl text-ink mb-4">Amenities</h2>
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                    {listing.amenities.map((name) => (
+                      <div key={name} className="flex items-center gap-2 text-sm text-ink-secondary">
+                        <AmenityIcon name={name} />
+                        {name}
+                      </div>
+                    ))}
+                  </div>
                 </div>
-              </div>
+              )}
 
               {/* Map placeholder */}
               <div>
                 <h2 className="font-serif text-xl text-ink mb-4">Location</h2>
                 <div className="relative h-56 rounded-xl bg-surface flex flex-col items-center justify-center gap-2 border border-surface">
                   <MapPin size={28} className="text-muted" />
-                  <p className="text-sm text-ink-secondary">Interactive map coming soon</p>
+                  <p className="text-sm text-ink-secondary">
+                    {listing.locality}, {listing.county}
+                  </p>
+                  <p className="text-xs text-muted">Interactive map coming soon</p>
                 </div>
               </div>
             </div>
@@ -255,7 +258,7 @@ export default function PropertyDetailPage() {
                     <textarea
                       id="enq-message"
                       rows={4}
-                      placeholder="I am interested in this property..."
+                      placeholder={`I am interested in ${listing.title}...`}
                       className="block w-full rounded-lg border border-surface px-3 py-2.5 text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent resize-none"
                     />
                   </div>
@@ -263,7 +266,7 @@ export default function PropertyDetailPage() {
                     Send Enquiry
                   </Button>
                   <a
-                    href="https://wa.me/254748255466?text=I%20am%20interested%20in%20this%20property%20on%20KejaLens"
+                    href={`https://wa.me/254748255466?text=I%20am%20interested%20in%20${encodeURIComponent(listing.title)}%20on%20KejaLens`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center justify-center gap-2 rounded-lg font-medium px-5 py-2.5 text-base bg-[#25D366] text-white hover:bg-[#1ebe59] transition-colors"
@@ -279,12 +282,17 @@ export default function PropertyDetailPage() {
                 <h2 className="font-serif text-lg text-ink mb-4">Listed by</h2>
                 <div className="flex items-center gap-4">
                   <div className="w-14 h-14 rounded-full bg-surface flex items-center justify-center shrink-0">
-                    <span className="text-xl font-serif text-ink-secondary">JM</span>
+                    <span className="text-xl font-serif text-ink-secondary">KL</span>
                   </div>
                   <div>
                     <p className="font-semibold text-ink text-sm">KejaLens Team</p>
                     <p className="text-xs text-ink-secondary">Ellines Tech</p>
-                    <a href="tel:+254728807213" className="text-xs text-ink-secondary hover:text-primary transition-colors mt-0.5 block">+254 728 807 213</a>
+                    <a
+                      href="tel:+254728807213"
+                      className="text-xs text-ink-secondary hover:text-primary transition-colors mt-0.5 block"
+                    >
+                      +254 728 807 213
+                    </a>
                   </div>
                 </div>
               </div>
@@ -292,10 +300,12 @@ export default function PropertyDetailPage() {
           </div>
 
           {/* Similar properties */}
-          <section className="mt-16">
-            <h2 className="font-serif text-2xl text-ink mb-6">Similar Properties</h2>
-            <PropertyGrid properties={similarProperties} columns={3} />
-          </section>
+          {similar.length > 0 && (
+            <section className="mt-16">
+              <h2 className="font-serif text-2xl text-ink mb-6">Similar Properties</h2>
+              <PropertyGrid properties={similar} columns={3} />
+            </section>
+          )}
         </div>
       </main>
       <Footer />
