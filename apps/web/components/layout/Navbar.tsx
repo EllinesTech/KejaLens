@@ -34,7 +34,7 @@ export function Navbar() {
             width={240}
             height={80}
             priority
-            className="h-14 w-auto object-contain"
+            className="h-16 w-auto object-contain"
           />
         </a>
 
