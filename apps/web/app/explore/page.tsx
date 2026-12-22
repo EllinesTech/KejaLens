@@ -9,6 +9,7 @@ import { PropertyGrid } from '../../components/property/PropertyGrid';
 import { Button } from '../../components/ui/Button';
 import type { PropertyCardProps } from '../../components/property/PropertyCard';
 import { filterListings } from '../../lib/filter';
+import { COUNTY_NAMES } from '../../lib/kenya-counties';
 import { SlidersHorizontal, X } from 'lucide-react';
 
 const demoProperties: PropertyCardProps[] = [
@@ -68,6 +69,40 @@ const demoProperties: PropertyCardProps[] = [
     status: 'PUBLISHED',
     isDemo: true,
   },
+  {
+    id: 'exp-5',
+    slug: 'demo-studio-kilimani-nairobi',
+    title: '1-Bedroom Studio, Kilimani',
+    imageUrl: '/images/properties/studio.jpg',
+    category: 'RENTAL',
+    priceAmount: '35000',
+    currency: 'KES',
+    county: 'Nairobi',
+    locality: 'Kilimani',
+    subArea: 'Kilimani',
+    lat: -1.2921,
+    lng: 36.784,
+    bedrooms: 1,
+    bathrooms: 1,
+    status: 'PUBLISHED',
+    isDemo: true,
+  },
+  {
+    id: 'exp-6',
+    slug: 'demo-2acre-thika-kiambu',
+    title: '2-Acre Plot, Thika',
+    imageUrl: '/images/properties/land.jpg',
+    category: 'LAND',
+    priceAmount: '4800000',
+    currency: 'KES',
+    county: 'Kiambu',
+    locality: 'Thika',
+    subArea: 'Thika Town',
+    lat: -1.045,
+    lng: 37.09,
+    status: 'PUBLISHED',
+    isDemo: true,
+  },
 ];
 
 function ExploreContent() {
@@ -75,11 +110,13 @@ function ExploreContent() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const locationParam = searchParams.get('location') || '';
+  const locationCounty = COUNTY_NAMES.includes(locationParam) ? locationParam : '';
 
   const filters: FilterValues = {
     selectedCategory: (searchParams.get('category') as FilterValues['selectedCategory']) || '',
-    selectedCounty: searchParams.get('county') || '',
-    selectedSubArea: searchParams.get('subArea') || '',
+    selectedCounty: searchParams.get('county') || locationCounty,
+    selectedSubArea: searchParams.get('subArea') || (!locationCounty && locationParam ? locationParam : ''),
     minPrice: searchParams.get('minPrice') || '',
     maxPrice: searchParams.get('maxPrice') || '',
     minBedrooms: searchParams.get('minBedrooms') || '',
