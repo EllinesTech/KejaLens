@@ -1,6 +1,6 @@
 'use client';
-
 import React from 'react';
+import { COUNTY_NAMES, getSubAreas } from '../../lib/kenya-counties';
 
 type PropertyCategory =
   | 'RENTAL'
@@ -19,25 +19,10 @@ const categoryOptions: { value: PropertyCategory; label: string }[] = [
   { value: 'DEVELOPMENT', label: 'Development' },
 ];
 
-const countyOptions = [
-  'Nairobi',
-  'Mombasa',
-  'Kisumu',
-  'Nakuru',
-  'Eldoret',
-  'Thika',
-  'Nyeri',
-  'Karen',
-  'Kiambu',
-  'Machakos',
-  'Kajiado',
-  'Murang\'a',
-  'Other',
-];
-
 export interface FilterValues {
   selectedCategory: PropertyCategory | '';
   selectedCounty: string;
+  selectedSubArea: string;
   minPrice: string;
   maxPrice: string;
   minBedrooms: string;
@@ -50,11 +35,14 @@ interface FilterPanelProps extends FilterValues {
 export function FilterPanel({
   selectedCategory,
   selectedCounty,
+  selectedSubArea,
   minPrice,
   maxPrice,
   minBedrooms,
   onChange,
 }: FilterPanelProps) {
+  const subAreas = getSubAreas(selectedCounty);
+
   return (
     <aside className="flex flex-col gap-6 bg-white rounded-2xl border border-surface p-5 shadow-sm">
       {/* Category */}
@@ -81,20 +69,39 @@ export function FilterPanel({
 
       {/* County */}
       <div>
-        <h3 className="text-sm font-semibold text-ink mb-3">County / Area</h3>
+        <h3 className="text-sm font-semibold text-ink mb-3">County</h3>
         <select
           value={selectedCounty}
-          onChange={(e) => onChange({ selectedCounty: e.target.value })}
+          onChange={(e) => onChange({ selectedCounty: e.target.value, selectedSubArea: '' })}
           className="w-full rounded-lg border border-surface px-3 py-2.5 text-sm text-ink bg-white focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
         >
           <option value="">All counties</option>
-          {countyOptions.map((county) => (
+          {COUNTY_NAMES.map((county) => (
             <option key={county} value={county}>
               {county}
             </option>
           ))}
         </select>
       </div>
+
+      {/* Sub-area */}
+      {selectedCounty && subAreas.length > 0 && (
+        <div>
+          <h3 className="text-sm font-semibold text-ink mb-3">Sub-area</h3>
+          <select
+            value={selectedSubArea}
+            onChange={(e) => onChange({ selectedSubArea: e.target.value })}
+            className="w-full rounded-lg border border-surface px-3 py-2.5 text-sm text-ink bg-white focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
+          >
+            <option value="">All sub-areas</option>
+            {subAreas.map((area) => (
+              <option key={area} value={area}>
+                {area}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
 
       {/* Price range */}
       <div>

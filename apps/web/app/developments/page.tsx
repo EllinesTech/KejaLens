@@ -62,6 +62,7 @@ export default function DevelopmentsPage() {
   const [filters, setFilters] = useState<FilterValues>({
     selectedCategory: 'DEVELOPMENT',
     selectedCounty: '',
+    selectedSubArea: '',
     minPrice: '',
     maxPrice: '',
     minBedrooms: '',

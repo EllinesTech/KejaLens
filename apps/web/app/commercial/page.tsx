@@ -69,6 +69,7 @@ export default function CommercialPage() {
   const [filters, setFilters] = useState<FilterValues>({
     selectedCategory: 'COMMERCIAL',
     selectedCounty: '',
+    selectedSubArea: '',
     minPrice: '',
     maxPrice: '',
     minBedrooms: '',

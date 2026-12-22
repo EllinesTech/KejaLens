@@ -77,6 +77,7 @@ export default function RentPage() {
   const [filters, setFilters] = useState<FilterValues>({
     selectedCategory: 'RENTAL',
     selectedCounty: '',
+    selectedSubArea: '',
     minPrice: '',
     maxPrice: '',
     minBedrooms: '',

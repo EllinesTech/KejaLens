@@ -69,6 +69,7 @@ export default function LandPage() {
   const [filters, setFilters] = useState<FilterValues>({
     selectedCategory: 'LAND',
     selectedCounty: '',
+    selectedSubArea: '',
     minPrice: '',
     maxPrice: '',
     minBedrooms: '',

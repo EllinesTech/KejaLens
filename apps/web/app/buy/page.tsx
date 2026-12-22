@@ -77,6 +77,7 @@ export default function BuyPage() {
   const [filters, setFilters] = useState<FilterValues>({
     selectedCategory: 'SALE',
     selectedCounty: '',
+    selectedSubArea: '',
     minPrice: '',
     maxPrice: '',
     minBedrooms: '',

@@ -77,6 +77,7 @@ export default function ShortStayPage() {
   const [filters, setFilters] = useState<FilterValues>({
     selectedCategory: 'SHORT_STAY',
     selectedCounty: '',
+    selectedSubArea: '',
     minPrice: '',
     maxPrice: '',
     minBedrooms: '',

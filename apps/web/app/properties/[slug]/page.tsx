@@ -24,6 +24,7 @@ import { Button } from '../../../components/ui/Button';
 import { Input } from '../../../components/ui/Input';
 import { PropertyGrid } from '../../../components/property/PropertyGrid';
 import type { PropertyCardProps } from '../../../components/property/PropertyCard';
+import PropertyMapLoader from '../../../components/map/PropertyMapLoader';
 
 export const dynamic = 'force-static';
 
@@ -229,13 +230,15 @@ export default function PropertyDetailPage() {
                 </div>
               </div>
 
-              {/* Map placeholder */}
+              {/* Map */}
               <div>
                 <h2 className="font-serif text-xl text-ink mb-4">Location</h2>
-                <div className="relative h-56 rounded-xl bg-surface flex flex-col items-center justify-center gap-2 border border-surface">
-                  <MapPin size={28} className="text-muted" />
-                  <p className="text-sm text-ink-secondary">Interactive map coming soon</p>
-                </div>
+                <PropertyMapLoader
+                  latitude={null}
+                  longitude={null}
+                  countyName="Nairobi"
+                  title="4-Bedroom Family House, Karen"
+                />
               </div>
             </div>
 

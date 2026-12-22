@@ -1,5 +1,4 @@
 'use client';
-
 import React, { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -8,6 +7,8 @@ import { Footer } from '../../components/layout/Footer';
 import { Input } from '../../components/ui/Input';
 import { Button, ButtonLink } from '../../components/ui/Button';
 import { Home, Key, Trees, Building, Hotel, Layers } from 'lucide-react';
+import { COUNTY_NAMES, getSubAreas } from '../../lib/kenya-counties';
+import LocationPickerLoader from '../../components/map/LocationPickerLoader';
 
 type Category = 'RENTAL' | 'SALE' | 'LAND' | 'COMMERCIAL' | 'SHORT_STAY' | 'DEVELOPMENT';
 
@@ -22,6 +23,17 @@ const categories: { value: Category; label: string; icon: React.ElementType }[] 
 
 export default function PostPropertyPage() {
   const [category, setCategory] = useState<Category>('RENTAL');
+  const [county, setCounty] = useState('');
+  const [subArea, setSubArea] = useState('');
+  const [lat, setLat] = useState<number | null>(null);
+  const [lng, setLng] = useState<number | null>(null);
+
+  const subAreas = getSubAreas(county);
+
+  function handleCountyChange(value: string) {
+    setCounty(value);
+    setSubArea('');
+  }
 
   return (
     <>
@@ -83,10 +95,63 @@ export default function PostPropertyPage() {
                 placeholder="e.g. 3-Bedroom Apartment in Westlands"
                 required
               />
+
+              {/* County & sub-area */}
               <div className="grid grid-cols-2 gap-4">
-                <Input id="prop-county" label="County" placeholder="e.g. Nairobi" required />
-                <Input id="prop-locality" label="Locality / Area" placeholder="e.g. Westlands" required />
+                <div className="flex flex-col gap-1">
+                  <label htmlFor="prop-county" className="text-sm font-medium text-ink">
+                    County <span className="text-red-500">*</span>
+                  </label>
+                  <select
+                    id="prop-county"
+                    value={county}
+                    onChange={(e) => handleCountyChange(e.target.value)}
+                    required
+                    className="block w-full rounded-lg border border-surface px-3 py-2.5 text-sm text-ink bg-white focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"
+                  >
+                    <option value="">Select county</option>
+                    {COUNTY_NAMES.map((c) => (
+                      <option key={c} value={c}>{c}</option>
+                    ))}
+                  </select>
+                </div>
+                <div className="flex flex-col gap-1">
+                  <label htmlFor="prop-subarea" className="text-sm font-medium text-ink">
+                    Sub-area / Constituency
+                  </label>
+                  <select
+                    id="prop-subarea"
+                    value={subArea}
+                    onChange={(e) => setSubArea(e.target.value)}
+                    disabled={!county}
+                    className="block w-full rounded-lg border border-surface px-3 py-2.5 text-sm text-ink bg-white focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    <option value="">{county ? 'Select sub-area' : '— select county first —'}</option>
+                    {subAreas.map((a) => (
+                      <option key={a} value={a}>{a}</option>
+                    ))}
+                  </select>
+                </div>
               </div>
+
+              {/* Location picker map */}
+              <div className="flex flex-col gap-2">
+                <p className="text-sm font-medium text-ink">Pin Location on Map</p>
+                <LocationPickerLoader
+                  onLocationChange={(la, ln) => {
+                    setLat(la);
+                    setLng(ln);
+                  }}
+                />
+                {lat != null && lng != null && (
+                  <p className="text-xs text-ink-secondary">
+                    Pin set: {lat.toFixed(5)}, {lng.toFixed(5)}
+                  </p>
+                )}
+                <input type="hidden" name="lat" value={lat ?? ''} />
+                <input type="hidden" name="lng" value={lng ?? ''} />
+              </div>
+
               <Input
                 id="prop-price"
                 label={category === 'RENTAL' || category === 'SHORT_STAY' ? 'Monthly Rent (KES)' : 'Asking Price (KES)'}
@@ -94,12 +159,14 @@ export default function PostPropertyPage() {
                 placeholder="e.g. 85000"
                 required
               />
+
               {(category === 'RENTAL' || category === 'SALE' || category === 'DEVELOPMENT' || category === 'SHORT_STAY') && (
                 <div className="grid grid-cols-2 gap-4">
                   <Input id="prop-beds" label="Bedrooms" type="number" placeholder="e.g. 3" />
                   <Input id="prop-baths" label="Bathrooms" type="number" placeholder="e.g. 2" />
                 </div>
               )}
+
               <div className="flex flex-col gap-1">
                 <label htmlFor="prop-description" className="text-sm font-medium text-ink">
                   Description
@@ -111,6 +178,7 @@ export default function PostPropertyPage() {
                   className="block w-full rounded-lg border border-surface px-3 py-2.5 text-sm text-ink placeholder:text-muted focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent resize-none"
                 />
               </div>
+
               <Input
                 id="prop-contact"
                 label="Your Phone / WhatsApp"

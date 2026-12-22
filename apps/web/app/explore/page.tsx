@@ -1,13 +1,14 @@
 'use client';
-
-import React, { useState } from 'react';
+import React, { Suspense, useState } from 'react';
 import Image from 'next/image';
+import { useRouter, usePathname, useSearchParams } from 'next/navigation';
 import { Navbar } from '../../components/layout/Navbar';
 import { Footer } from '../../components/layout/Footer';
 import { FilterPanel, FilterValues } from '../../components/search/FilterPanel';
 import { PropertyGrid } from '../../components/property/PropertyGrid';
 import { Button } from '../../components/ui/Button';
 import type { PropertyCardProps } from '../../components/property/PropertyCard';
+import { filterListings } from '../../lib/filter';
 import { SlidersHorizontal, X } from 'lucide-react';
 
 const demoProperties: PropertyCardProps[] = [
@@ -69,15 +70,35 @@ const demoProperties: PropertyCardProps[] = [
   },
 ];
 
-export default function ExplorePage() {
-  const [filters, setFilters] = useState<FilterValues>({
-    selectedCategory: '',
-    selectedCounty: '',
-    minPrice: '',
-    maxPrice: '',
-    minBedrooms: '',
-  });
+function ExploreContent() {
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+
+  const filters: FilterValues = {
+    selectedCategory: (searchParams.get('category') as FilterValues['selectedCategory']) || '',
+    selectedCounty: searchParams.get('county') || '',
+    selectedSubArea: searchParams.get('subArea') || '',
+    minPrice: searchParams.get('minPrice') || '',
+    maxPrice: searchParams.get('maxPrice') || '',
+    minBedrooms: searchParams.get('minBedrooms') || '',
+  };
+
+  function handleFilterChange(updated: Partial<FilterValues>) {
+    const next = { ...filters, ...updated };
+    const params = new URLSearchParams();
+    if (next.selectedCategory) params.set('category', next.selectedCategory);
+    if (next.selectedCounty) params.set('county', next.selectedCounty);
+    if (next.selectedSubArea) params.set('subArea', next.selectedSubArea);
+    if (next.minPrice) params.set('minPrice', next.minPrice);
+    if (next.maxPrice) params.set('maxPrice', next.maxPrice);
+    if (next.minBedrooms) params.set('minBedrooms', next.minBedrooms);
+    const qs = params.toString();
+    router.replace(pathname + (qs ? '?' + qs : ''));
+  }
+
+  const visibleProperties = filterListings(demoProperties, filters);
 
   return (
     <>
@@ -107,7 +128,7 @@ export default function ExplorePage() {
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             {/* Mobile filter toggle */}
             <div className="flex items-center justify-between mb-6 lg:hidden">
-              <p className="text-sm text-ink-secondary">{demoProperties.length} properties</p>
+              <p className="text-sm text-ink-secondary">{visibleProperties.length} properties</p>
               <Button
                 variant="secondary"
                 size="sm"
@@ -117,16 +138,32 @@ export default function ExplorePage() {
                 {sidebarOpen ? 'Close' : 'Filters'}
               </Button>
             </div>
-
             <div className="flex gap-8">
               {/* Sidebar */}
               <aside className={['w-72 shrink-0', sidebarOpen ? 'block' : 'hidden', 'lg:block'].join(' ')}>
-                <FilterPanel {...filters} onChange={(u) => setFilters((f) => ({ ...f, ...u }))} />
+                <FilterPanel {...filters} onChange={handleFilterChange} />
               </aside>
-
               {/* Grid */}
               <div className="flex-1 min-w-0">
-                <PropertyGrid properties={demoProperties} columns={3} />
+                {visibleProperties.length === 0 ? (
+                  <div className="flex flex-col items-center justify-center py-20 text-center">
+                    <p className="text-ink-secondary text-sm">No properties match your filters.</p>
+                    <button
+                      type="button"
+                      onClick={() => router.replace(pathname)}
+                      className="mt-4 text-sm text-primary hover:underline"
+                    >
+                      Clear filters
+                    </button>
+                  </div>
+                ) : (
+                  <>
+                    <p className="hidden lg:block text-sm text-ink-secondary mb-4">
+                      {visibleProperties.length} {visibleProperties.length === 1 ? 'property' : 'properties'}
+                    </p>
+                    <PropertyGrid properties={visibleProperties} columns={3} />
+                  </>
+                )}
               </div>
             </div>
           </div>
@@ -134,5 +171,17 @@ export default function ExplorePage() {
       </main>
       <Footer />
     </>
+  );
+}
+
+export default function ExplorePage() {
+  return (
+    <Suspense fallback={
+      <div className="min-h-screen flex items-center justify-center">
+        <p className="text-ink-secondary text-sm">Loading…</p>
+      </div>
+    }>
+      <ExploreContent />
+    </Suspense>
   );
 }

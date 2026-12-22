@@ -57,6 +57,7 @@ model Listing {
   currency        String           @default("KES")
   county          String
   locality        String
+  sub_area        String?
   addressLabel    String?
   bedrooms        Int?
   bathrooms       Int?
