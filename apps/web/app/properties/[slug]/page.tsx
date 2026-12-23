@@ -17,6 +17,7 @@ import PropertyMapLoader from '../../../components/map/PropertyMapLoader';
 import { ContactPanel } from '../../../components/property/ContactPanel';
 import { ReportPropertyButton } from '../../../components/property/ReportPropertyButton';
 import { apiClient } from '../../../lib/api';
+import { getAllSlugs, getCanonicalListings, getListingBySlug } from '../../../lib/listings';
 
 
 
@@ -29,13 +30,8 @@ const categoryLabels: Record<PropertyCardProps['category'], string> = {
   DEVELOPMENT: 'Development',
 };
 
-export async function generateStaticParams() {
-  try {
-    const { getAllSlugs } = await import('../../../lib/listings');
-    return getAllSlugs().map((slug) => ({ slug }));
-  } catch {
-    return [];
-  }
+export function generateStaticParams() {
+  return getAllSlugs().map((slug) => ({ slug }));
 }
 
 function formatPrice(amount: string): string {
@@ -62,6 +58,7 @@ type ListingData = {
   locality: string;
   bedrooms?: number;
   bathrooms?: number;
+  area?: string;
   latitude?: number;
   longitude?: number;
   verificationRecordId?: string;
@@ -69,25 +66,53 @@ type ListingData = {
   images?: { urlOrPath: string }[];
 };
 
+/** Maps a local catalogue entry onto the shape the API returns, so the page renders either source unchanged. */
+function listingFromCatalogue(slug: string): ListingData | null {
+  const listing = getListingBySlug(slug);
+  if (!listing) return null;
+  return {
+    id: listing.id,
+    slug: listing.slug,
+    title: listing.title,
+    description: listing.description,
+    category: listing.category,
+    priceAmount: listing.priceAmount,
+    currency: listing.currency,
+    county: listing.county,
+    locality: listing.locality,
+    bedrooms: listing.bedrooms,
+    bathrooms: listing.bathrooms,
+    area: listing.area,
+    latitude: listing.lat ?? undefined,
+    longitude: listing.lng ?? undefined,
+    imageUrl: listing.imageUrl,
+    images: listing.images.map((urlOrPath) => ({ urlOrPath })),
+  };
+}
+
 async function fetchListing(slug: string): Promise<ListingData | null> {
   try {
     const res = await apiClient(`/listings/slug/${slug}`);
-    if (!res.ok) return null;
-    return res.json();
+    if (res.ok) return res.json();
   } catch {
-    return null;
+    // API unavailable (e.g. static-export build) — fall back to the local catalogue below.
   }
+  return listingFromCatalogue(slug);
 }
 
 async function fetchSimilar(category: string, currentSlug: string): Promise<PropertyCardProps[]> {
   try {
     const res = await apiClient(`/listings?category=${category}&pageSize=3&status=PUBLISHED`);
-    if (!res.ok) return [];
-    const data = await res.json() as { items?: PropertyCardProps[] };
-    return (data.items ?? []).filter((l) => l.slug !== currentSlug);
+    if (res.ok) {
+      const data = await res.json() as { items?: PropertyCardProps[] };
+      return (data.items ?? []).filter((l) => l.slug !== currentSlug);
+    }
   } catch {
-    return [];
+    // API unavailable (e.g. static-export build) — fall back to the local catalogue below.
   }
+  return getCanonicalListings()
+    .filter((l) => l.category === category && l.slug !== currentSlug)
+    .slice(0, 3);
 }
 
 export async function generateMetadata({
@@ -203,7 +228,7 @@ export default async function PropertyDetailPage({
                 {[
                   { icon: BedDouble, label: `${listing.bedrooms ?? '—'} Bedrooms` },
                   { icon: Bath, label: `${listing.bathrooms ?? '—'} Bathrooms` },
-                  { icon: Maximize2, label: '—' },
+                  { icon: Maximize2, label: listing.area ?? '—' },
                   { icon: Calendar, label: '—' },
                 ].map(({ icon: Icon, label }) => (
                   <div
