@@ -17,7 +17,9 @@
     "prisma:generate": "dotenv -e .env.development -- prisma generate --schema database/schema.prisma",
     "prisma:migrate": "dotenv -e .env.development -- prisma migrate dev --schema database/schema.prisma",
     "prisma:migrate:status": "dotenv -e .env.development -- prisma migrate status --schema database/schema.prisma",
-    "db:seed": "dotenv -e .env.development -- node database/seed.mjs"
+    "db:seed": "dotenv -e .env.development -- node database/seed.mjs",
+    "verify:docs": "node -e \"const fs=require('fs');['docs/company-info-required.md','docs/OPERATIONS.md','docs/FINAL-COMPLETION-REPORT.md','docs/ARCHITECTURE.md'].forEach(f=>{if(!fs.existsSync(f))throw new Error('Missing: '+f)})\"",
+    "audit:deps": "pnpm audit --audit-level=moderate"
   },
   "devDependencies": {
     "@typescript-eslint/eslint-plugin": "^7.18.0",
