@@ -32,33 +32,6 @@ const values = [
   },
 ];
 
-const team = [
-  {
-    image: '/images/people/woman-consultant.webp',
-    name: 'Amina Wanjiru',
-    role: 'Property Consultant',
-    bio: 'Helping clients find their perfect home across Nairobi and Central Kenya.',
-  },
-  {
-    image: '/images/people/man-advisor.webp',
-    name: 'David Kamau',
-    role: 'Senior Advisor',
-    bio: 'Specialist in commercial and investment properties throughout the Rift Valley.',
-  },
-  {
-    image: '/images/people/woman-advisor.webp',
-    name: 'Grace Akinyi',
-    role: 'Property Manager',
-    bio: 'Managing landlord relationships and ensuring listing quality on the platform.',
-  },
-  {
-    image: '/images/people/man-consultant.webp',
-    name: 'James Mwangi',
-    role: 'Lead Consultant',
-    bio: 'Leading our advisory team and driving verified listing standards nationwide.',
-  },
-];
-
 export default function AboutPage() {
   return (
     <>
@@ -92,11 +65,15 @@ export default function AboutPage() {
               <div className="relative h-80 md:h-[480px] rounded-2xl overflow-hidden shadow-lg">
                 <Image
                   src="/images/about/founder.webp"
-                  alt="KejaLens founder in the office"
+                  alt="Elijah Mwangi M., Director & Founder of KejaLens"
                   fill
                   className="object-cover"
                   sizes="(max-width: 1024px) 100vw, 50vw"
                 />
+                <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent px-6 py-5">
+                  <p className="font-serif text-lg text-white leading-snug">Elijah Mwangi M.</p>
+                  <p className="text-white/75 text-sm mt-0.5">Director &amp; Founder</p>
+                </div>
               </div>
 
               {/* Story copy */}
@@ -104,9 +81,10 @@ export default function AboutPage() {
                 <span className="section-kicker">Our story</span>
                 <h2 className="font-serif text-3xl text-ink">Built for Kenyan property seekers</h2>
                 <p className="text-ink-secondary leading-relaxed">
-                  KejaLens was created to solve a problem every Kenyan property seeker knows well:
-                  searching for a home, land or commercial space means navigating unclear prices,
-                  unverified listings and anonymous middlemen. We set out to change that.
+                  KejaLens was founded by <strong className="text-ink">Elijah Mwangi M.</strong> to
+                  solve a problem every Kenyan property seeker knows well: searching for a home,
+                  land or commercial space means navigating unclear prices, unverified listings and
+                  anonymous middlemen. He set out to change that.
                 </p>
                 <p className="text-ink-secondary leading-relaxed">
                   Launched by Ellines Tech, part of Ellines Group, KejaLens connects genuine buyers,
@@ -140,39 +118,6 @@ export default function AboutPage() {
                   </div>
                   <h3 className="font-semibold text-ink">{title}</h3>
                   <p className="text-ink-secondary text-sm leading-relaxed">{description}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* ── Team ───────────────────────────────────────────────────────────── */}
-        <section className="bg-background py-16">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="text-center mb-12">
-              <span className="section-kicker block mb-2">The people behind it</span>
-              <h2 className="font-serif text-3xl text-ink">Meet our team</h2>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-              {team.map(({ image, name, role, bio }) => (
-                <div
-                  key={name}
-                  className="flex flex-col items-center text-center gap-4"
-                >
-                  <div className="relative w-40 h-40 rounded-2xl overflow-hidden shadow-md">
-                    <Image
-                      src={image}
-                      alt={name}
-                      fill
-                      className="object-cover"
-                      sizes="160px"
-                    />
-                  </div>
-                  <div>
-                    <p className="font-semibold text-ink">{name}</p>
-                    <p className="text-xs text-[#14532d] font-medium mt-0.5">{role}</p>
-                  </div>
-                  <p className="text-ink-secondary text-sm leading-relaxed">{bio}</p>
                 </div>
               ))}
             </div>
