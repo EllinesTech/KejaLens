@@ -5,9 +5,18 @@ import { ListingsController } from './listings.controller';
 const listingsServiceMock = {
   findAll: jest.fn(),
   findOneById: jest.fn(),
+  findOneBySlug: jest.fn(),
+  findPublishedById: jest.fn(),
+  createEnquiry: jest.fn(),
+  softDelete: jest.fn(),
   create: jest.fn(),
   update: jest.fn(),
   searchListings: jest.fn(),
+};
+
+const subscriptionsServiceMock = {
+  resolveEntitlements: jest.fn(),
+  findUpgradePackage: jest.fn(),
 };
 
 describe('ListingsController', () => {
@@ -21,7 +30,7 @@ describe('ListingsController', () => {
   });
 
   beforeEach(() => {
-    controller = new ListingsController(listingsServiceMock as never);
+    controller = new ListingsController(listingsServiceMock as never, subscriptionsServiceMock as never);
     jest.clearAllMocks();
   });
 

@@ -2,20 +2,29 @@ import {
   BadRequestException,
   Body,
   Controller,
+  Delete,
   Get,
   HttpCode,
+  NotFoundException,
   Param,
   Patch,
   Post,
   Query,
+  Req,
+  UseGuards,
 } from '@nestjs/common';
+import type { FastifyRequest } from 'fastify';
 import { ListingsService } from './listings.service';
+import { SubscriptionsService } from '../subscriptions/subscriptions.service';
 import {
   createListingBodySchema,
   listListingsQuerySchema,
   searchListingsQuerySchema,
   updateListingBodySchema,
 } from './listings.dto';
+import { SessionGuard } from '../common/session.guard';
+import { RateLimit } from '../common/rate-limit.decorator';
+import { RateLimitGuard } from '../common/rate-limit.guard';
 import { z } from 'zod';
 
 // Use three-argument ZodType so TypeScript resolves the *output* type (with defaults applied).
@@ -27,9 +36,18 @@ function parseOrThrow<O, I>(schema: z.ZodType<O, z.ZodTypeDef, I>, input: unknow
   return result.data;
 }
 
+const enquiryBodySchema = z.object({
+  message: z.string().min(1).max(2000),
+  senderEmail: z.string().email(),
+  senderPhone: z.string().optional(),
+});
+
 @Controller('listings')
 export class ListingsController {
-  constructor(private readonly listings: ListingsService) {}
+  constructor(
+    private readonly listings: ListingsService,
+    private readonly subscriptions: SubscriptionsService,
+  ) {}
 
   @Get()
   async list(@Query() query: Record<string, string | string[] | undefined>) {
@@ -43,9 +61,45 @@ export class ListingsController {
     return this.listings.searchListings(parsed);
   }
 
+  /** Must be before :id to avoid route conflict */
+  @Get('slug/:slug')
+  async findBySlug(@Param('slug') slug: string) {
+    return this.listings.findOneBySlug(slug);
+  }
+
   @Get(':id')
   async findOne(@Param('id') id: string) {
     return this.listings.findOneById(id);
+  }
+
+  @Get(':id/contact')
+  async getContact(@Param('id') id: string) {
+    const listing = await this.listings.findPublishedById(id);
+    const entitlements = await this.subscriptions.resolveEntitlements(listing);
+    if (entitlements.includes('PHONE_VISIBILITY')) {
+      return {
+        phone: listing.contactPhone,
+        whatsapp: listing.contactWhatsapp,
+        entitlements,
+      };
+    }
+    const upgradePackage = await this.subscriptions.findUpgradePackage('PHONE_VISIBILITY');
+    return {
+      phone: null,
+      whatsapp: null,
+      entitlements,
+      upgradePackage,
+    };
+  }
+
+  @Post(':id/enquiry')
+  @HttpCode(201)
+  @UseGuards(RateLimitGuard)
+  @RateLimit({ window: 3600, max: 3, keyFn: (req) => req.ip ?? 'unknown' })
+  async createEnquiry(@Param('id') id: string, @Body() body: unknown) {
+    const parsed = parseOrThrow(enquiryBodySchema, body);
+    const listing = await this.listings.findPublishedById(id);
+    return this.listings.createEnquiry(listing.id, parsed);
   }
 
   @Post()
@@ -59,5 +113,19 @@ export class ListingsController {
   async update(@Param('id') id: string, @Body() body: unknown) {
     const parsed = parseOrThrow(updateListingBodySchema, body);
     return this.listings.update(id, parsed);
+  }
+
+  @Delete(':id')
+  @UseGuards(SessionGuard)
+  async remove(
+    @Param('id') id: string,
+    @Req() req: FastifyRequest & { user?: { userId: string; roles: string[] } },
+  ) {
+    const listing = await this.listings.findOneById(id);
+    const isAdmin = req.user?.roles?.includes('ADMIN') ?? false;
+    if (!isAdmin && listing.advertiserId !== req.user?.userId) {
+      throw new NotFoundException(`Listing ${id} not found`);
+    }
+    return this.listings.softDelete(id);
   }
 }

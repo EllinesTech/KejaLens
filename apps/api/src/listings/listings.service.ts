@@ -76,6 +76,43 @@ export class ListingsService {
     return listing;
   }
 
+  async findOneBySlug(slug: string): Promise<Listing> {
+    const listing = await this.prisma.listing.findUnique({ where: { slug } });
+    if (!listing || listing.status !== 'PUBLISHED') {
+      throw new NotFoundException(`Listing with slug "${slug}" not found`);
+    }
+    return listing;
+  }
+
+  async findPublishedById(id: string): Promise<Listing> {
+    const listing = await this.prisma.listing.findUnique({ where: { id } });
+    if (!listing || listing.status !== 'PUBLISHED') {
+      throw new NotFoundException(`Listing ${id} not found`);
+    }
+    return listing;
+  }
+
+  async createEnquiry(
+    listingId: string,
+    body: { message: string; senderEmail: string; senderPhone?: string },
+  ) {
+    return this.prisma.enquiry.create({
+      data: {
+        listingId,
+        senderEmail: body.senderEmail,
+        senderPhone: body.senderPhone ?? null,
+        message: body.message,
+      },
+    });
+  }
+
+  async softDelete(id: string): Promise<Listing> {
+    return this.prisma.listing.update({
+      where: { id },
+      data: { status: 'ARCHIVED' },
+    });
+  }
+
   async create(body: CreateListingBody): Promise<Listing> {
     const advertiser = await this.prisma.user.upsert({
       where: { email: SEED_ADVERTISER_EMAIL },
