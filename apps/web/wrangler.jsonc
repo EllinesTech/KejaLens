@@ -1,0 +1,12 @@
+// Web-specific Cloudflare Workers configuration for KejaLens Next.js app.
+// This file is used by @opennextjs/cloudflare when building.
+{
+  "name": "kejalens",
+  "main": ".open-next/worker.js",
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "compatibility_date": "2026-12-17",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"]
+}

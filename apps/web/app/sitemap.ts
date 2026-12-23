@@ -1,39 +1,56 @@
 import type { MetadataRoute } from 'next';
-import { getCanonicalListings } from '../lib/listings';
+import { apiClient } from '../lib/api';
 
-export const dynamic = 'force-static';
+export const dynamic = 'force-dynamic';
 
-export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = 'https://kejalens.ellines.co.ke';
+const BASE_URL = 'https://kejalens.ellines.co.ke';
 
-  const routes = [
-    '/',
-    '/explore',
-    '/rent',
-    '/buy',
-    '/land',
-    '/commercial',
-    '/short-stay',
-    '/developments',
-    '/about',
-    '/image-credits',
-    '/contact',
-    '/how-it-works',
-    '/post-property',
-    '/register',
-    '/login',
-    '/careers',
-    '/privacy',
-    '/terms',
-    '/cookies',
-  ];
+const STATIC_ROUTES = [
+  '/',
+  '/explore',
+  '/rent',
+  '/buy',
+  '/land',
+  '/commercial',
+  '/short-stay',
+  '/developments',
+  '/about',
+  '/image-credits',
+  '/contact',
+  '/how-it-works',
+  '/post-property',
+  '/register',
+  '/login',
+  '/careers',
+  '/safety',
+  '/terms-and-conditions',
+  '/privacy-policy',
+  '/cookie-policy',
+  '/property-listing-policy',
+  '/property-verification-policy',
+  '/subscription-and-refund-policy',
+];
 
-  const listingRoutes = getCanonicalListings().map((l) => `/properties/${l.slug}`);
+async function fetchAllSlugs(): Promise<string[]> {
+  try {
+    const res = await apiClient('/listings?status=PUBLISHED&pageSize=500');
+    if (!res.ok) return [];
+    const data = await res.json() as { items?: { slug: string }[]; data?: { slug: string }[] };
+    const items = data.items ?? data.data ?? [];
+    return items.map((l) => l.slug).filter(Boolean);
+  } catch {
+    return [];
+  }
+}
 
-  return [...routes, ...listingRoutes].map((route) => ({
-    url: `${baseUrl}${route}`,
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const slugs = await fetchAllSlugs();
+  const listingRoutes = slugs.map((slug) => `/properties/${slug}`);
+
+  return [...STATIC_ROUTES, ...listingRoutes].map((route) => ({
+    url: `${BASE_URL}${route}`,
     lastModified: new Date(),
-    changeFrequency: 'weekly',
+    changeFrequency: 'weekly' as const,
     priority: route === '/' ? 1 : 0.8,
   }));
 }

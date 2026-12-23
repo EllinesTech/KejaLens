@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from 'next';
 import { Inter, Playfair_Display } from 'next/font/google';
 import ServiceWorkerRegister from '../components/layout/ServiceWorkerRegister';
+import { AuthProvider } from '../lib/auth-context';
+import { CookieConsentBanner } from '../components/consent/CookieConsentBanner';
 import './globals.css';
 
 const inter = Inter({
@@ -119,11 +121,14 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en-KE" className={`${inter.variable} ${playfair.variable}`}>
       <body>
-        {appleStartupImages.map(({ href, media }) => (
-          <link key={href} rel="apple-touch-startup-image" href={href} media={media} />
-        ))}
-        {children}
-        <ServiceWorkerRegister />
+        <AuthProvider>
+          {appleStartupImages.map(({ href, media }) => (
+            <link key={href} rel="apple-touch-startup-image" href={href} media={media} />
+          ))}
+          {children}
+          <CookieConsentBanner />
+          <ServiceWorkerRegister />
+        </AuthProvider>
       </body>
     </html>
   );

@@ -8,17 +8,14 @@ import {
   Patch,
   Post,
   Query,
-  UseGuards,
 } from '@nestjs/common';
 import { ListingsService } from './listings.service';
-import { InternalTokenGuard } from './internal-token.guard';
 import {
   createListingBodySchema,
   listListingsQuerySchema,
   searchListingsQuerySchema,
   updateListingBodySchema,
 } from './listings.dto';
-
 import { z } from 'zod';
 
 // Use three-argument ZodType so TypeScript resolves the *output* type (with defaults applied).
@@ -52,7 +49,6 @@ export class ListingsController {
   }
 
   @Post()
-  @UseGuards(InternalTokenGuard)
   @HttpCode(201)
   async create(@Body() body: unknown) {
     const parsed = parseOrThrow(createListingBodySchema, body);
@@ -60,7 +56,6 @@ export class ListingsController {
   }
 
   @Patch(':id')
-  @UseGuards(InternalTokenGuard)
   async update(@Param('id') id: string, @Body() body: unknown) {
     const parsed = parseOrThrow(updateListingBodySchema, body);
     return this.listings.update(id, parsed);

@@ -3,8 +3,31 @@ import { DatabaseModule } from '../database/database.module';
 import { SearchModule } from '../search/search.module';
 import { HealthModule } from '../health/health.module';
 import { ListingsModule } from '../listings/listings.module';
+import { SecurityModule } from '../common/security.module';
+import { AuthModule } from '../auth/auth.module';
+import { AccountsModule } from '../accounts/accounts.module';
+import { OrganizationsModule } from '../organizations/organizations.module';
+import { VerificationModule } from '../verification/verification.module';
+import { SubscriptionsModule } from '../subscriptions/subscriptions.module';
+import { ReportsModule } from '../reports/reports.module';
+import { AdminModule } from '../admin/admin.module';
+import { ConsentModule } from '../consent/consent.module';
 
 @Module({
-  imports: [DatabaseModule, SearchModule, HealthModule, ListingsModule],
+  imports: [
+    DatabaseModule,
+    SearchModule,
+    HealthModule,
+    SecurityModule,
+    ListingsModule,
+    AuthModule,
+    AccountsModule,
+    OrganizationsModule,
+    VerificationModule,
+    SubscriptionsModule,
+    ReportsModule,
+    AdminModule,
+    ConsentModule,
+  ],
 })
 export class AppModule {}
