@@ -1,6 +1,13 @@
 import { render, screen } from '@testing-library/react';
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import HomePage from '../app/page';
+// The hero search widget navigates client-side, so stub the App Router hook
+// that is otherwise unavailable outside a mounted router context.
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ push: vi.fn(), replace: vi.fn(), prefetch: vi.fn() }),
+  usePathname: () => '/',
+  useSearchParams: () => new URLSearchParams(),
+}));
 
 describe('HomePage', () => {
   it('renders the KejaLens brand name', () => {

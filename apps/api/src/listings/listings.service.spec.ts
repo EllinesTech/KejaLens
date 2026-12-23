@@ -1,6 +1,12 @@
 import { NotFoundException } from '@nestjs/common';
-import { Prisma } from '@prisma/client';
 import { ListingsService } from './listings.service';
+// Minimal structural Decimal stub — keeps the spec free of a generated-client dependency.
+function decimal(value: string) {
+  return {
+    toString: () => value,
+    toFixed: (dp: number) => Number(value).toFixed(dp),
+  };
+}
 
 // Minimal stubs — only what ListingsService actually calls.
 const prismaMock = {
@@ -31,7 +37,7 @@ function fakeListing(overrides: Record<string, unknown> = {}) {
     description: 'A modern two bedroom apartment with ample parking and 24/7 security.',
     category: 'RENTAL',
     status: 'DRAFT',
-    priceAmount: new Prisma.Decimal('65000.00'),
+    priceAmount: decimal('65000.00'),
     currency: 'KES',
     county: 'Nairobi',
     locality: 'Kileleshwa',
@@ -42,8 +48,8 @@ function fakeListing(overrides: Record<string, unknown> = {}) {
     landSizeUnit: null,
     advertiserId: 'seed-user-1',
     publishedAt: null,
-    latitude: new Prisma.Decimal('-1.2756'),
-    longitude: new Prisma.Decimal('36.7824'),
+    latitude: decimal('-1.2756'),
+    longitude: decimal('36.7824'),
     ...overrides,
   };
 }

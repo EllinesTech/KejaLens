@@ -1,4 +1,5 @@
 import { ForbiddenException, Injectable } from '@nestjs/common';
+import { Prisma, SubscriptionPackage } from '@prisma/client';
 import { PrismaService } from '../database/prisma.service';
 
 @Injectable()
@@ -41,11 +42,11 @@ export class SubscriptionsService {
       where: { active: true },
       orderBy: { priceKes: 'asc' },
     });
-    return packages.find((p) => p.entitlements.includes(missingKey as never)) ?? null;
+    return packages.find((p: SubscriptionPackage) => p.entitlements.includes(missingKey as never)) ?? null;
   }
 
   async enforceQuota(
-    tx: Parameters<Parameters<PrismaService['$transaction']>[0]>[0],
+    tx: Prisma.TransactionClient,
     ownerId: string,
     orgId?: string,
   ): Promise<void> {

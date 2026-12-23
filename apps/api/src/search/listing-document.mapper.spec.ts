@@ -1,5 +1,12 @@
-import { Prisma } from '@prisma/client';
 import { toListingDocument } from './listing-document.mapper';
+// Minimal structural Decimal stub — specs stay dependency-light and never
+// depend on the generated Prisma client namespace.
+function decimal(value: string) {
+  return {
+    toString: () => value,
+    toFixed: (dp: number) => Number(value).toFixed(dp),
+  };
+}
 
 describe('toListingDocument', () => {
   it('maps a Prisma Listing row to a flat document with Decimal fields as strings', () => {
@@ -10,14 +17,14 @@ describe('toListingDocument', () => {
       description: 'A modern two bedroom apartment with ample parking and 24/7 security.',
       category: 'RENTAL',
       status: 'PUBLISHED',
-      priceAmount: new Prisma.Decimal('65000.00'),
+      priceAmount: decimal('65000.00'),
       currency: 'KES',
       county: 'Nairobi',
       locality: 'Kileleshwa',
       addressLabel: 'Oloitokitok Road',
       bedrooms: 2,
       bathrooms: 1,
-      landSizeValue: new Prisma.Decimal('0.25'),
+      landSizeValue: decimal('0.25'),
       landSizeUnit: 'acre',
       advertiserId: 'cku-user-1',
       publishedAt: new Date('2026-12-01T00:00:00.000Z'),
@@ -54,7 +61,7 @@ describe('toListingDocument', () => {
       description: 'Ready title deed plot on tarmac road access near Kitengela town.',
       category: 'LAND',
       status: 'PUBLISHED',
-      priceAmount: new Prisma.Decimal('2500000.00'),
+      priceAmount: decimal('2500000.00'),
       currency: 'KES',
       county: 'Kajiado',
       locality: 'Kitengela',
