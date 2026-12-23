@@ -718,6 +718,56 @@ const catalogue: ListingDetail[] = [
     ],
   },
 
+  {
+    id: 'prop-3bed-nyeri',
+    slug: '3bed-house-nyeri',
+    title: '3-Bedroom House, Nyeri Town',
+    imageUrl: '/images/properties/house-exterior.jpg',
+    images: ['/images/properties/house-exterior.jpg', '/images/properties/modern-house.jpg'],
+    category: 'RENTAL',
+    priceAmount: '45000',
+    currency: 'KES',
+    priceLabel: 'KES 45,000',
+    priceSuffix: '/ month',
+    county: 'Nyeri',
+    locality: 'Nyeri Town',
+    bedrooms: 3,
+    bathrooms: 2,
+    area: '160 m²',
+    status: 'PUBLISHED',
+    description:
+      'Well-maintained 3-bedroom house in a quiet neighbourhood of Nyeri Town, a short drive from the CBD. The home has a sunny living room, a fitted kitchen, master en-suite, and a fenced compound with room for two cars. Municipal water and fibre internet are already connected.',
+    amenities: ['Fibre Internet', 'Parking', 'Borehole Water', 'Fenced Compound', '24/7 Security'],
+  },
+  {
+    id: 'prop-holiday-nyali',
+    slug: 'holiday-home-nyali-mombasa',
+    title: 'Holiday Home, Nyali, Mombasa',
+    imageUrl: '/images/properties/beach-cottage.jpg',
+    images: ['/images/properties/beach-cottage.jpg', '/images/properties/short-stay.jpg'],
+    category: 'SHORT_STAY',
+    priceAmount: '9500',
+    currency: 'KES',
+    priceLabel: 'KES 9,500',
+    priceSuffix: '/ night',
+    county: 'Mombasa',
+    locality: 'Nyali',
+    bedrooms: 3,
+    bathrooms: 2,
+    area: '180 m²',
+    status: 'PUBLISHED',
+    description:
+      'Fully furnished 3-bedroom holiday home in Nyali, Mombasa, five minutes from Nyali Beach. The house sleeps six guests and includes a modern kitchen, air conditioning in every bedroom, a rooftop terrace with ocean views, and daily housekeeping on request.',
+    amenities: [
+      'Beach Access',
+      'Air Conditioning',
+      'Fully Equipped Kitchen',
+      'Rooftop Terrace',
+      'Housekeeping',
+      'Parking',
+    ],
+  },
+
   // ── LEGACY / PREVIOUSLY REGISTERED SLUGS ─────────────────────────────────
   // These redirect-compatible entries keep old demo-prefixed URLs working.
   {

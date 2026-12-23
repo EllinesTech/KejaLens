@@ -18,6 +18,8 @@ export interface FilterValues {
   selectedCategory: PropertyCategory | '';
   selectedCounty: string;
   selectedSubArea: string;
+  /** Property-type URL token (lib/propertyTypes.ts); '' applies no narrowing. */
+  selectedPropertyType: string;
   minPrice: string;
   maxPrice: string;
   minBedrooms: string;

@@ -17,7 +17,6 @@ vi.mock('next/navigation', () => ({
   useSearchParams: () => new URLSearchParams(),
 }));
 
-
 describe('HomePage', () => {
   it('renders the KejaLens brand name', () => {
     render(<HomePage />);
@@ -44,5 +43,34 @@ describe('HomePage', () => {
   it('does not link to the image credits page', () => {
     render(<HomePage />);
     expect(screen.queryByRole('link', { name: /image credits/i })).not.toBeInTheDocument();
+  });
+  it('renders the four hero trust labels', () => {
+    render(<HomePage />);
+    for (const label of [
+      'Verified Listings',
+      'Transparent Pricing',
+      'All 47 Counties',
+      'Local Support',
+    ]) {
+      expect(screen.getByText(label)).toBeInTheDocument();
+    }
+  });
+  it('renders the six popular-search pills with real filter hrefs', () => {
+    render(<HomePage />);
+    const hrefs = [
+      '/explore?category=RENTAL&county=Nairobi&type=houses',
+      '/explore?category=RENTAL&county=Nairobi&subArea=Westlands&type=apartments',
+      '/explore?category=LAND&county=Kiambu',
+      '/explore?category=RENTAL&county=Nairobi&subArea=Karen&type=mansions',
+      '/explore?category=RENTAL&county=Nyeri&type=houses',
+      '/explore?category=SHORT_STAY&county=Mombasa&type=holiday-homes',
+    ];
+    for (const href of hrefs) {
+      expect(document.querySelector(`a[href="${href}"]`)).not.toBeNull();
+    }
+  });
+  it('does not show placeholder disclaimer figures in the hero', () => {
+    render(<HomePage />);
+    expect(screen.queryByText(/10,000|Figures illustrative/)).not.toBeInTheDocument();
   });
 });

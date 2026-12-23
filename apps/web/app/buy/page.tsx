@@ -8,15 +8,9 @@ import { Footer } from '../../components/layout/Footer';
 import { FilterPanel, FilterValues } from '../../components/search/FilterPanel';
 import { PropertyGrid } from '../../components/property/PropertyGrid';
 import { Button } from '../../components/ui/Button';
-import type { PropertyCardProps } from '../../components/property/PropertyCard';
 import { filterListings } from '../../lib/filter';
 import { getCanonicalListings } from '../../lib/listings';
-import { formatSubCategoryLabel } from '../../lib/navigation';
 import { SlidersHorizontal, X } from 'lucide-react';
-
-const categoryProperties: PropertyCardProps[] = getCanonicalListings().filter(
-  (listing) => listing.category === 'SALE',
-);
 
 function BuyContent() {
   const router = useRouter();
@@ -25,9 +19,10 @@ function BuyContent() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   const filters: FilterValues = {
-    selectedCategory: (searchParams.get('category') as FilterValues['selectedCategory']) || '',
+    selectedCategory: (searchParams.get('category') as FilterValues['selectedCategory']) || 'SALE',
     selectedCounty: searchParams.get('county') || '',
     selectedSubArea: searchParams.get('subArea') || '',
+    selectedPropertyType: searchParams.get('type') || '',
     minPrice: searchParams.get('minPrice') || '',
     maxPrice: searchParams.get('maxPrice') || '',
     minBedrooms: searchParams.get('minBedrooms') || '',
@@ -40,6 +35,7 @@ function BuyContent() {
     if (next.selectedCategory) params.set('category', next.selectedCategory);
     if (next.selectedCounty) params.set('county', next.selectedCounty);
     if (next.selectedSubArea) params.set('subArea', next.selectedSubArea);
+    if (next.selectedPropertyType) params.set('type', next.selectedPropertyType);
     if (next.minPrice) params.set('minPrice', next.minPrice);
     if (next.maxPrice) params.set('maxPrice', next.maxPrice);
     if (next.minBedrooms) params.set('minBedrooms', next.minBedrooms);
@@ -47,7 +43,7 @@ function BuyContent() {
     router.replace(pathname + (qs ? '?' + qs : ''));
   }
 
-  const visibleProperties = filterListings(categoryProperties, filters);
+  const visibleProperties = filterListings(getCanonicalListings(), filters);
 
   return (
     <>

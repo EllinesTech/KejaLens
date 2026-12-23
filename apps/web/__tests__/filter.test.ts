@@ -57,11 +57,25 @@ const fixtures: PropertyCardProps[] = [
     bathrooms: 1,
     status: 'PUBLISHED',
   },
+  {
+    id: '5',
+    slug: 'holiday-home-nyali-mombasa',
+    title: 'Holiday Home, Nyali, Mombasa',
+    imageUrl: '/img/5.jpg',
+    category: 'SHORT_STAY',
+    priceAmount: '9500',
+    currency: 'KES',
+    county: 'Mombasa',
+    locality: 'Nyali',
+    bedrooms: 3,
+    bathrooms: 2,
+    status: 'PUBLISHED',
+  },
 ];
 
 describe('filterListings', () => {
   it('no filters returns all listings', () => {
-    expect(filterListings(fixtures, {})).toHaveLength(4);
+    expect(filterListings(fixtures, {})).toHaveLength(5);
   });
 
   it('county filter returns only matching county (case-insensitive)', () => {
@@ -97,5 +111,26 @@ describe('filterListings', () => {
     const result = filterListings(fixtures, { selectedCategory: 'LAND' });
     expect(result).toHaveLength(1);
     expect(result[0].id).toBe('3');
+  });
+  it('propertyType apartments keeps only the apartment-titled fixture', () => {
+    const result = filterListings(fixtures, { selectedPropertyType: 'apartments' });
+    expect(result).toHaveLength(1);
+    expect(result[0].id).toBe('1');
+  });
+  it('propertyType mansions keeps the Karen house fixture', () => {
+    const result = filterListings(fixtures, { selectedPropertyType: 'mansions' });
+    const ids = result.map((l) => l.id);
+    expect(ids).toContain('2');
+    expect(ids).not.toContain('1');
+    expect(ids).not.toContain('3');
+    expect(ids).not.toContain('4');
+  });
+  it('unknown propertyType narrows nothing so stale URLs keep rendering', () => {
+    expect(filterListings(fixtures, { selectedPropertyType: 'does-not-exist' })).toHaveLength(5);
+  });
+  it('short-stay category keeps the holiday home fixture', () => {
+    const result = filterListings(fixtures, { selectedCategory: 'SHORT_STAY' });
+    expect(result).toHaveLength(1);
+    expect(result[0].id).toBe('5');
   });
 });

@@ -34,6 +34,25 @@ const heroTrustItems = [
   { label: 'All 47 Counties', icon: MapPin },
   { label: 'Local Support', icon: MessageCircle },
 ];
+// Pre-filled searches offered as pills under the hero widget. Every href uses
+// filter params the results grid consumes (category/county/subArea/type).
+const popularSearches = [
+  { label: 'Houses in Nairobi', href: '/explore?category=RENTAL&county=Nairobi&type=houses' },
+  {
+    label: 'Apartments in Westlands',
+    href: '/explore?category=RENTAL&county=Nairobi&subArea=Westlands&type=apartments',
+  },
+  { label: 'Land in Kiambu', href: '/explore?category=LAND&county=Kiambu' },
+  {
+    label: 'Mansions in Karen',
+    href: '/explore?category=RENTAL&county=Nairobi&subArea=Karen&type=mansions',
+  },
+  { label: 'Houses in Nyeri', href: '/explore?category=RENTAL&county=Nyeri&type=houses' },
+  {
+    label: 'Holiday homes in Mombasa',
+    href: '/explore?category=SHORT_STAY&county=Mombasa&type=holiday-homes',
+  },
+];
 
 const propertyCategories = [
   {
@@ -403,6 +422,18 @@ export default function HomePage() {
               {/* Modern search widget: two-field card + category icon cards */}
               <div className="w-full max-w-xl rounded-2xl border border-accent-light/40">
                 <HeroSearchWidget />
+              </div>
+              {/* Popular searches: each pill encodes real filters the grid understands */}
+              <div className="w-full max-w-xl flex flex-wrap items-center justify-center lg:justify-start gap-2">
+                {popularSearches.map(({ label, href }) => (
+                  <Link
+                    key={href}
+                    href={href}
+                    className="bg-white/15 hover:bg-white/30 text-white/90 text-xs rounded-full px-3 py-1.5 border border-white/30"
+                  >
+                    {label}
+                  </Link>
+                ))}
               </div>
 
               {/* Trust row grounded in real product behaviour */}

@@ -8,12 +8,9 @@ import { FilterPanel, FilterValues } from '../../components/search/FilterPanel';
 import { COUNTY_NAMES } from '../../lib/counties';
 import { PropertyGrid } from '../../components/property/PropertyGrid';
 import { Button } from '../../components/ui/Button';
-import type { PropertyCardProps } from '../../components/property/PropertyCard';
 import { filterListings } from '../../lib/filter';
 import { getCanonicalListings } from '../../lib/listings';
 import { SlidersHorizontal, X } from 'lucide-react';
-
-const allProperties: PropertyCardProps[] = getCanonicalListings();
 
 function ExploreContent() {
   const router = useRouter();
@@ -28,6 +25,7 @@ function ExploreContent() {
     selectedCounty: searchParams.get('county') || locationCounty,
     selectedSubArea:
       searchParams.get('subArea') || (!locationCounty && locationParam ? locationParam : ''),
+    selectedPropertyType: searchParams.get('type') || '',
     minPrice: searchParams.get('minPrice') || '',
     maxPrice: searchParams.get('maxPrice') || '',
     minBedrooms: searchParams.get('minBedrooms') || '',
@@ -39,6 +37,7 @@ function ExploreContent() {
     if (next.selectedCategory) params.set('category', next.selectedCategory);
     if (next.selectedCounty) params.set('county', next.selectedCounty);
     if (next.selectedSubArea) params.set('subArea', next.selectedSubArea);
+    if (next.selectedPropertyType) params.set('type', next.selectedPropertyType);
     if (next.minPrice) params.set('minPrice', next.minPrice);
     if (next.maxPrice) params.set('maxPrice', next.maxPrice);
     if (next.minBedrooms) params.set('minBedrooms', next.minBedrooms);
@@ -46,7 +45,7 @@ function ExploreContent() {
     router.replace(pathname + (qs ? '?' + qs : ''));
   }
 
-  const visibleProperties = filterListings(allProperties, filters);
+  const visibleProperties = filterListings(getCanonicalListings(), filters);
 
   return (
     <>
