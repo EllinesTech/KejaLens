@@ -292,8 +292,8 @@ const howItWorksSteps = [
     num: '01',
     icon: Search,
     title: 'Search',
-    photo: '/images/people/professional-keys.jpg',
-    photoAlt: 'Young Kenyan man searching for homes on his smartphone in a city park',
+    photo: '/images/people/man-advisor-courtyard.webp',
+    photoAlt: 'Black Kenyan property advisor outdoors browsing listings on his phone',
     description:
       'Search by location, property type or keyword — county by county, across all 47 counties.',
   },
@@ -301,8 +301,8 @@ const howItWorksSteps = [
     num: '02',
     icon: Eye,
     title: 'Discover',
-    photo: '/images/properties/apartment-interior.jpg',
-    photoAlt: 'Modern living room interior of a listed apartment',
+    photo: '/images/people/woman-manager-office.webp',
+    photoAlt: 'Black African woman property manager reviewing a listing in her office',
     description:
       'Open listings with photos, KES pricing and property details, each one reviewed before it was published.',
   },
@@ -310,8 +310,8 @@ const howItWorksSteps = [
     num: '03',
     icon: MessageCircle,
     title: 'Connect',
-    photo: '/images/people/agent-meeting.jpg',
-    photoAlt: 'Black property agent holding a For Sale sign while meeting a client outside a building',
+    photo: '/images/people/beatrice-portrait.webp',
+    photoAlt: 'Black African professional woman ready to connect with property seekers',
     description:
       'Message the landlord, agent or developer directly on WhatsApp or email from the listing page.',
   },
@@ -352,8 +352,8 @@ const lifestyleCards = [
     caption: 'Browse rentals, land and commercial spaces from your phone, wherever in Kenya you are.',
   },
   {
-    photo: '/images/people/kenyan-family-home.webp',
-    photoAlt: 'Modern Kenyan-inspired family home exterior',
+    photo: '/images/people/warm-family-portrait.png',
+    photoAlt: 'Warm African family portrait in a cozy living room',
     title: 'Room for the whole family',
     caption: 'Family homes, apartments and plots sized for real households and real budgets.',
   },
