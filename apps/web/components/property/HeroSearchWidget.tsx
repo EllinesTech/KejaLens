@@ -48,11 +48,13 @@ export function HeroSearchWidget() {
   function handleSearch(e: React.FormEvent) {
     e.preventDefault();
     const params = new URLSearchParams();
-    if (location.trim()) params.set('q', location.trim());
+    if (location.trim()) params.set('county', location.trim());
+    if (propertyType) params.set('type', propertyType);
+    const qs = params.toString();
     if (propertyType) {
-      router.push(`/${propertyType}${params.toString() ? `?${params}` : ''}`);
+      router.push(`/${propertyType}${qs ? `?${qs}` : ''}`);
     } else {
-      router.push(`/explore${params.toString() ? `?${params}` : ''}`);
+      router.push(`/explore${qs ? `?${qs}` : ''}`);
     }
   }
 
@@ -87,7 +89,8 @@ export function HeroSearchWidget() {
           </div>
         </label>
 
-        {/* Divider (hidden on mobile when stacked) */}
+        {/* Divider: horizontal on mobile (between stacked fields), vertical on sm+ */}
+        <div className="sm:hidden h-px bg-surface mx-4" aria-hidden="true" />
         <div className="hidden sm:block w-px bg-surface self-stretch my-2" aria-hidden="true" />
 
         {/* Property type field */}
