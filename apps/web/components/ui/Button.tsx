@@ -19,8 +19,7 @@ const variantClasses: Record<Variant, string> = {
   primary: 'bg-primary text-white hover:bg-primary-hover focus-visible:ring-primary',
   secondary:
     'border border-primary text-primary bg-transparent hover:bg-surface focus-visible:ring-primary',
-  ghost:
-    'text-ink-secondary bg-transparent hover:text-ink focus-visible:ring-muted',
+  ghost: 'text-ink-secondary bg-transparent hover:text-ink focus-visible:ring-muted',
   danger: 'bg-error text-white hover:bg-red-600 focus-visible:ring-error',
 };
 

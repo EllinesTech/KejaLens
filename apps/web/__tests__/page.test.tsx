@@ -9,6 +9,15 @@ vi.mock('next/navigation', () => ({
   useSearchParams: () => new URLSearchParams(),
 }));
 
+// The homepage tree mounts client components (Navbar, HeroSearchWidget) that call
+// next/navigation hooks; jsdom has no app router, so stub the hooks for render.
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ push: vi.fn(), replace: vi.fn(), back: vi.fn() }),
+  usePathname: () => '/',
+  useSearchParams: () => new URLSearchParams(),
+}));
+
+
 describe('HomePage', () => {
   it('renders the KejaLens brand name', () => {
     render(<HomePage />);
@@ -28,7 +37,7 @@ describe('HomePage', () => {
   it('renders the landing hero heading', () => {
     render(<HomePage />);
     expect(
-      screen.getByRole('heading', { level: 1, name: /find a place that feels like yours/i })
+      screen.getByRole('heading', { level: 1, name: /find a place that feels like yours/i }),
     ).toBeInTheDocument();
   });
 

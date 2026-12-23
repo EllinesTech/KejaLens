@@ -17,12 +17,17 @@ export default function AdminDashboardPage() {
     }
   }, [user, isLoading, router]);
 
-  if (isLoading || !user) return <div className="min-h-screen flex items-center justify-center">Loading…</div>;
+  if (isLoading || !user)
+    return <div className="min-h-screen flex items-center justify-center">Loading…</div>;
   if (!user.roles?.includes('ADMIN')) return null;
 
   const sections = [
     { href: '/admin/users', title: 'Users', desc: 'View and manage registered users.' },
-    { href: '/admin/verifications', title: 'Verifications', desc: 'Review pending verification submissions.' },
+    {
+      href: '/admin/verifications',
+      title: 'Verifications',
+      desc: 'Review pending verification submissions.',
+    },
     { href: '/admin/listings', title: 'Listings', desc: 'Publish, reject or suspend listings.' },
     { href: '/admin/reports', title: 'Fraud Reports', desc: 'Review reported listings and users.' },
     { href: '/admin/dsr', title: 'Data Requests (DSR)', desc: 'Process data subject requests.' },

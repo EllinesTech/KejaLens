@@ -45,7 +45,14 @@ const catalogue: ListingDetail[] = [
     status: 'PUBLISHED',
     description:
       'Modern 3-bedroom apartment in the heart of Westlands, Nairobi. The unit features an open-plan kitchen with fitted appliances, spacious en-suite master bedroom, two additional bedrooms, and a large balcony with city views. The building offers 24/7 security, covered parking, and high-speed fibre internet.',
-    amenities: ['Fibre Internet', 'Parking', '24/7 Security', 'Backup Power', 'Borehole Water', 'Gym Access'],
+    amenities: [
+      'Fibre Internet',
+      'Parking',
+      '24/7 Security',
+      'Backup Power',
+      'Borehole Water',
+      'Gym Access',
+    ],
   },
   {
     id: 'prop-4bed-karen',
@@ -71,7 +78,14 @@ const catalogue: ListingDetail[] = [
     status: 'PUBLISHED',
     description:
       'Spacious 4-bedroom family home set within a secure gated community in Karen. The property features an open-plan living and dining area, a modern kitchen with granite countertops, and a master suite with an en-suite bathroom. The well-maintained garden is ideal for families, and the double garage provides ample parking. Located minutes from Karen shopping centre, international schools and Langata Road.',
-    amenities: ['Fibre Internet', 'Parking', '24/7 Security', 'Backup Power', 'Borehole Water', 'Landscaped Gardens'],
+    amenities: [
+      'Fibre Internet',
+      'Parking',
+      '24/7 Security',
+      'Backup Power',
+      'Borehole Water',
+      'Landscaped Gardens',
+    ],
   },
   {
     id: 'prop-2bed-nyali-rental',
@@ -96,7 +110,7 @@ const catalogue: ListingDetail[] = [
     yearBuilt: '2018',
     status: 'PUBLISHED',
     description:
-      'Well-finished 2-bedroom apartment in Nyali, Mombasa. The unit offers an open-plan lounge and dining area, a fully fitted kitchen, and a private balcony. The complex includes a swimming pool, children\'s play area, and 24-hour security. Close to Nyali Beach, City Mall, and the Nyali Bridge.',
+      "Well-finished 2-bedroom apartment in Nyali, Mombasa. The unit offers an open-plan lounge and dining area, a fully fitted kitchen, and a private balcony. The complex includes a swimming pool, children's play area, and 24-hour security. Close to Nyali Beach, City Mall, and the Nyali Bridge.",
     amenities: ['Swimming Pool', 'Parking', '24/7 Security', 'Borehole Water', 'Fibre Internet'],
   },
   {
@@ -122,7 +136,7 @@ const catalogue: ListingDetail[] = [
     yearBuilt: '2021',
     status: 'PUBLISHED',
     description:
-      'Contemporary 1-bedroom studio apartment in Kilimani, one of Nairobi\'s most sought-after residential neighbourhoods. Features an open-plan living and sleeping area, modern bathroom, and a private balcony. The building provides fibre internet, backup generator, secure parking, and rooftop access.',
+      "Contemporary 1-bedroom studio apartment in Kilimani, one of Nairobi's most sought-after residential neighbourhoods. Features an open-plan living and sleeping area, modern bathroom, and a private balcony. The building provides fibre internet, backup generator, secure parking, and rooftop access.",
     amenities: ['Fibre Internet', 'Parking', '24/7 Security', 'Backup Power', 'Rooftop Access'],
   },
 
@@ -151,7 +165,13 @@ const catalogue: ListingDetail[] = [
     status: 'PUBLISHED',
     description:
       '3-bedroom townhouse in a secure development in Lavington. The property has an open-plan ground floor, modern kitchen, and a private rear garden. Upstairs: master en-suite, two further bedrooms, and a family bathroom. Gated community with 24/7 security, 2 parking spaces, and landscaped communal gardens. Close to Valley Arcade, Lavington Mall, and international schools.',
-    amenities: ['Fibre Internet', 'Parking', '24/7 Security', 'Landscaped Gardens', 'Borehole Water'],
+    amenities: [
+      'Fibre Internet',
+      'Parking',
+      '24/7 Security',
+      'Landscaped Gardens',
+      'Borehole Water',
+    ],
   },
   {
     id: 'prop-5bed-runda',
@@ -176,8 +196,17 @@ const catalogue: ListingDetail[] = [
     yearBuilt: '2017',
     status: 'PUBLISHED',
     description:
-      'Magnificent 5-bedroom villa in Runda, one of Nairobi\'s most prestigious addresses. Set on a half-acre plot, the property features a grand entrance foyer, formal and informal living rooms, a fully equipped chef\'s kitchen, and a private swimming pool. The landscaped grounds include a gazebo, vegetable garden, and ample parking for 6 vehicles.',
-    amenities: ['Swimming Pool', 'Parking', '24/7 Security', 'Backup Power', 'Borehole Water', 'Landscaped Gardens', "Chef's Kitchen", 'Gym Room'],
+      "Magnificent 5-bedroom villa in Runda, one of Nairobi's most prestigious addresses. Set on a half-acre plot, the property features a grand entrance foyer, formal and informal living rooms, a fully equipped chef's kitchen, and a private swimming pool. The landscaped grounds include a gazebo, vegetable garden, and ample parking for 6 vehicles.",
+    amenities: [
+      'Swimming Pool',
+      'Parking',
+      '24/7 Security',
+      'Backup Power',
+      'Borehole Water',
+      'Landscaped Gardens',
+      "Chef's Kitchen",
+      'Gym Room',
+    ],
   },
   {
     id: 'prop-4bed-nyali-sale',
@@ -202,8 +231,15 @@ const catalogue: ListingDetail[] = [
     yearBuilt: '2021',
     status: 'PUBLISHED',
     description:
-      'Beautifully finished 4-bedroom maisonette in a modern estate in Nyali, Mombasa. Ground floor features open-plan living, dining, and kitchen space. Upper floor has four bedrooms including an en-suite master. The property comes with a private garden, 2 parking bays, and estate amenities including a clubhouse and children\'s park.',
-    amenities: ['Parking', '24/7 Security', 'Swimming Pool', 'Clubhouse', 'Fibre Internet', 'Borehole Water'],
+      "Beautifully finished 4-bedroom maisonette in a modern estate in Nyali, Mombasa. Ground floor features open-plan living, dining, and kitchen space. Upper floor has four bedrooms including an en-suite master. The property comes with a private garden, 2 parking bays, and estate amenities including a clubhouse and children's park.",
+    amenities: [
+      'Parking',
+      '24/7 Security',
+      'Swimming Pool',
+      'Clubhouse',
+      'Fibre Internet',
+      'Borehole Water',
+    ],
   },
   {
     id: 'prop-2bed-thika-road',
@@ -257,7 +293,13 @@ const catalogue: ListingDetail[] = [
     status: 'PUBLISHED',
     description:
       'Charming beachfront cottage just steps from Diani Beach. The cottage sleeps up to 4 guests and features a private veranda overlooking the ocean, fully equipped kitchen, and a tropical garden. Ideal for couples or small families seeking a coastal retreat. Minimum stay 2 nights.',
-    amenities: ['Beach Access', 'Private Veranda', 'Fully Equipped Kitchen', 'Parking', 'Housekeeping'],
+    amenities: [
+      'Beach Access',
+      'Private Veranda',
+      'Fully Equipped Kitchen',
+      'Parking',
+      'Housekeeping',
+    ],
   },
   {
     id: 'prop-studio-airbnb-kilimani',
@@ -283,7 +325,13 @@ const catalogue: ListingDetail[] = [
     status: 'PUBLISHED',
     description:
       'Fully furnished modern studio in Kilimani, perfectly suited for business travellers and short-term stays. Features a king bed, smart TV, high-speed Wi-Fi, and a fully equipped kitchenette. Secure building with 24-hour concierge and underground parking.',
-    amenities: ['Fibre Internet', 'Smart TV', 'Fully Equipped Kitchenette', 'Parking', '24/7 Concierge'],
+    amenities: [
+      'Fibre Internet',
+      'Smart TV',
+      'Fully Equipped Kitchenette',
+      'Parking',
+      '24/7 Concierge',
+    ],
   },
   {
     id: 'prop-lakeside-kisumu',
@@ -309,7 +357,14 @@ const catalogue: ListingDetail[] = [
     status: 'PUBLISHED',
     description:
       'Tranquil lakeside retreat in Milimani, Kisumu, with stunning views of Lake Victoria. The property sleeps up to 5 guests and includes two double bedrooms, two bathrooms, a well-equipped kitchen, and a deck ideal for sundowners. Close to Hippo Point and Kisumu Impala Sanctuary.',
-    amenities: ['Lake Views', 'Private Deck', 'Fully Equipped Kitchen', 'Parking', 'Housekeeping', 'Fibre Internet'],
+    amenities: [
+      'Lake Views',
+      'Private Deck',
+      'Fully Equipped Kitchen',
+      'Parking',
+      'Housekeeping',
+      'Fibre Internet',
+    ],
   },
   {
     id: 'prop-serviced-apt-upperhill',
@@ -334,8 +389,16 @@ const catalogue: ListingDetail[] = [
     yearBuilt: '2021',
     status: 'PUBLISHED',
     description:
-      'Fully serviced studio apartment in Upper Hill, Nairobi\'s diplomatic and corporate hub. The unit features a king bed, work desk, minibar, en-suite bathroom, and high-speed Wi-Fi. Daily housekeeping, 24-hour concierge, gym, and rooftop terrace included. Ideal for executives and long-stay business guests.',
-    amenities: ['Fibre Internet', 'Smart TV', 'Gym', 'Rooftop Terrace', 'Daily Housekeeping', '24/7 Concierge', 'Parking'],
+      "Fully serviced studio apartment in Upper Hill, Nairobi's diplomatic and corporate hub. The unit features a king bed, work desk, minibar, en-suite bathroom, and high-speed Wi-Fi. Daily housekeeping, 24-hour concierge, gym, and rooftop terrace included. Ideal for executives and long-stay business guests.",
+    amenities: [
+      'Fibre Internet',
+      'Smart TV',
+      'Gym',
+      'Rooftop Terrace',
+      'Daily Housekeeping',
+      '24/7 Concierge',
+      'Parking',
+    ],
   },
 
   // ── LAND ──────────────────────────────────────────────────────────────────
@@ -455,7 +518,14 @@ const catalogue: ListingDetail[] = [
     status: 'PUBLISHED',
     description:
       'Open-plan office suite on the 6th floor of a Grade-A building in Westlands. The space accommodates up to 20 workstations and features large windows with views towards Nairobi Hill. Included: fibre internet infrastructure, 2 parking bays, shared boardroom, 24/7 access, and generator backup.',
-    amenities: ['Fibre Internet', 'Parking', '24/7 Security', 'Backup Generator', 'Shared Boardroom', 'Lifts'],
+    amenities: [
+      'Fibre Internet',
+      'Parking',
+      '24/7 Security',
+      'Backup Generator',
+      'Shared Boardroom',
+      'Lifts',
+    ],
   },
   {
     id: 'prop-retail-kisumu',
@@ -503,7 +573,14 @@ const catalogue: ListingDetail[] = [
     status: 'PUBLISHED',
     description:
       'Large industrial warehouse in Mlolongo, Machakos County, with direct access from Mombasa Road. The warehouse has a 7-metre clear height, 3 heavy-vehicle loading bays, a 300 m² office annex, and a 2-acre hardstand yard. Power: 3-phase 150kVA supply. Ideal for logistics, manufacturing, or distribution.',
-    amenities: ['Loading Bays', '3-Phase Power', 'Office Annex', 'Hardstand Yard', '24/7 Security', 'CCTV'],
+    amenities: [
+      'Loading Bays',
+      '3-Phase Power',
+      'Office Annex',
+      'Hardstand Yard',
+      '24/7 Security',
+      'CCTV',
+    ],
   },
   {
     id: 'prop-commercial-cbd',
@@ -527,7 +604,14 @@ const catalogue: ListingDetail[] = [
     status: 'PUBLISHED',
     description:
       'Prime commercial premises in the Nairobi Central Business District, on a main thoroughfare with excellent visibility. The space spans two floors with ground-floor retail frontage and an upper mezzanine ideal for offices. High footfall, 3 parking spaces, generator backup, and fibre internet available.',
-    amenities: ['Fibre Internet', 'Parking', '24/7 Security', 'Backup Generator', 'High Footfall', 'Mezzanine Level'],
+    amenities: [
+      'Fibre Internet',
+      'Parking',
+      '24/7 Security',
+      'Backup Generator',
+      'High Footfall',
+      'Mezzanine Level',
+    ],
   },
 
   // ── DEVELOPMENTS ─────────────────────────────────────────────────────────
@@ -555,7 +639,16 @@ const catalogue: ListingDetail[] = [
     status: 'PUBLISHED',
     description:
       'The Ridgeview Residences is a boutique development of 24 luxury units in Runda, Nairobi. Units range from 3-bedroom townhouses to 5-bedroom villas, all with high-end finishes, smart home systems, and landscaped private gardens. The estate features a clubhouse, gym, swimming pool, and 24/7 guarded access. Completion expected Q3 2024.',
-    amenities: ['Swimming Pool', 'Gym', 'Clubhouse', 'Smart Home', 'Landscaped Gardens', '24/7 Security', 'Parking', 'Backup Power'],
+    amenities: [
+      'Swimming Pool',
+      'Gym',
+      'Clubhouse',
+      'Smart Home',
+      'Landscaped Gardens',
+      '24/7 Security',
+      'Parking',
+      'Backup Power',
+    ],
   },
   {
     id: 'prop-azure-ocean-nyali',
@@ -581,7 +674,15 @@ const catalogue: ListingDetail[] = [
     status: 'PUBLISHED',
     description:
       'Azure Ocean Suites is an off-plan beachside development in Nyali, Mombasa offering 2 to 4-bedroom units with Indian Ocean views. All units feature floor-to-ceiling windows, premium fittings, private balconies, and access to a rooftop infinity pool. Flexible payment plans available. Completion Q4 2024.',
-    amenities: ['Infinity Pool', 'Ocean Views', 'Private Balconies', '24/7 Security', 'Parking', 'Gym', 'Fibre Internet'],
+    amenities: [
+      'Infinity Pool',
+      'Ocean Views',
+      'Private Balconies',
+      '24/7 Security',
+      'Parking',
+      'Gym',
+      'Fibre Internet',
+    ],
   },
   {
     id: 'prop-greenpark-athi-river',
@@ -607,7 +708,14 @@ const catalogue: ListingDetail[] = [
     status: 'PUBLISHED',
     description:
       'Green Park Estate is an affordable residential development in Athi River, offering 3-bedroom maisonettes within a secure, fully serviced estate. Each unit has a private garden, covered parking, and modern fittings. The estate includes a primary school site, medical centre, shopping arcade, and playgrounds. Easy access to Mombasa Road and SGR station.',
-    amenities: ['Parking', '24/7 Security', 'Private Garden', 'Borehole Water', 'School Site', 'Shopping Arcade'],
+    amenities: [
+      'Parking',
+      '24/7 Security',
+      'Private Garden',
+      'Borehole Water',
+      'School Site',
+      'Shopping Arcade',
+    ],
   },
 
   // ── LEGACY / PREVIOUSLY REGISTERED SLUGS ─────────────────────────────────
@@ -636,7 +744,14 @@ const catalogue: ListingDetail[] = [
     status: 'PUBLISHED',
     description:
       'Modern 3-bedroom apartment in the heart of Westlands, Nairobi. The unit features an open-plan kitchen with fitted appliances, spacious en-suite master bedroom, two additional bedrooms, and a large balcony with city views. The building offers 24/7 security, covered parking, and high-speed fibre internet.',
-    amenities: ['Fibre Internet', 'Parking', '24/7 Security', 'Backup Power', 'Borehole Water', 'Gym Access'],
+    amenities: [
+      'Fibre Internet',
+      'Parking',
+      '24/7 Security',
+      'Backup Power',
+      'Borehole Water',
+      'Gym Access',
+    ],
   },
   {
     id: 'prop-house-karen-legacy',
@@ -662,7 +777,14 @@ const catalogue: ListingDetail[] = [
     status: 'PUBLISHED',
     description:
       'Spacious 4-bedroom family home set within a secure gated community in Karen. The property features an open-plan living and dining area, a modern kitchen with granite countertops, and a master suite with an en-suite bathroom. The well-maintained garden is ideal for families, and the double garage provides ample parking.',
-    amenities: ['Fibre Internet', 'Parking', '24/7 Security', 'Backup Power', 'Borehole Water', 'Landscaped Gardens'],
+    amenities: [
+      'Fibre Internet',
+      'Parking',
+      '24/7 Security',
+      'Backup Power',
+      'Borehole Water',
+      'Landscaped Gardens',
+    ],
   },
   {
     id: 'prop-apartment-nyali-legacy',
@@ -687,7 +809,7 @@ const catalogue: ListingDetail[] = [
     yearBuilt: '2018',
     status: 'PUBLISHED',
     description:
-      'Well-finished 2-bedroom apartment in Nyali, Mombasa. The unit offers an open-plan lounge and dining area, a fully fitted kitchen, and a private balcony. The complex includes a swimming pool, children\'s play area, and 24-hour security.',
+      "Well-finished 2-bedroom apartment in Nyali, Mombasa. The unit offers an open-plan lounge and dining area, a fully fitted kitchen, and a private balcony. The complex includes a swimming pool, children's play area, and 24-hour security.",
     amenities: ['Swimming Pool', 'Parking', '24/7 Security', 'Borehole Water', 'Fibre Internet'],
   },
   // Legacy slugs for the old demo- prefixed primary slugs
@@ -715,7 +837,14 @@ const catalogue: ListingDetail[] = [
     status: 'PUBLISHED',
     description:
       'Modern 3-bedroom apartment in the heart of Westlands, Nairobi. The unit features an open-plan kitchen with fitted appliances, spacious en-suite master bedroom, two additional bedrooms, and a large balcony with city views. The building offers 24/7 security, covered parking, and high-speed fibre internet.',
-    amenities: ['Fibre Internet', 'Parking', '24/7 Security', 'Backup Power', 'Borehole Water', 'Gym Access'],
+    amenities: [
+      'Fibre Internet',
+      'Parking',
+      '24/7 Security',
+      'Backup Power',
+      'Borehole Water',
+      'Gym Access',
+    ],
   },
   {
     id: 'prop-4bed-karen-legacy',
@@ -741,7 +870,14 @@ const catalogue: ListingDetail[] = [
     status: 'PUBLISHED',
     description:
       'Spacious 4-bedroom family home set within a secure gated community in Karen. The property features an open-plan living and dining area, a modern kitchen with granite countertops, and a master suite with an en-suite bathroom. The well-maintained garden is ideal for families, and the double garage provides ample parking.',
-    amenities: ['Fibre Internet', 'Parking', '24/7 Security', 'Backup Power', 'Borehole Water', 'Landscaped Gardens'],
+    amenities: [
+      'Fibre Internet',
+      'Parking',
+      '24/7 Security',
+      'Backup Power',
+      'Borehole Water',
+      'Landscaped Gardens',
+    ],
   },
   {
     id: 'prop-2bed-nyali-rental-legacy',
@@ -765,8 +901,7 @@ const catalogue: ListingDetail[] = [
     area: '95 m²',
     yearBuilt: '2018',
     status: 'PUBLISHED',
-    description:
-      'Well-finished 2-bedroom apartment in Nyali, Mombasa.',
+    description: 'Well-finished 2-bedroom apartment in Nyali, Mombasa.',
     amenities: ['Swimming Pool', 'Parking', '24/7 Security', 'Borehole Water', 'Fibre Internet'],
   },
   {
@@ -791,8 +926,7 @@ const catalogue: ListingDetail[] = [
     area: '55 m²',
     yearBuilt: '2021',
     status: 'PUBLISHED',
-    description:
-      'Contemporary 1-bedroom studio apartment in Kilimani.',
+    description: 'Contemporary 1-bedroom studio apartment in Kilimani.',
     amenities: ['Fibre Internet', 'Parking', '24/7 Security', 'Backup Power', 'Rooftop Access'],
   },
   {
@@ -817,9 +951,14 @@ const catalogue: ListingDetail[] = [
     area: '210 m²',
     yearBuilt: '2022',
     status: 'PUBLISHED',
-    description:
-      '3-bedroom townhouse in a secure development in Lavington.',
-    amenities: ['Fibre Internet', 'Parking', '24/7 Security', 'Landscaped Gardens', 'Borehole Water'],
+    description: '3-bedroom townhouse in a secure development in Lavington.',
+    amenities: [
+      'Fibre Internet',
+      'Parking',
+      '24/7 Security',
+      'Landscaped Gardens',
+      'Borehole Water',
+    ],
   },
   {
     id: 'prop-5bed-runda-legacy',
@@ -843,9 +982,17 @@ const catalogue: ListingDetail[] = [
     area: '580 m²',
     yearBuilt: '2017',
     status: 'PUBLISHED',
-    description:
-      'Magnificent 5-bedroom villa in Runda.',
-    amenities: ['Swimming Pool', 'Parking', '24/7 Security', 'Backup Power', 'Borehole Water', 'Landscaped Gardens', "Chef's Kitchen", 'Gym Room'],
+    description: 'Magnificent 5-bedroom villa in Runda.',
+    amenities: [
+      'Swimming Pool',
+      'Parking',
+      '24/7 Security',
+      'Backup Power',
+      'Borehole Water',
+      'Landscaped Gardens',
+      "Chef's Kitchen",
+      'Gym Room',
+    ],
   },
   {
     id: 'prop-4bed-nyali-sale-legacy',
@@ -869,9 +1016,15 @@ const catalogue: ListingDetail[] = [
     area: '280 m²',
     yearBuilt: '2021',
     status: 'PUBLISHED',
-    description:
-      'Beautifully finished 4-bedroom maisonette in Nyali, Mombasa.',
-    amenities: ['Parking', '24/7 Security', 'Swimming Pool', 'Clubhouse', 'Fibre Internet', 'Borehole Water'],
+    description: 'Beautifully finished 4-bedroom maisonette in Nyali, Mombasa.',
+    amenities: [
+      'Parking',
+      '24/7 Security',
+      'Swimming Pool',
+      'Clubhouse',
+      'Fibre Internet',
+      'Borehole Water',
+    ],
   },
   {
     id: 'prop-2bed-thika-road-legacy',
@@ -895,8 +1048,7 @@ const catalogue: ListingDetail[] = [
     area: '90 m²',
     yearBuilt: '2023',
     status: 'PUBLISHED',
-    description:
-      'Affordable 2-bedroom apartment off Thika Road in Kasarani.',
+    description: 'Affordable 2-bedroom apartment off Thika Road in Kasarani.',
     amenities: ['Parking', '24/7 Security', 'Fibre Internet', 'Backup Power'],
   },
   {
@@ -923,7 +1075,13 @@ const catalogue: ListingDetail[] = [
     status: 'PUBLISHED',
     description:
       'Charming beachfront cottage just steps from Diani Beach. The cottage sleeps up to 4 guests and features a private veranda overlooking the ocean, fully equipped kitchen, and a tropical garden. Ideal for couples or small families seeking a coastal retreat. Minimum stay 2 nights.',
-    amenities: ['Beach Access', 'Private Veranda', 'Fully Equipped Kitchen', 'Parking', 'Housekeeping'],
+    amenities: [
+      'Beach Access',
+      'Private Veranda',
+      'Fully Equipped Kitchen',
+      'Parking',
+      'Housekeeping',
+    ],
   },
   {
     id: 'prop-studio-airbnb-kilimani-legacy',
@@ -947,9 +1105,14 @@ const catalogue: ListingDetail[] = [
     area: '45 m²',
     yearBuilt: '2022',
     status: 'PUBLISHED',
-    description:
-      'Fully furnished modern studio in Kilimani.',
-    amenities: ['Fibre Internet', 'Smart TV', 'Fully Equipped Kitchenette', 'Parking', '24/7 Concierge'],
+    description: 'Fully furnished modern studio in Kilimani.',
+    amenities: [
+      'Fibre Internet',
+      'Smart TV',
+      'Fully Equipped Kitchenette',
+      'Parking',
+      '24/7 Concierge',
+    ],
   },
   {
     id: 'prop-lakeside-kisumu-legacy',
@@ -973,9 +1136,15 @@ const catalogue: ListingDetail[] = [
     area: '100 m²',
     yearBuilt: '2019',
     status: 'PUBLISHED',
-    description:
-      'Tranquil lakeside retreat in Milimani, Kisumu.',
-    amenities: ['Lake Views', 'Private Deck', 'Fully Equipped Kitchen', 'Parking', 'Housekeeping', 'Fibre Internet'],
+    description: 'Tranquil lakeside retreat in Milimani, Kisumu.',
+    amenities: [
+      'Lake Views',
+      'Private Deck',
+      'Fully Equipped Kitchen',
+      'Parking',
+      'Housekeeping',
+      'Fibre Internet',
+    ],
   },
   {
     id: 'prop-serviced-apt-upperhill-legacy',
@@ -999,9 +1168,16 @@ const catalogue: ListingDetail[] = [
     area: '60 m²',
     yearBuilt: '2021',
     status: 'PUBLISHED',
-    description:
-      'Fully serviced studio apartment in Upper Hill.',
-    amenities: ['Fibre Internet', 'Smart TV', 'Gym', 'Rooftop Terrace', 'Daily Housekeeping', '24/7 Concierge', 'Parking'],
+    description: 'Fully serviced studio apartment in Upper Hill.',
+    amenities: [
+      'Fibre Internet',
+      'Smart TV',
+      'Gym',
+      'Rooftop Terrace',
+      'Daily Housekeeping',
+      '24/7 Concierge',
+      'Parking',
+    ],
   },
   {
     id: 'prop-5acre-limuru-legacy',
@@ -1022,8 +1198,7 @@ const catalogue: ListingDetail[] = [
     locality: 'Limuru',
     area: '5 acres',
     status: 'PUBLISHED',
-    description:
-      '5-acre land parcel in Limuru, Kiambu County.',
+    description: '5-acre land parcel in Limuru, Kiambu County.',
     amenities: ['Road Frontage', 'Fully Fenced', 'Borehole', 'Title Deed Ready'],
   },
   {
@@ -1045,8 +1220,7 @@ const catalogue: ListingDetail[] = [
     locality: 'Thika',
     area: '2 acres',
     status: 'PUBLISHED',
-    description:
-      '2-acre land parcel in Thika.',
+    description: '2-acre land parcel in Thika.',
     amenities: ['Tarmac Road Access', 'Flat Terrain', 'Partially Fenced', 'Title Deed Ready'],
   },
   {
@@ -1068,8 +1242,7 @@ const catalogue: ListingDetail[] = [
     locality: 'Ruiru',
     area: '0.5 acres',
     status: 'PUBLISHED',
-    description:
-      'Residential plot in Ruiru township.',
+    description: 'Residential plot in Ruiru township.',
     amenities: ['Water at Boundary', 'Electricity at Boundary', 'Level Plot', 'Title Deed Ready'],
   },
   {
@@ -1091,8 +1264,7 @@ const catalogue: ListingDetail[] = [
     locality: 'Kitengela',
     area: '10 acres',
     status: 'PUBLISHED',
-    description:
-      '10-acre agricultural parcel in Kitengela, Kajiado County.',
+    description: '10-acre agricultural parcel in Kitengela, Kajiado County.',
     amenities: ['Murram Road Access', 'Power Lines Nearby', 'Flat Terrain', 'Title Deed Ready'],
   },
   {
@@ -1115,9 +1287,15 @@ const catalogue: ListingDetail[] = [
     area: '180 m²',
     yearBuilt: '2020',
     status: 'PUBLISHED',
-    description:
-      'Open-plan office suite in Westlands.',
-    amenities: ['Fibre Internet', 'Parking', '24/7 Security', 'Backup Generator', 'Shared Boardroom', 'Lifts'],
+    description: 'Open-plan office suite in Westlands.',
+    amenities: [
+      'Fibre Internet',
+      'Parking',
+      '24/7 Security',
+      'Backup Generator',
+      'Shared Boardroom',
+      'Lifts',
+    ],
   },
   {
     id: 'prop-retail-kisumu-legacy',
@@ -1139,8 +1317,7 @@ const catalogue: ListingDetail[] = [
     area: '120 m²',
     yearBuilt: '2015',
     status: 'PUBLISHED',
-    description:
-      'Ground-floor retail unit in Kisumu CBD.',
+    description: 'Ground-floor retail unit in Kisumu CBD.',
     amenities: ['High Footfall', 'Street Frontage', 'Storage Room', 'Parking Nearby'],
   },
   {
@@ -1163,9 +1340,15 @@ const catalogue: ListingDetail[] = [
     area: '1,200 m²',
     yearBuilt: '2018',
     status: 'PUBLISHED',
-    description:
-      'Large industrial warehouse in Mlolongo.',
-    amenities: ['Loading Bays', '3-Phase Power', 'Office Annex', 'Hardstand Yard', '24/7 Security', 'CCTV'],
+    description: 'Large industrial warehouse in Mlolongo.',
+    amenities: [
+      'Loading Bays',
+      '3-Phase Power',
+      'Office Annex',
+      'Hardstand Yard',
+      '24/7 Security',
+      'CCTV',
+    ],
   },
   {
     id: 'prop-commercial-cbd-legacy',
@@ -1187,9 +1370,15 @@ const catalogue: ListingDetail[] = [
     area: '400 m²',
     yearBuilt: '2012',
     status: 'PUBLISHED',
-    description:
-      'Prime commercial premises in the Nairobi Central Business District.',
-    amenities: ['Fibre Internet', 'Parking', '24/7 Security', 'Backup Generator', 'High Footfall', 'Mezzanine Level'],
+    description: 'Prime commercial premises in the Nairobi Central Business District.',
+    amenities: [
+      'Fibre Internet',
+      'Parking',
+      '24/7 Security',
+      'Backup Generator',
+      'High Footfall',
+      'Mezzanine Level',
+    ],
   },
   {
     id: 'prop-ridgeview-runda-legacy',
@@ -1213,9 +1402,17 @@ const catalogue: ListingDetail[] = [
     area: '250 – 580 m²',
     yearBuilt: '2024',
     status: 'PUBLISHED',
-    description:
-      'Boutique development of 24 luxury units in Runda, Nairobi.',
-    amenities: ['Swimming Pool', 'Gym', 'Clubhouse', 'Smart Home', 'Landscaped Gardens', '24/7 Security', 'Parking', 'Backup Power'],
+    description: 'Boutique development of 24 luxury units in Runda, Nairobi.',
+    amenities: [
+      'Swimming Pool',
+      'Gym',
+      'Clubhouse',
+      'Smart Home',
+      'Landscaped Gardens',
+      '24/7 Security',
+      'Parking',
+      'Backup Power',
+    ],
   },
   {
     id: 'prop-azure-ocean-nyali-legacy',
@@ -1239,9 +1436,16 @@ const catalogue: ListingDetail[] = [
     area: '80 – 220 m²',
     yearBuilt: '2024',
     status: 'PUBLISHED',
-    description:
-      'Off-plan beachside development in Nyali, Mombasa.',
-    amenities: ['Infinity Pool', 'Ocean Views', 'Private Balconies', '24/7 Security', 'Parking', 'Gym', 'Fibre Internet'],
+    description: 'Off-plan beachside development in Nyali, Mombasa.',
+    amenities: [
+      'Infinity Pool',
+      'Ocean Views',
+      'Private Balconies',
+      '24/7 Security',
+      'Parking',
+      'Gym',
+      'Fibre Internet',
+    ],
   },
   {
     id: 'prop-greenpark-athi-river-legacy',
@@ -1265,9 +1469,15 @@ const catalogue: ListingDetail[] = [
     area: '140 m²',
     yearBuilt: '2024',
     status: 'PUBLISHED',
-    description:
-      'Affordable residential development in Athi River.',
-    amenities: ['Parking', '24/7 Security', 'Private Garden', 'Borehole Water', 'School Site', 'Shopping Arcade'],
+    description: 'Affordable residential development in Athi River.',
+    amenities: [
+      'Parking',
+      '24/7 Security',
+      'Private Garden',
+      'Borehole Water',
+      'School Site',
+      'Shopping Arcade',
+    ],
   },
 ];
 

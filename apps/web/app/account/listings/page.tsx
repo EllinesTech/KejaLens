@@ -32,7 +32,7 @@ export default function MyListingsPage() {
     if (!user) return;
     fetch(`${getEnv().NEXT_PUBLIC_API_URL}/me/listings`, { credentials: 'include' })
       .then((r) => (r.ok ? r.json() : []))
-      .then((data) => setListings(Array.isArray(data) ? data : data.items ?? []))
+      .then((data) => setListings(Array.isArray(data) ? data : (data.items ?? [])))
       .catch(() => setListings([]))
       .finally(() => setLoading(false));
   }, [user]);
@@ -46,7 +46,8 @@ export default function MyListingsPage() {
     ARCHIVED: 'bg-gray-100 text-gray-500',
   };
 
-  if (isLoading || !user) return <div className="min-h-screen flex items-center justify-center">Loading…</div>;
+  if (isLoading || !user)
+    return <div className="min-h-screen flex items-center justify-center">Loading…</div>;
 
   return (
     <>
@@ -64,18 +65,33 @@ export default function MyListingsPage() {
         {loading ? (
           <p className="text-gray-500">Loading…</p>
         ) : listings.length === 0 ? (
-          <p className="text-gray-600">No listings yet. <Link href="/post-property" className="text-emerald-700 underline">Post your first property.</Link></p>
+          <p className="text-gray-600">
+            No listings yet.{' '}
+            <Link href="/post-property" className="text-emerald-700 underline">
+              Post your first property.
+            </Link>
+          </p>
         ) : (
           <div className="space-y-3">
             {listings.map((l) => (
-              <div key={l.id} className="border border-gray-200 rounded-lg p-4 flex justify-between items-center">
+              <div
+                key={l.id}
+                className="border border-gray-200 rounded-lg p-4 flex justify-between items-center"
+              >
                 <div>
-                  <Link href={`/properties/${l.slug}`} className="font-medium text-gray-900 hover:text-emerald-700">
+                  <Link
+                    href={`/account/listings?id=${l.id}`}
+                    className="font-medium text-gray-900 hover:text-emerald-700"
+                  >
                     {l.title}
                   </Link>
-                  <p className="text-sm text-gray-500">{l.county} · {l.currency} {parseFloat(l.priceAmount).toLocaleString('en-KE')}</p>
+                  <p className="text-sm text-gray-500">
+                    {l.county} · {l.currency} {parseFloat(l.priceAmount).toLocaleString('en-KE')}
+                  </p>
                 </div>
-                <span className={`text-xs font-medium px-2 py-0.5 rounded ${statusColor[l.status] ?? 'bg-gray-100 text-gray-600'}`}>
+                <span
+                  className={`text-xs font-medium px-2 py-0.5 rounded ${statusColor[l.status] ?? 'bg-gray-100 text-gray-600'}`}
+                >
                   {l.status}
                 </span>
               </div>

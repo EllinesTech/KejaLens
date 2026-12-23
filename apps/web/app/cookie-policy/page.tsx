@@ -2,12 +2,7 @@ import React from 'react';
 import type { Metadata } from 'next';
 import { Navbar } from '../../components/layout/Navbar';
 import { Footer } from '../../components/layout/Footer';
-import {
-  COMPANY_INFO,
-  BUSINESS_NAME,
-  REGISTERED_ADDRESS,
-  PO_BOX,
-} from '../../lib/company-info';
+import { COMPANY_INFO, BUSINESS_NAME, REGISTERED_ADDRESS, PO_BOX } from '../../lib/company-info';
 
 export function generateMetadata(): Metadata {
   return {
@@ -79,19 +74,31 @@ export default function CookiePolicyPage() {
             <ul className="space-y-2 text-sm text-gray-700">
               <li className="flex gap-2">
                 <span className="text-[#1B5E3B] font-bold shrink-0">→</span>
-                <span>KejaLens currently uses <strong>only strictly necessary cookies</strong>. No analytics, advertising, or third-party tracking cookies are deployed.</span>
+                <span>
+                  KejaLens currently uses <strong>only strictly necessary cookies</strong>. No
+                  analytics, advertising, or third-party tracking cookies are deployed.
+                </span>
               </li>
               <li className="flex gap-2">
                 <span className="text-[#1B5E3B] font-bold shrink-0">→</span>
-                <span>Strictly necessary cookies cannot be switched off — they are required for the platform to function (e.g. keeping you logged in).</span>
+                <span>
+                  Strictly necessary cookies cannot be switched off — they are required for the
+                  platform to function (e.g. keeping you logged in).
+                </span>
               </li>
               <li className="flex gap-2">
                 <span className="text-[#1B5E3B] font-bold shrink-0">→</span>
-                <span>If we ever deploy analytics or advertising cookies, we will update this policy and ask for your fresh consent first.</span>
+                <span>
+                  If we ever deploy analytics or advertising cookies, we will update this policy and
+                  ask for your fresh consent first.
+                </span>
               </li>
               <li className="flex gap-2">
                 <span className="text-[#1B5E3B] font-bold shrink-0">→</span>
-                <span>You can manage cookie settings via the Cookie Preferences link in the site footer at any time.</span>
+                <span>
+                  You can manage cookie settings via the Cookie Preferences link in the site footer
+                  at any time.
+                </span>
               </li>
             </ul>
           </div>
@@ -294,8 +301,8 @@ export default function CookiePolicyPage() {
                     <strong>Reject Non-Essential</strong> — accept only Strictly Necessary cookies.
                   </li>
                   <li>
-                    <strong>Manage Preferences</strong> — toggle individual cookie categories on
-                    or off.
+                    <strong>Manage Preferences</strong> — toggle individual cookie categories on or
+                    off.
                   </li>
                 </ul>
                 <p className="mt-2">
@@ -320,8 +327,8 @@ export default function CookiePolicyPage() {
                 </p>
                 <p className="mt-2">
                   Withdrawing consent from a category stops new cookies from that category being
-                  set. Existing cookies from that category will be cleared when your session ends
-                  or on your next visit.
+                  set. Existing cookies from that category will be cleared when your session ends or
+                  on your next visit.
                 </p>
               </section>
 

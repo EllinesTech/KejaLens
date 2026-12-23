@@ -6,7 +6,6 @@ import { useAuth } from '../../../lib/auth-context';
 import { getEnv } from '../../../lib/env';
 import { Navbar } from '../../../components/layout/Navbar';
 import { Footer } from '../../../components/layout/Footer';
-import { COMPANY_INFO } from '../../../lib/company-info';
 
 interface SavedListing {
   listingId: string;
@@ -34,12 +33,13 @@ export default function SavedPropertiesPage() {
     if (!user) return;
     fetch(`${getEnv().NEXT_PUBLIC_API_URL}/me/saved-properties`, { credentials: 'include' })
       .then((r) => (r.ok ? r.json() : []))
-      .then((data) => setSaved(Array.isArray(data) ? data : data.items ?? []))
+      .then((data) => setSaved(Array.isArray(data) ? data : (data.items ?? [])))
       .catch(() => setSaved([]))
       .finally(() => setLoading(false));
   }, [user]);
 
-  if (isLoading || !user) return <div className="min-h-screen flex items-center justify-center">Loading…</div>;
+  if (isLoading || !user)
+    return <div className="min-h-screen flex items-center justify-center">Loading…</div>;
 
   return (
     <>
@@ -49,13 +49,22 @@ export default function SavedPropertiesPage() {
         {loading ? (
           <p className="text-gray-500">Loading…</p>
         ) : saved.length === 0 ? (
-          <p className="text-gray-500">You have not saved any properties yet. Browse <Link href="/explore" className="text-emerald-700 underline">listings</Link>.</p>
+          <p className="text-gray-500">
+            You have not saved any properties yet. Browse{' '}
+            <Link href="/explore" className="text-emerald-700 underline">
+              listings
+            </Link>
+            .
+          </p>
         ) : (
           <ul className="space-y-3">
             {saved.map((s) => (
               <li key={s.listingId} className="border border-gray-200 rounded-lg p-4">
                 {s.listing ? (
-                  <Link href={`/properties/${s.listing.slug}`} className="font-medium text-gray-900 hover:text-emerald-700">
+                  <Link
+                    href={`/properties/${s.listing.slug}`}
+                    className="font-medium text-gray-900 hover:text-emerald-700"
+                  >
                     {s.listing.title}
                   </Link>
                 ) : (

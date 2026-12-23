@@ -131,69 +131,43 @@ export default function RegisterPage() {
                 ))}
               </div>
 
-              {/* Form */}
-              <form className="flex flex-col gap-4" onSubmit={submit}>
-                <Input
-                  id="name"
-                  label="Full Name"
-                  placeholder="Jane Mwangi"
-                  value={fullName}
-                  onChange={(e) => setFullName(e.target.value)}
-                  required
-                />
-                <Input
-                  id="reg-email"
-                  label="Email address"
-                  type="email"
-                  placeholder="you@example.com"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  required
-                />
-                <Input
-                  id="phone"
-                  label="Phone Number"
-                  type="tel"
-                  placeholder="+254 700 000 000"
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                />
-                <div className="flex flex-col gap-2">
-                  <Input
-                    id="reg-password"
-                    label="Password"
-                    type="password"
-                    placeholder="Create a password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    required
-                  />
-                  <PasswordStrength password={password} />
-                </div>
-                {(role === 'owner' || role === 'agent') && (
-                  <Input
-                    id="agency"
-                    label={role === 'agent' ? 'Agency Name' : 'Company / Business Name'}
-                    placeholder={role === 'agent' ? 'Your agency name' : 'Your business name (optional)'}
-                    value={agency}
-                    onChange={(e) => setAgency(e.target.value)}
-                  />
-                )}
-                {errors.length > 0 && (
-                  <div className="rounded-lg border border-error bg-white px-3 py-2" role="alert">
-                    {errors.map((message) => (
-                      <p key={message} className="text-xs text-error">
-                        {message}
-                      </p>
-                    ))}
-                  </div>
-                )}
-                <Button variant="primary" size="md" type="submit" disabled={submitting}>
-                  {submitting ? 'Creating account…' : 'Create Account'}
-                </Button>
-              </form>
-            </>
-          )}
+          {/* Form */}
+          <form className="flex flex-col gap-4">
+            <Input id="name" label="Full Name" placeholder="Jane Mwangi" required />
+            <Input
+              id="reg-email"
+              label="Email address"
+              type="email"
+              placeholder="you@example.com"
+              required
+            />
+            <Input
+              id="phone"
+              label="Phone Number"
+              type="tel"
+              placeholder="+254 700 000 000"
+              required
+            />
+            <Input
+              id="reg-password"
+              label="Password"
+              type="password"
+              placeholder="Create a password"
+              required
+            />
+            {(role === 'owner' || role === 'agent') && (
+              <Input
+                id="agency"
+                label={role === 'agent' ? 'Agency Name' : 'Company / Business Name'}
+                placeholder={
+                  role === 'agent' ? 'Your agency name' : 'Your business name (optional)'
+                }
+              />
+            )}
+            <Button variant="primary" size="md" type="submit">
+              Create Account
+            </Button>
+          </form>
 
           <p className="text-center text-sm text-ink-secondary">
             Already have an account?{' '}
@@ -201,7 +175,6 @@ export default function RegisterPage() {
               Log in
             </a>
           </p>
-
         </div>
       </main>
       <Footer />

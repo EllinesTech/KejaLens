@@ -75,9 +75,7 @@ export function PropertyGallery({ images, title }: PropertyGalleryProps) {
           <div className="absolute inset-0 bg-black/0 group-hover:bg-black/15 transition-colors" />
           {images.length > 3 && (
             <div className="absolute inset-0 flex items-center justify-center bg-black/40 group-hover:bg-black/50 transition-colors">
-              <span className="text-white text-sm font-semibold">
-                +{images.length - 3} photos
-              </span>
+              <span className="text-white text-sm font-semibold">+{images.length - 3} photos</span>
             </div>
           )}
         </button>

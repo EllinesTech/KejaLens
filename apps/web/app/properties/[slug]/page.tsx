@@ -1,12 +1,6 @@
 import React from 'react';
 import type { Metadata } from 'next';
-import {
-  BedDouble,
-  Bath,
-  Maximize2,
-  Calendar,
-  MapPin,
-} from 'lucide-react';
+import { BedDouble, Bath, Maximize2, Calendar, MapPin } from 'lucide-react';
 import { Navbar } from '../../../components/layout/Navbar';
 import { Footer } from '../../../components/layout/Footer';
 import { Badge } from '../../../components/ui/Badge';
@@ -18,8 +12,6 @@ import { ContactPanel } from '../../../components/property/ContactPanel';
 import { ReportPropertyButton } from '../../../components/property/ReportPropertyButton';
 import { apiClient } from '../../../lib/api';
 import { getCanonicalListings, getListingBySlug } from '../../../lib/listings';
-
-
 
 const categoryLabels: Record<PropertyCardProps['category'], string> = {
   RENTAL: 'Rental',
@@ -103,10 +95,9 @@ async function fetchListing(slug: string): Promise<ListingData | null> {
 async function fetchSimilar(category: string, currentSlug: string): Promise<PropertyCardProps[]> {
   try {
     const res = await apiClient(`/listings?category=${category}&pageSize=3&status=PUBLISHED`);
-    if (res.ok) {
-      const data = await res.json() as { items?: PropertyCardProps[] };
-      return (data.items ?? []).filter((l) => l.slug !== currentSlug);
-    }
+    if (!res.ok) return [];
+    const data = (await res.json()) as { items?: PropertyCardProps[] };
+    return (data.items ?? []).filter((l) => l.slug !== currentSlug);
   } catch {
     // API unavailable (e.g. static-export build) — fall back to the local catalogue below.
   }
@@ -166,7 +157,6 @@ export default async function PropertyDetailPage({
   }
 
   const priceSuffixText = priceSuffix(listing.category);
-  const mainImage = listing.images?.[0]?.urlOrPath ?? listing.imageUrl ?? '/images/properties/modern-house.jpg';
   const similarProperties = await fetchSimilar(listing.category, slug);
 
   // JSON-LD structured data
@@ -199,7 +189,11 @@ export default async function PropertyDetailPage({
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-10">
           {/* Gallery — clicking any image opens the full-screen lightbox viewer */}
           <PropertyGallery
-            images={listing.images?.length ? listing.images.map((img) => img.urlOrPath) : [listing.imageUrl].filter(Boolean) as string[]}
+            images={
+              listing.images?.length
+                ? listing.images.map((img) => img.urlOrPath)
+                : ([listing.imageUrl].filter(Boolean) as string[])
+            }
             title={listing.title}
           />
 
@@ -209,9 +203,7 @@ export default async function PropertyDetailPage({
               <div>
                 <div className="flex flex-wrap items-center gap-2 mb-3">
                   <Badge variant="accent">{categoryLabels[listing.category]}</Badge>
-                  {listing.verificationRecordId && (
-                    <Badge variant="success">Verified</Badge>
-                  )}
+                  {listing.verificationRecordId && <Badge variant="success">Verified</Badge>}
                 </div>
                 <h1 className="font-serif text-3xl text-ink">{listing.title}</h1>
                 <p className="mt-2 flex items-center gap-1.5 text-ink-secondary text-sm">

@@ -29,12 +29,13 @@ export default function EnquiriesPage() {
     if (!user) return;
     fetch(`${getEnv().NEXT_PUBLIC_API_URL}/me/enquiries`, { credentials: 'include' })
       .then((r) => (r.ok ? r.json() : []))
-      .then((data) => setEnquiries(Array.isArray(data) ? data : data.items ?? []))
+      .then((data) => setEnquiries(Array.isArray(data) ? data : (data.items ?? [])))
       .catch(() => setEnquiries([]))
       .finally(() => setLoading(false));
   }, [user]);
 
-  if (isLoading || !user) return <div className="min-h-screen flex items-center justify-center">Loading…</div>;
+  if (isLoading || !user)
+    return <div className="min-h-screen flex items-center justify-center">Loading…</div>;
 
   return (
     <>
@@ -51,7 +52,9 @@ export default function EnquiriesPage() {
               <li key={e.id} className="border border-gray-200 rounded-lg p-4">
                 <div className="flex justify-between items-start">
                   <div>
-                    <p className="font-medium text-gray-900">{e.listing?.title ?? `Listing #${e.listingId}`}</p>
+                    <p className="font-medium text-gray-900">
+                      {e.listing?.title ?? `Listing #${e.listingId}`}
+                    </p>
                     <p className="text-sm text-gray-600 mt-1 line-clamp-2">{e.message}</p>
                   </div>
                   <span className="text-xs text-gray-400 ml-4 shrink-0">

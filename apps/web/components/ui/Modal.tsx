@@ -32,9 +32,7 @@ export function Modal({ isOpen, onClose, title, children, size = 'md' }: ModalPr
 
     const focusableSelectors =
       'a[href], button:not([disabled]), textarea, input, select, [tabindex]:not([tabindex="-1"])';
-    const focusable = Array.from(
-      dialog.querySelectorAll<HTMLElement>(focusableSelectors)
-    );
+    const focusable = Array.from(dialog.querySelectorAll<HTMLElement>(focusableSelectors));
     const first = focusable[0];
     const last = focusable[focusable.length - 1];
 
@@ -94,10 +92,7 @@ export function Modal({ isOpen, onClose, title, children, size = 'md' }: ModalPr
     >
       <div
         ref={dialogRef}
-        className={[
-          'relative w-full bg-white rounded-2xl shadow-xl',
-          sizeClasses[size],
-        ].join(' ')}
+        className={['relative w-full bg-white rounded-2xl shadow-xl', sizeClasses[size]].join(' ')}
       >
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-surface">

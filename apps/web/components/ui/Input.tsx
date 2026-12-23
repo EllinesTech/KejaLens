@@ -54,9 +54,7 @@ export function Input({
           'transition-shadow duration-150',
           'focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent',
           'disabled:bg-surface disabled:cursor-not-allowed disabled:text-muted',
-          error
-            ? 'border-error ring-1 ring-error'
-            : 'border-surface bg-white',
+          error ? 'border-error ring-1 ring-error' : 'border-surface bg-white',
         ].join(' ')}
       />
       {error && <p className="text-xs text-error">{error}</p>}

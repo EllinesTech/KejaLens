@@ -40,7 +40,7 @@ export class VerificationController {
   @Post('verification/documents')
   @HttpCode(201)
   @UseGuards(SessionGuard)
-  async uploadDocuments(@Req() req: AuthedRequest) {
+  async uploadDocuments(@Req() _req: AuthedRequest) {
     // Multipart handling: in production use @fastify/multipart
     // For now, return 400 until multipart middleware is wired
     throw new BadRequestException('Multipart upload requires @fastify/multipart integration');

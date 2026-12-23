@@ -46,6 +46,9 @@ page URL is the canonical credit location for those photos.
 | apps/web/public/images/people/homeowner-apartment.jpg | Smiling African woman portrait | https://www.pexels.com/photo/3894387/ | PICHA Stock | Pexels License |
 | apps/web/public/images/people/woman-phone-city.jpg | Black African woman using her phone outdoors in the city | https://www.pexels.com/photo/7735385/ | Pexels contributor | Pexels License |
 | apps/web/public/images/people/professional-outdoor.jpg | Black African professional standing in a modern urban setting | https://www.pexels.com/photo/5386419/ | Pexels contributor | Pexels License |
+| apps/web/public/images/people/smiling-woman-smartphone.png | Woman smiling while browsing property listings on her smartphone | In-house generated KejaLens visual from the workspace "Site pictures" library | KejaLens | KejaLens in-house asset |
+| apps/web/public/images/people/kejalens-team-overlooking-nairobi.png | KejaLens team overlooking the Nairobi skyline | In-house generated KejaLens visual from the workspace "Site pictures" library | KejaLens | KejaLens in-house asset |
+| apps/web/public/images/people/kejalens-nairobi-office-branding.png | KejaLens branding at the Nairobi office | In-house generated KejaLens visual from the workspace "Site pictures" library | KejaLens | KejaLens in-house asset |
 
 ## Provenance history
 

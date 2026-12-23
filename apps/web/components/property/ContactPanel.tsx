@@ -149,9 +149,7 @@ export function ContactPanel({ listingId }: ContactPanelProps) {
 
       {upgradeInfo && (
         <div className="bg-amber-50 border border-amber-200 rounded-lg p-4 text-sm">
-          <p className="text-amber-800 mb-2">
-            Phone visibility requires a subscription upgrade.
-          </p>
+          <p className="text-amber-800 mb-2">Phone visibility requires a subscription upgrade.</p>
           {upgradeInfo.upgrade && (
             <p className="text-amber-700">
               Upgrade to <strong>{upgradeInfo.upgrade.name}</strong> to unlock this feature.
@@ -164,9 +162,7 @@ export function ContactPanel({ listingId }: ContactPanelProps) {
       <div className="border-t border-surface pt-4">
         <h4 className="text-sm font-medium text-ink mb-3">Send an Enquiry</h4>
         {enquirySent ? (
-          <p className="text-sm text-emerald-700">
-            Your enquiry has been sent successfully.
-          </p>
+          <p className="text-sm text-emerald-700">Your enquiry has been sent successfully.</p>
         ) : (
           <form onSubmit={submitEnquiry} className="space-y-3">
             <div>
@@ -197,9 +193,7 @@ export function ContactPanel({ listingId }: ContactPanelProps) {
                 className="mt-1 block w-full rounded-lg border border-surface px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary resize-none"
               />
             </div>
-            {enquiryError && (
-              <p className="text-xs text-red-600">{enquiryError}</p>
-            )}
+            {enquiryError && <p className="text-xs text-red-600">{enquiryError}</p>}
             <button
               type="submit"
               className="flex items-center justify-center gap-2 w-full bg-emerald-700 text-white rounded-lg py-2.5 text-sm font-medium hover:bg-emerald-800"

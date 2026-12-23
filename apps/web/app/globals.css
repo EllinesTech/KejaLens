@@ -67,11 +67,7 @@
 
   /* Soft emerald radial glow layer for dark sections. */
   .glow-accent {
-    background-image: radial-gradient(
-      closest-side,
-      rgb(45 122 86 / 0.35),
-      transparent 70%
-    );
+    background-image: radial-gradient(closest-side, rgb(45 122 86 / 0.35), transparent 70%);
   }
 }
 

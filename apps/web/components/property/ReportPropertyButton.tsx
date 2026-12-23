@@ -78,7 +78,10 @@ export function ReportPropertyButton({ listingId }: ReportPropertyButtonProps) {
               Your report has been submitted. Thank you.
             </p>
             <button
-              onClick={() => { setOpen(false); setSubmitted(false); }}
+              onClick={() => {
+                setOpen(false);
+                setSubmitted(false);
+              }}
               className="text-sm text-ink underline"
             >
               Close

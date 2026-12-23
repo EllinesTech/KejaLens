@@ -12,6 +12,11 @@ import { NAV_ACTION_HREFS } from '../../lib/navigation';
  * components, so this shell renders identically on server and client.
  */
 export function Navbar() {
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const pathname = usePathname();
+
+  const isActive = (href: string) => (href === '/' ? pathname === '/' : pathname === href);
+
   return (
     <header className="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-surface">
       <nav className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 flex items-center justify-between h-20">

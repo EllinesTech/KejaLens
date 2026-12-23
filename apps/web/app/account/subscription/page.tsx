@@ -41,7 +41,8 @@ export default function SubscriptionPage() {
       .finally(() => setLoading(false));
   }, [user]);
 
-  if (isLoading || !user) return <div className="min-h-screen flex items-center justify-center">Loading…</div>;
+  if (isLoading || !user)
+    return <div className="min-h-screen flex items-center justify-center">Loading…</div>;
 
   return (
     <>
@@ -53,7 +54,10 @@ export default function SubscriptionPage() {
         ) : !sub ? (
           <div>
             <p className="text-gray-600 mb-4">You do not have an active subscription.</p>
-            <Link href="/subscription-and-refund-policy" className="text-emerald-700 underline text-sm">
+            <Link
+              href="/subscription-and-refund-policy"
+              className="text-emerald-700 underline text-sm"
+            >
               View available packages
             </Link>
           </div>
@@ -66,7 +70,9 @@ export default function SubscriptionPage() {
                   KES {parseFloat(sub.package.priceKes).toLocaleString('en-KE')} / period
                 </p>
               </div>
-              <span className={`text-xs font-medium px-2 py-1 rounded ${sub.status === 'ACTIVE' ? 'bg-emerald-100 text-emerald-800' : 'bg-gray-100 text-gray-600'}`}>
+              <span
+                className={`text-xs font-medium px-2 py-1 rounded ${sub.status === 'ACTIVE' ? 'bg-emerald-100 text-emerald-800' : 'bg-gray-100 text-gray-600'}`}
+              >
                 {sub.status}
               </span>
             </div>
@@ -77,18 +83,24 @@ export default function SubscriptionPage() {
               </div>
               <div>
                 <dt className="text-gray-500">Listing duration</dt>
-                <dd className="font-medium text-gray-900">{sub.package.listingDurationDays} days</dd>
+                <dd className="font-medium text-gray-900">
+                  {sub.package.listingDurationDays} days
+                </dd>
               </div>
               <div>
                 <dt className="text-gray-500">Expires</dt>
-                <dd className="font-medium text-gray-900">{new Date(sub.expiresAt).toLocaleDateString('en-KE')}</dd>
+                <dd className="font-medium text-gray-900">
+                  {new Date(sub.expiresAt).toLocaleDateString('en-KE')}
+                </dd>
               </div>
             </dl>
             <div className="mt-4">
               <h3 className="text-sm font-medium text-gray-700 mb-1">Entitlements</h3>
               <ul className="flex flex-wrap gap-2">
                 {sub.package.entitlements.map((e) => (
-                  <li key={e} className="text-xs bg-gray-100 text-gray-700 px-2 py-0.5 rounded">{e}</li>
+                  <li key={e} className="text-xs bg-gray-100 text-gray-700 px-2 py-0.5 rounded">
+                    {e}
+                  </li>
                 ))}
               </ul>
             </div>

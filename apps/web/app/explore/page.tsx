@@ -26,7 +26,8 @@ function ExploreContent() {
   const filters: FilterValues = {
     selectedCategory: (searchParams.get('category') as FilterValues['selectedCategory']) || '',
     selectedCounty: searchParams.get('county') || locationCounty,
-    selectedSubArea: searchParams.get('subArea') || (!locationCounty && locationParam ? locationParam : ''),
+    selectedSubArea:
+      searchParams.get('subArea') || (!locationCounty && locationParam ? locationParam : ''),
     minPrice: searchParams.get('minPrice') || '',
     maxPrice: searchParams.get('maxPrice') || '',
     minBedrooms: searchParams.get('minBedrooms') || '',
@@ -66,7 +67,8 @@ function ExploreContent() {
             <span className="section-kicker block mb-2">All categories, all counties</span>
             <h1 className="font-serif text-4xl text-white mb-3">Explore Properties</h1>
             <p className="text-white/80 text-base max-w-xl mx-auto">
-              Browse thousands of verified listings across Kenya — rentals, sales, land and commercial spaces.
+              Browse thousands of verified listings across Kenya — rentals, sales, land and
+              commercial spaces.
             </p>
           </div>
         </section>
@@ -77,18 +79,18 @@ function ExploreContent() {
             {/* Mobile filter toggle */}
             <div className="flex items-center justify-between mb-6 lg:hidden">
               <p className="text-sm text-ink-secondary">{visibleProperties.length} properties</p>
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={() => setSidebarOpen((v) => !v)}
-              >
+              <Button variant="secondary" size="sm" onClick={() => setSidebarOpen((v) => !v)}>
                 {sidebarOpen ? <X size={16} /> : <SlidersHorizontal size={16} />}
                 {sidebarOpen ? 'Close' : 'Filters'}
               </Button>
             </div>
             <div className="flex gap-8">
               {/* Sidebar */}
-              <aside className={['w-72 shrink-0', sidebarOpen ? 'block' : 'hidden', 'lg:block'].join(' ')}>
+              <aside
+                className={['w-72 shrink-0', sidebarOpen ? 'block' : 'hidden', 'lg:block'].join(
+                  ' ',
+                )}
+              >
                 <FilterPanel {...filters} onChange={handleFilterChange} />
               </aside>
               {/* Grid */}
@@ -107,7 +109,8 @@ function ExploreContent() {
                 ) : (
                   <>
                     <p className="hidden lg:block text-sm text-ink-secondary mb-4">
-                      {visibleProperties.length} {visibleProperties.length === 1 ? 'property' : 'properties'}
+                      {visibleProperties.length}{' '}
+                      {visibleProperties.length === 1 ? 'property' : 'properties'}
                     </p>
                     <PropertyGrid properties={visibleProperties} columns={3} />
                   </>
@@ -124,11 +127,13 @@ function ExploreContent() {
 
 export default function ExplorePage() {
   return (
-    <Suspense fallback={
-      <div className="min-h-screen flex items-center justify-center">
-        <p className="text-ink-secondary text-sm">Loading…</p>
-      </div>
-    }>
+    <Suspense
+      fallback={
+        <div className="min-h-screen flex items-center justify-center">
+          <p className="text-ink-secondary text-sm">Loading…</p>
+        </div>
+      }
+    >
       <ExploreContent />
     </Suspense>
   );

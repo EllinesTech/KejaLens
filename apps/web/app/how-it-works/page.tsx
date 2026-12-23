@@ -7,7 +7,8 @@ import { Footer } from '../../components/layout/Footer';
 
 export const metadata: Metadata = {
   title: 'How It Works | KejaLens',
-  description: 'Find out how KejaLens helps you search, discover and connect with property owners and agents across Kenya.',
+  description:
+    'Find out how KejaLens helps you search, discover and connect with property owners and agents across Kenya.',
 };
 
 const steps = [
@@ -16,16 +17,17 @@ const steps = [
     icon: Search,
     title: 'Search',
     description:
-      'Enter a location, property type or keyword. Use our filters to narrow by price, bedrooms and county. KejaLens searches thousands of verified listings across Kenya\'s 47 counties in real time.',
+      "Enter a location, property type or keyword. Use our filters to narrow by price, bedrooms and county. KejaLens searches thousands of verified listings across Kenya's 47 counties in real time.",
     image: '/images/people/man-consultant-office.webp',
-    imageAlt: 'Black Kenyan property consultant in a navy office using his phone to search for property',
+    imageAlt:
+      'Black Kenyan property consultant in a navy office using his phone to search for property',
   },
   {
     num: '02',
     icon: Eye,
     title: 'Discover',
     description:
-      'View detailed listing pages with photo galleries, accurate pricing in KES, key specifications and neighbourhood context. Every listing includes the county, locality and verification status so you know what you\'re looking at.',
+      "View detailed listing pages with photo galleries, accurate pricing in KES, key specifications and neighbourhood context. Every listing includes the county, locality and verification status so you know what you're looking at.",
     image: '/images/properties/apartment-interior.jpg',
     imageAlt: 'Modern living room interior of a listed Kenyan apartment',
   },

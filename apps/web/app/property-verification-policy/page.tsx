@@ -2,12 +2,7 @@ import React from 'react';
 import type { Metadata } from 'next';
 import { Navbar } from '../../components/layout/Navbar';
 import { Footer } from '../../components/layout/Footer';
-import {
-  COMPANY_INFO,
-  BUSINESS_NAME,
-  REGISTERED_ADDRESS,
-  PO_BOX,
-} from '../../lib/company-info';
+import { COMPANY_INFO, BUSINESS_NAME, REGISTERED_ADDRESS, PO_BOX } from '../../lib/company-info';
 
 export function generateMetadata(): Metadata {
   return {
@@ -158,19 +153,31 @@ export default function PropertyVerificationPolicyPage() {
             <ul className="space-y-2 text-sm text-gray-700">
               <li className="flex gap-2">
                 <span className="text-[#1B5E3B] font-bold shrink-0">→</span>
-                <span>Verification badges are displayed only when a formal check has been completed and recorded — never based on self-declaration alone.</span>
+                <span>
+                  Verification badges are displayed only when a formal check has been completed and
+                  recorded — never based on self-declaration alone.
+                </span>
               </li>
               <li className="flex gap-2">
                 <span className="text-[#1B5E3B] font-bold shrink-0">→</span>
-                <span>There are nine verification statuses. The most meaningful are Ownership Verified, Authority Verified, and Professional Verified.</span>
+                <span>
+                  There are nine verification statuses. The most meaningful are Ownership Verified,
+                  Authority Verified, and Professional Verified.
+                </span>
               </li>
               <li className="flex gap-2">
                 <span className="text-[#1B5E3B] font-bold shrink-0">→</span>
-                <span>Verification documents are stored encrypted and are never publicly accessible. Only authorised administrators can view them, and all access is logged.</span>
+                <span>
+                  Verification documents are stored encrypted and are never publicly accessible.
+                  Only authorised administrators can view them, and all access is logged.
+                </span>
               </li>
               <li className="flex gap-2">
                 <span className="text-[#1B5E3B] font-bold shrink-0">→</span>
-                <span>KejaLens reviews documents but cannot guarantee current legal ownership. Always conduct independent due diligence before entering any property transaction.</span>
+                <span>
+                  KejaLens reviews documents but cannot guarantee current legal ownership. Always
+                  conduct independent due diligence before entering any property transaction.
+                </span>
               </li>
               <li className="flex gap-2">
                 <span className="text-[#1B5E3B] font-bold shrink-0">→</span>
@@ -269,8 +276,8 @@ export default function PropertyVerificationPolicyPage() {
                   3. Accepted Ownership Evidence Documents
                 </h2>
                 <p className="mb-3">
-                  To achieve OWNERSHIP_VERIFIED status, advertisers must submit at least one of
-                  the following:
+                  To achieve OWNERSHIP_VERIFIED status, advertisers must submit at least one of the
+                  following:
                 </p>
                 <ul className="list-disc pl-5 space-y-1">
                   <li>
@@ -282,8 +289,8 @@ export default function PropertyVerificationPolicyPage() {
                     purchase of the property.
                   </li>
                   <li>
-                    <strong>Official Land Search</strong> — a current official search from the
-                    Lands Registry confirming ownership.
+                    <strong>Official Land Search</strong> — a current official search from the Lands
+                    Registry confirming ownership.
                   </li>
                   <li>
                     <strong>Letter of Allotment</strong> — a letter from the relevant authority
@@ -292,10 +299,10 @@ export default function PropertyVerificationPolicyPage() {
                 </ul>
                 <p className="mt-3 text-xs text-gray-500 italic">
                   Disclaimer: KejaLens reviews submitted documents but cannot guarantee that the
-                  document is authentic, current, or that the submitter is currently the legal
-                  owner at the time of a transaction. Documents are reviewed as a fraud deterrent;
-                  they do not constitute legal due diligence. Always instruct a Kenyan advocate to
-                  conduct a full title search before entering any property transaction.
+                  document is authentic, current, or that the submitter is currently the legal owner
+                  at the time of a transaction. Documents are reviewed as a fraud deterrent; they do
+                  not constitute legal due diligence. Always instruct a Kenyan advocate to conduct a
+                  full title search before entering any property transaction.
                 </p>
                 <p className="mt-2 mb-3">
                   Advertisers must also submit a valid identity document alongside ownership
@@ -316,8 +323,8 @@ export default function PropertyVerificationPolicyPage() {
                 </h2>
                 {/* LEGAL REVIEW NEEDED: Confirm EARB registration requirements and current practising certificate format under Cap 533. */}
                 <p className="mb-3">
-                  To achieve PROFESSIONAL_VERIFIED status as an estate agent, the following must
-                  be submitted:
+                  To achieve PROFESSIONAL_VERIFIED status as an estate agent, the following must be
+                  submitted:
                 </p>
                 <ul className="list-disc pl-5 space-y-1">
                   <li>
@@ -359,8 +366,9 @@ export default function PropertyVerificationPolicyPage() {
                   </li>
                   <li>Upload the required documents for your verification level.</li>
                   <li>
-                    Our administrators review submitted documents within <strong>5 business days</strong>.
-                    Documents are scanned for malware before review.
+                    Our administrators review submitted documents within{' '}
+                    <strong>5 business days</strong>. Documents are scanned for malware before
+                    review.
                   </li>
                   <li>
                     We may request additional documents or clarification. You will be notified by
@@ -379,8 +387,8 @@ export default function PropertyVerificationPolicyPage() {
                 </h2>
                 <ul className="list-disc pl-5 space-y-1">
                   <li>
-                    Verification badges are displayed on advertiser profiles and listing cards
-                    only when a formal verification is current (not expired, not suspended, not
+                    Verification badges are displayed on advertiser profiles and listing cards only
+                    when a formal verification is current (not expired, not suspended, not
                     rejected).
                   </li>
                   <li>
@@ -389,8 +397,8 @@ export default function PropertyVerificationPolicyPage() {
                   </li>
                   <li>
                     If a verification expires or is suspended, the badge is automatically removed
-                    from the advertiser&apos;s profile and listings until the verification is renewed
-                    and accepted.
+                    from the advertiser&apos;s profile and listings until the verification is
+                    renewed and accepted.
                   </li>
                 </ul>
               </section>
@@ -409,9 +417,7 @@ export default function PropertyVerificationPolicyPage() {
                     Every administrator access to a document is logged in a tamper-evident audit
                     trail with the administrator&apos;s identity, action, and timestamp.
                   </li>
-                  <li>
-                    Documents are served only after a malware scan confirms a CLEAN status.
-                  </li>
+                  <li>Documents are served only after a malware scan confirms a CLEAN status.</li>
                   <li>
                     For the full data retention schedule for verification documents, see the{' '}
                     <a href="/privacy-policy#retention" className="text-[#1B5E3B] underline">
@@ -428,22 +434,20 @@ export default function PropertyVerificationPolicyPage() {
                 </h2>
                 <ul className="list-disc pl-5 space-y-1">
                   <li>
-                    All verification levels expire after <strong>12 months</strong> from the date
-                    of approval.
+                    All verification levels expire after <strong>12 months</strong> from the date of
+                    approval.
                   </li>
                   <li>
                     You will receive an email reminder <strong>30 days before expiry</strong>.
                   </li>
-                  <li>
-                    To renew, submit current documents via your account verification page.
-                  </li>
+                  <li>To renew, submit current documents via your account verification page.</li>
                   <li>
                     If a verification expires and is not renewed, your badge is removed and new
                     listings cannot be published until renewal is approved.
                   </li>
                   <li>
-                    For professional agents, the EARB practising certificate must remain current.
-                    If your EARB registration lapses, notify KejaLens immediately so that your
+                    For professional agents, the EARB practising certificate must remain current. If
+                    your EARB registration lapses, notify KejaLens immediately so that your
                     PROFESSIONAL_VERIFIED status can be updated.
                   </li>
                 </ul>
@@ -480,12 +484,11 @@ export default function PropertyVerificationPolicyPage() {
                 <h2 className="text-xl font-bold text-[#1B5E3B] border-l-4 border-[#1B5E3B] pl-4 mb-4">
                   10. Reporting Suspected Fraud
                 </h2>
-                <p>
-                  If you suspect a property listing or advertiser is fraudulent:
-                </p>
+                <p>If you suspect a property listing or advertiser is fraudulent:</p>
                 <ul className="list-disc pl-5 space-y-1 mt-2">
                   <li>
-                    Click the <strong>&ldquo;Report Property&rdquo;</strong> button on the listing page.
+                    Click the <strong>&ldquo;Report Property&rdquo;</strong> button on the listing
+                    page.
                   </li>
                   <li>
                     Email{' '}
@@ -495,14 +498,14 @@ export default function PropertyVerificationPolicyPage() {
                     >
                       {COMPANY_INFO.emails.support}
                     </a>{' '}
-                    with the subject line &ldquo;Fraud Report&rdquo;, the listing URL, and details of your
-                    concern.
+                    with the subject line &ldquo;Fraud Report&rdquo;, the listing URL, and details
+                    of your concern.
                   </li>
                 </ul>
                 <p className="mt-2">
                   Where a fraud report is open against a listing or account, we preserve all
-                  relevant evidence in accordance with our legal obligations and will not delete
-                  it until the investigation concludes.
+                  relevant evidence in accordance with our legal obligations and will not delete it
+                  until the investigation concludes.
                 </p>
                 <p className="mt-2">
                   We may report suspected criminal activity (including land fraud) to the relevant
@@ -516,8 +519,8 @@ export default function PropertyVerificationPolicyPage() {
                 </h2>
                 <ol className="list-decimal pl-5 space-y-2">
                   <li>
-                    <strong>Contact KejaLens:</strong> To appeal a verification decision or raise
-                    a concern, email{' '}
+                    <strong>Contact KejaLens:</strong> To appeal a verification decision or raise a
+                    concern, email{' '}
                     <a
                       href={`mailto:${COMPANY_INFO.emails.support}`}
                       className="text-[#1B5E3B] underline"
@@ -555,8 +558,8 @@ export default function PropertyVerificationPolicyPage() {
                     Phone:{' '}
                     <a href={`tel:${COMPANY_INFO.phones[0]}`} className="text-[#1B5E3B] underline">
                       {COMPANY_INFO.phones[0]}
-                    </a>
-                    {' '}·{' '}
+                    </a>{' '}
+                    ·{' '}
                     <a href={`tel:${COMPANY_INFO.phones[1]}`} className="text-[#1B5E3B] underline">
                       {COMPANY_INFO.phones[1]}
                     </a>

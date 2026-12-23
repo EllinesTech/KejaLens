@@ -27,9 +27,8 @@ export default function SafetyPage() {
               <div>
                 <h1 className="font-serif text-2xl text-ink mb-3">Stay Safe on KejaLens</h1>
                 <p className="text-base font-semibold text-amber-900 leading-relaxed">
-                  Never pay a deposit or viewing fee to an individual before independently
-                  verifying the property, the advertiser&apos;s authority and the transaction
-                  arrangements.
+                  Never pay a deposit or viewing fee to an individual before independently verifying
+                  the property, the advertiser&apos;s authority and the transaction arrangements.
                 </p>
               </div>
             </div>
@@ -37,7 +36,6 @@ export default function SafetyPage() {
         </section>
 
         <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8 py-12">
-
           {/* Platform disclaimer */}
           <div className="bg-white border border-surface rounded-xl p-6 mb-8">
             <div className="flex items-start gap-3">
@@ -100,7 +98,9 @@ export default function SafetyPage() {
             <ol className="list-decimal list-inside space-y-2 text-sm text-ink">
               <li>Verify the advertiser&apos;s identity and authority independently.</li>
               <li>Visit and physically inspect the property with a trusted person.</li>
-              <li>Conduct a title search with the relevant lands registry or a licensed advocate.</li>
+              <li>
+                Conduct a title search with the relevant lands registry or a licensed advocate.
+              </li>
               <li>Use a licensed advocate for any transaction; never skip the legal stage.</li>
               <li>Keep records of all communications and agreements.</li>
             </ol>

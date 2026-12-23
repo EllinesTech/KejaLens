@@ -2,12 +2,7 @@ import React from 'react';
 import type { Metadata } from 'next';
 import { Navbar } from '../../components/layout/Navbar';
 import { Footer } from '../../components/layout/Footer';
-import {
-  COMPANY_INFO,
-  BUSINESS_NAME,
-  REGISTERED_ADDRESS,
-  PO_BOX,
-} from '../../lib/company-info';
+import { COMPANY_INFO, BUSINESS_NAME, REGISTERED_ADDRESS, PO_BOX } from '../../lib/company-info';
 import { fetchPackages, type SubscriptionPackage } from '../../lib/packages';
 
 export function generateMetadata(): Metadata {
@@ -148,19 +143,32 @@ export default async function SubscriptionAndRefundPolicyPage() {
             <ul className="space-y-2 text-sm text-gray-700">
               <li className="flex gap-2">
                 <span className="text-[#1B5E3B] font-bold shrink-0">→</span>
-                <span>Subscriptions do not auto-renew. When your subscription period ends, listings move to Paused until a new subscription is activated.</span>
+                <span>
+                  Subscriptions do not auto-renew. When your subscription period ends, listings move
+                  to Paused until a new subscription is activated.
+                </span>
               </li>
               <li className="flex gap-2">
                 <span className="text-[#1B5E3B] font-bold shrink-0">→</span>
-                <span>Refunds are considered within <strong>7 days of purchase</strong> if the listing has not been published. No refund is available after a listing has been made publicly visible.</span>
+                <span>
+                  Refunds are considered within <strong>7 days of purchase</strong> if the listing
+                  has not been published. No refund is available after a listing has been made
+                  publicly visible.
+                </span>
               </li>
               <li className="flex gap-2">
                 <span className="text-[#1B5E3B] font-bold shrink-0">→</span>
-                <span>All prices are in Kenyan Shillings (KES). Payment must be made in full before a subscription is activated.</span>
+                <span>
+                  All prices are in Kenyan Shillings (KES). Payment must be made in full before a
+                  subscription is activated.
+                </span>
               </li>
               <li className="flex gap-2">
                 <span className="text-[#1B5E3B] font-bold shrink-0">→</span>
-                <span>If we reduce features in a package, we will give 30 days&apos; notice. Feature additions take effect immediately.</span>
+                <span>
+                  If we reduce features in a package, we will give 30 days&apos; notice. Feature
+                  additions take effect immediately.
+                </span>
               </li>
             </ul>
           </div>
@@ -258,7 +266,10 @@ export default async function SubscriptionAndRefundPolicyPage() {
                       desc: 'A WhatsApp deep-link is generated from your registered WhatsApp number, opening a chat directly with you.',
                     },
                   ].map((e) => (
-                    <div key={e.key} className="flex gap-3 p-3 rounded-lg border border-gray-200 bg-white">
+                    <div
+                      key={e.key}
+                      className="flex gap-3 p-3 rounded-lg border border-gray-200 bg-white"
+                    >
                       <span className="inline-block rounded-full bg-gray-100 text-gray-700 text-xs px-2 py-0.5 h-fit mt-0.5 shrink-0 font-mono">
                         {e.key}
                       </span>
@@ -278,8 +289,8 @@ export default async function SubscriptionAndRefundPolicyPage() {
                 <ul className="list-disc pl-5 space-y-1">
                   <li>
                     Each listing remains active for the number of days specified in your
-                    subscription package (<code>listingDurationDays</code>), starting from the
-                    date it is published.
+                    subscription package (<code>listingDurationDays</code>), starting from the date
+                    it is published.
                   </li>
                   <li>
                     When a listing reaches its expiry date, it automatically moves to{' '}
@@ -287,12 +298,12 @@ export default async function SubscriptionAndRefundPolicyPage() {
                     deleted.
                   </li>
                   <li>
-                    Listings are not automatically renewed. You must activate a new subscription
-                    to republish a paused listing.
+                    Listings are not automatically renewed. You must activate a new subscription to
+                    republish a paused listing.
                   </li>
                   <li>
-                    Your subscription quota counts only PUBLISHED and PENDING_REVIEW listings
-                    toward your limit. Paused or draft listings do not count against the quota.
+                    Your subscription quota counts only PUBLISHED and PENDING_REVIEW listings toward
+                    your limit. Paused or draft listings do not count against the quota.
                   </li>
                 </ul>
               </section>
@@ -318,17 +329,16 @@ export default async function SubscriptionAndRefundPolicyPage() {
                   Your subscription period runs to its end date and no further payment is taken.
                 </p>
                 <p className="mt-2">
-                  If you wish to deactivate your account or stop your listings from appearing
-                  before the subscription period ends, contact{' '}
+                  If you wish to deactivate your account or stop your listings from appearing before
+                  the subscription period ends, contact{' '}
                   <a
                     href={`mailto:${COMPANY_INFO.emails.support}`}
                     className="text-[#1B5E3B] underline"
                   >
                     {COMPANY_INFO.emails.support}
                   </a>
-                  . We can pause or remove your listings on request. This does not entitle you to
-                  a refund of any unused period unless you meet the refund eligibility criteria
-                  below.
+                  . We can pause or remove your listings on request. This does not entitle you to a
+                  refund of any unused period unless you meet the refund eligibility criteria below.
                 </p>
               </section>
 
@@ -336,22 +346,23 @@ export default async function SubscriptionAndRefundPolicyPage() {
                 <h2 className="text-xl font-bold text-[#1B5E3B] border-l-4 border-[#1B5E3B] pl-4 mb-4">
                   6. Refund Eligibility
                 </h2>
-                <p>
-                  Refunds are considered on the following basis:
-                </p>
+                <p>Refunds are considered on the following basis:</p>
                 <div className="mt-3 space-y-3">
                   <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-4">
                     <p className="font-semibold text-emerald-800">Eligible for refund</p>
                     <p className="text-sm text-gray-700 mt-1">
-                      You may request a refund within <strong>7 days of purchase</strong> if none
-                      of your listings under that subscription have been published and made publicly
+                      You may request a refund within <strong>7 days of purchase</strong> if none of
+                      your listings under that subscription have been published and made publicly
                       visible on the platform.
                     </p>
                   </div>
                   <div className="rounded-lg border border-red-200 bg-red-50 p-4">
                     <p className="font-semibold text-red-800">Not eligible for refund</p>
                     <ul className="text-sm text-gray-700 mt-1 list-disc pl-5 space-y-1">
-                      <li>Any listing under the subscription has been published (even if subsequently paused or removed).</li>
+                      <li>
+                        Any listing under the subscription has been published (even if subsequently
+                        paused or removed).
+                      </li>
                       <li>The refund request is submitted more than 7 days after purchase.</li>
                       <li>The subscription was obtained as part of a promotion or at no charge.</li>
                     </ul>
@@ -365,8 +376,8 @@ export default async function SubscriptionAndRefundPolicyPage() {
                   >
                     {COMPANY_INFO.emails.support}
                   </a>{' '}
-                  with the subject line &ldquo;Refund Request&rdquo; and your account email and payment
-                  reference.
+                  with the subject line &ldquo;Refund Request&rdquo; and your account email and
+                  payment reference.
                 </p>
                 {/* LEGAL REVIEW NEEDED: Confirm refund policy is consistent with Consumer Protection Act 2012 (Act No. 46 of 2012) obligations for digital services. */}
               </section>
@@ -376,9 +387,7 @@ export default async function SubscriptionAndRefundPolicyPage() {
                   7. Payment Failures
                 </h2>
                 <ul className="list-disc pl-5 space-y-1">
-                  <li>
-                    If a payment fails, your subscription will not be activated or renewed.
-                  </li>
+                  <li>If a payment fails, your subscription will not be activated or renewed.</li>
                   <li>
                     Listings that depend on the failed subscription will remain in their current
                     state (PAUSED or DRAFT) until payment is successfully resolved.
@@ -402,8 +411,8 @@ export default async function SubscriptionAndRefundPolicyPage() {
                 </h2>
                 <ul className="list-disc pl-5 space-y-1">
                   <li>
-                    <strong>Feature reductions:</strong> If we reduce the features or listing
-                    quota in any package, we will provide at least <strong>30 days&apos; notice</strong>{' '}
+                    <strong>Feature reductions:</strong> If we reduce the features or listing quota
+                    in any package, we will provide at least <strong>30 days&apos; notice</strong>{' '}
                     before the change takes effect. Existing active subscriptions will not be
                     downgraded during their current term.
                   </li>
@@ -486,8 +495,8 @@ export default async function SubscriptionAndRefundPolicyPage() {
                     Phone:{' '}
                     <a href={`tel:${COMPANY_INFO.phones[0]}`} className="text-[#1B5E3B] underline">
                       {COMPANY_INFO.phones[0]}
-                    </a>
-                    {' '}·{' '}
+                    </a>{' '}
+                    ·{' '}
                     <a href={`tel:${COMPANY_INFO.phones[1]}`} className="text-[#1B5E3B] underline">
                       {COMPANY_INFO.phones[1]}
                     </a>

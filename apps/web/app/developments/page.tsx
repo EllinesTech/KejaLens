@@ -68,7 +68,8 @@ function DevelopmentsContent() {
             <span className="section-kicker block mb-2">New builds & off-plan</span>
             <h1 className="font-serif text-4xl text-white mb-3">New Developments</h1>
             <p className="text-white/80 text-base max-w-xl mx-auto">
-              {subCategoryLabel ? `${subCategoryLabel} · ` : ''}Off-plan and newly completed residential developments from Kenya&apos;s leading developers.
+              Off-plan and newly completed residential developments from Kenya&apos;s leading
+              developers.
             </p>
           </div>
         </section>
@@ -78,18 +79,18 @@ function DevelopmentsContent() {
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="flex items-center justify-between mb-6 lg:hidden">
               <p className="text-sm text-ink-secondary">{visibleProperties.length} properties</p>
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={() => setSidebarOpen((v) => !v)}
-              >
+              <Button variant="secondary" size="sm" onClick={() => setSidebarOpen((v) => !v)}>
                 {sidebarOpen ? <X size={16} /> : <SlidersHorizontal size={16} />}
                 {sidebarOpen ? 'Close' : 'Filters'}
               </Button>
             </div>
 
             <div className="flex gap-8">
-              <aside className={['w-72 shrink-0', sidebarOpen ? 'block' : 'hidden', 'lg:block'].join(' ')}>
+              <aside
+                className={['w-72 shrink-0', sidebarOpen ? 'block' : 'hidden', 'lg:block'].join(
+                  ' ',
+                )}
+              >
                 <FilterPanel {...filters} onChange={handleFilterChange} />
               </aside>
               <div className="flex-1 min-w-0">
@@ -107,7 +108,8 @@ function DevelopmentsContent() {
                 ) : (
                   <>
                     <p className="hidden lg:block text-sm text-ink-secondary mb-4">
-                      {visibleProperties.length} {visibleProperties.length === 1 ? 'property' : 'properties'}
+                      {visibleProperties.length}{' '}
+                      {visibleProperties.length === 1 ? 'property' : 'properties'}
                     </p>
                     <PropertyGrid properties={visibleProperties} columns={3} />
                   </>
@@ -124,11 +126,13 @@ function DevelopmentsContent() {
 
 export default function DevelopmentsPage() {
   return (
-    <Suspense fallback={
-      <div className="min-h-screen flex items-center justify-center">
-        <p className="text-ink-secondary text-sm">Loading…</p>
-      </div>
-    }>
+    <Suspense
+      fallback={
+        <div className="min-h-screen flex items-center justify-center">
+          <p className="text-ink-secondary text-sm">Loading…</p>
+        </div>
+      }
+    >
       <DevelopmentsContent />
     </Suspense>
   );

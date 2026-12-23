@@ -20,9 +20,7 @@ export default function AccountHubPage() {
     return <div className="min-h-screen flex items-center justify-center">Loading…</div>;
   }
 
-  const isAdvertiser = user.roles?.some((r: string) =>
-    ['OWNER', 'AGENT', 'AGENCY'].includes(r),
-  );
+  const isAdvertiser = user.roles?.some((r: string) => ['OWNER', 'AGENT', 'AGENCY'].includes(r));
   const isAdmin = user.roles?.includes('ADMIN');
 
   return (
@@ -33,21 +31,57 @@ export default function AccountHubPage() {
         <p className="text-gray-500 mb-8">Manage your KejaLens profile and activity.</p>
 
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          <AccountCard href="/account/profile" title="Profile" desc="Edit your name, phone and email." />
-          <AccountCard href="/account/saved" title="Saved Properties" desc="Properties you have bookmarked." />
-          <AccountCard href="/account/searches" title="Saved Searches" desc="Your saved searches and email alert preferences." />
-          <AccountCard href="/account/enquiries" title="Enquiries" desc="Your sent enquiries and their status." />
-          <AccountCard href="/account/notifications" title="Notifications" desc="Alerts about your activity." />
-          <AccountCard href="/account/privacy" title="Privacy & Data" desc="Access, correct or delete your data." />
+          <AccountCard
+            href="/account/profile"
+            title="Profile"
+            desc="Edit your name, phone and email."
+          />
+          <AccountCard
+            href="/account/saved"
+            title="Saved Properties"
+            desc="Properties you have bookmarked."
+          />
+          <AccountCard
+            href="/account/enquiries"
+            title="Enquiries"
+            desc="Your sent enquiries and their status."
+          />
+          <AccountCard
+            href="/account/notifications"
+            title="Notifications"
+            desc="Alerts about your activity."
+          />
+          <AccountCard
+            href="/account/privacy"
+            title="Privacy & Data"
+            desc="Access, correct or delete your data."
+          />
           {isAdvertiser && (
             <>
-              <AccountCard href="/account/listings" title="My Listings" desc="Manage your property listings." />
-              <AccountCard href="/account/verification" title="Verification" desc="Submit verification documents." />
-              <AccountCard href="/account/subscription" title="Subscription" desc="Your active package." />
+              <AccountCard
+                href="/account/listings"
+                title="My Listings"
+                desc="Manage your property listings."
+              />
+              <AccountCard
+                href="/account/verification"
+                title="Verification"
+                desc="Submit verification documents."
+              />
+              <AccountCard
+                href="/account/subscription"
+                title="Subscription"
+                desc="Your active package."
+              />
             </>
           )}
           {isAdmin && (
-            <AccountCard href="/admin" title="Admin Dashboard" desc="Manage platform data." className="border-emerald-600" />
+            <AccountCard
+              href="/admin"
+              title="Admin Dashboard"
+              desc="Manage platform data."
+              className="border-emerald-600"
+            />
           )}
         </div>
       </main>

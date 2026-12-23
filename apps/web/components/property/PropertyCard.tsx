@@ -7,13 +7,7 @@ import { Badge } from '../ui/Badge';
 import { ImageLightbox } from '../ui/ImageLightbox';
 import { useCompareStore } from '../../lib/compare-store';
 
-type PropertyCategory =
-  | 'RENTAL'
-  | 'SALE'
-  | 'LAND'
-  | 'COMMERCIAL'
-  | 'SHORT_STAY'
-  | 'DEVELOPMENT';
+type PropertyCategory = 'RENTAL' | 'SALE' | 'LAND' | 'COMMERCIAL' | 'SHORT_STAY' | 'DEVELOPMENT';
 
 type ListingStatus = 'DRAFT' | 'PENDING_REVIEW' | 'PUBLISHED' | 'PAUSED' | 'REJECTED' | 'ARCHIVED';
 
@@ -73,9 +67,7 @@ export function PropertyCard({
   const isCompared = has(id);
 
   // Merge imageUrl into images array, deduplicating
-  const allImages = images && images.length > 0
-    ? images
-    : [imageUrl];
+  const allImages = images && images.length > 0 ? images : [imageUrl];
 
   function openLightbox(e: React.MouseEvent) {
     e.preventDefault();

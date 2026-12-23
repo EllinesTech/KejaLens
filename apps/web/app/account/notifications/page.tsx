@@ -28,12 +28,13 @@ export default function NotificationsPage() {
     if (!user) return;
     fetch(`${getEnv().NEXT_PUBLIC_API_URL}/me/notifications`, { credentials: 'include' })
       .then((r) => (r.ok ? r.json() : []))
-      .then((data) => setNotifications(Array.isArray(data) ? data : data.items ?? []))
+      .then((data) => setNotifications(Array.isArray(data) ? data : (data.items ?? [])))
       .catch(() => setNotifications([]))
       .finally(() => setLoading(false));
   }, [user]);
 
-  if (isLoading || !user) return <div className="min-h-screen flex items-center justify-center">Loading…</div>;
+  if (isLoading || !user)
+    return <div className="min-h-screen flex items-center justify-center">Loading…</div>;
 
   return (
     <>
@@ -48,15 +49,23 @@ export default function NotificationsPage() {
           <ul className="space-y-2">
             {notifications.map((n) => {
               let payload: Record<string, string> = {};
-              try { payload = JSON.parse(n.payloadJson); } catch { /* skip */ }
+              try {
+                payload = JSON.parse(n.payloadJson);
+              } catch {
+                /* skip */
+              }
               return (
                 <li
                   key={n.id}
                   className={`border rounded-lg p-4 ${n.readAt ? 'border-gray-100 bg-white' : 'border-emerald-200 bg-emerald-50'}`}
                 >
                   <div className="flex justify-between">
-                    <span className="text-sm font-medium text-gray-800">{payload.message ?? n.kind}</span>
-                    <span className="text-xs text-gray-400">{new Date(n.createdAt).toLocaleDateString('en-KE')}</span>
+                    <span className="text-sm font-medium text-gray-800">
+                      {payload.message ?? n.kind}
+                    </span>
+                    <span className="text-xs text-gray-400">
+                      {new Date(n.createdAt).toLocaleDateString('en-KE')}
+                    </span>
                   </div>
                 </li>
               );

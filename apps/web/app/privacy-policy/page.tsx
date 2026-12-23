@@ -91,15 +91,24 @@ export default function PrivacyPolicyPage() {
             <ul className="space-y-2 text-sm text-gray-700">
               <li className="flex gap-2">
                 <span className="text-[#1B5E3B] font-bold shrink-0">→</span>
-                <span>Your property-hunter profile — name, phone, email, saved searches, budget, preferences, enquiry history — is <strong>never publicly visible</strong>.</span>
+                <span>
+                  Your property-hunter profile — name, phone, email, saved searches, budget,
+                  preferences, enquiry history — is <strong>never publicly visible</strong>.
+                </span>
               </li>
               <li className="flex gap-2">
                 <span className="text-[#1B5E3B] font-bold shrink-0">→</span>
-                <span>Advertisers only receive your contact details when you explicitly submit an enquiry.</span>
+                <span>
+                  Advertisers only receive your contact details when you explicitly submit an
+                  enquiry.
+                </span>
               </li>
               <li className="flex gap-2">
                 <span className="text-[#1B5E3B] font-bold shrink-0">→</span>
-                <span>Verification documents are stored encrypted and are never publicly accessible. Only authorised administrators can access them.</span>
+                <span>
+                  Verification documents are stored encrypted and are never publicly accessible.
+                  Only authorised administrators can access them.
+                </span>
               </li>
               <li className="flex gap-2">
                 <span className="text-[#1B5E3B] font-bold shrink-0">→</span>
@@ -107,11 +116,18 @@ export default function PrivacyPolicyPage() {
               </li>
               <li className="flex gap-2">
                 <span className="text-[#1B5E3B] font-bold shrink-0">→</span>
-                <span>You have full rights under the <em>Data Protection Act 2019</em> — access, rectification, erasure, restriction, portability, objection, and withdrawal of consent.</span>
+                <span>
+                  You have full rights under the <em>Data Protection Act 2019</em> — access,
+                  rectification, erasure, restriction, portability, objection, and withdrawal of
+                  consent.
+                </span>
               </li>
               <li className="flex gap-2">
                 <span className="text-[#1B5E3B] font-bold shrink-0">→</span>
-                <span>If we experience a breach affecting your data, we notify you and the ODPC within 72 hours of becoming aware.</span>
+                <span>
+                  If we experience a breach affecting your data, we notify you and the ODPC within
+                  72 hours of becoming aware.
+                </span>
               </li>
             </ul>
           </div>
@@ -193,49 +209,80 @@ export default function PrivacyPolicyPage() {
                       <tr className="border-b-2 border-[#1B5E3B] text-[#1B5E3B]">
                         <th className="text-left py-2 pr-4 font-semibold">Category</th>
                         <th className="text-left py-2 pr-4 font-semibold">Data</th>
-                        <th className="text-left py-2 font-semibold">Lawful Basis (DPA 2019 s.30)</th>
+                        <th className="text-left py-2 font-semibold">
+                          Lawful Basis (DPA 2019 s.30)
+                        </th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-gray-100">
                       <tr>
                         <td className="py-2 pr-4 font-medium align-top">Account registration</td>
-                        <td className="py-2 pr-4 align-top">Full name, email address, phone number, password hash, roles</td>
+                        <td className="py-2 pr-4 align-top">
+                          Full name, email address, phone number, password hash, roles
+                        </td>
                         <td className="py-2 align-top">Contract performance (s.30(a))</td>
                       </tr>
                       <tr>
                         <td className="py-2 pr-4 font-medium align-top">Property listings</td>
-                        <td className="py-2 pr-4 align-top">Property address, description, pricing, images, advertiser contact details</td>
+                        <td className="py-2 pr-4 align-top">
+                          Property address, description, pricing, images, advertiser contact details
+                        </td>
                         <td className="py-2 align-top">Contract performance (s.30(a))</td>
                       </tr>
                       <tr>
                         <td className="py-2 pr-4 font-medium align-top">Enquiries and messages</td>
-                        <td className="py-2 pr-4 align-top">Message content, sender identity, timestamps</td>
+                        <td className="py-2 pr-4 align-top">
+                          Message content, sender identity, timestamps
+                        </td>
                         <td className="py-2 align-top">Contract performance (s.30(a))</td>
                       </tr>
                       <tr>
                         <td className="py-2 pr-4 font-medium align-top">Verification documents</td>
-                        <td className="py-2 pr-4 align-top">National ID, passport, title deed, ownership evidence, EARB certificates</td>
-                        <td className="py-2 align-top">Legal obligation and legitimate interests (s.30(c) and (d))</td>
+                        <td className="py-2 pr-4 align-top">
+                          National ID, passport, title deed, ownership evidence, EARB certificates
+                        </td>
+                        <td className="py-2 align-top">
+                          Legal obligation and legitimate interests (s.30(c) and (d))
+                        </td>
                       </tr>
                       <tr>
                         <td className="py-2 pr-4 font-medium align-top">Usage and analytics</td>
-                        <td className="py-2 pr-4 align-top">Pages visited, search queries, feature usage (no advertising trackers deployed)</td>
-                        <td className="py-2 align-top">Legitimate interests (s.30(d)) — platform improvement</td>
+                        <td className="py-2 pr-4 align-top">
+                          Pages visited, search queries, feature usage (no advertising trackers
+                          deployed)
+                        </td>
+                        <td className="py-2 align-top">
+                          Legitimate interests (s.30(d)) — platform improvement
+                        </td>
                       </tr>
                       <tr>
                         <td className="py-2 pr-4 font-medium align-top">Marketing</td>
-                        <td className="py-2 pr-4 align-top">Email preferences, marketing opt-in records</td>
-                        <td className="py-2 align-top">Consent (s.30(b)) — freely given and withdrawable</td>
+                        <td className="py-2 pr-4 align-top">
+                          Email preferences, marketing opt-in records
+                        </td>
+                        <td className="py-2 align-top">
+                          Consent (s.30(b)) — freely given and withdrawable
+                        </td>
                       </tr>
                       <tr>
-                        <td className="py-2 pr-4 font-medium align-top">Saved searches and properties</td>
-                        <td className="py-2 pr-4 align-top">Search criteria, saved property IDs, budget preferences</td>
-                        <td className="py-2 align-top">Contract performance (s.30(a)) — core platform feature</td>
+                        <td className="py-2 pr-4 font-medium align-top">
+                          Saved searches and properties
+                        </td>
+                        <td className="py-2 pr-4 align-top">
+                          Search criteria, saved property IDs, budget preferences
+                        </td>
+                        <td className="py-2 align-top">
+                          Contract performance (s.30(a)) — core platform feature
+                        </td>
                       </tr>
                       <tr>
                         <td className="py-2 pr-4 font-medium align-top">Audit and security logs</td>
-                        <td className="py-2 pr-4 align-top">Admin actions, login events, verification decisions</td>
-                        <td className="py-2 align-top">Legal obligation and legitimate interests (s.30(c) and (d))</td>
+                        <td className="py-2 pr-4 align-top">
+                          Admin actions, login events, verification decisions
+                        </td>
+                        <td className="py-2 align-top">
+                          Legal obligation and legitimate interests (s.30(c) and (d))
+                        </td>
                       </tr>
                     </tbody>
                   </table>
@@ -252,8 +299,12 @@ export default function PrivacyPolicyPage() {
                 </p>
                 <ul className="list-disc pl-5 space-y-1 mt-2">
                   <li>Your name, phone number, and email address are never publicly visible.</li>
-                  <li>Your saved searches, budget preferences, and search history are private to you.</li>
-                  <li>Your enquiry history is never disclosed to other users or publicly indexed.</li>
+                  <li>
+                    Your saved searches, budget preferences, and search history are private to you.
+                  </li>
+                  <li>
+                    Your enquiry history is never disclosed to other users or publicly indexed.
+                  </li>
                   <li>
                     Advertisers receive your contact information only when you explicitly choose to
                     submit an enquiry form for a specific property.
@@ -295,8 +346,9 @@ export default function PrivacyPolicyPage() {
                   metadata, Open Graph tags, or publicly indexed pages.
                 </p>
                 <p className="mt-2">
-                  <strong>WhatsApp links</strong> are generated from the advertiser&apos;s registered
-                  WhatsApp number and are only shown to users with the WHATSAPP entitlement.
+                  <strong>WhatsApp links</strong> are generated from the advertiser&apos;s
+                  registered WhatsApp number and are only shown to users with the WHATSAPP
+                  entitlement.
                 </p>
                 <p className="mt-2">
                   <strong>Your own contact details</strong> (as a hunter or authenticated user) are
@@ -314,7 +366,9 @@ export default function PrivacyPolicyPage() {
                     Documents are never publicly accessible — they are viewable only by authorised
                     administrators, logged in a tamper-evident access log.
                   </li>
-                  <li>Documents are served only after a malware scan status of CLEAN is confirmed.</li>
+                  <li>
+                    Documents are served only after a malware scan status of CLEAN is confirmed.
+                  </li>
                   <li>
                     Documents submitted in support of a rejected verification are retained for 5
                     years to comply with anti-fraud obligations, then securely deleted.
@@ -347,12 +401,16 @@ export default function PrivacyPolicyPage() {
                       <tr>
                         <td className="py-2 pr-4 font-medium align-top">Cloudflare</td>
                         <td className="py-2 pr-4 align-top">Hosting, CDN, DDoS protection</td>
-                        <td className="py-2 align-top">Web traffic (IP addresses, request metadata)</td>
+                        <td className="py-2 align-top">
+                          Web traffic (IP addresses, request metadata)
+                        </td>
                       </tr>
                       <tr>
                         <td className="py-2 pr-4 font-medium align-top">Meilisearch</td>
                         <td className="py-2 pr-4 align-top">Property search index</td>
-                        <td className="py-2 align-top">Listing data (property details, not user personal data)</td>
+                        <td className="py-2 align-top">
+                          Listing data (property details, not user personal data)
+                        </td>
                       </tr>
                     </tbody>
                   </table>
@@ -363,8 +421,8 @@ export default function PrivacyPolicyPage() {
                   consent before deploying any such technologies.
                 </p>
                 <p className="mt-2">
-                  All service providers are bound by data processing agreements and handle data
-                  only on our instructions.
+                  All service providers are bound by data processing agreements and handle data only
+                  on our instructions.
                 </p>
               </section>
 
@@ -373,10 +431,11 @@ export default function PrivacyPolicyPage() {
                   8. International Transfers
                 </h2>
                 <p>
-                  Cloudflare operates a global network. Data passing through or cached by Cloudflare&apos;s
-                  CDN may be processed outside Kenya. Where international transfers occur, we apply
-                  safeguards consistent with <em>Data Protection Act 2019</em> Part IV, including
-                  reliance on standard contractual obligations with our service providers.
+                  Cloudflare operates a global network. Data passing through or cached by
+                  Cloudflare&apos;s CDN may be processed outside Kenya. Where international
+                  transfers occur, we apply safeguards consistent with{' '}
+                  <em>Data Protection Act 2019</em> Part IV, including reliance on standard
+                  contractual obligations with our service providers.
                 </p>
               </section>
 
@@ -395,11 +454,17 @@ export default function PrivacyPolicyPage() {
                     <tbody className="divide-y divide-gray-100">
                       <tr>
                         <td className="py-2 pr-4">Account data</td>
-                        <td className="py-2">Retained while account is active, then anonymised 2 years after account closure</td>
+                        <td className="py-2">
+                          Retained while account is active, then anonymised 2 years after account
+                          closure
+                        </td>
                       </tr>
                       <tr>
                         <td className="py-2 pr-4">Verification documents</td>
-                        <td className="py-2">5 years from submission date (anti-fraud compliance), then securely deleted</td>
+                        <td className="py-2">
+                          5 years from submission date (anti-fraud compliance), then securely
+                          deleted
+                        </td>
                       </tr>
                       <tr>
                         <td className="py-2 pr-4">Enquiry records</td>
@@ -415,7 +480,9 @@ export default function PrivacyPolicyPage() {
                       </tr>
                       <tr>
                         <td className="py-2 pr-4">Marketing consent records</td>
-                        <td className="py-2">Until consent is withdrawn, then 3 years for proof-of-consent records</td>
+                        <td className="py-2">
+                          Until consent is withdrawn, then 3 years for proof-of-consent records
+                        </td>
                       </tr>
                     </tbody>
                   </table>
@@ -432,8 +499,8 @@ export default function PrivacyPolicyPage() {
                 </p>
                 <ul className="list-disc pl-5 space-y-2">
                   <li>
-                    <strong>Right of access (s.26):</strong> Request a copy of personal data we
-                    hold about you.
+                    <strong>Right of access (s.26):</strong> Request a copy of personal data we hold
+                    about you.
                   </li>
                   <li>
                     <strong>Right to rectification (s.27):</strong> Request correction of inaccurate
@@ -444,8 +511,8 @@ export default function PrivacyPolicyPage() {
                     there is no overriding legal basis for retention.
                   </li>
                   <li>
-                    <strong>Right to restriction (s.29):</strong> Request that we restrict processing
-                    of your data while a complaint or correction request is pending.
+                    <strong>Right to restriction (s.29):</strong> Request that we restrict
+                    processing of your data while a complaint or correction request is pending.
                   </li>
                   <li>
                     <strong>Right to data portability (s.33):</strong> Receive your data in a
@@ -466,9 +533,7 @@ export default function PrivacyPolicyPage() {
                 <h2 className="text-xl font-bold text-[#1B5E3B] border-l-4 border-[#1B5E3B] pl-4 mb-4">
                   11. How to Exercise Your Rights
                 </h2>
-                <p>
-                  You can submit a data subject request (DSR) by:
-                </p>
+                <p>You can submit a data subject request (DSR) by:</p>
                 <ul className="list-disc pl-5 space-y-1 mt-2">
                   <li>
                     Using the DSR form in your account settings at{' '}
@@ -489,8 +554,8 @@ export default function PrivacyPolicyPage() {
                   </li>
                 </ul>
                 <p className="mt-2">
-                  We will acknowledge requests within 2 working days and respond within 30 days.
-                  We may ask you to verify your identity before processing a request.
+                  We will acknowledge requests within 2 working days and respond within 30 days. We
+                  may ask you to verify your identity before processing a request.
                 </p>
               </section>
 
@@ -504,9 +569,7 @@ export default function PrivacyPolicyPage() {
                   subscription alerts, security alerts) — you cannot opt out of essential service
                   communications while your account is active.
                 </p>
-                <p className="mt-2">
-                  You can withdraw marketing consent at any time by:
-                </p>
+                <p className="mt-2">You can withdraw marketing consent at any time by:</p>
                 <ul className="list-disc pl-5 space-y-1 mt-1">
                   <li>Clicking the unsubscribe link in any marketing email.</li>
                   <li>
@@ -524,7 +587,9 @@ export default function PrivacyPolicyPage() {
                   13. No Sale of Personal Data
                 </h2>
                 <p>
-                  <strong>KejaLens does not sell, rent, or trade personal data to any third party.</strong>{' '}
+                  <strong>
+                    KejaLens does not sell, rent, or trade personal data to any third party.
+                  </strong>{' '}
                   Data is shared with sub-processors only as described in section 7, and only to
                   operate the platform.
                 </p>
@@ -541,7 +606,10 @@ export default function PrivacyPolicyPage() {
                     Access to personal data is restricted to authorised personnel on a need-to-know
                     basis, enforced by role-based access controls.
                   </li>
-                  <li>Administrative actions on user data and verification records are logged in a tamper-evident audit trail.</li>
+                  <li>
+                    Administrative actions on user data and verification records are logged in a
+                    tamper-evident audit trail.
+                  </li>
                   <li>Passwords are stored as salted hashes and never in plain text.</li>
                   <li>Verification documents are scanned for malware before serving.</li>
                 </ul>
@@ -552,8 +620,8 @@ export default function PrivacyPolicyPage() {
                   15. Breach Notification
                 </h2>
                 <p>
-                  In the event of a personal data breach likely to result in a risk to the rights and
-                  freedoms of data subjects, we will:
+                  In the event of a personal data breach likely to result in a risk to the rights
+                  and freedoms of data subjects, we will:
                 </p>
                 <ul className="list-disc pl-5 space-y-1 mt-2">
                   <li>
@@ -566,8 +634,8 @@ export default function PrivacyPolicyPage() {
                     >
                       Office of the Data Protection Commissioner (ODPC)
                     </a>{' '}
-                    within <strong>72 hours</strong> of becoming aware of the breach, in
-                    accordance with <em>DPA 2019 s.43</em>.
+                    within <strong>72 hours</strong> of becoming aware of the breach, in accordance
+                    with <em>DPA 2019 s.43</em>.
                   </li>
                   <li>
                     Notify affected individuals without undue delay where the breach is likely to
@@ -629,8 +697,8 @@ export default function PrivacyPolicyPage() {
                     Phone:{' '}
                     <a href={`tel:${COMPANY_INFO.phones[0]}`} className="text-[#1B5E3B] underline">
                       {COMPANY_INFO.phones[0]}
-                    </a>
-                    {' '}·{' '}
+                    </a>{' '}
+                    ·{' '}
                     <a href={`tel:${COMPANY_INFO.phones[1]}`} className="text-[#1B5E3B] underline">
                       {COMPANY_INFO.phones[1]}
                     </a>

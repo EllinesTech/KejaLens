@@ -3,13 +3,7 @@ import React, { useState, useEffect } from 'react';
 import { COUNTY_NAMES, getSubAreas } from '../../lib/counties';
 import { getCustomAreas } from '../../lib/customAreas';
 
-type PropertyCategory =
-  | 'RENTAL'
-  | 'SALE'
-  | 'LAND'
-  | 'COMMERCIAL'
-  | 'SHORT_STAY'
-  | 'DEVELOPMENT';
+type PropertyCategory = 'RENTAL' | 'SALE' | 'LAND' | 'COMMERCIAL' | 'SHORT_STAY' | 'DEVELOPMENT';
 
 const categoryOptions: { value: PropertyCategory; label: string }[] = [
   { value: 'RENTAL', label: 'Rent' },
@@ -34,17 +28,16 @@ interface FilterPanelProps extends FilterValues {
 }
 
 /** Apply the current FilterPanel selections to a list of properties. */
-export function applyFilters<T extends {
-  category: PropertyCategory;
-  county?: string;
-  locality?: string;
-  subArea?: string;
-  priceAmount: string;
-  bedrooms?: number;
-}>(
-  properties: T[],
-  filters: FilterValues
-): T[] {
+export function applyFilters<
+  T extends {
+    category: PropertyCategory;
+    county?: string;
+    locality?: string;
+    subArea?: string;
+    priceAmount: string;
+    bedrooms?: number;
+  },
+>(properties: T[], filters: FilterValues): T[] {
   const minPrice = Number(filters.minPrice);
   const maxPrice = Number(filters.maxPrice);
   const minBedrooms = Number(filters.minBedrooms.replace('+', ''));
@@ -52,7 +45,12 @@ export function applyFilters<T extends {
   return properties.filter((p) => {
     if (filters.selectedCategory && p.category !== filters.selectedCategory) return false;
     if (filters.selectedCounty && p.county !== filters.selectedCounty) return false;
-    if (filters.selectedSubArea && p.subArea !== filters.selectedSubArea && p.locality !== filters.selectedSubArea) return false;
+    if (
+      filters.selectedSubArea &&
+      p.subArea !== filters.selectedSubArea &&
+      p.locality !== filters.selectedSubArea
+    )
+      return false;
     if (minPrice > 0 && Number(p.priceAmount) < minPrice) return false;
     if (maxPrice > 0 && Number(p.priceAmount) > maxPrice) return false;
     if (minBedrooms > 0 && (p.bedrooms ?? 0) < minBedrooms) return false;
@@ -90,9 +88,7 @@ export function FilterPanel({
                 <input
                   type="checkbox"
                   checked={selectedCategory === value}
-                  onChange={(e) =>
-                    onChange({ selectedCategory: e.target.checked ? value : '' })
-                  }
+                  onChange={(e) => onChange({ selectedCategory: e.target.checked ? value : '' })}
                   className="h-4 w-4 rounded border-muted text-primary focus:ring-primary"
                 />
                 <span className="text-sm text-ink-secondary">{label}</span>

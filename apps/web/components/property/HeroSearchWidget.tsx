@@ -17,21 +17,21 @@ import {
 // ── Category cards ────────────────────────────────────────────────────────────
 
 const categoryCards = [
-  { label: 'Houses for Rent', href: '/rent',         icon: Home },
-  { label: 'For Sale',        href: '/buy',          icon: Key },
-  { label: 'Land',            href: '/land',         icon: Map },
-  { label: 'Commercial',      href: '/commercial',   icon: Building2 },
-  { label: 'Short Stay',      href: '/short-stay',   icon: Calendar },
-  { label: 'Developments',    href: '/developments', icon: Layers },
+  { label: 'Houses for Rent', href: '/rent', icon: Home },
+  { label: 'For Sale', href: '/buy', icon: Key },
+  { label: 'Land', href: '/land', icon: Map },
+  { label: 'Commercial', href: '/commercial', icon: Building2 },
+  { label: 'Short Stay', href: '/short-stay', icon: Calendar },
+  { label: 'Developments', href: '/developments', icon: Layers },
 ];
 
 // ── Property type dropdown options ────────────────────────────────────────────
 
 const propertyTypes = [
   { label: 'All Types', value: '' },
-  { label: 'Rent',       value: 'rent' },
-  { label: 'Buy',        value: 'buy' },
-  { label: 'Land',       value: 'land' },
+  { label: 'Rent', value: 'rent' },
+  { label: 'Buy', value: 'buy' },
+  { label: 'Land', value: 'land' },
   { label: 'Commercial', value: 'commercial' },
   { label: 'Short Stay', value: 'short-stay' },
   { label: 'Developments', value: 'developments' },
@@ -90,7 +90,7 @@ export function HeroSearchWidget() {
               type="text"
               name="q"
               value={location}
-              onChange={e => setLocation(e.target.value)}
+              onChange={(e) => setLocation(e.target.value)}
               placeholder="County, town or area…"
               className="bg-transparent text-sm text-ink placeholder:text-muted focus:outline-none w-full"
             />
@@ -111,10 +111,10 @@ export function HeroSearchWidget() {
             <select
               name="type"
               value={propertyType}
-              onChange={e => setPropertyType(e.target.value)}
+              onChange={(e) => setPropertyType(e.target.value)}
               className="bg-transparent text-sm text-ink focus:outline-none w-full appearance-none cursor-pointer"
             >
-              {propertyTypes.map(opt => (
+              {propertyTypes.map((opt) => (
                 <option key={opt.value} value={opt.value}>
                   {opt.label}
                 </option>
@@ -162,7 +162,9 @@ export function HeroSearchWidget() {
                 className={isActive ? 'text-white' : 'text-primary'}
                 aria-hidden="true"
               />
-              <span className={`text-[11px] font-medium text-center leading-tight ${isActive ? 'text-white' : 'text-ink'}`}>
+              <span
+                className={`text-[11px] font-medium text-center leading-tight ${isActive ? 'text-white' : 'text-ink'}`}
+              >
                 {label}
               </span>
             </button>

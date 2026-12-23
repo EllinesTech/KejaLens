@@ -44,7 +44,13 @@ export default function ForgotPasswordPage() {
           </div>
 
           <form className="flex flex-col gap-4">
-            <Input id="reset-email" label="Email address" type="email" placeholder="you@example.com" required />
+            <Input
+              id="reset-email"
+              label="Email address"
+              type="email"
+              placeholder="you@example.com"
+              required
+            />
             <Button variant="primary" size="md" type="submit">
               Send Reset Link
             </Button>

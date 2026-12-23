@@ -2,12 +2,7 @@ import React from 'react';
 import type { Metadata } from 'next';
 import { Navbar } from '../../components/layout/Navbar';
 import { Footer } from '../../components/layout/Footer';
-import {
-  COMPANY_INFO,
-  BUSINESS_NAME,
-  REGISTERED_ADDRESS,
-  PO_BOX,
-} from '../../lib/company-info';
+import { COMPANY_INFO, BUSINESS_NAME, REGISTERED_ADDRESS, PO_BOX } from '../../lib/company-info';
 
 export function generateMetadata(): Metadata {
   return {
@@ -85,23 +80,38 @@ export default function PropertyListingPolicyPage() {
             <ul className="space-y-2 text-sm text-gray-700">
               <li className="flex gap-2">
                 <span className="text-[#1B5E3B] font-bold shrink-0">→</span>
-                <span>Only the registered property owner or a party with written authority from the owner may advertise a property on KejaLens.</span>
+                <span>
+                  Only the registered property owner or a party with written authority from the
+                  owner may advertise a property on KejaLens.
+                </span>
               </li>
               <li className="flex gap-2">
                 <span className="text-[#1B5E3B] font-bold shrink-0">→</span>
-                <span>All listing information — title, price, photos, location, specifications — must accurately represent the property being advertised.</span>
+                <span>
+                  All listing information — title, price, photos, location, specifications — must
+                  accurately represent the property being advertised.
+                </span>
               </li>
               <li className="flex gap-2">
                 <span className="text-[#1B5E3B] font-bold shrink-0">→</span>
-                <span>Photos must be real photos of the actual property. Stock images, AI-generated imagery, and photos from other properties are prohibited.</span>
+                <span>
+                  Photos must be real photos of the actual property. Stock images, AI-generated
+                  imagery, and photos from other properties are prohibited.
+                </span>
               </li>
               <li className="flex gap-2">
                 <span className="text-[#1B5E3B] font-bold shrink-0">→</span>
-                <span>Update or remove your listing promptly when a property is let, sold, or no longer available.</span>
+                <span>
+                  Update or remove your listing promptly when a property is let, sold, or no longer
+                  available.
+                </span>
               </li>
               <li className="flex gap-2">
                 <span className="text-[#1B5E3B] font-bold shrink-0">→</span>
-                <span>Duplicate listings, fraudulent listings, and impersonation are prohibited and may be referred to Kenyan authorities.</span>
+                <span>
+                  Duplicate listings, fraudulent listings, and impersonation are prohibited and may
+                  be referred to Kenyan authorities.
+                </span>
               </li>
             </ul>
           </div>
@@ -158,8 +168,8 @@ export default function PropertyListingPolicyPage() {
                 <p>Only the following parties may advertise a property on KejaLens:</p>
                 <ul className="list-disc pl-5 space-y-1 mt-2">
                   <li>
-                    <strong>Property owners</strong> who have legal title to or beneficial
-                    ownership of the property.
+                    <strong>Property owners</strong> who have legal title to or beneficial ownership
+                    of the property.
                   </li>
                   <li>
                     <strong>Authorised agents or managers</strong> who hold a current written
@@ -183,8 +193,8 @@ export default function PropertyListingPolicyPage() {
                   2. Verification Before Publishing
                 </h2>
                 <p>
-                  KejaLens requires advertisers to pass a verification check before a listing is
-                  set to PUBLISHED status. The required verification level depends on the
+                  KejaLens requires advertisers to pass a verification check before a listing is set
+                  to PUBLISHED status. The required verification level depends on the
                   advertiser&apos;s role:
                 </p>
                 <ul className="list-disc pl-5 space-y-1 mt-2">
@@ -203,10 +213,7 @@ export default function PropertyListingPolicyPage() {
                 </ul>
                 <p className="mt-2">
                   See the{' '}
-                  <a
-                    href="/property-verification-policy"
-                    className="text-[#1B5E3B] underline"
-                  >
+                  <a href="/property-verification-policy" className="text-[#1B5E3B] underline">
                     Property Verification Policy
                   </a>{' '}
                   for the full verification process and document requirements.
@@ -223,13 +230,13 @@ export default function PropertyListingPolicyPage() {
                     location.
                   </li>
                   <li>
-                    The description must not contain misleading statements about the property,
-                    its location, its condition, or the terms of sale or tenancy.
+                    The description must not contain misleading statements about the property, its
+                    location, its condition, or the terms of sale or tenancy.
                   </li>
                   <li>
-                    Bedroom and bathroom counts, floor area, land size, and listed amenities must
-                    be truthful. Do not list an amenity (e.g. swimming pool, gym, borehole) that
-                    the property does not have.
+                    Bedroom and bathroom counts, floor area, land size, and listed amenities must be
+                    truthful. Do not list an amenity (e.g. swimming pool, gym, borehole) that the
+                    property does not have.
                   </li>
                   <li>
                     Location pins must be placed at or near the actual property address, not at an
@@ -244,15 +251,14 @@ export default function PropertyListingPolicyPage() {
                 </h2>
                 <ul className="list-disc pl-5 space-y-1">
                   <li>
-                    All photos must be <strong>actual photographs of the property being advertised</strong>.
+                    All photos must be{' '}
+                    <strong>actual photographs of the property being advertised</strong>.
                   </li>
-                  <li>
-                    Stock photography — from any source — is prohibited.
-                  </li>
+                  <li>Stock photography — from any source — is prohibited.</li>
                   <li>
                     AI-generated imagery or digitally rendered visualisations presented as real
-                    photographs are prohibited. Where renders are used for off-plan properties,
-                    they must be clearly labelled as &ldquo;Artist&apos;s impression&rdquo; or similar.
+                    photographs are prohibited. Where renders are used for off-plan properties, they
+                    must be clearly labelled as &ldquo;Artist&apos;s impression&rdquo; or similar.
                   </li>
                   <li>
                     Photos from a different property (even if the same type or block) must not be
@@ -286,8 +292,8 @@ export default function PropertyListingPolicyPage() {
                   </li>
                   <li>
                     For rental properties, the listed price must be the monthly rent. Deposit
-                    requirements may be stated in the description but must not be conflated with
-                    the monthly rent in the price field.
+                    requirements may be stated in the description but must not be conflated with the
+                    monthly rent in the price field.
                   </li>
                 </ul>
               </section>
@@ -304,8 +310,8 @@ export default function PropertyListingPolicyPage() {
                   <li>The property is sold or sale contracts are exchanged.</li>
                   <li>The asking price changes materially (more than 5%).</li>
                   <li>
-                    Key property details change (e.g. the property has been renovated, a bedroom
-                    has been added or removed).
+                    Key property details change (e.g. the property has been renovated, a bedroom has
+                    been added or removed).
                   </li>
                   <li>The property is taken off the market.</li>
                 </ul>
@@ -326,12 +332,12 @@ export default function PropertyListingPolicyPage() {
                     contact details.
                   </li>
                   <li>
-                    You may not list a third party&apos;s phone number or email without their explicit
-                    consent.
+                    You may not list a third party&apos;s phone number or email without their
+                    explicit consent.
                   </li>
                   <li>
-                    Contact details must not be used to redirect enquiries away from the platform
-                    to fraudulent schemes or unrelated services.
+                    Contact details must not be used to redirect enquiries away from the platform to
+                    fraudulent schemes or unrelated services.
                   </li>
                 </ul>
               </section>
@@ -356,15 +362,16 @@ export default function PropertyListingPolicyPage() {
                   </li>
                   <li>
                     <strong>Advance-fee listings:</strong> Listings used to solicit deposits,
-                    &ldquo;holding fees&rdquo;, or other payments before the legitimate exchange of contracts.
+                    &ldquo;holding fees&rdquo;, or other payments before the legitimate exchange of
+                    contracts.
                   </li>
                   <li>
-                    <strong>Impersonation:</strong> Advertising a property under a false identity
-                    or claiming to be the property owner when you are not.
+                    <strong>Impersonation:</strong> Advertising a property under a false identity or
+                    claiming to be the property owner when you are not.
                   </li>
                   <li>
-                    <strong>Already-let or already-sold properties:</strong> Listing a property
-                    that has already been let or sold and is no longer available.
+                    <strong>Already-let or already-sold properties:</strong> Listing a property that
+                    has already been let or sold and is no longer available.
                   </li>
                   <li>
                     <strong>Properties with disputed title:</strong> Listing a property where
@@ -378,9 +385,7 @@ export default function PropertyListingPolicyPage() {
                 <h2 className="text-xl font-bold text-[#1B5E3B] border-l-4 border-[#1B5E3B] pl-4 mb-4">
                   9. Consequences of Violations
                 </h2>
-                <p>
-                  Violation of this Policy may result in one or more of the following:
-                </p>
+                <p>Violation of this Policy may result in one or more of the following:</p>
                 <ul className="list-disc pl-5 space-y-1 mt-2">
                   <li>Immediate removal of the offending listing.</li>
                   <li>Temporary suspension of advertising privileges.</li>
@@ -407,9 +412,7 @@ export default function PropertyListingPolicyPage() {
                 <h2 className="text-xl font-bold text-[#1B5E3B] border-l-4 border-[#1B5E3B] pl-4 mb-4">
                   10. How to Report a Listing
                 </h2>
-                <p>
-                  If you believe a listing violates this Policy, you can report it in two ways:
-                </p>
+                <p>If you believe a listing violates this Policy, you can report it in two ways:</p>
                 <ul className="list-disc pl-5 space-y-1 mt-2">
                   <li>
                     Click the <strong>&ldquo;Report Property&rdquo;</strong> button on the listing
@@ -485,8 +488,8 @@ export default function PropertyListingPolicyPage() {
                     Phone:{' '}
                     <a href={`tel:${COMPANY_INFO.phones[0]}`} className="text-[#1B5E3B] underline">
                       {COMPANY_INFO.phones[0]}
-                    </a>
-                    {' '}·{' '}
+                    </a>{' '}
+                    ·{' '}
                     <a href={`tel:${COMPANY_INFO.phones[1]}`} className="text-[#1B5E3B] underline">
                       {COMPANY_INFO.phones[1]}
                     </a>

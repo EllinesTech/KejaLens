@@ -54,7 +54,10 @@ export default function VerificationPage() {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    if (!files.length) { setMessage('Please select at least one document.'); return; }
+    if (!files.length) {
+      setMessage('Please select at least one document.');
+      return;
+    }
     setSubmitting(true);
     setMessage('');
     try {
@@ -65,15 +68,22 @@ export default function VerificationPage() {
         credentials: 'include',
         body: formData,
       });
-      if (!uploadRes.ok) { setMessage('Upload failed — please try again.'); return; }
-      const { documentIds } = await uploadRes.json() as { documentIds: string[] };
-      const submitRes = await fetch(`${getEnv().NEXT_PUBLIC_API_URL}/me/verification/submit`, {
+      if (!uploadRes.ok) {
+        setMessage('Upload failed — please try again.');
+        return;
+      }
+      const { documentIds } = (await uploadRes.json()) as { documentIds: string[] };
+      const submitRes = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/me/verification/submit`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
         body: JSON.stringify({ level, documentIds }),
       });
-      setMessage(submitRes.ok ? 'Verification submitted for review.' : 'Submission failed — please try again.');
+      setMessage(
+        submitRes.ok
+          ? 'Verification submitted for review.'
+          : 'Submission failed — please try again.',
+      );
       if (submitRes.ok) {
         setFiles([]);
         if (fileRef.current) fileRef.current.value = '';
@@ -85,14 +95,18 @@ export default function VerificationPage() {
     }
   }
 
-  if (isLoading || !user) return <div className="min-h-screen flex items-center justify-center">Loading…</div>;
+  if (isLoading || !user)
+    return <div className="min-h-screen flex items-center justify-center">Loading…</div>;
 
   return (
     <>
       <Navbar />
       <main className="max-w-2xl mx-auto px-4 py-10">
         <h1 className="text-2xl font-bold text-gray-900 mb-2">Advertiser Verification</h1>
-        <p className="text-gray-600 mb-6">Submit identity or property ownership documents for verification. Accepted: PDF, JPEG, PNG, WEBP (max 10 MB each, up to 5 files).</p>
+        <p className="text-gray-600 mb-6">
+          Submit identity or property ownership documents for verification. Accepted: PDF, JPEG,
+          PNG, WEBP (max 10 MB each, up to 5 files).
+        </p>
 
         {!loadingRecord && record && (
           <div className="mb-6 p-4 border border-gray-200 rounded-lg">
@@ -104,14 +118,18 @@ export default function VerificationPage() {
               </div>
               <div className="flex gap-2">
                 <dt className="text-gray-500">Status:</dt>
-                <dd className={`font-medium ${record.status === 'IDENTITY_VERIFIED' || record.status === 'OWNERSHIP_VERIFIED' ? 'text-emerald-700' : 'text-amber-600'}`}>
+                <dd
+                  className={`font-medium ${record.status === 'IDENTITY_VERIFIED' || record.status === 'OWNERSHIP_VERIFIED' ? 'text-emerald-700' : 'text-amber-600'}`}
+                >
                   {record.status}
                 </dd>
               </div>
               {record.expiresAt && (
                 <div className="flex gap-2">
                   <dt className="text-gray-500">Expires:</dt>
-                  <dd className="text-gray-900">{new Date(record.expiresAt).toLocaleDateString('en-KE')}</dd>
+                  <dd className="text-gray-900">
+                    {new Date(record.expiresAt).toLocaleDateString('en-KE')}
+                  </dd>
                 </div>
               )}
             </dl>
@@ -120,7 +138,9 @@ export default function VerificationPage() {
 
         <form onSubmit={handleSubmit} className="space-y-5">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Verification Level</label>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Verification Level
+            </label>
             <select
               value={level}
               onChange={(e) => setLevel(e.target.value)}
@@ -142,12 +162,20 @@ export default function VerificationPage() {
             />
             {files.length > 0 && (
               <ul className="mt-2 text-xs text-gray-500 space-y-0.5">
-                {files.map((f) => <li key={f.name}>{f.name} ({(f.size / 1024 / 1024).toFixed(1)} MB)</li>)}
+                {files.map((f) => (
+                  <li key={f.name}>
+                    {f.name} ({(f.size / 1024 / 1024).toFixed(1)} MB)
+                  </li>
+                ))}
               </ul>
             )}
           </div>
           {message && (
-            <p className={`text-sm ${message.includes('submitted') ? 'text-emerald-700' : 'text-red-600'}`}>{message}</p>
+            <p
+              className={`text-sm ${message.includes('submitted') ? 'text-emerald-700' : 'text-red-600'}`}
+            >
+              {message}
+            </p>
           )}
           <button
             type="submit"

@@ -37,7 +37,9 @@ function writeConsent(categories: ConsentCategory[]) {
     headers: { 'Content-Type': 'application/json' },
     credentials: 'include',
     body: JSON.stringify({ categories, policyVersion: POLICY_VERSION }),
-  }).catch(() => {/* fail silently */});
+  }).catch(() => {
+    /* fail silently */
+  });
 }
 
 export function CookieConsentBanner() {
@@ -100,7 +102,10 @@ export function CookieConsentBanner() {
             <p className="text-sm text-gray-700">
               We use essential cookies to run this website. You can choose to allow optional cookies
               to improve your experience.{' '}
-              <a href="/cookie-policy" className="underline text-emerald-700 hover:text-emerald-900">
+              <a
+                href="/cookie-policy"
+                className="underline text-emerald-700 hover:text-emerald-900"
+              >
                 Cookie Policy
               </a>
             </p>
@@ -135,7 +140,13 @@ export function CookieConsentBanner() {
                 <p className="text-sm font-medium text-gray-900">Necessary</p>
                 <p className="text-xs text-gray-500">Required for the site to function</p>
               </div>
-              <input type="checkbox" checked disabled aria-label="Necessary cookies (always on)" className="accent-emerald-700" />
+              <input
+                type="checkbox"
+                checked
+                disabled
+                aria-label="Necessary cookies (always on)"
+                className="accent-emerald-700"
+              />
             </div>
             <div className="flex items-center justify-between">
               <div>
@@ -153,7 +164,9 @@ export function CookieConsentBanner() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-gray-900">Analytics</p>
-                <p className="text-xs text-gray-500">Helps us understand how visitors use the site</p>
+                <p className="text-xs text-gray-500">
+                  Helps us understand how visitors use the site
+                </p>
               </div>
               <input
                 type="checkbox"
@@ -166,7 +179,9 @@ export function CookieConsentBanner() {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-gray-900">Advertising</p>
-                <p className="text-xs text-gray-500">Used to show relevant ads (none currently deployed)</p>
+                <p className="text-xs text-gray-500">
+                  Used to show relevant ads (none currently deployed)
+                </p>
               </div>
               <input
                 type="checkbox"

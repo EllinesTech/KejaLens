@@ -2,10 +2,8 @@ import React from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import {
-  Building2,
   MapPin,
   ShieldCheck,
-  Users,
   Home,
   Key,
   Trees,
@@ -31,17 +29,10 @@ import { COUNTY_NAMES } from '../lib/counties';
 // listings move PENDING_REVIEW → PUBLISHED after review, prices render in KES,
 // search covers all 47 counties, and listing pages link straight to WhatsApp/email.
 const heroTrustItems = [
-  { label: 'Listings reviewed before publish', icon: ShieldCheck },
-  { label: 'Prices shown in KES',              icon: BadgeCheck },
-  { label: 'Search across all 47 counties',   icon: MapPin },
-  { label: 'Contact listers on WhatsApp or email', icon: MessageCircle },
-];
-
-const statsItems = [
-  { label: '10,000+ Properties', icon: Building2 },
-  { label: '47 Counties',        icon: MapPin },
-  { label: 'Listings Reviewed Before Publish', icon: ShieldCheck },
-  { label: 'Trusted by Kenyans', icon: Users },
+  { label: 'Verified Listings', icon: ShieldCheck },
+  { label: 'Transparent Pricing', icon: BadgeCheck },
+  { label: 'All 47 Counties', icon: MapPin },
+  { label: 'Local Support', icon: MessageCircle },
 ];
 
 const propertyCategories = [
@@ -49,42 +40,42 @@ const propertyCategories = [
     label: 'Houses for Rent',
     href: '/rent',
     icon: Home,
-    photo: 'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=800&q=80',
-    photoAlt: 'Modern apartment interior representing rental homes in Nairobi',
+    photo: '/images/properties/modern-house.jpg',
+    photoAlt: 'Modern minimalist house exterior representing rental homes in Nairobi',
   },
   {
     label: 'For Sale',
     href: '/buy',
     icon: Key,
-    photo: 'https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=800&q=80',
-    photoAlt: 'Luxury family house exterior representing homes listed for sale',
+    photo: '/images/properties/house-exterior.jpg',
+    photoAlt: 'Residential house exterior representing homes listed for sale',
   },
   {
     label: 'Land',
     href: '/land',
     icon: Trees,
-    photo: 'https://images.unsplash.com/photo-1416331108676-a22ccb276e35?w=800&q=80',
+    photo: '/images/properties/land-field.jpg',
     photoAlt: 'Open countryside land parcel ready for development in Kenya',
   },
   {
     label: 'Commercial',
     href: '/commercial',
     icon: Building,
-    photo: 'https://images.unsplash.com/photo-1554995207-c18c203602cb?w=800&q=80',
+    photo: '/images/properties/commercial.jpg',
     photoAlt: 'Modern commercial office building representing commercial spaces',
   },
   {
     label: 'Short Stay',
     href: '/short-stay',
     icon: Hotel,
-    photo: 'https://images.unsplash.com/photo-1484154218962-a197022b5858?w=800&q=80',
+    photo: '/images/properties/short-stay.jpg',
     photoAlt: 'Bright furnished apartment interior for short-stay accommodation',
   },
   {
     label: 'Developments',
     href: '/developments',
     icon: Layers,
-    photo: 'https://images.unsplash.com/photo-1486325212027-8081e485255e?w=800&q=80',
+    photo: '/images/properties/development.jpg',
     photoAlt: 'Modern residential development under construction in Kenya',
   },
 ];
@@ -94,7 +85,7 @@ const featuredProperties: PropertyCardProps[] = [
     id: 'prop-3bed-westlands',
     slug: '3bed-westlands-nairobi',
     title: '3-Bedroom Apartment in Westlands',
-    imageUrl: 'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=800&q=80',
+    imageUrl: '/images/properties/modern-house.jpg',
     category: 'RENTAL',
     priceAmount: '85000',
     currency: 'KES',
@@ -108,7 +99,7 @@ const featuredProperties: PropertyCardProps[] = [
     id: 'prop-4bed-karen',
     slug: '4bed-karen-nairobi',
     title: '4-Bedroom Family House, Karen',
-    imageUrl: 'https://images.unsplash.com/photo-1570129477492-45c003edd2be?w=800&q=80',
+    imageUrl: '/images/properties/house-exterior.jpg',
     category: 'RENTAL',
     priceAmount: '180000',
     currency: 'KES',
@@ -122,7 +113,7 @@ const featuredProperties: PropertyCardProps[] = [
     id: 'prop-2bed-nyali-rental',
     slug: '2bed-nyali-mombasa',
     title: '2-Bedroom Apartment, Nyali',
-    imageUrl: 'https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=800&q=80',
+    imageUrl: '/images/properties/apartment-interior.jpg',
     category: 'RENTAL',
     priceAmount: '55000',
     currency: 'KES',
@@ -136,7 +127,7 @@ const featuredProperties: PropertyCardProps[] = [
     id: 'prop-commercial-cbd',
     slug: 'commercial-cbd-nairobi',
     title: 'Prime Commercial Space, CBD Nairobi',
-    imageUrl: 'https://images.unsplash.com/photo-1554995207-c18c203602cb?w=800&q=80',
+    imageUrl: '/images/properties/commercial.jpg',
     category: 'COMMERCIAL',
     priceAmount: '250000',
     currency: 'KES',
@@ -148,7 +139,7 @@ const featuredProperties: PropertyCardProps[] = [
     id: 'prop-5acre-limuru',
     slug: '5acre-limuru-kiambu',
     title: '5-Acre Land Parcel, Limuru',
-    imageUrl: 'https://images.unsplash.com/photo-1448630360428-65456885c650?w=800&q=80',
+    imageUrl: '/images/properties/land-field.jpg',
     category: 'LAND',
     priceAmount: '12000000',
     currency: 'KES',
@@ -160,7 +151,7 @@ const featuredProperties: PropertyCardProps[] = [
     id: 'prop-studio-kilimani',
     slug: 'studio-kilimani-nairobi',
     title: '1-Bedroom Studio, Kilimani',
-    imageUrl: 'https://images.unsplash.com/photo-1493809842364-78817add7ffb?w=800&q=80',
+    imageUrl: '/images/properties/studio.jpg',
     category: 'RENTAL',
     priceAmount: '35000',
     currency: 'KES',
@@ -177,7 +168,7 @@ const latestListings: PropertyCardProps[] = [
     id: 'prop-3bed-lavington',
     slug: '3bed-lavington-nairobi',
     title: '3-Bedroom Townhouse, Lavington',
-    imageUrl: 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=800&q=80',
+    imageUrl: '/images/properties/townhouse.jpg',
     category: 'SALE',
     priceAmount: '14500000',
     currency: 'KES',
@@ -191,7 +182,7 @@ const latestListings: PropertyCardProps[] = [
     id: 'prop-beachfront-diani',
     slug: 'beachfront-diani-kwale',
     title: 'Beachfront Cottage, Diani',
-    imageUrl: 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=800&q=80',
+    imageUrl: '/images/properties/beach-cottage.jpg',
     category: 'SHORT_STAY',
     priceAmount: '12000',
     currency: 'KES',
@@ -205,7 +196,7 @@ const latestListings: PropertyCardProps[] = [
     id: 'prop-warehouse-mlolongo',
     slug: 'warehouse-mlolongo-machakos',
     title: 'Industrial Warehouse, Mlolongo',
-    imageUrl: 'https://images.unsplash.com/photo-1504307651254-35680f356dfd?w=800&q=80',
+    imageUrl: '/images/properties/warehouse.jpg',
     category: 'COMMERCIAL',
     priceAmount: '350000',
     currency: 'KES',
@@ -219,49 +210,49 @@ const popularLocations = [
   {
     name: 'Nairobi',
     count: '4,200+',
-    photo: 'https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?w=800&q=80',
+    photo: '/images/contact/nairobi.jpg',
     photoAlt: 'Nairobi city skyline at dusk',
   },
   {
     name: 'Mombasa',
     count: '1,800+',
-    photo: 'https://images.unsplash.com/photo-1444723121867-7a241cacace9?w=800&q=80',
+    photo: '/images/properties/mombasa.jpg',
     photoAlt: 'Coastal city waterfront representing Mombasa',
   },
   {
     name: 'Kisumu',
     count: '620+',
-    photo: 'https://images.unsplash.com/photo-1570129477492-45c003edd2be?w=800&q=80',
-    photoAlt: 'Lakeside residential neighbourhood representing Kisumu',
+    photo: '/images/properties/lakeside.jpg',
+    photoAlt: 'Lakeside shore scene representing Kisumu on Lake Victoria',
   },
   {
     name: 'Nakuru',
     count: '480+',
-    photo: 'https://images.unsplash.com/photo-1486325212027-8081e485255e?w=800&q=80',
-    photoAlt: 'Rift Valley town skyline representing Nakuru',
+    photo: '/images/properties/nakuru.jpg',
+    photoAlt: 'Flamingos on a Rift Valley lake representing Nakuru',
   },
   {
     name: 'Karen',
     count: '310+',
-    photo: 'https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?w=800&q=80',
-    photoAlt: 'Leafy suburban house exterior representing Karen, Nairobi',
+    photo: '/images/properties/villa.jpg',
+    photoAlt: 'Luxury house exterior representing Karen, Nairobi',
   },
   {
     name: 'Westlands',
     count: '540+',
-    photo: 'https://images.unsplash.com/photo-1568605114967-8130f3a36994?w=800&q=80',
+    photo: '/images/properties/townhouse.jpg',
     photoAlt: 'Modern apartment building in Westlands, Nairobi',
   },
   {
     name: 'Kilimani',
     count: '390+',
-    photo: 'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=800&q=80',
+    photo: '/images/properties/luxury-apartment.jpg',
     photoAlt: 'Modern apartment interior representing Kilimani properties',
   },
   {
     name: 'Thika',
     count: '260+',
-    photo: 'https://images.unsplash.com/photo-1416331108676-a22ccb276e35?w=800&q=80',
+    photo: '/images/properties/farm-land.jpg',
     photoAlt: 'Open farmland fields near Thika, Kiambu County',
   },
 ];
@@ -273,7 +264,7 @@ const premiumDevelopments = [
     name: 'The Ridgeview Residences',
     location: 'Runda, Nairobi',
     priceRange: 'KES 18M – 45M',
-    photo: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=800&q=80',
+    photo: '/images/properties/villa.jpg',
     photoAlt: 'Luxury residential complex representing The Ridgeview Residences development',
   },
   {
@@ -282,7 +273,7 @@ const premiumDevelopments = [
     name: 'Azure Ocean Suites',
     location: 'Nyali, Mombasa',
     priceRange: 'KES 8M – 22M',
-    photo: 'https://images.unsplash.com/photo-1503387762-592deb58ef4e?w=800&q=80',
+    photo: '/images/properties/development.jpg',
     photoAlt: 'Modern oceanside development representing Azure Ocean Suites in Nyali',
   },
 ];
@@ -349,7 +340,8 @@ const lifestyleCards = [
     photo: '/images/people/search-nairobi-on-the-move.png',
     photoAlt: 'Search Nairobi properties on the move',
     title: 'Search on the move',
-    caption: 'Browse rentals, land and commercial spaces from your phone, wherever in Kenya you are.',
+    caption:
+      'Browse rentals, land and commercial spaces from your phone, wherever in Kenya you are.',
   },
   {
     photo: '/images/people/warm-family-portrait.png',
@@ -361,7 +353,8 @@ const lifestyleCards = [
     photo: '/images/people/woman-advisor-livingroom.webp',
     photoAlt: 'Smiling Black African woman property advisor in a bright living room',
     title: 'Move in on your terms',
-    caption: 'Compare short-stay and long-term options, then talk directly to the person who listed it.',
+    caption:
+      'Compare short-stay and long-term options, then talk directly to the person who listed it.',
   },
 ];
 
@@ -374,8 +367,8 @@ export default function HomePage() {
       <Navbar />
 
       <main>
-        {/* 2. Hero */}
-        <section className="relative min-h-screen flex flex-col items-center justify-center text-center px-4 py-24 overflow-hidden">
+        {/* 2. Hero — two-column on lg+, stacked below lg */}
+        <section className="relative min-h-screen flex flex-col justify-center px-4 pt-16 pb-10 lg:px-8 lg:pt-24 lg:pb-24 overflow-hidden">
           {/* Background image */}
           <Image
             src="/images/hero/nairobi-skyline.jpg"
@@ -385,58 +378,58 @@ export default function HomePage() {
             className="object-cover"
             sizes="100vw"
           />
-          {/* Layered ink-to-emerald gradient overlay — slightly darker so search card pops */}
-          <div className="absolute inset-0 bg-gradient-to-b from-night/95 via-black/65 to-night-deep" />
+          {/* Emerald horizontal gradient overlay — keeps the search card legible */}
+          <div className="absolute inset-0 bg-gradient-to-r from-night-deep via-night/80 to-[#065f46]/80" />
           {/* Subtle tech grid layer */}
           <div className="grid-overlay absolute inset-0 opacity-60" aria-hidden="true" />
 
           {/* Content */}
-          <div className="relative z-10 w-full max-w-3xl mx-auto flex flex-col items-center gap-6 hero-fade-up">
-            {/* Tagline badge */}
-            <span className="inline-flex items-center bg-[#14532d] text-white/90 text-xs font-semibold uppercase tracking-[0.18em] px-3 py-1 rounded-full">
-              Kenya Property, Made Clearer
-            </span>
+          <div className="relative z-10 mx-auto w-full max-w-7xl flex flex-col lg:flex-row lg:items-center lg:gap-12 hero-fade-up">
+            {/* Left column: badge, headline, search, trust */}
+            <div className="flex-1 flex flex-col items-center lg:items-start text-center lg:text-left gap-6">
+              {/* Tagline badge */}
+              <span className="inline-flex items-center border border-accent-light/40 bg-[#14532d] text-white/90 text-xs font-semibold uppercase tracking-[0.18em] px-3 py-1 rounded-full">
+                Kenya Property, Made Clearer
+              </span>
 
-            <h1 className="font-serif text-4xl md:text-6xl text-white leading-tight">
-              Find a Place That Feels Like Yours
-            </h1>
-            <p className="text-white/80 text-base md:text-lg max-w-xl">
-              Explore verified homes, land and commercial spaces across all 47 counties — priced in KES, no guesswork.
-            </p>
+              <h1 className="font-serif text-4xl md:text-6xl text-white leading-tight max-w-2xl">
+                Find a Place That Feels Like Yours
+              </h1>
+              <p className="text-white/80 text-base md:text-lg max-w-xl">
+                Explore verified homes, land and commercial spaces across all 47 counties — priced
+                in KES, no guesswork.
+              </p>
 
-            {/* Modern search widget: two-field card + category icon cards */}
-            <HeroSearchWidget />
+              {/* Modern search widget: two-field card + category icon cards */}
+              <div className="w-full max-w-xl rounded-2xl border border-accent-light/40">
+                <HeroSearchWidget />
+              </div>
 
-            {/* Trust row grounded in real product behaviour */}
-            <ul className="mt-2 flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
-              {heroTrustItems.map(({ label, icon: Icon }) => (
-                <li
-                  key={label}
-                  className="flex items-center gap-2 text-xs sm:text-sm text-white/80"
-                >
-                  <Icon size={16} className="text-accent-light shrink-0" />
-                  <span>{label}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </section>
-
-        {/* 3. Stats band */}
-        <section className="relative bg-night text-white py-10 overflow-hidden">
-          <div className="grid-overlay absolute inset-0 opacity-40" aria-hidden="true" />
-          <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
-              {statsItems.map(({ label, icon: Icon }) => (
-                <div key={label} className="flex flex-col items-center gap-2">
-                  <Icon size={28} className="text-accent-light opacity-90" />
-                  <span className="text-sm sm:text-base font-semibold">{label}</span>
-                </div>
-              ))}
+              {/* Trust row grounded in real product behaviour */}
+              <ul className="mt-2 flex flex-wrap items-center justify-center lg:justify-start gap-x-6 gap-y-2">
+                {heroTrustItems.map(({ label, icon: Icon }) => (
+                  <li
+                    key={label}
+                    className="flex items-center gap-2 text-xs sm:text-sm text-white/80"
+                  >
+                    <Icon size={16} className="text-accent-light shrink-0" />
+                    <span>{label}</span>
+                  </li>
+                ))}
+              </ul>
             </div>
-            <p className="mt-6 text-center text-xs text-white/50">
-              Figures illustrative — updated at launch.
-            </p>
+
+            {/* Right column: transparent cutout composited over the skyline */}
+            <div className="hidden lg:flex items-end justify-end">
+              <Image
+                src="/images/people/smiling-woman-smartphone.png"
+                alt="Woman smiling while browsing property listings on her smartphone"
+                width={480}
+                height={439}
+                priority
+                className="object-contain"
+              />
+            </div>
           </div>
         </section>
 
@@ -533,36 +526,41 @@ export default function HomePage() {
 
         {/* 8. Premium Developments */}
         <section className="relative bg-night text-white py-16 md:py-20 overflow-hidden">
-          <div className="glow-accent absolute -top-24 right-0 w-[32rem] h-[32rem]" aria-hidden="true" />
+          <div
+            className="glow-accent absolute -top-24 right-0 w-[32rem] h-[32rem]"
+            aria-hidden="true"
+          />
           <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <span className="section-kicker block mb-2">Off-plan and new builds</span>
             <h2 className="font-serif text-3xl text-white mb-8">Premium Developments</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {premiumDevelopments.map(({ id, slug, name, location, priceRange, photo, photoAlt }) => (
-                <div
-                  key={id}
-                  className="hover-lift relative h-72 rounded-2xl overflow-hidden ring-1 ring-white/15 group"
-                >
-                  <Image
-                    src={photo}
-                    alt={photoAlt}
-                    fill
-                    className="object-cover transition-transform duration-300 group-hover:scale-105"
-                    sizes="(max-width: 768px) 100vw, 50vw"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent" />
-                  <div className="absolute bottom-0 left-0 p-6 flex flex-col gap-3">
-                    <div>
-                      <h3 className="text-white font-serif text-2xl">{name}</h3>
-                      <p className="text-white/70 text-sm mt-1">{location}</p>
-                      <p className="text-accent-light font-semibold text-sm mt-1">{priceRange}</p>
+              {premiumDevelopments.map(
+                ({ id, slug, name, location, priceRange, photo, photoAlt }) => (
+                  <div
+                    key={id}
+                    className="hover-lift relative h-72 rounded-2xl overflow-hidden ring-1 ring-white/15 group"
+                  >
+                    <Image
+                      src={photo}
+                      alt={photoAlt}
+                      fill
+                      className="object-cover transition-transform duration-300 group-hover:scale-105"
+                      sizes="(max-width: 768px) 100vw, 50vw"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent" />
+                    <div className="absolute bottom-0 left-0 p-6 flex flex-col gap-3">
+                      <div>
+                        <h3 className="text-white font-serif text-2xl">{name}</h3>
+                        <p className="text-white/70 text-sm mt-1">{location}</p>
+                        <p className="text-accent-light font-semibold text-sm mt-1">{priceRange}</p>
+                      </div>
+                      <ButtonLink href={`/properties/${slug}`} variant="primary" size="sm">
+                        View Development
+                      </ButtonLink>
                     </div>
-                    <ButtonLink href={`/properties/${slug}`} variant="primary" size="sm">
-                      View Development
-                    </ButtonLink>
                   </div>
-                </div>
-              ))}
+                ),
+              )}
             </div>
           </div>
         </section>
@@ -631,7 +629,9 @@ export default function HomePage() {
         {/* 11. Lifestyle / people band */}
         <section className="bg-background py-16 md:py-20">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <span className="section-kicker block text-center mb-2">Real people, real searches</span>
+            <span className="section-kicker block text-center mb-2">
+              Real people, real searches
+            </span>
             <h2 className="font-serif text-3xl text-ink text-center mb-4">
               Made for how Kenya searches for homes
             </h2>

@@ -48,7 +48,8 @@ export default function ProfilePage() {
     }
   }
 
-  if (isLoading || !user) return <div className="min-h-screen flex items-center justify-center">Loading…</div>;
+  if (isLoading || !user)
+    return <div className="min-h-screen flex items-center justify-center">Loading…</div>;
 
   return (
     <>
@@ -87,7 +88,9 @@ export default function ProfilePage() {
             />
           </div>
           {message && (
-            <p className={`text-sm ${message.includes('updated') ? 'text-emerald-700' : 'text-red-600'}`}>
+            <p
+              className={`text-sm ${message.includes('updated') ? 'text-emerald-700' : 'text-red-600'}`}
+            >
               {message}
             </p>
           )}

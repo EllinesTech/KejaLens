@@ -90,8 +90,8 @@ export default function CareersPage() {
               Build the future of Kenyan property
             </h1>
             <p className="text-white/85 text-base md:text-lg max-w-2xl mx-auto">
-              We are a small, fast-moving team on a mission to make property search transparent
-              and trustworthy for every Kenyan — across all 47 counties.
+              We are a small, fast-moving team on a mission to make property search transparent and
+              trustworthy for every Kenyan — across all 47 counties.
             </p>
           </div>
         </section>
@@ -104,7 +104,7 @@ export default function CareersPage() {
               <div className="relative h-72 md:h-[440px] rounded-2xl overflow-hidden shadow-lg">
                 <Image
                   src="/images/people/kejalens-nairobi-office-branding.png"
-                  alt="KejaLens Nairobi office"
+                  alt="KejaLens branding at the Nairobi office"
                   fill
                   className="object-cover"
                   sizes="(max-width: 1024px) 100vw, 50vw"
@@ -118,8 +118,8 @@ export default function CareersPage() {
                   <h2 className="font-serif text-3xl text-ink">A place where your work matters</h2>
                   <p className="text-ink-secondary leading-relaxed">
                     At KejaLens we believe that good work shows up in real outcomes — a family
-                    finding their first home, a landlord listing with confidence, an agent closing
-                    a deal they can be proud of. We hire people who care about that.
+                    finding their first home, a landlord listing with confidence, an agent closing a
+                    deal they can be proud of. We hire people who care about that.
                   </p>
                 </div>
 
@@ -193,6 +193,31 @@ export default function CareersPage() {
               <ButtonLink href="/contact" variant="primary" size="md">
                 Send us your profile
               </ButtonLink>
+            </div>
+          </div>
+        </section>
+
+        {/* ── Leadership ─────────────────────────────────────────────────────── */}
+        <section className="bg-background py-16">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="text-center mb-12">
+              <span className="section-kicker block mb-2">The people you will work with</span>
+              <h2 className="font-serif text-3xl text-ink">Meet the leadership</h2>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-10 max-w-2xl mx-auto">
+              {leadership.map(({ image, name, role, bio }) => (
+                <div key={name} className="flex flex-col items-center text-center gap-4">
+                  <div className="relative w-44 h-44 rounded-2xl overflow-hidden shadow-md">
+                    <Image src={image} alt={name} fill className="object-cover" sizes="176px" />
+                  </div>
+                  <div>
+                    <p className="font-semibold text-ink text-lg">{name}</p>
+                    <p className="text-xs text-[#14532d] font-medium mt-0.5">{role}</p>
+                  </div>
+                  <p className="text-ink-secondary text-sm leading-relaxed">{bio}</p>
+                </div>
+              ))}
             </div>
           </div>
         </section>

@@ -14,11 +14,11 @@ import LocationPickerLoader from '../../components/map/LocationPickerLoader';
 type Category = 'RENTAL' | 'SALE' | 'LAND' | 'COMMERCIAL' | 'SHORT_STAY' | 'DEVELOPMENT';
 
 const categories: { value: Category; label: string; icon: React.ElementType }[] = [
-  { value: 'RENTAL',      label: 'For Rent',    icon: Home },
-  { value: 'SALE',        label: 'For Sale',    icon: Key },
-  { value: 'LAND',        label: 'Land',        icon: Trees },
-  { value: 'COMMERCIAL',  label: 'Commercial',  icon: Building },
-  { value: 'SHORT_STAY',  label: 'Short Stay',  icon: Hotel },
+  { value: 'RENTAL', label: 'For Rent', icon: Home },
+  { value: 'SALE', label: 'For Sale', icon: Key },
+  { value: 'LAND', label: 'Land', icon: Trees },
+  { value: 'COMMERCIAL', label: 'Commercial', icon: Building },
+  { value: 'SHORT_STAY', label: 'Short Stay', icon: Hotel },
   { value: 'DEVELOPMENT', label: 'Development', icon: Layers },
 ];
 
@@ -47,8 +47,7 @@ export default function PostPropertyPage() {
   const trimmedInput = customAreaInput.trim();
   const titledInput = trimmedInput ? toTitleCase(trimmedInput) : '';
   const alreadyInList =
-    titledInput.length >= 2 &&
-    allAreas.some((a) => a.toLowerCase() === trimmedInput.toLowerCase());
+    titledInput.length >= 2 && allAreas.some((a) => a.toLowerCase() === trimmedInput.toLowerCase());
 
   function handleCountyChange(value: string) {
     setCounty(value);
@@ -104,7 +103,8 @@ export default function PostPropertyPage() {
               />
               <h1 className="font-serif text-3xl text-ink">Post a Property</h1>
               <p className="text-ink-secondary text-sm max-w-md">
-                Reach thousands of verified buyers and renters across Kenya. Listing is fast, easy and free to get started.
+                Reach thousands of verified buyers and renters across Kenya. Listing is fast, easy
+                and free to get started.
               </p>
             </div>
 
@@ -155,7 +155,9 @@ export default function PostPropertyPage() {
                   >
                     <option value="">Select county</option>
                     {COUNTY_NAMES.map((c) => (
-                      <option key={c} value={c}>{c}</option>
+                      <option key={c} value={c}>
+                        {c}
+                      </option>
                     ))}
                   </select>
                 </div>
@@ -170,18 +172,24 @@ export default function PostPropertyPage() {
                     disabled={!county}
                     className="block w-full rounded-lg border border-surface px-3 py-2.5 text-sm text-ink bg-white focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent disabled:opacity-50 disabled:cursor-not-allowed"
                   >
-                    <option value="">{county ? 'Select sub-area' : '— select county first —'}</option>
+                    <option value="">
+                      {county ? 'Select sub-area' : '— select county first —'}
+                    </option>
                     {subAreas.length > 0 && (
                       <optgroup label="Official Areas">
                         {subAreas.map((a) => (
-                          <option key={a} value={a}>{a}</option>
+                          <option key={a} value={a}>
+                            {a}
+                          </option>
                         ))}
                       </optgroup>
                     )}
                     {communityAreas.length > 0 && (
                       <optgroup label="Community Added">
                         {communityAreas.map((a) => (
-                          <option key={a} value={a}>{a}</option>
+                          <option key={a} value={a}>
+                            {a}
+                          </option>
                         ))}
                       </optgroup>
                     )}
@@ -241,13 +249,20 @@ export default function PostPropertyPage() {
 
               <Input
                 id="prop-price"
-                label={category === 'RENTAL' || category === 'SHORT_STAY' ? 'Monthly Rent (KES)' : 'Asking Price (KES)'}
+                label={
+                  category === 'RENTAL' || category === 'SHORT_STAY'
+                    ? 'Monthly Rent (KES)'
+                    : 'Asking Price (KES)'
+                }
                 type="number"
                 placeholder="e.g. 85000"
                 required
               />
 
-              {(category === 'RENTAL' || category === 'SALE' || category === 'DEVELOPMENT' || category === 'SHORT_STAY') && (
+              {(category === 'RENTAL' ||
+                category === 'SALE' ||
+                category === 'DEVELOPMENT' ||
+                category === 'SHORT_STAY') && (
                 <div className="grid grid-cols-2 gap-4">
                   <Input id="prop-beds" label="Bedrooms" type="number" placeholder="e.g. 3" />
                   <Input id="prop-baths" label="Bathrooms" type="number" placeholder="e.g. 2" />
@@ -280,8 +295,10 @@ export default function PostPropertyPage() {
                 </Button>
                 <p className="text-center text-xs text-ink-secondary">
                   By submitting you agree to our{' '}
-                  <a href="/about" className="text-primary hover:underline">terms and conditions</a>.
-                  Listings are reviewed before going live.
+                  <a href="/about" className="text-primary hover:underline">
+                    terms and conditions
+                  </a>
+                  . Listings are reviewed before going live.
                 </p>
               </div>
             </form>
@@ -289,8 +306,10 @@ export default function PostPropertyPage() {
             <div className="border-t border-surface pt-6 text-center">
               <p className="text-sm text-ink-secondary">
                 Already have an account?{' '}
-                <a href="/login" className="text-primary font-medium hover:underline">Log in</a>
-                {' '}to manage your listings.
+                <a href="/login" className="text-primary font-medium hover:underline">
+                  Log in
+                </a>{' '}
+                to manage your listings.
               </p>
               <div className="mt-3">
                 <ButtonLink href="/register" variant="secondary" size="sm">

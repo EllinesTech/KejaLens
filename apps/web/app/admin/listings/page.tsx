@@ -32,9 +32,11 @@ export default function AdminListingsPage() {
   useEffect(() => {
     if (!user?.roles?.includes('ADMIN')) return;
     setLoading(true);
-    fetch(`${getEnv().NEXT_PUBLIC_API_URL}/admin/listings?status=${statusFilter}`, { credentials: 'include' })
+    fetch(`${process.env.NEXT_PUBLIC_API_URL}/admin/listings?status=${statusFilter}`, {
+      credentials: 'include',
+    })
       .then((r) => (r.ok ? r.json() : []))
-      .then((data) => setListings(Array.isArray(data) ? data : data.items ?? []))
+      .then((data) => setListings(Array.isArray(data) ? data : (data.items ?? [])))
       .catch(() => setListings([]))
       .finally(() => setLoading(false));
   }, [user, statusFilter]);
@@ -49,7 +51,8 @@ export default function AdminListingsPage() {
     setListings((prev) => prev.filter((l) => l.id !== id));
   }
 
-  if (isLoading || !user) return <div className="min-h-screen flex items-center justify-center">Loading…</div>;
+  if (isLoading || !user)
+    return <div className="min-h-screen flex items-center justify-center">Loading…</div>;
 
   return (
     <>
@@ -67,27 +70,56 @@ export default function AdminListingsPage() {
             </button>
           ))}
         </div>
-        {loading ? <p className="text-gray-500">Loading…</p> : (
+        {loading ? (
+          <p className="text-gray-500">Loading…</p>
+        ) : (
           <div className="space-y-3">
             {listings.length === 0 && <p className="text-gray-500">No listings in this status.</p>}
             {listings.map((l) => (
-              <div key={l.id} className="border border-gray-200 rounded-lg p-4 flex justify-between items-center">
+              <div
+                key={l.id}
+                className="border border-gray-200 rounded-lg p-4 flex justify-between items-center"
+              >
                 <div>
                   <p className="font-medium text-gray-900">{l.title}</p>
-                  <p className="text-sm text-gray-500">{l.county} · {new Date(l.createdAt).toLocaleDateString('en-KE')}</p>
+                  <p className="text-sm text-gray-500">
+                    {l.county} · {new Date(l.createdAt).toLocaleDateString('en-KE')}
+                  </p>
                 </div>
                 <div className="flex gap-2">
                   {l.status === 'PENDING_REVIEW' && (
                     <>
-                      <button onClick={() => action(l.id, 'publish')} className="text-xs text-emerald-700 border border-emerald-700 px-3 py-1 rounded hover:bg-emerald-50">Publish</button>
-                      <button onClick={() => action(l.id, 'reject', { reason: prompt('Rejection reason:') ?? '' })} className="text-xs text-red-600 border border-red-500 px-3 py-1 rounded hover:bg-red-50">Reject</button>
+                      <button
+                        onClick={() => action(l.id, 'publish')}
+                        className="text-xs text-emerald-700 border border-emerald-700 px-3 py-1 rounded hover:bg-emerald-50"
+                      >
+                        Publish
+                      </button>
+                      <button
+                        onClick={() =>
+                          action(l.id, 'reject', { reason: prompt('Rejection reason:') ?? '' })
+                        }
+                        className="text-xs text-red-600 border border-red-500 px-3 py-1 rounded hover:bg-red-50"
+                      >
+                        Reject
+                      </button>
                     </>
                   )}
                   {l.status === 'PUBLISHED' && (
-                    <button onClick={() => action(l.id, 'suspend')} className="text-xs text-orange-600 border border-orange-500 px-3 py-1 rounded hover:bg-orange-50">Suspend</button>
+                    <button
+                      onClick={() => action(l.id, 'suspend')}
+                      className="text-xs text-orange-600 border border-orange-500 px-3 py-1 rounded hover:bg-orange-50"
+                    >
+                      Suspend
+                    </button>
                   )}
                   {l.status === 'PAUSED' && (
-                    <button onClick={() => action(l.id, 'reinstate')} className="text-xs text-emerald-700 border border-emerald-700 px-3 py-1 rounded hover:bg-emerald-50">Reinstate</button>
+                    <button
+                      onClick={() => action(l.id, 'reinstate')}
+                      className="text-xs text-emerald-700 border border-emerald-700 px-3 py-1 rounded hover:bg-emerald-50"
+                    >
+                      Reinstate
+                    </button>
                   )}
                 </div>
               </div>

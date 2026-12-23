@@ -31,17 +31,21 @@ export default function AdminUsersPage() {
     if (!user?.roles?.includes('ADMIN')) return;
     fetch(`${getEnv().NEXT_PUBLIC_API_URL}/admin/users`, { credentials: 'include' })
       .then((r) => (r.ok ? r.json() : []))
-      .then((data) => setUsers(Array.isArray(data) ? data : data.items ?? []))
+      .then((data) => setUsers(Array.isArray(data) ? data : (data.items ?? [])))
       .catch(() => setUsers([]))
       .finally(() => setLoading(false));
   }, [user]);
 
   async function suspendUser(id: string) {
-    await fetch(`${getEnv().NEXT_PUBLIC_API_URL}/admin/users/${id}/suspend`, { method: 'POST', credentials: 'include' });
-    setUsers((prev) => prev.map((u) => u.id === id ? { ...u, status: 'SUSPENDED' } : u));
+    await fetch(`${process.env.NEXT_PUBLIC_API_URL}/admin/users/${id}/suspend`, {
+      method: 'POST',
+      credentials: 'include',
+    });
+    setUsers((prev) => prev.map((u) => (u.id === id ? { ...u, status: 'SUSPENDED' } : u)));
   }
 
-  if (isLoading || !user) return <div className="min-h-screen flex items-center justify-center">Loading…</div>;
+  if (isLoading || !user)
+    return <div className="min-h-screen flex items-center justify-center">Loading…</div>;
 
   return (
     <>
@@ -68,18 +72,28 @@ export default function AdminUsersPage() {
                     <td className="py-2 pr-4">{u.email}</td>
                     <td className="py-2 pr-4">{u.fullName}</td>
                     <td className="py-2 pr-4">{u.status}</td>
-                    <td className="py-2 pr-4">{new Date(u.createdAt).toLocaleDateString('en-KE')}</td>
+                    <td className="py-2 pr-4">
+                      {new Date(u.createdAt).toLocaleDateString('en-KE')}
+                    </td>
                     <td className="py-2">
                       {u.status === 'ACTIVE' && (
-                        <button onClick={() => suspendUser(u.id)} className="text-red-600 hover:underline text-xs">
+                        <button
+                          onClick={() => suspendUser(u.id)}
+                          className="text-red-600 hover:underline text-xs"
+                        >
                           Suspend
                         </button>
                       )}
                       {u.status === 'SUSPENDED' && (
                         <button
                           onClick={async () => {
-                            await fetch(`${getEnv().NEXT_PUBLIC_API_URL}/admin/users/${u.id}/reinstate`, { method: 'POST', credentials: 'include' });
-                            setUsers((prev) => prev.map((x) => x.id === u.id ? { ...x, status: 'ACTIVE' } : x));
+                            await fetch(
+                              `${process.env.NEXT_PUBLIC_API_URL}/admin/users/${u.id}/reinstate`,
+                              { method: 'POST', credentials: 'include' },
+                            );
+                            setUsers((prev) =>
+                              prev.map((x) => (x.id === u.id ? { ...x, status: 'ACTIVE' } : x)),
+                            );
                           }}
                           className="text-emerald-700 hover:underline text-xs"
                         >

@@ -77,9 +77,7 @@ export default function TermsAndConditionsPage() {
             <p className="text-emerald-300 text-sm font-medium tracking-widest uppercase mb-3">
               Legal
             </p>
-            <h1 className="text-white text-4xl sm:text-5xl font-bold mb-4">
-              Terms and Conditions
-            </h1>
+            <h1 className="text-white text-4xl sm:text-5xl font-bold mb-4">Terms and Conditions</h1>
             <div className="flex flex-wrap gap-4 text-emerald-200 text-sm">
               <span>Effective: {EFFECTIVE_DATE}</span>
               <span className="hidden sm:inline">·</span>
@@ -97,27 +95,45 @@ export default function TermsAndConditionsPage() {
             <ul className="space-y-2 text-sm text-gray-700">
               <li className="flex gap-2">
                 <span className="text-[#1B5E3B] font-bold shrink-0">→</span>
-                <span>KejaLens is a property advertising marketplace operated by <strong>KEJALENS ASSET VENTURES</strong> (BN-2OS9MPY8). We are not an estate agent and are not a party to any transaction.</span>
+                <span>
+                  KejaLens is a property advertising marketplace operated by{' '}
+                  <strong>KEJALENS ASSET VENTURES</strong> (BN-2OS9MPY8). We are not an estate agent
+                  and are not a party to any transaction.
+                </span>
               </li>
               <li className="flex gap-2">
                 <span className="text-[#1B5E3B] font-bold shrink-0">→</span>
-                <span>You must be 18 or older and legally capable of entering contracts under Kenyan law.</span>
+                <span>
+                  You must be 18 or older and legally capable of entering contracts under Kenyan
+                  law.
+                </span>
               </li>
               <li className="flex gap-2">
                 <span className="text-[#1B5E3B] font-bold shrink-0">→</span>
-                <span>Advertisers must own the property or hold written authority to advertise it. Listings must be accurate and updated when a property is let or sold.</span>
+                <span>
+                  Advertisers must own the property or hold written authority to advertise it.
+                  Listings must be accurate and updated when a property is let or sold.
+                </span>
               </li>
               <li className="flex gap-2">
                 <span className="text-[#1B5E3B] font-bold shrink-0">→</span>
-                <span>Professional estate agents are expected to hold current EARB registration, as required by the Estate Agents Act Cap 533.</span>
+                <span>
+                  Professional estate agents are expected to hold current EARB registration, as
+                  required by the Estate Agents Act Cap 533.
+                </span>
               </li>
               <li className="flex gap-2">
                 <span className="text-[#1B5E3B] font-bold shrink-0">→</span>
-                <span>Refunds are considered within 7 days of purchase if the listing has not been published. See the Subscription &amp; Refund Policy for detail.</span>
+                <span>
+                  Refunds are considered within 7 days of purchase if the listing has not been
+                  published. See the Subscription &amp; Refund Policy for detail.
+                </span>
               </li>
               <li className="flex gap-2">
                 <span className="text-[#1B5E3B] font-bold shrink-0">→</span>
-                <span>These Terms are governed by the laws of Kenya. Courts of Kenya have jurisdiction.</span>
+                <span>
+                  These Terms are governed by the laws of Kenya. Courts of Kenya have jurisdiction.
+                </span>
               </li>
             </ul>
           </div>
@@ -148,7 +164,6 @@ export default function TermsAndConditionsPage() {
 
             {/* Content */}
             <article className="space-y-10 text-gray-800 text-sm leading-relaxed">
-
               {/* Mobile TOC */}
               <div className="lg:hidden mb-8 rounded-xl border border-gray-200 bg-white p-5">
                 <p className="text-xs font-semibold uppercase tracking-widest text-[#1B5E3B] mb-3">
@@ -181,15 +196,12 @@ export default function TermsAndConditionsPage() {
                   <strong>{DIRECTOR_NAME}</strong>.
                 </p>
                 <p className="mt-2">
-                  Registered address: {REGISTERED_ADDRESS}; {PO_BOX}.
-                  Operational offices: {OPERATIONAL_OFFICES}.
+                  Registered address: {REGISTERED_ADDRESS}; {PO_BOX}. Operational offices:{' '}
+                  {OPERATIONAL_OFFICES}.
                 </p>
                 <p className="mt-2">
                   By accessing or using the KejaLens platform at{' '}
-                  <a
-                    href="https://kejalens.ellines.co.ke"
-                    className="text-[#1B5E3B] underline"
-                  >
+                  <a href="https://kejalens.ellines.co.ke" className="text-[#1B5E3B] underline">
                     kejalens.ellines.co.ke
                   </a>
                   , you agree to these Terms and Conditions (&ldquo;Terms&rdquo;).
@@ -207,10 +219,10 @@ export default function TermsAndConditionsPage() {
                   and investors in Kenya.
                 </p>
                 <p className="mt-2">
-                  <strong>KejaLens is a platform intermediary — not an estate agent.</strong> We
-                  are not a party to any tenancy agreement, sale contract, or other transaction
-                  that may arise from use of the platform. We do not hold deposits, conclude
-                  contracts on behalf of parties, or provide estate agency services.
+                  <strong>KejaLens is a platform intermediary — not an estate agent.</strong> We are
+                  not a party to any tenancy agreement, sale contract, or other transaction that may
+                  arise from use of the platform. We do not hold deposits, conclude contracts on
+                  behalf of parties, or provide estate agency services.
                 </p>
                 {/* LEGAL REVIEW NEEDED: Confirm that platform-only operation is consistent with the Estate Agents Act Cap 533 and that EARB registration is not required for this business model. */}
               </section>
@@ -221,7 +233,9 @@ export default function TermsAndConditionsPage() {
                 </h2>
                 <ul className="list-disc pl-5 space-y-1">
                   <li>You must be at least 18 years of age.</li>
-                  <li>You must be legally capable of entering binding contracts under Kenyan law.</li>
+                  <li>
+                    You must be legally capable of entering binding contracts under Kenyan law.
+                  </li>
                   <li>
                     You must be a Kenyan resident, a Kenyan citizen, or have a legitimate interest
                     in Kenyan property.
@@ -254,8 +268,8 @@ export default function TermsAndConditionsPage() {
                     have notified us of a suspected breach.
                   </li>
                   <li>
-                    We may suspend accounts where we have reasonable grounds to believe security
-                    has been compromised.
+                    We may suspend accounts where we have reasonable grounds to believe security has
+                    been compromised.
                   </li>
                 </ul>
               </section>
@@ -304,8 +318,8 @@ export default function TermsAndConditionsPage() {
                   </li>
                   <li>Engaging in any form of harassment toward other users.</li>
                   <li>
-                    Attempting to interfere with platform security, infrastructure, or other users&apos;
-                    accounts.
+                    Attempting to interfere with platform security, infrastructure, or other
+                    users&apos; accounts.
                   </li>
                 </ul>
               </section>
@@ -335,10 +349,7 @@ export default function TermsAndConditionsPage() {
                   <li>
                     <strong>Verification:</strong> You may be required to submit verification
                     documents before your listing is published. See the{' '}
-                    <a
-                      href="/property-verification-policy"
-                      className="text-[#1B5E3B] underline"
-                    >
+                    <a href="/property-verification-policy" className="text-[#1B5E3B] underline">
                       Property Verification Policy
                     </a>
                     .
@@ -419,7 +430,8 @@ export default function TermsAndConditionsPage() {
                   </li>
                   <li>
                     <strong>Contact details:</strong> Contact information in a listing must be the
-                    actual advertiser&apos;s details — not a third party&apos;s number used without consent.
+                    actual advertiser&apos;s details — not a third party&apos;s number used without
+                    consent.
                   </li>
                 </ul>
               </section>
@@ -468,10 +480,7 @@ export default function TermsAndConditionsPage() {
                 <p>
                   Subscription packages, pricing, listing durations, featured listing entitlements,
                   and contact entitlements are described in our{' '}
-                  <a
-                    href="/subscription-and-refund-policy"
-                    className="text-[#1B5E3B] underline"
-                  >
+                  <a href="/subscription-and-refund-policy" className="text-[#1B5E3B] underline">
                     Subscription and Refund Policy
                   </a>
                   .
@@ -481,8 +490,8 @@ export default function TermsAndConditionsPage() {
                   subscription is activated. KejaLens does not currently operate auto-renewal.
                 </p>
                 <p className="mt-2">
-                  We reserve the right to change subscription pricing with 30 days&apos; notice. Active
-                  subscriptions will not be changed during their current term.
+                  We reserve the right to change subscription pricing with 30 days&apos; notice.
+                  Active subscriptions will not be changed during their current term.
                 </p>
               </section>
 
@@ -492,10 +501,7 @@ export default function TermsAndConditionsPage() {
                 </h2>
                 <p>
                   Cancellation and refund terms are set out in full in the{' '}
-                  <a
-                    href="/subscription-and-refund-policy"
-                    className="text-[#1B5E3B] underline"
-                  >
+                  <a href="/subscription-and-refund-policy" className="text-[#1B5E3B] underline">
                     Subscription and Refund Policy
                   </a>
                   . In summary: refunds are considered within 7 days of purchase where the listing
@@ -511,17 +517,11 @@ export default function TermsAndConditionsPage() {
                 <p>
                   We may suspend or terminate accounts and remove listings that breach these Terms,
                   the{' '}
-                  <a
-                    href="/property-listing-policy"
-                    className="text-[#1B5E3B] underline"
-                  >
+                  <a href="/property-listing-policy" className="text-[#1B5E3B] underline">
                     Property Listing Policy
                   </a>
                   , or the{' '}
-                  <a
-                    href="/property-verification-policy"
-                    className="text-[#1B5E3B] underline"
-                  >
+                  <a href="/property-verification-policy" className="text-[#1B5E3B] underline">
                     Property Verification Policy
                   </a>
                   .
@@ -554,8 +554,8 @@ export default function TermsAndConditionsPage() {
                 </h2>
                 {/* LEGAL REVIEW NEEDED: Confirm that these limitation of liability clauses are enforceable under the Consumer Protection Act 2012 (Act No. 46 of 2012) and that they do not breach any mandatory consumer protections under Kenyan law. */}
                 <p>
-                  To the maximum extent permitted by the{' '}
-                  <em>Consumer Protection Act 2012</em> and other applicable Kenyan law:
+                  To the maximum extent permitted by the <em>Consumer Protection Act 2012</em> and
+                  other applicable Kenyan law:
                 </p>
                 <ul className="list-disc pl-5 space-y-1 mt-2">
                   <li>
@@ -578,8 +578,8 @@ export default function TermsAndConditionsPage() {
                   </li>
                 </ul>
                 <p className="mt-2">
-                  We always recommend that users independently verify property ownership, title,
-                  and legal encumbrances before entering into any transaction.
+                  We always recommend that users independently verify property ownership, title, and
+                  legal encumbrances before entering into any transaction.
                 </p>
               </section>
 
@@ -623,12 +623,12 @@ export default function TermsAndConditionsPage() {
                     >
                       {COMPANY_INFO.emails.support}
                     </a>
-                    . We aim to acknowledge complaints within 2 working days and resolve them
-                    within 14 working days. Complex matters may take up to 30 days.
+                    . We aim to acknowledge complaints within 2 working days and resolve them within
+                    14 working days. Complex matters may take up to 30 days.
                   </li>
                   <li>
-                    <strong>Step 2 — Escalation (after 30 days):</strong> If your complaint
-                    remains unresolved, you may refer it to the{' '}
+                    <strong>Step 2 — Escalation (after 30 days):</strong> If your complaint remains
+                    unresolved, you may refer it to the{' '}
                     <a
                       href="https://consumerprotection.or.ke"
                       target="_blank"
@@ -676,8 +676,8 @@ export default function TermsAndConditionsPage() {
                     Phone:{' '}
                     <a href={`tel:${COMPANY_INFO.phones[0]}`} className="text-[#1B5E3B] underline">
                       {COMPANY_INFO.phones[0]}
-                    </a>
-                    {' '}·{' '}
+                    </a>{' '}
+                    ·{' '}
                     <a href={`tel:${COMPANY_INFO.phones[1]}`} className="text-[#1B5E3B] underline">
                       {COMPANY_INFO.phones[1]}
                     </a>

@@ -38,7 +38,8 @@ export default function PrivacyPage() {
     }
   }
 
-  if (isLoading || !user) return <div className="min-h-screen flex items-center justify-center">Loading…</div>;
+  if (isLoading || !user)
+    return <div className="min-h-screen flex items-center justify-center">Loading…</div>;
 
   return (
     <>
@@ -46,8 +47,8 @@ export default function PrivacyPage() {
       <main className="max-w-2xl mx-auto px-4 py-10">
         <h1 className="text-2xl font-bold text-gray-900 mb-2">Privacy &amp; Data Rights</h1>
         <p className="text-gray-600 mb-8">
-          Under the Kenya Data Protection Act 2019 you have rights to access, correct and delete your personal data.
-          Submit a request below; we will respond within 30 days.
+          Under the Kenya Data Protection Act 2019 you have rights to access, correct and delete
+          your personal data. Submit a request below; we will respond within 30 days.
         </p>
 
         <div className="space-y-5">
@@ -78,11 +79,21 @@ export default function PrivacyPage() {
         </div>
 
         <p className="mt-8 text-sm text-gray-500">
-          You may also email <a href="mailto:kejalens@ellines.co.ke" className="text-emerald-700 underline">kejalens@ellines.co.ke</a> with your request.
-          If you believe your rights have not been respected you may complain to the{' '}
-          <a href="https://www.odpc.go.ke" target="_blank" rel="noopener noreferrer" className="text-emerald-700 underline">
+          You may also email{' '}
+          <a href="mailto:kejalens@ellines.co.ke" className="text-emerald-700 underline">
+            kejalens@ellines.co.ke
+          </a>{' '}
+          with your request. If you believe your rights have not been respected you may complain to
+          the{' '}
+          <a
+            href="https://www.odpc.go.ke"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-emerald-700 underline"
+          >
             Office of the Data Protection Commissioner (ODPC)
-          </a>.
+          </a>
+          .
         </p>
       </main>
       <Footer />
@@ -110,7 +121,11 @@ function DsrCard({
       <h2 className="font-semibold text-gray-900">{title}</h2>
       <p className="text-sm text-gray-600 mt-1 mb-3">{desc}</p>
       {message ? (
-        <p className={`text-sm ${message.includes('submitted') ? 'text-emerald-700' : 'text-red-600'}`}>{message}</p>
+        <p
+          className={`text-sm ${message.includes('submitted') ? 'text-emerald-700' : 'text-red-600'}`}
+        >
+          {message}
+        </p>
       ) : (
         <button
           onClick={() => onSubmit(type)}
