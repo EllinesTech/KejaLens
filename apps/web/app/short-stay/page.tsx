@@ -17,7 +17,7 @@ const demoProperties: PropertyCardProps[] = [
     id: 'prop-beachfront-diani',
     slug: 'beachfront-diani-kwale',
     title: 'Beachfront Cottage, Diani',
-    imageUrl: '/images/properties/beach-cottage.jpg',
+    imageUrl: 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=800&q=80',
     category: 'SHORT_STAY',
     priceAmount: '12000',
     currency: 'KES',
@@ -34,7 +34,7 @@ const demoProperties: PropertyCardProps[] = [
     id: 'prop-studio-airbnb-kilimani',
     slug: 'studio-airbnb-kilimani',
     title: 'Modern Studio, Kilimani',
-    imageUrl: '/images/properties/luxury-apartment.jpg',
+    imageUrl: 'https://images.unsplash.com/photo-1493809842364-78817add7ffb?w=800&q=80',
     category: 'SHORT_STAY',
     priceAmount: '4500',
     currency: 'KES',
@@ -51,7 +51,7 @@ const demoProperties: PropertyCardProps[] = [
     id: 'prop-lakeside-kisumu',
     slug: 'lakeside-kisumu',
     title: 'Lakeside Retreat, Kisumu',
-    imageUrl: '/images/properties/lakeside.jpg',
+    imageUrl: 'https://images.unsplash.com/photo-1570129477492-45c003edd2be?w=800&q=80',
     category: 'SHORT_STAY',
     priceAmount: '8000',
     currency: 'KES',
@@ -68,7 +68,7 @@ const demoProperties: PropertyCardProps[] = [
     id: 'prop-serviced-apt-upperhill',
     slug: 'serviced-apt-upperhill',
     title: 'Serviced Apartment, Upper Hill',
-    imageUrl: '/images/properties/serviced-apartment.jpg',
+    imageUrl: 'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=800&q=80',
     category: 'SHORT_STAY',
     priceAmount: '7500',
     currency: 'KES',
@@ -120,8 +120,8 @@ function ShortStayContent() {
         {/* Hero */}
         <section className="relative py-24 overflow-hidden">
           <Image
-            src="/images/properties/short-stay.jpg"
-            alt="Coastal street scene in Mombasa, Kenya — a popular short-stay destination"
+            src="https://images.unsplash.com/photo-1484154218962-a197022b5858?w=800&q=80"
+            alt="Bright furnished short-stay apartment interior in Kenya"
             fill
             priority
             className="object-cover"

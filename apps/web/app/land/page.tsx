@@ -17,7 +17,7 @@ const demoProperties: PropertyCardProps[] = [
     id: 'prop-5acre-limuru',
     slug: '5acre-limuru-kiambu',
     title: '5-Acre Land Parcel, Limuru',
-    imageUrl: '/images/properties/farm-land.jpg',
+    imageUrl: 'https://images.unsplash.com/photo-1416331108676-a22ccb276e35?w=800&q=80',
     category: 'LAND',
     priceAmount: '12000000',
     currency: 'KES',
@@ -32,7 +32,7 @@ const demoProperties: PropertyCardProps[] = [
     id: 'prop-2acre-thika',
     slug: '2acre-thika-kiambu',
     title: '2-Acre Plot, Thika',
-    imageUrl: '/images/properties/land.jpg',
+    imageUrl: 'https://images.unsplash.com/photo-1448630360428-65456885c650?w=800&q=80',
     category: 'LAND',
     priceAmount: '4800000',
     currency: 'KES',
@@ -47,7 +47,7 @@ const demoProperties: PropertyCardProps[] = [
     id: 'prop-halfacre-ruiru',
     slug: 'halfacre-ruiru-kiambu',
     title: '0.5-Acre Residential Plot, Ruiru',
-    imageUrl: '/images/properties/land-plot.jpg',
+    imageUrl: 'https://images.unsplash.com/photo-1590274853856-f22d5ee3d228?w=800&q=80',
     category: 'LAND',
     priceAmount: '2200000',
     currency: 'KES',
@@ -62,7 +62,7 @@ const demoProperties: PropertyCardProps[] = [
     id: 'prop-10acre-kajiado',
     slug: '10acre-kajiado',
     title: '10-Acre Farm Land, Kajiado',
-    imageUrl: '/images/properties/land-field.jpg',
+    imageUrl: 'https://images.unsplash.com/photo-1565536421961-1b571de2c20e?w=800&q=80',
     category: 'LAND',
     priceAmount: '18500000',
     currency: 'KES',
@@ -112,8 +112,8 @@ function LandContent() {
         {/* Hero */}
         <section className="relative py-24 overflow-hidden">
           <Image
-            src="/images/properties/land-plot.jpg"
-            alt="Open, cleared land plot ready for development in Kenya"
+            src="https://images.unsplash.com/photo-1416331108676-a22ccb276e35?w=800&q=80"
+            alt="Open countryside land parcels ready for development in Kenya"
             fill
             priority
             className="object-cover"

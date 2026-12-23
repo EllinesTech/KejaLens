@@ -17,7 +17,7 @@ const demoProperties: PropertyCardProps[] = [
     id: 'prop-3bed-westlands',
     slug: '3bed-westlands-nairobi',
     title: '3-Bedroom Apartment in Westlands',
-    imageUrl: '/images/properties/modern-house.jpg',
+    imageUrl: 'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=800&q=80',
     category: 'RENTAL',
     priceAmount: '85000',
     currency: 'KES',
@@ -34,7 +34,7 @@ const demoProperties: PropertyCardProps[] = [
     id: 'prop-4bed-karen',
     slug: '4bed-karen-nairobi',
     title: '4-Bedroom Family House, Karen',
-    imageUrl: '/images/properties/house-exterior.jpg',
+    imageUrl: 'https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?w=800&q=80',
     category: 'RENTAL',
     priceAmount: '180000',
     currency: 'KES',
@@ -51,7 +51,7 @@ const demoProperties: PropertyCardProps[] = [
     id: 'prop-2bed-nyali-rental',
     slug: '2bed-nyali-mombasa',
     title: '2-Bedroom Apartment, Nyali',
-    imageUrl: '/images/properties/apartment-interior.jpg',
+    imageUrl: 'https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=800&q=80',
     category: 'RENTAL',
     priceAmount: '55000',
     currency: 'KES',
@@ -68,7 +68,7 @@ const demoProperties: PropertyCardProps[] = [
     id: 'prop-studio-kilimani',
     slug: 'studio-kilimani-nairobi',
     title: '1-Bedroom Studio, Kilimani',
-    imageUrl: '/images/properties/studio.jpg',
+    imageUrl: 'https://images.unsplash.com/photo-1493809842364-78817add7ffb?w=800&q=80',
     category: 'RENTAL',
     priceAmount: '35000',
     currency: 'KES',
@@ -120,8 +120,8 @@ function RentContent() {
         {/* Hero */}
         <section className="relative py-24 overflow-hidden">
           <Image
-            src="/images/properties/townhouse.jpg"
-            alt="Modern urban apartment blocks in Nairobi standing in for rental homes"
+            src="https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=800&q=80"
+            alt="Modern apartment interior representing rental homes across Kenya"
             fill
             priority
             className="object-cover"

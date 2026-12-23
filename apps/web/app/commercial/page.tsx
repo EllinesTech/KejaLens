@@ -17,7 +17,7 @@ const demoProperties: PropertyCardProps[] = [
     id: 'prop-commercial-cbd',
     slug: 'commercial-cbd-nairobi',
     title: 'Prime Commercial Space, CBD Nairobi',
-    imageUrl: '/images/properties/commercial.jpg',
+    imageUrl: 'https://images.unsplash.com/photo-1554995207-c18c203602cb?w=800&q=80',
     category: 'COMMERCIAL',
     priceAmount: '250000',
     currency: 'KES',
@@ -32,7 +32,7 @@ const demoProperties: PropertyCardProps[] = [
     id: 'prop-warehouse-mlolongo',
     slug: 'warehouse-mlolongo-machakos',
     title: 'Industrial Warehouse, Mlolongo',
-    imageUrl: '/images/properties/warehouse.jpg',
+    imageUrl: 'https://images.unsplash.com/photo-1504307651254-35680f356dfd?w=800&q=80',
     category: 'COMMERCIAL',
     priceAmount: '350000',
     currency: 'KES',
@@ -47,7 +47,7 @@ const demoProperties: PropertyCardProps[] = [
     id: 'prop-office-westlands',
     slug: 'office-westlands-nairobi',
     title: 'Modern Office Suite, Westlands',
-    imageUrl: '/images/about/office.jpg',
+    imageUrl: 'https://images.unsplash.com/photo-1486325212027-8081e485255e?w=800&q=80',
     category: 'COMMERCIAL',
     priceAmount: '120000',
     currency: 'KES',
@@ -62,7 +62,7 @@ const demoProperties: PropertyCardProps[] = [
     id: 'prop-retail-kisumu',
     slug: 'retail-kisumu',
     title: 'Retail Unit, Kisumu CBD',
-    imageUrl: '/images/properties/retail.jpg',
+    imageUrl: 'https://images.unsplash.com/photo-1541888946425-d81bb19240f5?w=800&q=80',
     category: 'COMMERCIAL',
     priceAmount: '80000',
     currency: 'KES',
@@ -112,8 +112,8 @@ function CommercialContent() {
         {/* Hero */}
         <section className="relative py-24 overflow-hidden">
           <Image
-            src="/images/properties/commercial.jpg"
-            alt="Contemporary high-rise office facade in Nairobi, Kenya"
+            src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=800&q=80"
+            alt="Contemporary commercial high-rise office building"
             fill
             priority
             className="object-cover"

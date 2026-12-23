@@ -17,7 +17,7 @@ const demoProperties: PropertyCardProps[] = [
     id: 'prop-3bed-lavington',
     slug: '3bed-lavington-nairobi',
     title: '3-Bedroom Townhouse, Lavington',
-    imageUrl: '/images/properties/townhouse.jpg',
+    imageUrl: 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=800&q=80',
     category: 'SALE',
     priceAmount: '14500000',
     currency: 'KES',
@@ -34,7 +34,7 @@ const demoProperties: PropertyCardProps[] = [
     id: 'prop-5bed-runda',
     slug: '5bed-runda-nairobi',
     title: '5-Bedroom Villa, Runda',
-    imageUrl: '/images/properties/villa.jpg',
+    imageUrl: 'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=800&q=80',
     category: 'SALE',
     priceAmount: '45000000',
     currency: 'KES',
@@ -51,7 +51,7 @@ const demoProperties: PropertyCardProps[] = [
     id: 'prop-4bed-nyali-sale',
     slug: '4bed-nyali-mombasa',
     title: '4-Bedroom Maisonette, Nyali',
-    imageUrl: '/images/properties/mombasa.jpg',
+    imageUrl: 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=800&q=80',
     category: 'SALE',
     priceAmount: '22000000',
     currency: 'KES',
@@ -68,7 +68,7 @@ const demoProperties: PropertyCardProps[] = [
     id: 'prop-2bed-thika-road',
     slug: '2bed-thika-road-nairobi',
     title: '2-Bedroom Apartment, Thika Road',
-    imageUrl: '/images/properties/apartment-interior.jpg',
+    imageUrl: 'https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=800&q=80',
     category: 'SALE',
     priceAmount: '7500000',
     currency: 'KES',
@@ -120,8 +120,8 @@ function BuyContent() {
         {/* Hero */}
         <section className="relative py-24 overflow-hidden">
           <Image
-            src="/images/properties/house-exterior.jpg"
-            alt="Residential family house exterior standing in for homes listed for sale"
+            src="https://images.unsplash.com/photo-1570129477492-45c003edd2be?w=800&q=80"
+            alt="Residential family house exterior with well-kept garden for sale"
             fill
             priority
             className="object-cover"

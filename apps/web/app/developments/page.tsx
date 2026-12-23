@@ -17,7 +17,7 @@ const demoProperties: PropertyCardProps[] = [
     id: 'prop-ridgeview-runda',
     slug: 'ridgeview-runda-nairobi',
     title: 'The Ridgeview Residences, Runda',
-    imageUrl: '/images/properties/villa.jpg',
+    imageUrl: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=800&q=80',
     category: 'DEVELOPMENT',
     priceAmount: '18000000',
     currency: 'KES',
@@ -34,7 +34,7 @@ const demoProperties: PropertyCardProps[] = [
     id: 'prop-azure-ocean-nyali',
     slug: 'azure-ocean-nyali',
     title: 'Azure Ocean Suites, Nyali',
-    imageUrl: '/images/properties/luxury-apartment.jpg',
+    imageUrl: 'https://images.unsplash.com/photo-1565536421961-1b571de2c20e?w=800&q=80',
     category: 'DEVELOPMENT',
     priceAmount: '8000000',
     currency: 'KES',
@@ -51,7 +51,7 @@ const demoProperties: PropertyCardProps[] = [
     id: 'prop-greenpark-athi-river',
     slug: 'greenpark-athi-river',
     title: 'Green Park Estate, Athi River',
-    imageUrl: '/images/properties/townhouse.jpg',
+    imageUrl: 'https://images.unsplash.com/photo-1541888946425-d81bb19240f5?w=800&q=80',
     category: 'DEVELOPMENT',
     priceAmount: '6500000',
     currency: 'KES',
@@ -103,8 +103,8 @@ function DevelopmentsContent() {
         {/* Hero */}
         <section className="relative py-24 overflow-hidden">
           <Image
-            src="/images/properties/development.jpg"
-            alt="Construction workers on a scaffold at a Nairobi development site"
+            src="https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=800&q=80"
+            alt="Modern residential development with clean architectural lines"
             fill
             priority
             className="object-cover"
