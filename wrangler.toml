@@ -1,8 +1,2 @@
 name = "kejalens"
-main = "apps/web/.open-next/worker.js"
-compatibility_date = "2026-12-17"
-compatibility_flags = ["nodejs_compat", "global_fetch_strictly_public"]
-
-[assets]
-directory = "apps/web/.open-next/assets"
-binding = "ASSETS"
+pages_build_output_dir = "apps/web/out"

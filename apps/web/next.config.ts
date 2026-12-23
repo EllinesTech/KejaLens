@@ -20,6 +20,14 @@ const nextConfig: NextConfig = {
         protocol: 'https',
         hostname: new URL(apiOrigin).hostname,
       },
+      {
+        protocol: 'https',
+        hostname: 'images.unsplash.com',
+      },
+      {
+        protocol: 'https',
+        hostname: 'i.pravatar.cc',
+      },
     ],
   },
   async headers() {
@@ -27,7 +35,7 @@ const nextConfig: NextConfig = {
       "default-src 'self'",
       "script-src 'self' 'unsafe-inline'",
       "style-src 'self' 'unsafe-inline'",
-      `img-src 'self' data: https://images.unsplash.com ${apiOrigin}`,
+      `img-src 'self' data: https://images.unsplash.com https://i.pravatar.cc ${apiOrigin}`,
       `connect-src 'self' ${apiOrigin}`,
       "font-src 'self'",
       "frame-ancestors 'none'",
