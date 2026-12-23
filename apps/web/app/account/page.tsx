@@ -35,6 +35,7 @@ export default function AccountHubPage() {
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <AccountCard href="/account/profile" title="Profile" desc="Edit your name, phone and email." />
           <AccountCard href="/account/saved" title="Saved Properties" desc="Properties you have bookmarked." />
+          <AccountCard href="/account/searches" title="Saved Searches" desc="Your saved searches and email alert preferences." />
           <AccountCard href="/account/enquiries" title="Enquiries" desc="Your sent enquiries and their status." />
           <AccountCard href="/account/notifications" title="Notifications" desc="Alerts about your activity." />
           <AccountCard href="/account/privacy" title="Privacy & Data" desc="Access, correct or delete your data." />
