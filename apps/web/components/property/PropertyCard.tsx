@@ -2,9 +2,10 @@
 
 import React, { useState } from 'react';
 import Image from 'next/image';
-import { MapPin, Bed, Bath, Eye } from 'lucide-react';
+import { MapPin, Bed, Bath, Eye, GitCompareArrows } from 'lucide-react';
 import { Badge } from '../ui/Badge';
 import { ImageLightbox } from '../ui/ImageLightbox';
+import { useCompareStore } from '../../lib/compare-store';
 
 type PropertyCategory =
   | 'RENTAL'
@@ -53,6 +54,7 @@ function formatPrice(amount: string): string {
 }
 
 export function PropertyCard({
+  id,
   slug,
   title,
   imageUrl,
@@ -64,8 +66,11 @@ export function PropertyCard({
   locality,
   bedrooms,
   bathrooms,
+  status,
 }: PropertyCardProps) {
   const [lightboxOpen, setLightboxOpen] = useState(false);
+  const { toggle, has } = useCompareStore();
+  const isCompared = has(id);
 
   // Merge imageUrl into images array, deduplicating
   const allImages = images && images.length > 0
@@ -76,6 +81,12 @@ export function PropertyCard({
     e.preventDefault();
     e.stopPropagation();
     setLightboxOpen(true);
+  }
+
+  function handleCompareToggle(e: React.MouseEvent) {
+    e.preventDefault();
+    e.stopPropagation();
+    toggle({ id, slug, title, imageUrl, priceAmount, currency, county, category, bedrooms, bathrooms, status });
   }
 
   return (
@@ -134,6 +145,21 @@ export function PropertyCard({
               )}
             </div>
           )}
+
+          {/* Compare toggle */}
+          <button
+            onClick={handleCompareToggle}
+            aria-label={isCompared ? `Remove ${title} from comparison` : `Add ${title} to comparison`}
+            aria-pressed={isCompared}
+            className={`mt-3 w-full flex items-center justify-center gap-1.5 py-1.5 rounded-lg border text-xs font-medium transition-colors ${
+              isCompared
+                ? 'bg-[#1B5E3B] border-[#1B5E3B] text-white'
+                : 'bg-transparent border-gray-200 text-gray-500 hover:border-[#1B5E3B] hover:text-[#1B5E3B]'
+            }`}
+          >
+            <GitCompareArrows size={13} />
+            {isCompared ? 'Added to compare' : 'Compare'}
+          </button>
         </div>
       </a>
 

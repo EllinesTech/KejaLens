@@ -17,6 +17,7 @@ const companyLinks = [
   { label: 'Safety', href: '/safety' },
   { label: 'Contact', href: '/contact' },
   { label: 'Careers', href: '/careers' },
+  { label: 'Compare Properties', href: '/compare' },
 ];
 
 const legalLinks = [
