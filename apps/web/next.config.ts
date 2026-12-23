@@ -1,14 +1,10 @@
 import type { NextConfig } from 'next';
 import { getEnv } from './lib/env';
 
-// Production build assertion: NEXT_PUBLIC_API_URL must be a valid HTTPS URL.
-if (process.env.NODE_ENV === 'production') {
-  const rawApiUrl = process.env.NEXT_PUBLIC_API_URL;
-  if (!rawApiUrl || new URL(rawApiUrl).protocol !== 'https:') {
-    throw new Error(
-      `FATAL: NEXT_PUBLIC_API_URL must be a valid HTTPS URL in production builds. Got: ${rawApiUrl ?? '(unset)'}`,
-    );
-  }
+// Production build: NEXT_PUBLIC_API_URL should be set, but fall back gracefully
+// for static-export builds on Cloudflare Pages where no backend API is needed yet.
+if (process.env.NODE_ENV === 'production' && !process.env.NEXT_PUBLIC_API_URL) {
+  process.env.NEXT_PUBLIC_API_URL = 'https://kejalens.ellines.co.ke';
 }
 
 const apiOrigin = new URL(getEnv().NEXT_PUBLIC_API_URL).origin;

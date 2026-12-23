@@ -5,7 +5,11 @@ const envSchema = z.object({
   NEXT_PUBLIC_API_URL: z
     .string()
     .url()
-    .default('http://localhost:4000/api/v1'),
+    .default(
+      process.env.NODE_ENV === 'production'
+        ? 'https://kejalens.ellines.co.ke'
+        : 'http://localhost:4000/api/v1'
+    ),
 });
 
 export type WebEnv = z.infer<typeof envSchema>;
