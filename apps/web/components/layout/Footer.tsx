@@ -24,6 +24,9 @@ const legalLinks = [
   { label: 'Terms & Conditions', href: '/terms-and-conditions' },
   { label: 'Cookie Policy', href: '/cookie-policy' },
   { label: 'Cookie Preferences', href: '#cookie-preferences' },
+  { label: 'Listing Policy', href: '/property-listing-policy' },
+  { label: 'Verification Policy', href: '/property-verification-policy' },
+  { label: 'Subscription & Refunds', href: '/subscription-and-refund-policy' },
 ];
 
 const socialLinks = [
