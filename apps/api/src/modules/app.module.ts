@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { ScheduleModule } from '@nestjs/schedule';
 import { DatabaseModule } from '../database/database.module';
 import { SearchModule } from '../search/search.module';
 import { HealthModule } from '../health/health.module';
@@ -15,6 +16,7 @@ import { ConsentModule } from '../consent/consent.module';
 
 @Module({
   imports: [
+    ScheduleModule.forRoot(),
     DatabaseModule,
     SearchModule,
     HealthModule,

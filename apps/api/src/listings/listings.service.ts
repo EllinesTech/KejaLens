@@ -1,4 +1,5 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
+import { Cron } from '@nestjs/schedule';
 import { Listing, ListingStatus, Prisma, PropertyCategory } from '@prisma/client';
 import { PrismaService } from '../database/prisma.service';
 import { SearchService } from '../search/search.service';
@@ -201,6 +202,18 @@ export class ListingsService {
       offset: query.offset,
     });
     return { query: query.q, total: hits.length, hits };
+  }
+
+  @Cron('0 2 * * *')
+  async expireListings(): Promise<void> {
+    const now = new Date();
+    await this.prisma.listing.updateMany({
+      where: {
+        status: 'PUBLISHED',
+        expiredAt: { lt: now },
+      },
+      data: { status: 'PAUSED' },
+    });
   }
 
   private async setLocation(id: string, longitude: number, latitude: number): Promise<void> {
