@@ -69,7 +69,7 @@ export default function MyListingsPage() {
             {listings.map((l) => (
               <div key={l.id} className="border border-gray-200 rounded-lg p-4 flex justify-between items-center">
                 <div>
-                  <Link href={`/account/listings/${l.id}`} className="font-medium text-gray-900 hover:text-emerald-700">
+                  <Link href={`/account/listings?id=${l.id}`} className="font-medium text-gray-900 hover:text-emerald-700">
                     {l.title}
                   </Link>
                   <p className="text-sm text-gray-500">{l.county} · {l.currency} {parseFloat(l.priceAmount).toLocaleString('en-KE')}</p>

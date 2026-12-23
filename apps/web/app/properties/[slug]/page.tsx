@@ -18,7 +18,7 @@ import { ContactPanel } from '../../../components/property/ContactPanel';
 import { ReportPropertyButton } from '../../../components/property/ReportPropertyButton';
 import { apiClient } from '../../../lib/api';
 
-export const dynamic = 'force-dynamic';
+
 
 const categoryLabels: Record<PropertyCardProps['category'], string> = {
   RENTAL: 'Rental',
@@ -31,10 +31,8 @@ const categoryLabels: Record<PropertyCardProps['category'], string> = {
 
 export async function generateStaticParams() {
   try {
-    const res = await apiClient('/listings?status=PUBLISHED&pageSize=100');
-    if (!res.ok) return [];
-    const data = await res.json() as { items?: { slug: string }[] };
-    return (data.items ?? []).map((l) => ({ slug: l.slug }));
+    const { getAllSlugs } = await import('../../../lib/listings');
+    return getAllSlugs().map((slug) => ({ slug }));
   } catch {
     return [];
   }

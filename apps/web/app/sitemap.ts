@@ -1,7 +1,7 @@
 import type { MetadataRoute } from 'next';
-import { apiClient } from '../lib/api';
+import { getAllSlugs } from '../lib/listings';
 
-export const dynamic = 'force-dynamic';
+export const dynamic = 'force-static';
 
 const BASE_URL = 'https://kejalens.ellines.co.ke';
 
@@ -30,20 +30,8 @@ const STATIC_ROUTES = [
   '/subscription-and-refund-policy',
 ];
 
-async function fetchAllSlugs(): Promise<string[]> {
-  try {
-    const res = await apiClient('/listings?status=PUBLISHED&pageSize=500');
-    if (!res.ok) return [];
-    const data = await res.json() as { items?: { slug: string }[]; data?: { slug: string }[] };
-    const items = data.items ?? data.data ?? [];
-    return items.map((l) => l.slug).filter(Boolean);
-  } catch {
-    return [];
-  }
-}
-
-export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const slugs = await fetchAllSlugs();
+export default function sitemap(): MetadataRoute.Sitemap {
+  const slugs = getAllSlugs();
   const listingRoutes = slugs.map((slug) => `/properties/${slug}`);
 
   return [...STATIC_ROUTES, ...listingRoutes].map((route) => ({

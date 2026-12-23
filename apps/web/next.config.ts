@@ -10,6 +10,7 @@ if (process.env.NODE_ENV === 'production' && !process.env.NEXT_PUBLIC_API_URL) {
 const apiOrigin = new URL(getEnv().NEXT_PUBLIC_API_URL).origin;
 
 const nextConfig: NextConfig = {
+  output: 'export',
   poweredByHeader: false,
   transpilePackages: ['leaflet', 'react-leaflet'],
   images: {
