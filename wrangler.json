@@ -1,4 +1,10 @@
 {
   "name": "kejalens",
-  "pages_build_output_dir": "apps/web/out"
+  "main": "apps/web/.open-next/worker.js",
+  "assets": {
+    "directory": "apps/web/.open-next/assets",
+    "binding": "ASSETS"
+  },
+  "compatibility_date": "2026-12-17",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"]
 }

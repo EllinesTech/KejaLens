@@ -1,5 +1,6 @@
 import React from 'react';
 import Image from 'next/image';
+import { COMPANY_INFO } from '../../lib/company-info';
 
 const exploreLinks = [
   { label: 'Rent', href: '/rent' },
@@ -13,14 +14,16 @@ const exploreLinks = [
 const companyLinks = [
   { label: 'About', href: '/about' },
   { label: 'How it Works', href: '/how-it-works' },
+  { label: 'Safety', href: '/safety' },
   { label: 'Contact', href: '/contact' },
   { label: 'Careers', href: '/careers' },
 ];
 
 const legalLinks = [
-  { label: 'Privacy Policy', href: '/privacy' },
-  { label: 'Terms', href: '/terms' },
-  { label: 'Cookie Policy', href: '/cookies' },
+  { label: 'Privacy Policy', href: '/privacy-policy' },
+  { label: 'Terms & Conditions', href: '/terms-and-conditions' },
+  { label: 'Cookie Policy', href: '/cookie-policy' },
+  { label: 'Cookie Preferences', href: '#cookie-preferences' },
 ];
 
 const socialLinks = [
@@ -101,9 +104,24 @@ export function Footer() {
               Find. Rent. Buy. Invest. See Property Clearly.
             </p>
             <div className="flex flex-col gap-1 text-xs text-white/50">
-              <a href="mailto:kejalens@ellines.co.ke" className="hover:text-white transition-colors">kejalens@ellines.co.ke</a>
-              <a href="mailto:info@ellines.co.ke" className="hover:text-white transition-colors">info@ellines.co.ke</a>
-              <a href="tel:+254748255466" className="hover:text-white transition-colors">+254 748 255 466</a>
+              <a
+                href={`mailto:${COMPANY_INFO.emails.support}`}
+                className="hover:text-white transition-colors"
+              >
+                {COMPANY_INFO.emails.support}
+              </a>
+              <a
+                href={`mailto:${COMPANY_INFO.emails.info}`}
+                className="hover:text-white transition-colors"
+              >
+                {COMPANY_INFO.emails.info}
+              </a>
+              <a
+                href={`tel:${COMPANY_INFO.phones[0]}`}
+                className="hover:text-white transition-colors"
+              >
+                {COMPANY_INFO.phones[0]}
+              </a>
             </div>
             <p className="text-xs text-white/40">
               Built by{' '}
@@ -113,16 +131,7 @@ export function Footer() {
                 rel="noopener noreferrer"
                 className="text-white/60 hover:text-white transition-colors"
               >
-                Ellines Tech
-              </a>
-              {' '}·{' '}
-              <a
-                href="https://ellines.co.ke"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-white/60 hover:text-white transition-colors"
-              >
-                Ellines Group
+                {COMPANY_INFO.attribution}
               </a>
             </p>
           </div>
@@ -155,7 +164,7 @@ export function Footer() {
         {/* Bottom bar */}
         <div className="mt-12 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4">
           <p className="text-xs text-white/40">
-            &copy; {currentYear} KejaLens™. All rights reserved.
+            &copy; {currentYear} {COMPANY_INFO.tradingName}. All rights reserved.
           </p>
           <div className="flex items-center gap-3">
             {socialLinks.map(({ label, href, icon }) => (

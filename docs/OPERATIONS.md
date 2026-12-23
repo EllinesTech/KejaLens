@@ -1,0 +1,140 @@
+# KejaLens — Operations Manual
+
+## 1. CSP `unsafe-inline` Residual Risk
+
+**Current state:** The `Content-Security-Policy` header includes `script-src 'self' 'unsafe-inline'` for both the web app and implicitly for the API.
+
+`unsafe-inline` is required because the Next.js App Router injects inline scripts for hydration and the application uses no nonce infrastructure. This weakens XSS protection: an attacker who can inject arbitrary HTML can execute scripts.
+
+**Mitigation path:**
+1. Implement `middleware.ts` to generate a per-request nonce and pass it to `next.config.ts` headers via `x-nonce` header.
+2. Configure Next.js to use the nonce in its injected scripts (`nonce` prop on `<Script>` components, `experimental.nonce` in `next.config.ts`).
+3. Replace `'unsafe-inline'` in CSP with `'nonce-<value>'`.
+
+This is a **deferred follow-on task**. Record it in the project backlog before production launch.
+
+---
+
+## 2. R2-Backed Incremental Cache
+
+**Current state:** `apps/web/open-next.config.ts` uses a dummy incremental cache (`isStub: true`). No R2 binding is configured.
+
+**Impact:** Next.js ISR and data cache are non-functional. All routes serve fresh on every request (effectively no caching).
+
+**Mitigation path:**
+1. Create a Cloudflare R2 bucket.
+2. Configure `open-next.config.ts` with the R2 binding.
+3. Add `R2` binding to `wrangler.json`.
+4. Test cache invalidation behaviour.
+
+This is a **deferred follow-on task**. No production impact until ISR routes are added.
+
+---
+
+## 3. ClamAV Signature Freshness
+
+ClamAV uses `freshclam` to update its virus signature database. In production:
+
+1. The `clamav/clamav` Docker image runs `freshclam` as a daemon inside the container.
+2. Confirm signature freshness: `docker exec <clamav-container> clamdscan --version` and check the `ClamAV` database date in the output.
+3. Signatures must be no more than 7 days old. If older, restart the ClamAV container to trigger a freshclam update.
+4. Set up a cron alert if freshclam fails (check container logs: `docker logs <clamav-container>`).
+
+---
+
+## 4. Breach Response Procedure
+
+This procedure applies when a security incident may involve unauthorised access to personal data.
+
+### 4.1 Initial Triage (0–4 hours)
+
+1. **Isolate**: Revoke affected sessions in the `Session` table (`UPDATE "Session" SET "revokedAt" = NOW() WHERE ...`).
+2. **Assess scope**: Query `AuditEvent` and `DocumentAccessLog` to determine what data was accessed, by whom, and when.
+3. **Preserve evidence**: Dump affected `AuditEvent` rows and application logs to an offline store immediately. Do not modify or delete.
+4. **Notify internal team**: Inform the data controller (business owner) within 1 hour of confirmed breach.
+
+### 4.2 ODPC 72-Hour Notification Requirement
+
+Under the Kenya Data Protection Act 2019 Section 43, a data controller must notify the ODPC **within 72 hours** of becoming aware of a personal data breach where the breach is likely to result in a risk to data subjects.
+
+**Notification must include:**
+- Nature of the breach (categories and approximate number of data subjects affected).
+- Contact details of the Data Protection Officer or other contact point.
+- Likely consequences of the breach.
+- Measures taken or proposed to address the breach.
+
+**ODPC contact:** odpc.go.ke — use the breach notification form on the ODPC website.
+
+If 72 hours cannot be met, notify as soon as possible and state the reason for the delay.
+
+### 4.3 Data Subject Notification
+
+If the breach is likely to result in **high risk** to data subjects, notify affected individuals directly (by email to their registered address) without undue delay. High risk includes: exposure of financial data, identity documents, passwords, or location data.
+
+### 4.4 Communication Template (Internal)
+
+```
+Subject: Security Incident — KejaLens [DATE]
+
+We have identified a potential security incident involving [description].
+Affected data: [categories].
+Approximate number of data subjects: [N].
+Incident detected: [datetime].
+Evidence preserved: [location].
+Current status: [investigation in progress / contained].
+
+Immediate actions taken:
+- [action 1]
+- [action 2]
+
+Next steps:
+- ODPC notification by [datetime = detected + 72h]
+- Data subject notification: [yes / no / under assessment]
+
+Contact: [incident lead name and email]
+```
+
+---
+
+## 5. Data Retention Schedule
+
+| Data Type | Retention Period | Action on Expiry |
+|---|---|---|
+| `User` records (active) | Until deletion request fulfilled | — |
+| `User` records (after DELETION DSR completed) | Anonymise within 30 days | `UPDATE "User" SET email='[redacted]', fullName='[redacted]', phone=null, ... SET "anonymizedAt" = NOW()` |
+| `Session` rows (expired) | Purge after 30 days past `absoluteExpiresAt` | Scheduled job or manual query |
+| `OtpCode` rows (consumed or expired) | Purge after 7 days past `expiresAt` or `consumedAt` | Scheduled job |
+| `VerificationDocument` (REJECTED or EXPIRED record) | Delete file from storage and null `storageKey` after 180 days past decision | Manual review + script |
+| `AuditEvent` rows | Retain for 2 years from `at` | Archive to cold storage after 2 years |
+| `RateLimitCounter` rows | Purge rows older than 1 hour | Automatic (window-based design) |
+| Application logs | Retain 90 days (Cloudflare Workers logs rotate automatically) | — |
+
+---
+
+## 6. Fast-Forward / Merge Policy
+
+The `legitimacy-compliance` branch may be fast-forwarded to `main` only when all of the following are true:
+
+1. `pnpm -w run type-check` exits 0 on a clean tree.
+2. `pnpm -w run test` exits 0 with all tests passing.
+3. The `main` checkout is clean at all paths the branch touches (no unmerged changes).
+4. The company information items in `docs/company-info-required.md` have been confirmed if deploying to production.
+
+Do not push to `origin/main` without user (business owner) authorisation.
+
+---
+
+## 7. Environment Variables
+
+| Variable | Required | Description |
+|---|---|---|
+| `DATABASE_URL` | Yes | PostgreSQL connection URL |
+| `MEILISEARCH_HOST` | Yes | Meilisearch instance URL |
+| `MEILISEARCH_MASTER_KEY` | Yes | Meilisearch master key |
+| `WEB_ORIGIN` | Yes (prod) | Frontend origin for CORS (`https://kejalens.ellines.co.ke`) |
+| `SESSION_SECRET` | Yes | ≥32-char secret for cookie signing |
+| `DOCUMENT_ENCRYPTION_KEY` | Yes | 64-hex-char (32-byte) AES-256 key for document encryption |
+| `CLAMAV_HOST` | No | ClamAV host, default `localhost` |
+| `ADMIN_BOOTSTRAP_EMAIL` | No | Admin seed email (used only by `db:seed`) |
+| `ADMIN_BOOTSTRAP_PASSWORD` | No | Admin seed password (used only by `db:seed`) |
+| `NEXT_PUBLIC_API_URL` | Yes | API base URL for the frontend |

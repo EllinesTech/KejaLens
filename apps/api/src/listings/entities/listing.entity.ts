@@ -1,4 +1,4 @@
-import { PropertyCategory } from '../dto/create-listing.dto';
+import { PropertyCategory } from '@prisma/client';
 
 export type ListingStatus =
   | 'DRAFT'
@@ -6,7 +6,8 @@ export type ListingStatus =
   | 'PUBLISHED'
   | 'PAUSED'
   | 'REJECTED'
-  | 'ARCHIVED';
+  | 'ARCHIVED'
+  | 'EXPIRED';
 
 export interface ListingEntity {
   id: string;

@@ -6,10 +6,11 @@ import { Navbar } from '../../components/layout/Navbar';
 import { Footer } from '../../components/layout/Footer';
 import { Input } from '../../components/ui/Input';
 import { Button } from '../../components/ui/Button';
+import { COMPANY_INFO } from '../../lib/company-info';
 
 export const metadata: Metadata = {
   title: 'Contact Us | KejaLens',
-  description: 'Get in touch with the KejaLens team. We\'re here to help.',
+  description: "Get in touch with the KejaLens team. We're here to help.",
 };
 
 export default function ContactPage() {
@@ -32,7 +33,8 @@ export default function ContactPage() {
             <span className="section-kicker block mb-2">We&apos;re here to help</span>
             <h1 className="font-serif text-4xl text-white mb-3">Get in Touch</h1>
             <p className="text-white/80 text-base max-w-xl mx-auto">
-              Have a question about a listing, need help with your account or want to partner with us? We&apos;re here.
+              Have a question about a listing, need help with your account or want to partner with
+              us? We&apos;re here.
             </p>
           </div>
         </section>
@@ -85,48 +87,30 @@ export default function ContactPage() {
                       <Mail size={18} className="text-primary mt-0.5 shrink-0" />
                       <div>
                         <p className="text-sm font-medium text-ink">Email</p>
-                        <a
-                          href="mailto:kejalens@ellines.co.ke"
-                          className="text-sm text-ink-secondary hover:text-primary transition-colors"
-                        >
-                          kejalens@ellines.co.ke
-                        </a>
-                        <a
-                          href="mailto:info@ellines.co.ke"
-                          className="text-sm text-ink-secondary hover:text-primary transition-colors block mt-1"
-                        >
-                          info@ellines.co.ke
-                        </a>
-                        <a
-                          href="mailto:kejalens@gmail.com"
-                          className="text-sm text-ink-secondary hover:text-primary transition-colors block mt-1"
-                        >
-                          kejalens@gmail.com
-                        </a>
+                        {Object.values(COMPANY_INFO.emails).map((email) => (
+                          <a
+                            key={email}
+                            href={`mailto:${email}`}
+                            className="text-sm text-ink-secondary hover:text-primary transition-colors block mt-1"
+                          >
+                            {email}
+                          </a>
+                        ))}
                       </div>
                     </div>
                     <div className="flex items-start gap-3">
                       <Phone size={18} className="text-primary mt-0.5 shrink-0" />
                       <div>
                         <p className="text-sm font-medium text-ink">Phone</p>
-                        <a
-                          href="tel:+254728807213"
-                          className="text-sm text-ink-secondary hover:text-primary transition-colors block"
-                        >
-                          +254 728 807 213
-                        </a>
-                        <a
-                          href="tel:+254748255466"
-                          className="text-sm text-ink-secondary hover:text-primary transition-colors block mt-1"
-                        >
-                          +254 748 255 466 <span className="text-xs">(Business WhatsApp / Call)</span>
-                        </a>
-                        <a
-                          href="tel:+254715660702"
-                          className="text-sm text-ink-secondary hover:text-primary transition-colors block mt-1"
-                        >
-                          +254 715 660 702 <span className="text-xs">(Marketing — WhatsApp / Call)</span>
-                        </a>
+                        {COMPANY_INFO.phones.map((phone) => (
+                          <a
+                            key={phone}
+                            href={`tel:${phone}`}
+                            className="text-sm text-ink-secondary hover:text-primary transition-colors block mt-1"
+                          >
+                            {phone}
+                          </a>
+                        ))}
                       </div>
                     </div>
                   </div>
@@ -139,27 +123,26 @@ export default function ContactPage() {
                     <h3 className="font-semibold text-ink text-sm">Chat on WhatsApp</h3>
                   </div>
                   <p className="text-sm text-ink-secondary">
-                    For faster responses, message us on WhatsApp. Available Monday to Friday, 8am–6pm.
+                    For faster responses, message us on WhatsApp. Available Monday to Friday,
+                    8am–6pm.
                   </p>
                   <div className="flex flex-col sm:flex-row gap-3">
-                    <a
-                      href="https://wa.me/254748255466?text=Hello%20KejaLens%2C%20I%20need%20help%20with..."
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center justify-center gap-2 rounded-lg font-medium px-5 py-2.5 text-sm bg-[#25D366] text-white hover:bg-[#1ebe59] transition-colors"
-                    >
-                      <MessageCircle size={16} />
-                      Business WhatsApp
-                    </a>
-                    <a
-                      href="https://wa.me/254715660702?text=Hello%2C%20I%20would%20like%20to%20enquire%20about%20KejaLens..."
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center justify-center gap-2 rounded-lg font-medium px-5 py-2.5 text-sm border border-[#25D366] text-[#25D366] hover:bg-[#25D366]/10 transition-colors"
-                    >
-                      <MessageCircle size={16} />
-                      Marketing Team
-                    </a>
+                    {COMPANY_INFO.whatsapp.map((wa, i) => (
+                      <a
+                        key={wa}
+                        href={`https://wa.me/${wa.replace('+', '')}?text=Hello%20KejaLens%2C%20I%20need%20help%20with...`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={
+                          i === 0
+                            ? 'inline-flex items-center justify-center gap-2 rounded-lg font-medium px-5 py-2.5 text-sm bg-[#25D366] text-white hover:bg-[#1ebe59] transition-colors'
+                            : 'inline-flex items-center justify-center gap-2 rounded-lg font-medium px-5 py-2.5 text-sm border border-[#25D366] text-[#25D366] hover:bg-[#25D366]/10 transition-colors'
+                        }
+                      >
+                        <MessageCircle size={16} />
+                        WhatsApp {i === 0 ? '(Business)' : '(Team)'}
+                      </a>
+                    ))}
                   </div>
                 </div>
               </div>
