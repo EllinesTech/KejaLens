@@ -141,86 +141,6 @@ export default function CareersPage() {
           </div>
         </section>
 
-        {/* ── Leadership ─────────────────────────────────────────────────────── */}
-        <section className="bg-surface py-20">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="text-center mb-14">
-              <span className="section-kicker block mb-2">The people you will work with</span>
-              <h2 className="font-serif text-3xl text-ink">Meet the leadership</h2>
-            </div>
-
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-10">
-              {/* ── Elijah — Director & Founder ── */}
-              <div className="bg-white rounded-3xl overflow-hidden shadow-md hover:shadow-xl transition-shadow duration-300 flex flex-col">
-                <div className="relative w-full" style={{ height: '460px' }}>
-                  <Image
-                    src="/images/people/founder2-portrait.webp"
-                    alt="Elijah Mwangi M., Director & Founder of KejaLens"
-                    fill
-                    className="object-cover object-top"
-                    sizes="(max-width: 1024px) 100vw, 50vw"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
-                  <div className="absolute bottom-0 left-0 right-0 p-6">
-                    <span className="inline-block bg-[#14532d] text-white text-xs font-semibold uppercase tracking-wider px-3 py-1 rounded-full mb-3">
-                      Director &amp; Founder
-                    </span>
-                    <h3 className="font-serif text-2xl text-white leading-snug">
-                      Elijah Mwangi M.
-                    </h3>
-                  </div>
-                </div>
-                <div className="p-6 flex flex-col gap-3 flex-1">
-                  <p className="text-ink-secondary leading-relaxed">
-                    Elijah founded KejaLens to solve a problem every Kenyan property seeker knows
-                    well — unclear prices, unverified listings and anonymous middlemen. With a
-                    vision for radical transparency, he built a platform that connects genuine
-                    buyers, renters, landlords and agents with real, verified information.
-                  </p>
-                  <p className="text-ink-secondary leading-relaxed">
-                    He sets the company&apos;s direction and leads the team through every growth
-                    milestone — from Nairobi to all 47 counties.
-                  </p>
-                </div>
-              </div>
-
-              {/* ── Irene — Head of Sales & Marketing ── */}
-              <div className="bg-white rounded-3xl overflow-hidden shadow-md hover:shadow-xl transition-shadow duration-300 flex flex-col">
-                <div className="relative w-full" style={{ height: '460px' }}>
-                  <Image
-                    src="/images/people/irene-portrait.webp"
-                    alt="Irene W. Wachira, Head of Sales & Marketing at KejaLens"
-                    fill
-                    className="object-cover object-top"
-                    sizes="(max-width: 1024px) 100vw, 50vw"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
-                  <div className="absolute bottom-0 left-0 right-0 p-6">
-                    <span className="inline-block bg-[#14532d] text-white text-xs font-semibold uppercase tracking-wider px-3 py-1 rounded-full mb-3">
-                      Head of Sales &amp; Marketing
-                    </span>
-                    <h3 className="font-serif text-2xl text-white leading-snug">
-                      Irene W. Wachira
-                    </h3>
-                  </div>
-                </div>
-                <div className="p-6 flex flex-col gap-3 flex-1">
-                  <p className="text-ink-secondary leading-relaxed">
-                    Irene leads commercial growth at KejaLens, building the brand and driving
-                    property sales across Kenya with warmth and sharp market instincts. She
-                    understands what buyers and landlords need and shapes every client interaction
-                    around that insight.
-                  </p>
-                  <p className="text-ink-secondary leading-relaxed">
-                    Her work connects the platform&apos;s promise of transparency to the real
-                    conversations that close deals and build long-term trust.
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
         {/* ── Open Roles ─────────────────────────────────────────────────────── */}
         <section className="bg-background py-16">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -280,8 +200,8 @@ export default function CareersPage() {
         {/* ── CTA ────────────────────────────────────────────────────────────── */}
         <section className="relative py-20 overflow-hidden">
           <Image
-            src="/images/people/man-advisor-courtyard.webp"
-            alt="KejaLens advisor outdoors"
+            src="/images/people/man-executive-seated-office.webp"
+            alt="KejaLens team member in a Nairobi office"
             fill
             className="object-cover"
             sizes="100vw"

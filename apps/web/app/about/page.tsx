@@ -32,6 +32,15 @@ const values = [
   },
 ];
 
+const teamMembers = [
+  {
+    photo: '/images/people/irene-portrait-new.png',
+    name: 'Irene W. Wachira',
+    title: 'Head of Sales & Marketing',
+    bio: 'Irene leads commercial growth at KejaLens, building the brand and driving property sales across Kenya with warmth and sharp market instincts.',
+  },
+];
+
 export default function AboutPage() {
   return (
     <>
@@ -61,18 +70,20 @@ export default function AboutPage() {
         <section className="bg-background py-16">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-              {/* Founder image */}
-              <div className="relative h-80 md:h-[480px] rounded-2xl overflow-hidden shadow-lg">
-                <Image
-                  src="/images/about/founder.webp"
-                  alt="Elijah Mwangi M., Director & Founder of KejaLens"
-                  fill
-                  className="object-cover"
-                  sizes="(max-width: 1024px) 100vw, 50vw"
-                />
-                <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 to-transparent px-6 py-5">
-                  <p className="font-serif text-lg text-white leading-snug">Elijah Mwangi M.</p>
-                  <p className="text-white/75 text-sm mt-0.5">Director &amp; Founder</p>
+              {/* Founder image with caption below */}
+              <div className="flex flex-col gap-4">
+                <div className="relative h-80 md:h-[480px] rounded-2xl overflow-hidden shadow-lg">
+                  <Image
+                    src="/images/people/elijah-portrait.png"
+                    alt="Elijah Mwangi M., Director & Founder of KejaLens"
+                    fill
+                    className="object-cover"
+                    sizes="(max-width: 1024px) 100vw, 50vw"
+                  />
+                </div>
+                <div className="text-center">
+                  <p className="font-semibold text-ink">Elijah Mwangi M.</p>
+                  <p className="text-sm text-[#14532d] font-medium mt-0.5">Director &amp; Founder</p>
                 </div>
               </div>
 
@@ -118,6 +129,38 @@ export default function AboutPage() {
                   </div>
                   <h3 className="font-semibold text-ink">{title}</h3>
                   <p className="text-ink-secondary text-sm leading-relaxed">{description}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+        {/* ── Meet Our Team ─────────────────────────────────────────────────── */}
+        <section className="bg-background py-16">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="text-center mb-12">
+              <span className="section-kicker block mb-2">The people behind it</span>
+              <h2 className="font-serif text-3xl text-ink">Meet Our Team</h2>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+              {teamMembers.map(({ photo, name, title, bio }) => (
+                <div
+                  key={name}
+                  className="bg-white rounded-3xl overflow-hidden border border-surface shadow-md hover:shadow-xl transition-shadow duration-300 flex flex-col"
+                >
+                  <div className="relative w-full h-[380px]">
+                    <Image
+                      src={photo}
+                      alt={`${name}, ${title} at KejaLens`}
+                      fill
+                      className="object-cover object-top"
+                      sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                    />
+                  </div>
+                  <div className="p-6 flex flex-col gap-2 flex-1">
+                    <h3 className="font-semibold text-ink text-lg">{name}</h3>
+                    <p className="text-sm text-[#14532d] font-medium">{title}</p>
+                    <p className="text-ink-secondary text-sm leading-relaxed mt-1">{bio}</p>
+                  </div>
                 </div>
               ))}
             </div>
