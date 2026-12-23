@@ -346,20 +346,20 @@ const whyKejaLens = [
 
 const lifestyleCards = [
   {
-    photo: '/images/people/woman-phone-city.jpg',
-    photoAlt: 'Black African woman smiling while browsing her phone outdoors in the city',
+    photo: '/images/people/search-nairobi-on-the-move.png',
+    photoAlt: 'Search Nairobi properties on the move',
     title: 'Search on the move',
     caption: 'Browse rentals, land and commercial spaces from your phone, wherever in Kenya you are.',
   },
   {
-    photo: '/images/people/family-home.jpg',
-    photoAlt: 'Black African family spending time together at home',
+    photo: '/images/people/kenyan-family-home.webp',
+    photoAlt: 'Modern Kenyan-inspired family home exterior',
     title: 'Room for the whole family',
     caption: 'Family homes, apartments and plots sized for real households and real budgets.',
   },
   {
-    photo: '/images/people/homeowner-apartment.jpg',
-    photoAlt: 'Smiling Black African woman standing in her apartment',
+    photo: '/images/people/woman-advisor-livingroom.webp',
+    photoAlt: 'Smiling Black African woman property advisor in a bright living room',
     title: 'Move in on your terms',
     caption: 'Compare short-stay and long-term options, then talk directly to the person who listed it.',
   },

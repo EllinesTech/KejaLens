@@ -17,8 +17,8 @@ const steps = [
     title: 'Search',
     description:
       'Enter a location, property type or keyword. Use our filters to narrow by price, bedrooms and county. KejaLens searches thousands of verified listings across Kenya\'s 47 counties in real time.',
-    image: '/images/people/professional-keys.jpg',
-    imageAlt: 'Young Black Kenyan man using his smartphone to search for property in a city park',
+    image: '/images/people/man-consultant-office.webp',
+    imageAlt: 'Black Kenyan property consultant in a navy office using his phone to search for property',
   },
   {
     num: '02',
@@ -35,8 +35,8 @@ const steps = [
     title: 'Connect',
     description:
       'Enquire directly through the listing page or chat on WhatsApp. You reach the verified landlord, property owner or agent — no anonymous middlemen, no inflated fees hidden in the process.',
-    image: '/images/people/agent-meeting.jpg',
-    imageAlt: 'Black property professional holding a For Sale sign while meeting a client outside a building',
+    image: '/images/people/woman-consultant-emerald.webp',
+    imageAlt: 'Black African woman property consultant in an emerald office discussing a listing',
   },
 ];
 
