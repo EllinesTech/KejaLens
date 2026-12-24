@@ -36,8 +36,26 @@ const teamMembers = [
   {
     photo: '/team/irene-wachira.png',
     name: 'Irene W. Wachira',
-    title: 'Head of Sales & Marketing',
-    bio: 'Irene drives the sales strategy and brand growth that puts KejaLens in front of buyers, sellers and investors across Kenya. She combines market insight with a talent for building relationships, ensuring every client finds the right property at the right time.',
+    title: 'Business Development Manager',
+    bio: 'Irene leads business development at KejaLens, forging partnerships and opening new growth opportunities across Kenya\'s property market. She combines deep market insight with a talent for building lasting relationships, ensuring every client and partner gets the value they need.',
+  },
+  {
+    photo: '/team/paul-kamau.webp',
+    name: 'Paul Kamau',
+    title: 'Property Listings Manager',
+    bio: 'Paul oversees the accuracy and quality of every property listing on KejaLens, ensuring buyers and renters always have reliable, up-to-date information. He works closely with agents and landlords to curate a database that reflects the real Kenyan market.',
+  },
+  {
+    photo: '/team/janet-musyoka.png',
+    name: 'Janet Musyoka',
+    title: 'Marketing & Brand Strategist',
+    bio: 'Janet shapes the KejaLens brand and drives the marketing campaigns that bring Kenya\'s property seekers to the platform. She blends creative storytelling with data-driven strategy to grow our audience and build lasting trust in the KejaLens name.',
+  },
+  {
+    photo: '/team/benson-mathu.png',
+    name: 'Benson Mathu',
+    title: 'Property Listings Manager',
+    bio: 'Benson ensures every listing on KejaLens is accurate, complete and easy to navigate for buyers and renters alike. He partners with landlords, agents and developers to keep the platform\'s property database current and trustworthy.',
   },
   {
     photo: '/images/people/david-waweru-portrait.png',
