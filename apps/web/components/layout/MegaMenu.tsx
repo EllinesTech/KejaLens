@@ -2,36 +2,68 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
+import {
+  Home,
+  Building2,
+  BedDouble,
+  TreePalm,
+  Landmark,
+  Store,
+  Warehouse,
+  Trees,
+  MapPin,
+  BookOpen,
+  TrendingUp,
+  Briefcase,
+  Hotel,
+  Star,
+  Layers,
+  Users,
+  Coffee,
+  Calendar,
+  Compass,
+  Gem,
+} from 'lucide-react';
 import { NAV_HOME, NAV_SECTIONS, NAV_ACCOUNT_LINKS, NAV_ACTION_HREFS, type NavSection } from '../../lib/navigation';
 
 /**
  * Desktop navigation with one disclosure panel per top-level section.
  *
- * Keyboard / pointer behaviour:
- * - Opens on mouseenter (hover) and onFocus (keyboard Tab into trigger).
- * - Closes on the ul's mouseleave, Escape key, and when focus leaves the nav.
- * - Clicking or tapping a trigger button toggles its panel; tapping another
- *   trigger closes the first (only one panel is open at a time).
- * - Tapping outside the navigation closes the active panel via a document
- *   pointerdown listener that checks !navRef.contains(event.target).
- *
- * Crawlability:
- * - All <a> links render in the DOM at all times; panels are CSS-hidden
- *   (display:none) rather than conditionally rendered, so search crawlers and
- *   screen readers reach every sub-category link even when panels are closed.
- *
- * ARIA:
- * - Each trigger button carries aria-expanded, aria-haspopup="true" and
- *   aria-controls pointing at the matching panel id.
- * - Panels use aria-labelledby pointing back at the trigger.
- *
- * Touch (task 3.5):
- * - On touch devices the same onClick toggle handler fires; opening one panel
- *   closes others because openId is a single-value state.
- * - The document pointerdown listener (which fires for touchstart on
- *   pointer-capable touch devices) handles outside-tap close, checking
- *   !navRef.current.contains(event.target).
+ * - Opens on mouseenter and keyboard focus, closes on mouseleave and Escape.
+ * - Triggers are real buttons (Enter/Space toggle, Tab/Shift-Tab traversal)
+ *   with aria-expanded / aria-haspopup / aria-controls wired to their panels.
+ * - Clicking or tapping one trigger closes any other open panel, and a tap
+ *   outside the navigation closes the active panel, so nothing is hover-only.
+ * - Panels render plain <a> links at all times (CSS-hidden when closed) so
+ *   crawlers and screen readers can reach every sub-category link.
  */
+
+/** Map link labels to lucide-react icon components. Falls back to Home if no match. */
+function getLinkIcon(label: string): React.ComponentType<{ size?: number; className?: string }> {
+  const l = label.toLowerCase();
+  if (l.includes('bedsitter') || l.includes('studio')) return BedDouble;
+  if (l.includes('apartment') || l.includes('flat') || l.includes('serviced')) return Building2;
+  if (l.includes('bungalow') || l.includes('house') || l.includes('standalone') || l.includes('home')) return Home;
+  if (l.includes('villa') || l.includes('mansion') || l.includes('luxury')) return Gem;
+  if (l.includes('townhouse') || l.includes('maisonette')) return Landmark;
+  if (l.includes('shared') || l.includes('student')) return Users;
+  if (l.includes('gated') || l.includes('estate') || l.includes('development')) return Layers;
+  if (l.includes('off-plan') || l.includes('new')) return Star;
+  if (l.includes('holiday') || l.includes('cottage') || l.includes('lodge')) return TreePalm;
+  if (l.includes('weekend') || l.includes('monthly')) return Calendar;
+  if (l.includes('furnished')) return Coffee;
+  if (l.includes('office')) return Briefcase;
+  if (l.includes('shop') || l.includes('retail')) return Store;
+  if (l.includes('warehouse') || l.includes('godown') || l.includes('industrial')) return Warehouse;
+  if (l.includes('hotel') || l.includes('hospitality')) return Hotel;
+  if (l.includes('commercial building') || l.includes('portfolio')) return Building2;
+  if (l.includes('plot') || l.includes('land') || l.includes('agricultural') || l.includes('mixed-use')) return Trees;
+  if (l.includes('county') || l.includes('town') || l.includes('neighbour')) return MapPin;
+  if (l.includes('guide') || l.includes('insight') || l.includes('learn')) return BookOpen;
+  if (l.includes('market') || l.includes('investment')) return TrendingUp;
+  if (l.includes('explore') || l.includes('discover')) return Compass;
+  return Home;
+}
 
 export function MegaMenu() {
   const [openId, setOpenId] = useState<string | null>(null);
@@ -232,6 +264,10 @@ function NavMenuSection({
   const triggerId = 'nav-trigger-' + section.id;
   const panelId = 'nav-panel-' + section.id;
 
+  // Wider panels for sections with more groups
+  const isWide = section.groups.length >= 3;
+  const panelWidth = isWide ? 'w-[640px]' : section.groups.length === 2 ? 'w-[480px]' : 'w-[380px]';
+
   return (
     <li className="relative">
       <button
@@ -258,48 +294,106 @@ function NavMenuSection({
         {section.label}
       </button>
 
+      {/* Dropdown panel — always in DOM for crawlers, visually toggled */}
       <div
         id={panelId}
-        role="region"
         aria-labelledby={triggerId}
+        style={
+          open
+            ? {
+                opacity: 1,
+                transform: 'translateY(0)',
+                pointerEvents: 'auto',
+                visibility: 'visible',
+              }
+            : {
+                opacity: 0,
+                transform: 'translateY(-8px)',
+                pointerEvents: 'none',
+                visibility: 'hidden',
+              }
+        }
         className={[
-          'absolute left-1/2 -translate-x-1/2 top-full z-50 w-80 max-w-[calc(100vw-2rem)]',
-          'bg-white border border-surface shadow-lg rounded-b-2xl px-5 py-4',
-          open ? 'block' : 'hidden',
+          'absolute left-1/2 -translate-x-1/2 top-full z-50 max-w-[calc(100vw-2rem)]',
+          panelWidth,
+          'transition-[opacity,transform] duration-200 ease-out',
+          // Dark panel
+          'rounded-xl overflow-hidden',
+          'shadow-[0_20px_60px_rgba(0,0,0,0.4)]',
         ].join(' ')}
       >
-        <p className="text-xs uppercase tracking-wider text-muted mb-3">
-          {section.panelHeading}
-        </p>
-        <div className="flex flex-col gap-4">
-          {section.groups.map((group) => (
-            <div key={group.heading}>
-              <p className="text-xs font-semibold uppercase tracking-wide text-ink-secondary mb-1">
-                {group.heading}
-              </p>
-              <ul>
-                {group.links.map((link) => (
-                  <li key={section.id + '-' + link.label}>
-                    <a
-                      href={link.href}
-                      className="block py-1 text-sm text-ink-secondary hover:text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 rounded-sm"
-                    >
-                      {link.label}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
-        {section.footerLink ? (
-          <a
-            href={section.footerLink.href}
-            className="mt-4 pt-3 border-t border-surface block text-sm font-medium text-primary hover:text-primary-hover transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 rounded-sm"
+        {/* Accent top border */}
+        <div className="h-[3px] w-full bg-primary" />
+
+        {/* Panel body */}
+        <div className="bg-[#0f172a] px-6 pt-5 pb-6">
+          {/* Panel heading */}
+          <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-primary mb-4">
+            {section.panelHeading}
+          </p>
+
+          {/* Groups in a responsive column grid */}
+          <div
+            className={[
+              'grid gap-x-6 gap-y-5',
+              section.groups.length === 1
+                ? 'grid-cols-1'
+                : section.groups.length === 2
+                  ? 'grid-cols-2'
+                  : 'grid-cols-3',
+            ].join(' ')}
           >
-            {section.footerLink.label}
-          </a>
-        ) : null}
+            {section.groups.map((group) => (
+              <div key={group.heading}>
+                <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500 mb-2">
+                  {group.heading}
+                </p>
+                <ul className="flex flex-col gap-0.5">
+                  {group.links.map((link) => {
+                    const Icon = getLinkIcon(link.label);
+                    return (
+                      <li key={`${section.id}-${link.label}`}>
+                        <a
+                          href={link.href}
+                          className={[
+                            'flex items-center gap-2 px-2 py-1.5 rounded-md',
+                            'text-sm text-slate-300 hover:text-white hover:bg-white/10',
+                            'transition-colors duration-150',
+                            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 focus-visible:ring-offset-[#0f172a]',
+                            'group',
+                          ].join(' ')}
+                        >
+                          <Icon
+                            size={13}
+                            className="shrink-0 text-slate-500 group-hover:text-primary transition-colors duration-150"
+                          />
+                          <span>{link.label}</span>
+                        </a>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            ))}
+          </div>
+
+          {/* Footer link */}
+          {section.footerLink ? (
+            <div className="mt-5 pt-4 border-t border-white/10">
+              <a
+                href={section.footerLink.href}
+                className={[
+                  'inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:text-primary-hover',
+                  'transition-colors duration-150',
+                  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 focus-visible:ring-offset-[#0f172a]',
+                ].join(' ')}
+              >
+                {section.footerLink.label}
+                <span aria-hidden="true" className="text-base leading-none">→</span>
+              </a>
+            </div>
+          ) : null}
+        </div>
       </div>
     </li>
   );
