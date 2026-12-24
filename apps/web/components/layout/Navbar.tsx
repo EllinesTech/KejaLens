@@ -10,46 +10,45 @@ import { NAV_ACTION_HREFS } from '../../lib/navigation';
  * mega-menu mount, the mobile hamburger mount and the action area. All
  * interactive behaviour lives in the MegaMenu and MobileNav client
  * components, so this shell renders identically on server and client.
+ *
+ * Design: single row on desktop — logo | nav links (Saved + Account included)
+ * | compact CTAs. Log In removed; login access is via the Account nav link.
  */
 export function Navbar() {
-  const [drawerOpen, setDrawerOpen] = useState(false);
-  const pathname = usePathname();
-
-  const isActive = (href: string) => (href === '/' ? pathname === '/' : pathname === href);
-
   return (
-    <header className="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-surface">
-      <nav className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 flex items-center justify-between h-20">
-        {/* Logo */}
+    <header className="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-surface shadow-sm">
+      <nav className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 flex items-center justify-between h-[72px]">
+        {/* Logo — slightly larger than the previous 64 px height */}
         <a href="/" className="shrink-0" aria-label="KejaLens home">
           <Image
             src="/brand/logo.png"
             alt="KejaLens™"
-            width={240}
-            height={80}
+            width={280}
+            height={93}
             priority
-            className="h-16 w-auto object-contain"
+            className="h-[60px] w-auto object-contain"
           />
         </a>
 
-        {/* Desktop navigation (mega-menu) */}
+        {/* Desktop navigation — includes Saved and Account in nav flow */}
         <MegaMenu />
 
-        {/* Desktop action area */}
-        <div className="hidden md:flex items-center gap-2">
-          <ButtonLink href={NAV_ACTION_HREFS.savedProperties} variant="ghost" size="sm">
-            Saved
-          </ButtonLink>
-          <ButtonLink href={NAV_ACTION_HREFS.account} variant="ghost" size="sm">
-            Account
-          </ButtonLink>
-          <ButtonLink href={NAV_ACTION_HREFS.login} variant="secondary" size="sm">
-            Log In
-          </ButtonLink>
-          <ButtonLink href={NAV_ACTION_HREFS.postProperty} variant="primary" size="sm">
+        {/* Desktop action area — compact CTA pair; Log In removed */}
+        <div className="hidden md:flex items-center gap-1.5">
+          <ButtonLink
+            href={NAV_ACTION_HREFS.postProperty}
+            variant="primary"
+            size="sm"
+            className="text-xs px-3 py-1.5 whitespace-nowrap"
+          >
             List Your Property
           </ButtonLink>
-          <ButtonLink href={NAV_ACTION_HREFS.register} variant="primary" size="sm">
+          <ButtonLink
+            href={NAV_ACTION_HREFS.register}
+            variant="secondary"
+            size="sm"
+            className="text-xs px-3 py-1.5 whitespace-nowrap"
+          >
             Sign Up
           </ButtonLink>
         </div>

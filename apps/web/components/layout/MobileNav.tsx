@@ -115,9 +115,6 @@ export function MobileNav() {
           <ButtonLink href={NAV_ACTION_HREFS.account} variant="ghost" size="sm">
             Account
           </ButtonLink>
-          <ButtonLink href={NAV_ACTION_HREFS.login} variant="secondary" size="sm">
-            Log In
-          </ButtonLink>
           <ButtonLink href={NAV_ACTION_HREFS.register} variant="secondary" size="sm">
             Sign Up
           </ButtonLink>

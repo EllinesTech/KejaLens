@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
-import { NAV_HOME, NAV_SECTIONS, type NavSection } from '../../lib/navigation';
+import { NAV_HOME, NAV_SECTIONS, NAV_ACTION_HREFS, type NavSection } from '../../lib/navigation';
 
 /**
  * Desktop navigation with one disclosure panel per top-level section.
@@ -43,10 +43,13 @@ export function MegaMenu() {
   const isActive = (href: string) =>
     href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`);
 
+  const savedActive = isActive(NAV_ACTION_HREFS.savedProperties);
+  const accountActive = isActive(NAV_ACTION_HREFS.account);
+
   return (
     <ul
       ref={navRef}
-      className="hidden md:flex items-center gap-1"
+      className="hidden md:flex items-center gap-0.5"
       onMouseLeave={close}
     >
       <li>
@@ -54,7 +57,7 @@ export function MegaMenu() {
           href={NAV_HOME.href}
           aria-current={isActive(NAV_HOME.href) ? 'page' : undefined}
           className={[
-            'block px-3 py-2 rounded-md text-sm font-medium transition-colors',
+            'block px-2.5 py-2 rounded-md text-xs font-medium transition-colors whitespace-nowrap',
             'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2',
             isActive(NAV_HOME.href)
               ? 'text-primary border-b-2 border-primary'
@@ -79,6 +82,34 @@ export function MegaMenu() {
           }}
         />
       ))}
+
+      {/* Saved and Account sit in the nav flow so the CTA area stays compact */}
+      <li>
+        <a
+          href={NAV_ACTION_HREFS.savedProperties}
+          aria-current={savedActive ? 'page' : undefined}
+          className={[
+            'block px-2.5 py-2 rounded-md text-xs font-medium transition-colors whitespace-nowrap',
+            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2',
+            savedActive ? 'text-primary border-b-2 border-primary' : 'text-ink-secondary hover:text-primary',
+          ].join(' ')}
+        >
+          Saved
+        </a>
+      </li>
+      <li>
+        <a
+          href={NAV_ACTION_HREFS.account}
+          aria-current={accountActive ? 'page' : undefined}
+          className={[
+            'block px-2.5 py-2 rounded-md text-xs font-medium transition-colors whitespace-nowrap',
+            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2',
+            accountActive ? 'text-primary border-b-2 border-primary' : 'text-ink-secondary hover:text-primary',
+          ].join(' ')}
+        >
+          Account
+        </a>
+      </li>
     </ul>
   );
 }
@@ -121,7 +152,7 @@ function NavMenuSection({
           }
         }}
         className={[
-          'px-3 py-2 rounded-md text-sm font-medium transition-colors',
+          'px-2.5 py-2 rounded-md text-xs font-medium transition-colors whitespace-nowrap',
           'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2',
           active || open ? 'text-primary' : 'text-ink-secondary hover:text-primary',
         ].join(' ')}

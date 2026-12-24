@@ -132,41 +132,64 @@ export default function RegisterPage() {
               </div>
 
               {/* Form */}
-              <form className="flex flex-col gap-4">
-            <Input id="name" label="Full Name" placeholder="Jane Mwangi" required />
-            <Input
-              id="reg-email"
-              label="Email address"
-              type="email"
-              placeholder="you@example.com"
-              required
-            />
-            <Input
-              id="phone"
-              label="Phone Number"
-              type="tel"
-              placeholder="+254 700 000 000"
-              required
-            />
-            <Input
-              id="reg-password"
-              label="Password"
-              type="password"
-              placeholder="Create a password"
-              required
-            />
-            {(role === 'owner' || role === 'agent') && (
-              <Input
-                id="agency"
-                label={role === 'agent' ? 'Agency Name' : 'Company / Business Name'}
-                placeholder={
-                  role === 'agent' ? 'Your agency name' : 'Your business name (optional)'
-                }
-              />
-            )}
-            <Button variant="primary" size="md" type="submit">
-              Create Account
-            </Button>
+              <form className="flex flex-col gap-4" onSubmit={submit}>
+                <Input
+                  id="name"
+                  label="Full Name"
+                  placeholder="Jane Mwangi"
+                  required
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                />
+                <Input
+                  id="reg-email"
+                  label="Email address"
+                  type="email"
+                  placeholder="you@example.com"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                />
+                <Input
+                  id="phone"
+                  label="Phone Number"
+                  type="tel"
+                  placeholder="+254 700 000 000"
+                  required
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                />
+                <Input
+                  id="reg-password"
+                  label="Password"
+                  type="password"
+                  placeholder="Create a password"
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                />
+                <PasswordStrength password={password} />
+                {(role === 'owner' || role === 'agent') && (
+                  <Input
+                    id="agency"
+                    label={role === 'agent' ? 'Agency Name' : 'Company / Business Name'}
+                    placeholder={
+                      role === 'agent' ? 'Your agency name' : 'Your business name (optional)'
+                    }
+                    value={agency}
+                    onChange={(e) => setAgency(e.target.value)}
+                  />
+                )}
+                {errors.length > 0 && (
+                  <ul className="text-sm text-error" role="alert">
+                    {errors.map((err) => (
+                      <li key={err}>{err}</li>
+                    ))}
+                  </ul>
+                )}
+                <Button variant="primary" size="md" type="submit" disabled={submitting}>
+                  {submitting ? 'Creating Account…' : 'Create Account'}
+                </Button>
               </form>
 
               <p className="text-center text-sm text-ink-secondary">
