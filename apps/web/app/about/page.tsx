@@ -34,10 +34,16 @@ const values = [
 
 const teamMembers = [
   {
-    photo: '/images/people/irene-portrait-new.png',
-    name: 'Irene W. Wachira',
-    title: 'Head of Sales & Marketing',
-    bio: 'Irene leads commercial growth at KejaLens, building the brand and driving property sales across Kenya with warmth and sharp market instincts.',
+    photo: '/images/people/david-waweru-portrait.png',
+    name: 'David Waweru',
+    title: 'IT Specialist',
+    bio: 'David keeps KejaLens running smoothly behind the scenes, looking after the platform so every search stays fast, reliable and secure.',
+  },
+  {
+    photo: '/images/people/charity-wambui-portrait.png',
+    name: 'Charity Wambui',
+    title: 'Customer Success Associate',
+    bio: 'Charity leads our customer care team, making sure every KejaLens visitor feels heard, helped and welcome from the very first hello.',
   },
 ];
 
@@ -141,13 +147,22 @@ export default function AboutPage() {
               <span className="section-kicker block mb-2">The people behind it</span>
               <h2 className="font-serif text-3xl text-ink">Meet Our Team</h2>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-              {team.map(({ image, name, role, bio }) => (
-                <div key={name} className="flex flex-col items-center text-center gap-4">
-                  <div className="relative w-40 h-40 rounded-2xl overflow-hidden shadow-md">
-                    <Image src={image} alt={name} fill className="object-cover" sizes="160px" />
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+              {teamMembers.map(({ photo, name, title, bio }) => (
+                <div
+                  key={name}
+                  className="bg-white rounded-3xl overflow-hidden border border-surface shadow-md hover:shadow-xl transition-shadow duration-300 flex flex-col"
+                >
+                  <div className="relative w-full h-[380px]">
+                    <Image
+                      src={photo}
+                      alt={`${name}, ${title} at KejaLens`}
+                      fill
+                      className="object-cover object-top"
+                      sizes="(max-width: 768px) 100vw, 50vw"
+                    />
                   </div>
-                  <div className="p-6 flex flex-col gap-2 flex-1">
+                  <div className="p-6 flex flex-col gap-2 flex-1 border-t-4 border-accent/60">
                     <h3 className="font-semibold text-ink text-lg">{name}</h3>
                     <p className="text-sm text-[#14532d] font-medium">{title}</p>
                     <p className="text-ink-secondary text-sm leading-relaxed mt-1">{bio}</p>
