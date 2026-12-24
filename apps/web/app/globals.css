@@ -1,10 +1,10 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
-
 /* Leaflet CSS — imported here so it is always available before the map renders,
    even when the map component is loaded via next/dynamic with ssr:false. */
 @import 'leaflet/dist/leaflet.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 
 /* KejaLens brand design tokens. Font variables (--font-inter, --font-playfair)
    are injected at runtime by next/font in app/layout.tsx. */
