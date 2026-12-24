@@ -10,6 +10,7 @@ interface InputProps {
   placeholder?: string;
   value?: string;
   onChange?: React.ChangeEventHandler<HTMLInputElement>;
+  onBlur?: React.FocusEventHandler<HTMLInputElement>;
   error?: string;
   hint?: string;
   required?: boolean;
@@ -25,6 +26,7 @@ export function Input({
   placeholder,
   value,
   onChange,
+  onBlur,
   error,
   hint,
   required = false,
@@ -46,6 +48,7 @@ export function Input({
         placeholder={placeholder}
         value={value}
         onChange={onChange}
+        onBlur={onBlur}
         required={required}
         disabled={disabled}
         className={[
