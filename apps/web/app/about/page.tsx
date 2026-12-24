@@ -34,6 +34,12 @@ const values = [
 
 const teamMembers = [
   {
+    photo: '/team/irene-wachira.png',
+    name: 'Irene W. Wachira',
+    title: 'Head of Sales & Marketing',
+    bio: 'Irene drives the sales strategy and brand growth that puts KejaLens in front of buyers, sellers and investors across Kenya. She combines market insight with a talent for building relationships, ensuring every client finds the right property at the right time.',
+  },
+  {
     photo: '/images/people/david-waweru-portrait.png',
     name: 'David Waweru',
     title: 'IT Specialist',
