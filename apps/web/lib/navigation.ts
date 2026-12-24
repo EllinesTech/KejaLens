@@ -158,7 +158,7 @@ export const NAV_SECTIONS: readonly NavSection[] = [
         links: [
           subLink('Hotels and Hospitality', '/commercial', 'hotel'),
           subLink('Commercial Buildings', '/commercial', 'building'),
-          { label: 'Commercial Land', href: '/land?type=commercial' },
+          subLink('Commercial Land', '/commercial', 'commercial-land'),
         ],
       },
     ],
@@ -226,17 +226,30 @@ export const NAV_SECTIONS: readonly NavSection[] = [
 ];
 
 /**
- * Header action-area destinations. Saved Properties links to /login for now;
- * once auth is live it will redirect authenticated users to /dashboard via a
- * next= parameter. Post-property also redirects through /login if no session.
+ * Header action-area destinations. Saved Properties lives under the Account
+ * dropdown and points at /account/saved, which exists as a route and bounces
+ * unauthenticated visitors to /login?next=/account/saved. Post-property also
+ * redirects through /login if no session.
  */
 export const NAV_ACTION_HREFS = {
   postProperty: '/post-property',
-  savedProperties: '/login',
+  savedProperties: '/account/saved',
   account: '/account',
   login: '/login',
   register: '/register',
 } as const;
+
+/**
+ * Links rendered inside the Account dropdown (desktop mega-menu panel and the
+ * mobile Account disclosure). Every href must resolve to a real route module
+ * because collectNavLinks feeds the route-resolution test.
+ */
+export const NAV_ACCOUNT_LINKS: readonly NavLinkItem[] = [
+  { label: 'Account Overview', href: '/account' },
+  { label: 'Profile', href: '/account/profile' },
+  { label: 'Saved', href: '/account/saved' },
+  { label: 'Notifications', href: '/account/notifications' },
+];
 
 const capitalizeWord = (word: string) =>
   word === 'and' ? 'and' : word.charAt(0).toUpperCase() + word.slice(1);
@@ -275,6 +288,7 @@ export function collectNavLinks(): readonly NavLinkItem[] {
   for (const href of Object.values(NAV_ACTION_HREFS)) {
     links.push({ label: href, href });
   }
+  links.push(...NAV_ACCOUNT_LINKS);
   return links;
 }
 

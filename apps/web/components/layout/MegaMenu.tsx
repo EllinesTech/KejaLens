@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
-import { NAV_HOME, NAV_SECTIONS, NAV_ACTION_HREFS, type NavSection } from '../../lib/navigation';
+import { NAV_HOME, NAV_SECTIONS, NAV_ACCOUNT_LINKS, NAV_ACTION_HREFS, type NavSection } from '../../lib/navigation';
 
 /**
  * Desktop navigation with one disclosure panel per top-level section.
@@ -104,34 +104,111 @@ export function MegaMenu() {
         />
       ))}
 
-      {/* Saved and Account sit in the nav flow so the CTA area stays compact */}
-      <li>
-        <a
-          href={NAV_ACTION_HREFS.savedProperties}
-          aria-current={savedActive ? 'page' : undefined}
-          className={[
-            'block px-2.5 py-2 rounded-md text-xs font-medium transition-colors whitespace-nowrap',
-            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2',
-            savedActive ? 'text-primary border-b-2 border-primary' : 'text-ink-secondary hover:text-primary',
-          ].join(' ')}
-        >
-          Saved
-        </a>
-      </li>
-      <li>
-        <a
-          href={NAV_ACTION_HREFS.account}
-          aria-current={accountActive ? 'page' : undefined}
-          className={[
-            'block px-2.5 py-2 rounded-md text-xs font-medium transition-colors whitespace-nowrap',
-            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2',
-            accountActive ? 'text-primary border-b-2 border-primary' : 'text-ink-secondary hover:text-primary',
-          ].join(' ')}
-        >
-          Account
-        </a>
-      </li>
+      {/* Account hosts Saved (and other account destinations) in a dropdown so
+          the top-level nav stays compact and the logo gets room to breathe */}
+      <AccountMenu
+        open={openId === 'account'}
+        active={accountActive}
+        savedActive={savedActive}
+        onTriggerClick={() => toggle('account')}
+        onTriggerEnter={() => setOpenId('account')}
+        onTriggerEscape={() => {
+          close();
+          const el = document.getElementById('nav-trigger-account');
+          if (el) el.focus();
+        }}
+      />
     </ul>
+  );
+}
+
+interface AccountMenuProps {
+  open: boolean;
+  active: boolean;
+  savedActive: boolean;
+  onTriggerClick: () => void;
+  onTriggerEnter: () => void;
+  onTriggerEscape: () => void;
+}
+
+/**
+ * Account disclosure. Mirrors NavMenuSection's hover/focus/Escape/outside-tap
+ * behaviour but lists account destinations (including Saved) instead of
+ * property sub-categories.
+ */
+function AccountMenu({
+  open,
+  active,
+  savedActive,
+  onTriggerClick,
+  onTriggerEnter,
+  onTriggerEscape,
+}: AccountMenuProps) {
+  const triggerId = 'nav-trigger-account';
+  const panelId = 'nav-panel-account';
+
+  return (
+    <li className="relative">
+      <button
+        type="button"
+        id={triggerId}
+        aria-expanded={open}
+        aria-haspopup="true"
+        aria-controls={panelId}
+        onClick={onTriggerClick}
+        onMouseEnter={onTriggerEnter}
+        onFocus={onTriggerEnter}
+        onKeyDown={(event) => {
+          if (event.key === 'Escape') {
+            event.preventDefault();
+            onTriggerEscape();
+          }
+        }}
+        className={[
+          'px-2.5 py-2 rounded-md text-xs font-medium transition-colors whitespace-nowrap',
+          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2',
+          active || open ? 'text-primary' : 'text-ink-secondary hover:text-primary',
+        ].join(' ')}
+      >
+        Account
+      </button>
+
+      <div
+        id={panelId}
+        role="region"
+        aria-labelledby={triggerId}
+        className={[
+          'absolute left-1/2 -translate-x-1/2 top-full z-50 w-80 max-w-[calc(100vw-2rem)]',
+          'bg-white border border-surface shadow-lg rounded-b-2xl px-5 py-4',
+          open ? 'block' : 'hidden',
+        ].join(' ')}
+      >
+        <p className="text-xs uppercase tracking-wider text-muted mb-3">Your KejaLens account</p>
+        <ul>
+          {NAV_ACCOUNT_LINKS.map((link) => (
+            <li key={link.href}>
+              <a
+                href={link.href}
+                aria-current={
+                  link.href === NAV_ACTION_HREFS.savedProperties && savedActive
+                    ? 'page'
+                    : undefined
+                }
+                className={[
+                  'block py-1 text-sm transition-colors',
+                  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 rounded-sm',
+                  link.href === NAV_ACTION_HREFS.savedProperties && savedActive
+                    ? 'text-primary font-medium'
+                    : 'text-ink-secondary hover:text-primary',
+                ].join(' ')}
+              >
+                {link.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </li>
   );
 }
 

@@ -1,7 +1,7 @@
 import React from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { Heart, Bell, User } from 'lucide-react';
+import { Bell, User } from 'lucide-react';
 import { MegaMenu } from './MegaMenu';
 import { MobileNav } from './MobileNav';
 import { NAV_ACTION_HREFS } from '../../lib/navigation';
@@ -10,38 +10,30 @@ import { NAV_ACTION_HREFS } from '../../lib/navigation';
  * Server-component header shell: sticky brand bar with the logo, the desktop
  * mega-menu mount, the mobile hamburger mount and the action area.
  *
- * Design: logo | nav links | icon actions (heart, bell) | Sign In + Register CTAs.
+ * Design: logo | nav links | icon actions (bell) | Sign In + Register CTAs.
  */
 export function Navbar() {
   return (
     <header className="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-surface shadow-sm">
-      <nav className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 flex items-center justify-between h-[72px]">
-        {/* Logo */}
+      <nav className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 flex items-center justify-between h-[104px]">
+        {/* Logo — sized prominently (~1.5x the previous height) */}
         <a href="/" className="shrink-0" aria-label="KejaLens home">
           <Image
             src="/brand/logo.png"
             alt="KejaLens™"
-            width={280}
-            height={93}
+            width={420}
+            height={140}
             priority
-            className="h-[60px] w-auto object-contain"
+            className="h-[90px] w-auto object-contain"
           />
         </a>
 
         {/* Desktop navigation */}
         <MegaMenu />
 
-        {/* Desktop action area: icon buttons + Sign In + Register */}
+        {/* Desktop action area: icon buttons + Post Property + Register */}
         <div className="hidden md:flex items-center gap-2">
-          {/* Saved / wishlist */}
-          <Link
-            href={NAV_ACTION_HREFS.savedProperties}
-            aria-label="Saved properties"
-            className="w-9 h-9 flex items-center justify-center rounded-full text-ink-secondary hover:text-primary hover:bg-surface transition-colors"
-          >
-            <Heart size={20} />
-          </Link>
-          {/* Notifications */}
+          {/* Notifications / account */}
           <Link
             href={NAV_ACTION_HREFS.account}
             aria-label="Notifications"

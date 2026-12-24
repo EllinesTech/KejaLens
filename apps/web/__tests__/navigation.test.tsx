@@ -151,17 +151,24 @@ describe('Navbar mega-menu', () => {
     }
   });
 
-  it('exposes the action-area links, gated destinations included', () => {
+  it('exposes the action-area links and nests Saved inside the Account dropdown', () => {
     render(<Navbar />);
-    for (const label of ['List Your Property', 'Saved', 'Account', 'Log In', 'Sign Up']) {
+    for (const label of ['List Your Property', 'Register']) {
       expect(
         screen.getAllByRole('link', { name: (n: string) => n === label }).length,
       ).toBeGreaterThan(0);
     }
-    const loginLinks = screen
-      .getAllByRole('link', { name: (n: string) => n === 'Log In' })
-      .map((el) => el.getAttribute('href'));
-    expect(loginLinks).toContain(NAV_ACTION_HREFS.login);
+    expect(
+      screen.getAllByRole('button', { name: (n: string) => n === 'Account' }).length,
+    ).toBeGreaterThan(0);
+    const accountTrigger = triggerFor('account');
+    expect(accountTrigger).not.toBeNull();
+    expect(accountTrigger.getAttribute('aria-haspopup')).toBe('true');
+    expect(accountTrigger.getAttribute('aria-controls')).toBe('nav-panel-account');
+    const savedLink = within(panelFor('account')).getByRole('link', {
+      name: (n: string) => n === 'Saved',
+    });
+    expect(savedLink.getAttribute('href')).toBe(NAV_ACTION_HREFS.savedProperties);
   });
 });
 
@@ -196,15 +203,20 @@ describe('MobileNav drawer', () => {
     ).not.toBeNull();
   });
 
-  it('keeps CTAs reachable inside the drawer', () => {
+  it('keeps CTAs reachable and Saved inside the Account disclosure', () => {
     render(<MobileNav />);
     fireEvent.click(screen.getByRole('button', { name: 'Toggle navigation menu' }));
     const drawerEl = drawer();
-    for (const label of ['List Your Property', 'Saved Properties', 'Account', 'Log In', 'Sign Up']) {
+    for (const label of ['List Your Property', 'Sign Up']) {
       expect(
         within(drawerEl).getAllByRole('link', { name: (n: string) => n === label }).length,
       ).toBeGreaterThan(0);
     }
+    const accountDetails = screen.getByTestId('mobile-section-account');
+    const savedLink = within(accountDetails).getByRole('link', {
+      name: (n: string) => n === 'Saved',
+    });
+    expect(savedLink.getAttribute('href')).toBe(NAV_ACTION_HREFS.savedProperties);
   });
 });
 

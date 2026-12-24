@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { ChevronDown, Menu, X } from 'lucide-react';
-import { NAV_HOME, NAV_SECTIONS, NAV_ACTION_HREFS } from '../../lib/navigation';
+import { NAV_HOME, NAV_SECTIONS, NAV_ACCOUNT_LINKS, NAV_ACTION_HREFS } from '../../lib/navigation';
 import { ButtonLink } from '../ui/Button';
 
 /**
@@ -125,16 +125,50 @@ export function MobileNav() {
           );
         })}
 
+        {/* Account disclosure — hosts Saved and the other account destinations,
+            mirroring the desktop Account dropdown */}
+        <details
+          open={expandedId === 'account'}
+          className="border-b border-surface"
+          data-testid="mobile-section-account"
+        >
+          <summary
+            className="flex items-center justify-between cursor-pointer list-none py-2 text-sm font-medium text-ink-secondary hover:text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 rounded-sm [&::-webkit-details-marker]:hidden"
+            onClick={(event) => {
+              event.preventDefault();
+              toggleSection('account');
+            }}
+          >
+            Account
+            <ChevronDown
+              size={16}
+              aria-hidden="true"
+              className={
+                expandedId === 'account'
+                  ? 'rotate-180 transition-transform duration-150'
+                  : 'transition-transform duration-150'
+              }
+            />
+          </summary>
+          <ul className="pb-2 pl-3 flex flex-col gap-1 border-l border-surface ml-1">
+            {NAV_ACCOUNT_LINKS.map((link) => (
+              <li key={link.href}>
+                <a
+                  href={link.href}
+                  onClick={closeDrawer}
+                  className="block py-1 text-sm text-ink-secondary hover:text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 rounded-sm"
+                >
+                  {link.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </details>
+
         {/* CTA buttons — mirrors the desktop action area */}
         <div className="pt-2 flex flex-col gap-2">
           <ButtonLink href={NAV_ACTION_HREFS.postProperty} variant="primary" size="sm">
             List Your Property
-          </ButtonLink>
-          <ButtonLink href={NAV_ACTION_HREFS.savedProperties} variant="ghost" size="sm">
-            Saved Properties
-          </ButtonLink>
-          <ButtonLink href={NAV_ACTION_HREFS.account} variant="ghost" size="sm">
-            Account
           </ButtonLink>
           <ButtonLink href={NAV_ACTION_HREFS.register} variant="secondary" size="sm">
             Sign Up
