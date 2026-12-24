@@ -263,6 +263,8 @@ export default function HomePage() {
             priority
             className="object-cover object-center"
             sizes="100vw"
+            placeholder="blur"
+            blurDataURL="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAYAAACNMs+9AAAAFklEQVR42mN8//8/AxAAAiABBfkG/gDQAQIDAQAD0wAAAABJRU5ErkJggg=="
           />
 
           {/* Dark green gradient: strong on the left, fades to transparent right */}
