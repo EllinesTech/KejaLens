@@ -48,6 +48,7 @@ export default function RegisterPage() {
           email: email.trim(),
           password,
           fullName: fullName.trim(),
+          phone: phone.trim(),
           requestedRoles: [roles.find((r) => r.value === role)?.requestedRole ?? 'SEEKER'],
         }),
       });
