@@ -8,9 +8,9 @@ function fixLeafletIcon() {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   delete (L.Icon.Default.prototype as any)._getIconUrl;
   L.Icon.Default.mergeOptions({
-    iconUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png',
-    iconRetinaUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png',
-    shadowUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png',
+    iconUrl: '/images/leaflet/marker-icon.png',
+    iconRetinaUrl: '/images/leaflet/marker-icon-2x.png',
+    shadowUrl: '/images/leaflet/marker-shadow.png',
   });
 }
 
