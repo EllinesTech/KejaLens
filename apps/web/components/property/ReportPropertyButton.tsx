@@ -70,7 +70,7 @@ export function ReportPropertyButton({ listingId }: ReportPropertyButtonProps) {
       aria-label="Report this property"
       className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4"
     >
-      <div className="bg-white rounded-2xl p-6 max-w-md w-full shadow-xl">
+      <div className="bg-white rounded-2xl p-6 max-w-md w-full shadow-xl max-h-[90vh] overflow-y-auto">
         <h2 className="font-semibold text-ink text-base mb-4">Report This Property</h2>
         {submitted ? (
           <div>
@@ -97,8 +97,12 @@ export function ReportPropertyButton({ listingId }: ReportPropertyButtonProps) {
                 id="report-category"
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
-                className="mt-1 block w-full rounded-lg border border-surface px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                required
+                className="mt-1 block w-full rounded-lg border border-ink/20 bg-white text-ink px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
               >
+                <option value="" disabled>
+                  Select a reason…
+                </option>
                 <option value="FAKE_LISTING">Fake listing</option>
                 <option value="DUPLICATE">Duplicate listing</option>
                 <option value="SCAM">Potential scam</option>
@@ -118,7 +122,7 @@ export function ReportPropertyButton({ listingId }: ReportPropertyButtonProps) {
                 rows={4}
                 required
                 placeholder="Please describe the issue…"
-                className="mt-1 block w-full rounded-lg border border-surface px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary resize-none"
+                className="mt-1 block w-full rounded-lg border border-ink/20 bg-white text-ink px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary resize-none"
               />
             </div>
             {error && <p className="text-xs text-red-600">{error}</p>}

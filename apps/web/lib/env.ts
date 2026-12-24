@@ -7,7 +7,7 @@ const envSchema = z.object({
     .url()
     .default(
       process.env.NODE_ENV === 'production'
-        ? 'https://kejalens.ellines.co.ke'
+        ? 'https://api.kejalens.ellines.co.ke/api/v1'
         : 'http://localhost:4000/api/v1',
     ),
 });
