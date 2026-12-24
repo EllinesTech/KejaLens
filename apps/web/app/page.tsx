@@ -254,7 +254,7 @@ export default function HomePage() {
 
       <main>
         {/* 2. Hero — full-bleed background, text left ~55%, woman bleeds in from right */}
-        <section className="relative w-full overflow-hidden" style={{ minHeight: '92vh' }}>
+        <section className="relative w-full overflow-visible" style={{ minHeight: '92vh' }}>
           {/* Background: Nairobi skyline fills the whole hero */}
           <Image
             src="/images/hero/nairobi-skyline.jpg"
@@ -284,10 +284,10 @@ export default function HomePage() {
             />
           </div>
 
-          {/* Content left column */}
+          {/* Content left column — pb-56 leaves room above the pinned search bar */}
           <div
             className="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 flex flex-col justify-center hero-fade-up"
-            style={{ minHeight: '92vh', paddingTop: '72px', paddingBottom: '40px' }}
+            style={{ minHeight: '92vh', paddingTop: '72px', paddingBottom: '14rem' }}
           >
             <div className="w-full lg:w-[54%] xl:w-[52%] flex flex-col gap-5">
 
@@ -333,22 +333,23 @@ export default function HomePage() {
                   </React.Fragment>
                 ))}
               </ul>
+            </div>
+          </div>
 
-              {/* Search widget — pushed down so the box sits below the woman's arms */}
-              <div className="w-full mt-16 sm:mt-20">
-                <HeroSearchWidget />
-              </div>
-
+          {/* Search bar — pinned to the bottom of the hero, overlaps the section below */}
+          <div className="absolute bottom-0 left-0 right-0 z-20 translate-y-1/2 px-4 sm:px-6 lg:px-8">
+            <div className="mx-auto max-w-7xl">
+              <HeroSearchWidget />
               {/* Popular searches */}
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="text-white text-sm font-medium flex items-center gap-1.5 shrink-0">
-                  🔥 <span>Popular Searches:</span>
+              <div className="hidden sm:flex flex-wrap items-center gap-2 mt-3 pb-1">
+                <span className="text-white text-sm font-medium flex items-center gap-1.5 shrink-0 drop-shadow">
+                  🔥 <span>Popular:</span>
                 </span>
                 {popularSearches.map(({ label, href }) => (
                   <Link
                     key={href}
                     href={href}
-                    className="bg-white/10 hover:bg-white/20 text-white/90 text-xs rounded-full px-3 py-1.5 border border-white/25 transition-colors whitespace-nowrap"
+                    className="bg-white/10 hover:bg-white/20 text-white/90 text-xs rounded-full px-3 py-1.5 border border-white/25 transition-colors whitespace-nowrap backdrop-blur-sm"
                   >
                     {label}
                   </Link>
@@ -358,8 +359,8 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* 4. Property Categories */}
-        <section className="bg-background py-16 md:py-20">
+        {/* 4. Property Categories — pt accounts for the hero search bar overlapping from above */}
+        <section className="bg-background pt-28 md:pt-32 pb-16 md:pb-20">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <span className="section-kicker block text-center mb-2">Start where you are</span>
             <h2 className="font-serif text-3xl text-ink text-center mb-10">Browse by Category</h2>
