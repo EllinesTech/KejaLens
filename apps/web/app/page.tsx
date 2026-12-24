@@ -271,7 +271,7 @@ export default function HomePage() {
           {/* Woman cutout — anchored bottom-right, visible on lg+ */}
           <div
             className="absolute bottom-0 right-0 hidden lg:block pointer-events-none select-none"
-            style={{ width: '48%', maxWidth: '660px' }}
+            style={{ width: '50%', maxWidth: '680px' }}
             aria-hidden="true"
           >
             <Image
@@ -289,7 +289,7 @@ export default function HomePage() {
             className="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 flex flex-col justify-center hero-fade-up"
             style={{ minHeight: '92vh', paddingTop: '72px', paddingBottom: '40px' }}
           >
-            <div className="w-full lg:w-[56%] flex flex-col gap-5">
+            <div className="w-full lg:w-[54%] xl:w-[52%] flex flex-col gap-5">
 
               {/* Eyebrow: gold lines + label */}
               <div className="flex items-center gap-3">

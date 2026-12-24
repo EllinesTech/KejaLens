@@ -51,13 +51,13 @@ export function Navbar() {
             {/* notification dot */}
             <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-accent" aria-hidden="true" />
           </Link>
-          {/* Sign In — outline */}
+          {/* Post Property — outline */}
           <Link
-            href={NAV_ACTION_HREFS.login}
+            href={NAV_ACTION_HREFS.postProperty}
             className="inline-flex items-center gap-1.5 border border-primary text-primary text-sm font-medium px-4 py-1.5 rounded-full hover:bg-primary/5 transition-colors whitespace-nowrap"
           >
             <User size={15} aria-hidden="true" />
-            Sign In
+            Post Property
           </Link>
           {/* Register — filled */}
           <Link

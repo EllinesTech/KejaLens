@@ -194,109 +194,111 @@ export function HeroSearchWidget() {
       <form
         onSubmit={handleSearch}
         aria-label="Property search"
-        className="flex items-stretch gap-0 px-3 pb-3"
+        className="px-3 pb-3"
       >
-        {/* Location field */}
-        <div className="relative flex-1 min-w-0">
-          <div className="flex flex-col h-full border border-surface rounded-l-xl px-3 py-2 focus-within:ring-2 focus-within:ring-primary focus-within:z-10 relative bg-white">
-            <span className="text-[10px] font-semibold text-ink-secondary mb-0.5">Where?</span>
-            <div className="flex items-center gap-2">
-              <MapPin size={16} className="text-[#c4913a] shrink-0" aria-hidden="true" />
-              <input
-                type="text"
-                value={locationInput}
-                onChange={(e) => handleLocationChange(e.target.value)}
-                onFocus={() => setSuggestionsOpen(true)}
-                onBlur={() => setTimeout(() => setSuggestionsOpen(false), 150)}
-                placeholder="County, town, estate or area..."
-                autoComplete="off"
-                aria-label="Location"
-                className="bg-transparent text-sm text-ink placeholder:text-muted focus:outline-none w-full min-w-0"
-              />
+        {/* On xl screens: single row with 3 fields + button. On smaller: stack fields then button */}
+        <div className="flex flex-col xl:flex-row xl:items-stretch gap-2 xl:gap-0">
+
+          {/* Location field */}
+          <div className="relative xl:flex-[2] xl:min-w-0">
+            <div className="flex flex-col border border-surface xl:border-r-0 xl:rounded-l-xl xl:rounded-r-none rounded-xl px-3 py-2.5 focus-within:ring-2 focus-within:ring-primary focus-within:z-10 bg-white h-full">
+              <span className="text-[10px] font-semibold text-ink-secondary mb-1">Where?</span>
+              <div className="flex items-center gap-2">
+                <MapPin size={16} className="text-[#c4913a] shrink-0" aria-hidden="true" />
+                <input
+                  type="text"
+                  value={locationInput}
+                  onChange={(e) => handleLocationChange(e.target.value)}
+                  onFocus={() => setSuggestionsOpen(true)}
+                  onBlur={() => setTimeout(() => setSuggestionsOpen(false), 150)}
+                  placeholder="County, town, estate or area..."
+                  autoComplete="off"
+                  aria-label="Location"
+                  className="bg-transparent text-sm text-ink placeholder:text-muted focus:outline-none w-full min-w-0"
+                />
+              </div>
+            </div>
+            {suggestionsOpen && suggestions.length > 0 && (
+              <ul className="absolute left-0 right-0 top-full z-50 mt-1 max-h-72 overflow-y-auto bg-white rounded-xl border border-surface shadow-xl">
+                {suggestions.map((suggestion) => (
+                  <li key={suggestion.display}>
+                    <button
+                      type="button"
+                      onMouseDown={() => handleSuggestionClick(suggestion)}
+                      className="w-full text-left px-4 py-2.5 text-sm text-ink hover:bg-surface"
+                    >
+                      {suggestion.display}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {geoMessage && (
+              <p className="absolute top-full mt-1 left-0 text-xs text-error bg-white px-2 py-1 rounded shadow z-50">
+                {geoMessage}
+              </p>
+            )}
+          </div>
+
+          {/* Property Type field */}
+          <div className="xl:flex-[1.5] xl:min-w-0">
+            <div className="flex flex-col border border-surface xl:border-r-0 xl:rounded-none rounded-xl px-3 py-2.5 focus-within:ring-2 focus-within:ring-primary focus-within:z-10 bg-white h-full">
+              <span className="block text-[10px] font-semibold text-ink-secondary mb-1">Property Type</span>
+              <div className="flex items-center gap-2">
+                <Home size={16} className="text-[#c4913a] shrink-0" aria-hidden="true" />
+                <select
+                  value={propertyType}
+                  onChange={(e) => setPropertyType(e.target.value)}
+                  aria-label="Property type"
+                  className="bg-transparent text-sm text-ink focus:outline-none w-full appearance-none cursor-pointer"
+                >
+                  <option value="">All Types</option>
+                  {typeOptions.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown size={16} className="text-ink-secondary shrink-0 pointer-events-none" aria-hidden="true" />
+              </div>
             </div>
           </div>
-          {suggestionsOpen && suggestions.length > 0 && (
-            <ul className="absolute left-0 right-0 top-full z-50 mt-1 max-h-72 overflow-y-auto bg-white rounded-xl border border-surface shadow-xl">
-              {suggestions.map((suggestion) => (
-                <li key={suggestion.display}>
-                  <button
-                    type="button"
-                    onMouseDown={() => handleSuggestionClick(suggestion)}
-                    className="w-full text-left px-4 py-2.5 text-sm text-ink hover:bg-surface"
-                  >
-                    {suggestion.display}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-          {geoMessage && (
-            <p className="absolute top-full mt-1 left-0 text-xs text-error bg-white px-2 py-1 rounded shadow z-50">
-              {geoMessage}
-            </p>
-          )}
-        </div>
 
-        {/* Divider */}
-        <div className="w-px bg-surface self-stretch" />
-
-        {/* Property Type field */}
-        <div className="flex-1 min-w-0 border-t border-b border-surface px-3 py-2 bg-white focus-within:ring-2 focus-within:ring-primary focus-within:z-10 relative">
-          <span className="block text-[10px] font-semibold text-ink-secondary mb-0.5">Property Type</span>
-          <div className="flex items-center gap-2">
-            <Home size={16} className="text-[#c4913a] shrink-0" aria-hidden="true" />
-            <select
-              value={propertyType}
-              onChange={(e) => setPropertyType(e.target.value)}
-              aria-label="Property type"
-              className="bg-transparent text-sm text-ink focus:outline-none w-full appearance-none cursor-pointer"
-            >
-              <option value="">All Types</option>
-              {typeOptions.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
-            <ChevronDown size={16} className="text-ink-secondary shrink-0 pointer-events-none" aria-hidden="true" />
+          {/* Price Range field */}
+          <div className="xl:flex-[1.5] xl:min-w-0">
+            <div className="flex flex-col border border-surface xl:rounded-none rounded-xl px-3 py-2.5 focus-within:ring-2 focus-within:ring-primary focus-within:z-10 bg-white h-full">
+              <span className="block text-[10px] font-semibold text-ink-secondary mb-1">
+                Price Range
+              </span>
+              <div className="flex items-center gap-2">
+                <Tag size={16} className="text-[#c4913a] shrink-0" aria-hidden="true" />
+                <select
+                  value={priceRange}
+                  onChange={(e) => setPriceRange(e.target.value)}
+                  aria-label={rentAware ? 'Rent range' : 'Price range'}
+                  className="bg-transparent text-sm text-ink focus:outline-none w-full appearance-none cursor-pointer"
+                >
+                  {PRICE_RANGE_OPTIONS.map((opt) => (
+                    <option key={opt.value} value={opt.value}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown size={16} className="text-ink-secondary shrink-0 pointer-events-none" aria-hidden="true" />
+              </div>
+            </div>
           </div>
+
+          {/* Search button */}
+          <button
+            type="submit"
+            aria-label="Search properties"
+            className="xl:ml-2 shrink-0 inline-flex items-center justify-center gap-2 bg-primary hover:bg-primary-hover text-white text-sm font-semibold px-6 py-3 xl:rounded-xl rounded-xl transition-colors whitespace-nowrap"
+          >
+            <Search size={16} aria-hidden="true" />
+            <span>Search Properties</span>
+          </button>
         </div>
-
-        {/* Divider */}
-        <div className="w-px bg-surface self-stretch" />
-
-        {/* Price Range field */}
-        <div className="flex-1 min-w-0 border border-surface rounded-r-xl px-3 py-2 bg-white focus-within:ring-2 focus-within:ring-primary focus-within:z-10 relative">
-          <span className="block text-[10px] font-semibold text-ink-secondary mb-0.5">
-            Price Range
-          </span>
-          <div className="flex items-center gap-2">
-            <Tag size={16} className="text-[#c4913a] shrink-0" aria-hidden="true" />
-            <select
-              value={priceRange}
-              onChange={(e) => setPriceRange(e.target.value)}
-              aria-label={rentAware ? 'Rent range' : 'Price range'}
-              className="bg-transparent text-sm text-ink focus:outline-none w-full appearance-none cursor-pointer"
-            >
-              {PRICE_RANGE_OPTIONS.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  {opt.label}
-                </option>
-              ))}
-            </select>
-            <ChevronDown size={16} className="text-ink-secondary shrink-0 pointer-events-none" aria-hidden="true" />
-          </div>
-        </div>
-
-        {/* Search button */}
-        <button
-          type="submit"
-          aria-label="Search properties"
-          className="ml-3 shrink-0 inline-flex items-center justify-center gap-2 bg-primary hover:bg-primary-hover text-white text-sm font-semibold px-6 py-3 rounded-xl transition-colors whitespace-nowrap"
-        >
-          <Search size={16} aria-hidden="true" />
-          <span>Search Properties</span>
-        </button>
       </form>
     </div>
   );
