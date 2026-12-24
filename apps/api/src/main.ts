@@ -8,6 +8,8 @@ import { ValidationPipe } from '@nestjs/common';
 import { FastifyAdapter, NestFastifyApplication } from '@nestjs/platform-fastify';
 import fastifyCookie from '@fastify/cookie';
 import fastifyHelmet from '@fastify/helmet';
+import fastifyMultipart from '@fastify/multipart';
+import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 import { AppModule } from './modules/app.module';
 import { ThrottlerExceptionFilter } from './common/throttler-exception.filter';
 
@@ -39,6 +41,15 @@ async function bootstrap() {
     secret: env.SESSION_SECRET,
   });
 
+  // Register multipart for file uploads (POST /verification/documents).
+  // Individual field size limits are enforced inside the handler.
+  await app.register(fastifyMultipart as never, {
+    limits: {
+      files: 5,
+      fileSize: 10 * 1024 * 1024, // 10 MB per file
+    },
+  });
+
   app.setGlobalPrefix('api/v1');
   app.useGlobalFilters(new ThrottlerExceptionFilter());
 
@@ -56,6 +67,19 @@ async function bootstrap() {
     origin: corsOrigins,
     credentials: true,
   });
+
+  // Swagger / OpenAPI — available at /api/v1/docs in non-production environments.
+  if (env.NODE_ENV !== 'production') {
+    const swaggerConfig = new DocumentBuilder()
+      .setTitle('KejaLens API')
+      .setDescription('KejaLens property marketplace API')
+      .setVersion('1.0')
+      .addBearerAuth()
+      .addCookieAuth('kejalens_refresh')
+      .build();
+    const document = SwaggerModule.createDocument(app, swaggerConfig);
+    SwaggerModule.setup('api/v1/docs', app, document);
+  }
 
   await app.listen(env.API_PORT, '0.0.0.0');
 }

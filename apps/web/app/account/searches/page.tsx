@@ -11,28 +11,15 @@ import { COMPANY_INFO } from '../../../lib/company-info';
 
 interface SavedSearch {
   id: string;
-  criteriaJson: string;
+  criteria: Record<string, unknown>;
+  alertEnabled: boolean;
   createdAt: string;
+  name?: string | null;
 }
 
-interface ParsedCriteria {
-  name?: string;
-  alertEnabled?: boolean;
-  [key: string]: unknown;
-}
-
-function parseCriteria(raw: string): ParsedCriteria {
-  try {
-    return JSON.parse(raw) as ParsedCriteria;
-  } catch {
-    return {};
-  }
-}
-
-function formatCriteria(criteria: ParsedCriteria): string {
-  const { name, alertEnabled: _a, ...rest } = criteria;
-  if (name) return name;
-  const parts = Object.entries(rest)
+function formatCriteria(search: SavedSearch): string {
+  if (search.name) return search.name;
+  const parts = Object.entries(search.criteria)
     .filter(([, v]) => v !== undefined && v !== null && v !== '')
     .map(([k, v]) => `${k}: ${String(v)}`);
   return parts.length > 0 ? parts.join(', ') : 'Unnamed search';
@@ -44,6 +31,7 @@ export default function SavedSearchesPage() {
   const [searches, setSearches] = useState<SavedSearch[]>([]);
   const [loading, setLoading] = useState(true);
   const [updating, setUpdating] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!isLoading && !user) router.replace('/login?next=/account/searches');
@@ -60,6 +48,7 @@ export default function SavedSearchesPage() {
 
   async function deleteSearch(id: string) {
     setUpdating(id);
+    setError(null);
     try {
       const r = await fetch(`${getEnv().NEXT_PUBLIC_API_URL}/me/saved-searches/${id}`, {
         method: 'DELETE',
@@ -67,29 +56,44 @@ export default function SavedSearchesPage() {
       });
       if (r.ok) {
         setSearches((prev) => prev.filter((s) => s.id !== id));
+      } else {
+        setError('Could not delete the search. Please try again.');
       }
+    } catch {
+      setError('Could not reach KejaLens. Check your connection.');
     } finally {
       setUpdating(null);
     }
   }
 
   async function toggleAlert(search: SavedSearch) {
-    const criteria = parseCriteria(search.criteriaJson);
-    const newAlertEnabled = !criteria.alertEnabled;
-    const newCriteriaJson = JSON.stringify({ ...criteria, alertEnabled: newAlertEnabled });
+    const newAlertEnabled = !search.alertEnabled;
     setUpdating(search.id);
+    setError(null);
+    // Optimistic update
+    setSearches((prev) =>
+      prev.map((s) => (s.id === search.id ? { ...s, alertEnabled: newAlertEnabled } : s)),
+    );
     try {
-      // Optimistically update UI
-      setSearches((prev) =>
-        prev.map((s) => (s.id === search.id ? { ...s, criteriaJson: newCriteriaJson } : s)),
-      );
-      // Persist via PATCH if the backend supports it; silently ignore if not
-      await fetch(`${getEnv().NEXT_PUBLIC_API_URL}/me/saved-searches/${search.id}`, {
+      const r = await fetch(`${getEnv().NEXT_PUBLIC_API_URL}/me/saved-searches/${search.id}`, {
         method: 'PATCH',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ criteriaJson: newCriteriaJson }),
+        body: JSON.stringify({ alertEnabled: newAlertEnabled }),
       });
+      if (!r.ok) {
+        // Revert optimistic update on failure
+        setSearches((prev) =>
+          prev.map((s) => (s.id === search.id ? { ...s, alertEnabled: search.alertEnabled } : s)),
+        );
+        setError('Could not update alert setting. Please try again.');
+      }
+    } catch {
+      // Revert optimistic update on network error
+      setSearches((prev) =>
+        prev.map((s) => (s.id === search.id ? { ...s, alertEnabled: search.alertEnabled } : s)),
+      );
+      setError('Could not reach KejaLens. Check your connection.');
     } finally {
       setUpdating(null);
     }
@@ -115,6 +119,12 @@ export default function SavedSearchesPage() {
           <span className="font-medium text-gray-700">{user.email ?? COMPANY_INFO.emails.support}</span>.
         </p>
 
+        {error && (
+          <div className="mb-4 rounded-lg bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700">
+            {error}
+          </div>
+        )}
+
         {loading ? (
           <p className="text-gray-500">Loading…</p>
         ) : searches.length === 0 ? (
@@ -127,9 +137,8 @@ export default function SavedSearchesPage() {
         ) : (
           <ul className="space-y-3">
             {searches.map((search) => {
-              const criteria = parseCriteria(search.criteriaJson);
-              const alertEnabled = criteria.alertEnabled ?? false;
-              const label = formatCriteria(criteria);
+              const alertEnabled = search.alertEnabled;
+              const label = formatCriteria(search);
               const isUpdating = updating === search.id;
 
               return (

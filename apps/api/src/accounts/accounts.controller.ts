@@ -18,7 +18,7 @@ import { AccountsService } from './accounts.service';
 import { SessionGuard } from '../common/session.guard';
 import { Roles } from '../common/roles.decorator';
 import { RolesGuard } from '../common/roles.guard';
-import { updateMeBodySchema, savedSearchBodySchema, availabilityBodySchema } from './accounts.dto';
+import { updateMeBodySchema, savedSearchBodySchema, updateSavedSearchBodySchema, availabilityBodySchema } from './accounts.dto';
 
 type AuthedRequest = FastifyRequest & { user: { userId: string; roles: string[] } };
 
@@ -95,6 +95,16 @@ export class AccountsController {
   async deleteSavedSearch(@Req() req: AuthedRequest, @Param('id') id: string) {
     await this.accounts.deleteSavedSearch(req.user.userId, id);
     return { message: 'Deleted' };
+  }
+
+  @Patch('me/saved-searches/:id')
+  async updateSavedSearch(
+    @Req() req: AuthedRequest,
+    @Param('id') id: string,
+    @Body() body: unknown,
+  ) {
+    const input = parseOrThrow(updateSavedSearchBodySchema, body);
+    return this.accounts.updateSavedSearch(req.user.userId, id, input.alertEnabled);
   }
 
   @Get('me/enquiries')

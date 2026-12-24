@@ -7,6 +7,17 @@ import { PrismaClient } from '@prisma/client';
 
 const prisma = new PrismaClient();
 
+// Guard: skip seed if admin bootstrap credentials are not set.
+const ADMIN_BOOTSTRAP_EMAIL = process.env.ADMIN_BOOTSTRAP_EMAIL;
+const ADMIN_BOOTSTRAP_PASSWORD = process.env.ADMIN_BOOTSTRAP_PASSWORD;
+
+if (!ADMIN_BOOTSTRAP_EMAIL || !ADMIN_BOOTSTRAP_PASSWORD) {
+  console.log('skipping seed — ADMIN_BOOTSTRAP_EMAIL/PASSWORD not set');
+  process.exit(0);
+}
+
+const prisma = new PrismaClient();
+
 const MEILI_HOST = process.env.MEILISEARCH_HOST ?? 'http://localhost:7700';
 const MEILI_KEY = process.env.MEILISEARCH_MASTER_KEY ?? '';
 const MEILI_HEADERS = {

@@ -1,0 +1,699 @@
+openapi: 3.0.3
+info:
+  title: KejaLens API
+  description: >
+    KejaLens property marketplace API.
+    All endpoints are prefixed with `/api/v1`.
+    Authentication: Bearer token (access token) or HttpOnly cookie (`kejalens_refresh`).
+  version: "1.0"
+
+servers:
+  - url: http://localhost:4000/api/v1
+    description: Local development
+  - url: https://api.kejalens.ellines.co.ke/api/v1
+    description: Production
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+    CookieAuth:
+      type: apiKey
+      in: cookie
+      name: kejalens_refresh
+
+  schemas:
+    Error:
+      type: object
+      properties:
+        statusCode: { type: integer }
+        message: { type: string }
+        error: { type: string }
+
+    User:
+      type: object
+      properties:
+        id: { type: string }
+        email: { type: string, format: email }
+        fullName: { type: string }
+        phone: { type: string, nullable: true }
+        roles: { type: array, items: { type: string } }
+        emailVerifiedAt: { type: string, format: date-time, nullable: true }
+        status: { type: string, enum: [PENDING, ACTIVE, SUSPENDED, DELETED] }
+
+    SavedSearch:
+      type: object
+      properties:
+        id: { type: string }
+        userId: { type: string }
+        name: { type: string, nullable: true }
+        criteria: { type: object }
+        alertEnabled: { type: boolean }
+        lastAlertAt: { type: string, format: date-time, nullable: true }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+
+    Listing:
+      type: object
+      properties:
+        id: { type: string }
+        slug: { type: string }
+        title: { type: string }
+        description: { type: string }
+        category:
+          type: string
+          enum: [RENTAL, SALE, LAND, COMMERCIAL, SHORT_STAY, DEVELOPMENT]
+        status:
+          type: string
+          enum: [DRAFT, SUBMITTED, PENDING_REVIEW, APPROVED, PUBLISHED, PAUSED, SUSPENDED, REJECTED, ARCHIVED, EXPIRED, SOLD, LET]
+        priceAmount: { type: string }
+        currency: { type: string }
+        county: { type: string }
+        locality: { type: string }
+        bedrooms: { type: integer, nullable: true }
+        bathrooms: { type: integer, nullable: true }
+        amenities: { type: array, items: { type: string } }
+        isVerified: { type: boolean }
+        advertiserId: { type: string }
+        createdAt: { type: string, format: date-time }
+
+paths:
+  # -------------------------------------------------------------------------
+  # Auth
+  # -------------------------------------------------------------------------
+  /auth/register:
+    post:
+      tags: [Auth]
+      summary: Register a new account
+      description: >
+        Creates a new user. Duplicate email returns 409.
+        Rate-limited: 10 req / 60 s.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password, fullName]
+              properties:
+                email:
+                  type: string
+                  format: email
+                password:
+                  type: string
+                  minLength: 8
+                fullName:
+                  type: string
+                  minLength: 2
+                  maxLength: 120
+                requestedRoles:
+                  type: array
+                  items:
+                    type: string
+                    enum: [SEEKER, OWNER, AGENT]
+      responses:
+        "200":
+          description: Registration accepted
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message: { type: string }
+                  devVerificationToken: { type: string, description: "Only present in development" }
+        "409":
+          description: Email already registered
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Error" }
+        "429":
+          description: Rate limit exceeded
+
+  /auth/login:
+    post:
+      tags: [Auth]
+      summary: Sign in
+      description: >
+        Returns an access token in the response body and sets a `kejalens_refresh` HttpOnly cookie.
+        Rate-limited: 10 req / 60 s.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string }
+                totpCode: { type: string, description: "6-digit TOTP code (required when MFA is enrolled)" }
+      responses:
+        "200":
+          description: Signed in
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  accessToken: { type: string }
+                  userId: { type: string }
+                  nextStep:
+                    type: string
+                    enum: [TOTP_REQUIRED, VERIFY_EMAIL]
+                    description: "Present when further authentication steps are required"
+        "401":
+          description: Invalid credentials
+        "429":
+          description: Rate limit exceeded
+
+  /auth/forgot-password:
+    post:
+      tags: [Auth]
+      summary: Request a password reset
+      description: >
+        Sends a reset email if the address is on a registered account.
+        Always returns 200 to avoid revealing whether the email exists.
+        Rate-limited.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email]
+              properties:
+                email: { type: string, format: email }
+      responses:
+        "200":
+          description: Request accepted (regardless of whether the email exists)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message: { type: string }
+
+  /auth/reset-password:
+    post:
+      tags: [Auth]
+      summary: Reset password with token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token, newPassword]
+              properties:
+                token: { type: string }
+                newPassword: { type: string, minLength: 8 }
+      responses:
+        "200":
+          description: Password updated
+        "400":
+          description: Token invalid, expired, or already used
+
+  /auth/verify-email:
+    post:
+      tags: [Auth]
+      summary: Verify email address
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token]
+              properties:
+                token: { type: string }
+      responses:
+        "200":
+          description: Email verified
+        "400":
+          description: Token invalid or expired
+
+  /auth/logout:
+    post:
+      tags: [Auth]
+      summary: Sign out (revoke current session)
+      security:
+        - BearerAuth: []
+        - CookieAuth: []
+      responses:
+        "200":
+          description: Signed out
+
+  /auth/refresh:
+    post:
+      tags: [Auth]
+      summary: Refresh access token using refresh cookie
+      security:
+        - CookieAuth: []
+      responses:
+        "200":
+          description: New access token issued
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  accessToken: { type: string }
+
+  # -------------------------------------------------------------------------
+  # Me (authenticated user)
+  # -------------------------------------------------------------------------
+  /me:
+    get:
+      tags: [Me]
+      summary: Get current user profile
+      security:
+        - BearerAuth: []
+        - CookieAuth: []
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/User" }
+        "401":
+          description: Not authenticated
+    patch:
+      tags: [Me]
+      summary: Update profile
+      security:
+        - BearerAuth: []
+        - CookieAuth: []
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                fullName: { type: string, minLength: 1, maxLength: 120 }
+                phone: { type: string, pattern: "^\\+[1-9]\\d{7,14}$" }
+      responses:
+        "200":
+          description: Updated profile
+
+  /me/saved-searches:
+    get:
+      tags: [Me]
+      summary: List saved searches
+      security:
+        - BearerAuth: []
+        - CookieAuth: []
+      responses:
+        "200":
+          description: Array of saved searches
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/SavedSearch" }
+    post:
+      tags: [Me]
+      summary: Create a saved search
+      security:
+        - BearerAuth: []
+        - CookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [criteriaJson]
+              properties:
+                criteriaJson:
+                  type: string
+                  description: JSON-encoded search criteria object
+      responses:
+        "200":
+          description: Created saved search
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SavedSearch" }
+
+  /me/saved-searches/{id}:
+    patch:
+      tags: [Me]
+      summary: Toggle saved-search alert
+      description: Updates the `alertEnabled` flag on a saved search owned by the current user.
+      security:
+        - BearerAuth: []
+        - CookieAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [alertEnabled]
+              properties:
+                alertEnabled: { type: boolean }
+      responses:
+        "200":
+          description: Updated saved search
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SavedSearch" }
+        "404":
+          description: Saved search not found or not owned by current user
+    delete:
+      tags: [Me]
+      summary: Delete a saved search
+      security:
+        - BearerAuth: []
+        - CookieAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Deleted
+
+  # -------------------------------------------------------------------------
+  # Listings
+  # -------------------------------------------------------------------------
+  /listings:
+    get:
+      tags: [Listings]
+      summary: List published listings
+      parameters:
+        - in: query
+          name: page
+          schema: { type: integer, default: 1 }
+        - in: query
+          name: pageSize
+          schema: { type: integer, default: 20, maximum: 50 }
+        - in: query
+          name: category
+          schema: { type: string, enum: [RENTAL, SALE, LAND, COMMERCIAL, SHORT_STAY, DEVELOPMENT] }
+        - in: query
+          name: county
+          schema: { type: string }
+        - in: query
+          name: bedrooms
+          schema: { type: integer }
+        - in: query
+          name: lat
+          schema: { type: number }
+        - in: query
+          name: lng
+          schema: { type: number }
+        - in: query
+          name: radiusKm
+          schema: { type: number, default: 10 }
+      responses:
+        "200":
+          description: Paginated listings
+
+    post:
+      tags: [Listings]
+      summary: Create a new listing (auth required)
+      description: >
+        Creates a listing for the authenticated user.
+        Status is always set to SUBMITTED; isVerified is always false.
+        Client-supplied status or verified values are ignored.
+      security:
+        - BearerAuth: []
+        - CookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [title, description, category, county, priceAmount]
+              properties:
+                title: { type: string, minLength: 8, maxLength: 120 }
+                description: { type: string, minLength: 20, maxLength: 4000 }
+                category:
+                  type: string
+                  enum: [RENTAL, SALE, LAND, COMMERCIAL, SHORT_STAY, DEVELOPMENT]
+                transactionType: { type: string }
+                county: { type: string }
+                locality: { type: string }
+                priceAmount: { type: number, minimum: 0 }
+                currency: { type: string, default: KES }
+                bedrooms: { type: integer }
+                bathrooms: { type: integer }
+                amenities: { type: array, items: { type: string } }
+                mediaRefs: { type: array, items: { type: string } }
+                latitude: { type: number, minimum: -90, maximum: 90 }
+                longitude: { type: number, minimum: -180, maximum: 180 }
+      responses:
+        "201":
+          description: Listing created with status SUBMITTED
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Listing" }
+        "400":
+          description: Validation error
+        "401":
+          description: Not authenticated
+
+  /listings/search:
+    get:
+      tags: [Listings]
+      summary: Full-text search listings (Meilisearch)
+      parameters:
+        - in: query
+          name: q
+          required: true
+          schema: { type: string }
+        - in: query
+          name: page
+          schema: { type: integer, default: 1 }
+        - in: query
+          name: pageSize
+          schema: { type: integer, default: 20 }
+        - in: query
+          name: sort
+          schema: { type: string, enum: [recent, price_asc, price_desc, relevant], default: relevant }
+      responses:
+        "200":
+          description: Search results
+
+  /listings/slug/{slug}:
+    get:
+      tags: [Listings]
+      summary: Get a listing by slug
+      parameters:
+        - in: path
+          name: slug
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Listing
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Listing" }
+        "404":
+          description: Not found
+
+  /listings/{id}:
+    get:
+      tags: [Listings]
+      summary: Get a listing by ID
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Listing
+        "404":
+          description: Not found
+
+    patch:
+      tags: [Listings]
+      summary: Update a listing
+      security:
+        - BearerAuth: []
+        - CookieAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Listing"
+      responses:
+        "200":
+          description: Updated listing
+
+    delete:
+      tags: [Listings]
+      summary: Archive a listing (soft-delete)
+      security:
+        - BearerAuth: []
+        - CookieAuth: []
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Archived
+        "404":
+          description: Not found or not owned by current user
+
+  /listings/{id}/enquiry:
+    post:
+      tags: [Listings]
+      summary: Send an enquiry for a listing
+      description: Rate-limited to 3 enquiries per hour per IP.
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [message, senderEmail]
+              properties:
+                message: { type: string, maxLength: 2000 }
+                senderEmail: { type: string, format: email }
+                senderPhone: { type: string }
+      responses:
+        "201":
+          description: Enquiry sent
+        "429":
+          description: Rate limit exceeded
+
+  # -------------------------------------------------------------------------
+  # Verification
+  # -------------------------------------------------------------------------
+  /verification/documents:
+    post:
+      tags: [Verification]
+      summary: Upload verification documents (multipart)
+      description: >
+        Accepts multipart/form-data with up to 5 files, 10 MB each.
+        Files are magic-byte validated, encrypted at rest (AES-256-GCM) and
+        queued for asynchronous ClamAV malware scanning.
+      security:
+        - BearerAuth: []
+        - CookieAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: array
+                  items:
+                    type: string
+                    format: binary
+      responses:
+        "201":
+          description: Created verification documents
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    id: { type: string }
+                    kind: { type: string }
+                    originalFilenameTrunc: { type: string }
+                    mimeType: { type: string }
+                    sizeBytes: { type: integer }
+                    scanStatus: { type: string, enum: [PENDING, CLEAN, INFECTED, FAILED] }
+        "400":
+          description: Invalid upload (no files, too many files, size or MIME limit exceeded)
+        "401":
+          description: Authentication required
+
+  /me/verification/submit:
+    post:
+      tags: [Verification]
+      summary: Submit a verification request
+      description: Submits previously uploaded documents for verification review.
+      security:
+        - BearerAuth: []
+        - CookieAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [level, documentIds]
+              properties:
+                level:
+                  type: string
+                  enum: [IDENTITY, OWNERSHIP, AUTHORITY, PROFESSIONAL]
+                documentIds:
+                  type: array
+                  minItems: 1
+                  maxItems: 20
+                  items: { type: string }
+      responses:
+        "201":
+          description: Verification record created
+        "400":
+          description: Invalid submission
+        "401":
+          description: Authentication required
+
+  # -------------------------------------------------------------------------
+  # Health
+  # -------------------------------------------------------------------------
+  /health:
+    get:
+      tags: [Health]
+      summary: API health check
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: { type: string }
+                  uptime: { type: number }
+
+  /health/db:
+    get:
+      tags: [Health]
+      summary: Database connectivity check
+      responses:
+        "200":
+          description: Database reachable
+        "503":
+          description: Database unreachable
+
+  /health/search:
+    get:
+      tags: [Health]
+      summary: Meilisearch connectivity check
+      responses:
+        "200":
+          description: Search reachable
+        "503":
+          description: Search unreachable

@@ -1,5 +1,5 @@
 import {
-  BadRequestException,
+  ConflictException,
   HttpException,
   HttpStatus,
   Injectable,
@@ -163,8 +163,7 @@ export class AuthService {
 
     const existing = await this.prisma.user.findUnique({ where: { email: input.email } });
     if (existing) {
-      // Enumeration-safe: silently succeed without revealing existence.
-      return { enumSafe: true };
+      throw new ConflictException('An account with this email already exists');
     }
 
     // Task 2.1: hash password with bcrypt (10 rounds) as required.

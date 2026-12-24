@@ -114,6 +114,7 @@ describe('ListingsController', () => {
     it('creates and returns the listing for a valid body', async () => {
       const created = { id: 'listing-2', slug: 'runda-townhouse-x1' };
       listingsServiceMock.create.mockResolvedValue(created);
+      const fakeReq = { user: { userId: 'user-123', roles: ['OWNER'] } } as never;
       const result = await controller.create({
         title: 'Four bedroom townhouse in Runda',
         description: 'Spacious townhouse on a quiet cul-de-sac with a mature garden.',
@@ -122,13 +123,15 @@ describe('ListingsController', () => {
         county: 'Nairobi',
         latitude: -1.2126,
         longitude: 36.8197,
-      });
+      }, fakeReq);
       expect(listingsServiceMock.create).toHaveBeenCalledTimes(1);
+      expect(listingsServiceMock.create).toHaveBeenCalledWith(expect.objectContaining({ title: 'Four bedroom townhouse in Runda' }), 'user-123');
       expect(result).toEqual(created);
     });
 
     it('rejects an invalid body with BadRequestException', async () => {
-      await expect(controller.create({ title: 'too short' })).rejects.toThrow(BadRequestException);
+      const fakeReq = { user: { userId: 'user-123', roles: ['OWNER'] } } as never;
+      await expect(controller.create({ title: 'too short' }, fakeReq)).rejects.toThrow(BadRequestException);
       expect(listingsServiceMock.create).not.toHaveBeenCalled();
     });
   });

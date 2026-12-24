@@ -1,21 +1,30 @@
 import { Injectable, Logger } from '@nestjs/common';
+import { Resend } from 'resend';
 
-/**
- * Outbound mail port.
- *
- * TODO-provider: KejaLens has no transactional email provider wired yet
- * (no Resend/SendGrid/Postmark/SMTP dependency exists in the repo). This
- * implementation logs dispatches so the auth flows remain observable and
- * testable. When a provider is chosen, implement `send()` against it and keep
- * the public method signatures unchanged.
- */
 @Injectable()
 export class MailService {
   private readonly logger = new Logger(MailService.name);
+  private resend: Resend | null = null;
+  private readonly fromAddress = 'KejaLens <noreply@kejalens.co.ke>';
+
+  constructor() {
+    const key = process.env.RESEND_API_KEY;
+    if (key) {
+      this.resend = new Resend(key);
+    }
+  }
 
   async send(input: { to: string; subject: string; text: string }): Promise<void> {
-    // TODO-provider: replace with a real transactional email provider.
-    this.logger.log(`[mail:stub] to=${input.to} subject="${input.subject}"`);
+    if (this.resend) {
+      await this.resend.emails.send({
+        from: this.fromAddress,
+        to: input.to,
+        subject: input.subject,
+        text: input.text,
+      });
+    } else {
+      this.logger.log(`[mail:stub] to=${input.to} subject="${input.subject}"`);
+    }
   }
 
   async sendVerificationEmail(to: string, verificationToken: string): Promise<void> {

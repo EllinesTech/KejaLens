@@ -1,14 +1,40 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Navbar } from '../../components/layout/Navbar';
 import { Footer } from '../../components/layout/Footer';
 import { Input } from '../../components/ui/Input';
 import { Button } from '../../components/ui/Button';
+import { getEnv } from '../../lib/env';
 
 export default function ForgotPasswordPage() {
+  const [email, setEmail] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const submit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setError(null);
+    setSubmitting(true);
+    try {
+      const apiUrl = getEnv().NEXT_PUBLIC_API_URL.replace(/\/$/, '');
+      await fetch(`${apiUrl}/auth/forgot-password`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: email.trim() }),
+      });
+      // Always show success — do not reveal whether the email exists.
+      setSubmitted(true);
+    } catch {
+      setError('Could not reach KejaLens. Check your connection and try again.');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   return (
     <>
       <Navbar />
@@ -43,18 +69,34 @@ export default function ForgotPasswordPage() {
             </p>
           </div>
 
-          <form className="flex flex-col gap-4">
-            <Input
-              id="reset-email"
-              label="Email address"
-              type="email"
-              placeholder="you@example.com"
-              required
-            />
-            <Button variant="primary" size="md" type="submit">
-              Send Reset Link
-            </Button>
-          </form>
+          {submitted ? (
+            <div className="rounded-lg bg-green-50 border border-green-200 px-4 py-4 text-sm text-green-800 text-center">
+              If that email is on a KejaLens account, we&apos;ve sent reset instructions. Check
+              your inbox (and spam folder).
+            </div>
+          ) : (
+            <>
+              {error && (
+                <div className="rounded-lg bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700">
+                  {error}
+                </div>
+              )}
+              <form className="flex flex-col gap-4" onSubmit={submit}>
+                <Input
+                  id="reset-email"
+                  label="Email address"
+                  type="email"
+                  placeholder="you@example.com"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                />
+                <Button variant="primary" size="md" type="submit" disabled={submitting}>
+                  {submitting ? 'Sending…' : 'Send Reset Link'}
+                </Button>
+              </form>
+            </>
+          )}
 
           <p className="text-center text-sm text-ink-secondary">
             Remembered it?{' '}

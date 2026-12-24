@@ -1,0 +1,123 @@
+import { BadRequestException, Injectable, Logger } from '@nestjs/common';
+import {
+  S3Client,
+  PutObjectCommand,
+  DeleteObjectCommand,
+  GetObjectCommand,
+} from '@aws-sdk/client-s3';
+import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
+import { v4 as uuidv4 } from 'uuid';
+
+/** Allowed MIME types by category. */
+const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+const ALLOWED_DOCUMENT_TYPES = ['application/pdf'];
+const ALLOWED_TYPES = [...ALLOWED_IMAGE_TYPES, ...ALLOWED_DOCUMENT_TYPES];
+
+/** Size limits in bytes. */
+const MAX_IMAGE_BYTES = 10 * 1024 * 1024; // 10 MB
+const MAX_DOCUMENT_BYTES = 50 * 1024 * 1024; // 50 MB
+
+function getClient(): S3Client {
+  const accountId = process.env.R2_ACCOUNT_ID;
+  const accessKeyId = process.env.R2_ACCESS_KEY_ID;
+  const secretAccessKey = process.env.R2_SECRET_ACCESS_KEY;
+
+  if (!accountId || !accessKeyId || !secretAccessKey) {
+    throw new Error(
+      'R2 credentials not configured. Set R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY.',
+    );
+  }
+
+  return new S3Client({
+    region: 'auto',
+    endpoint: `https://${accountId}.r2.cloudflarestorage.com`,
+    credentials: { accessKeyId, secretAccessKey },
+  });
+}
+
+function validateFile(buffer: Buffer, contentType: string): void {
+  if (!ALLOWED_TYPES.includes(contentType)) {
+    throw new BadRequestException(
+      `File type not allowed. Permitted types: ${ALLOWED_TYPES.join(', ')}`,
+    );
+  }
+  const isImage = ALLOWED_IMAGE_TYPES.includes(contentType);
+  const limit = isImage ? MAX_IMAGE_BYTES : MAX_DOCUMENT_BYTES;
+  if (buffer.length > limit) {
+    const limitMb = limit / (1024 * 1024);
+    throw new BadRequestException(
+      `File exceeds the ${limitMb} MB limit for ${isImage ? 'images' : 'documents'}.`,
+    );
+  }
+}
+
+@Injectable()
+export class R2Service {
+  private readonly logger = new Logger(R2Service.name);
+
+  /**
+   * Upload a file to R2.
+   * Returns the UUID-based object key (never the original filename).
+   */
+  async uploadFile(
+    buffer: Buffer,
+    contentType: string,
+    folder = 'uploads',
+  ): Promise<string> {
+    validateFile(buffer, contentType);
+
+    const ext = contentType.split('/')[1]?.replace('jpeg', 'jpg') ?? 'bin';
+    const key = `${folder}/${uuidv4()}.${ext}`;
+    const bucket = process.env.R2_BUCKET_NAME;
+
+    if (!bucket) {
+      throw new Error('R2_BUCKET_NAME is not configured.');
+    }
+
+    const client = getClient();
+    await client.send(
+      new PutObjectCommand({
+        Bucket: bucket,
+        Key: key,
+        Body: buffer,
+        ContentType: contentType,
+      }),
+    );
+
+    this.logger.log(`Uploaded object: ${key}`);
+    return key;
+  }
+
+  /**
+   * Delete a file from R2 by its object key.
+   */
+  async deleteFile(key: string): Promise<void> {
+    const bucket = process.env.R2_BUCKET_NAME;
+    if (!bucket) throw new Error('R2_BUCKET_NAME is not configured.');
+
+    const client = getClient();
+    await client.send(new DeleteObjectCommand({ Bucket: bucket, Key: key }));
+    this.logger.log(`Deleted object: ${key}`);
+  }
+
+  /**
+   * Generate a pre-signed GET URL for temporary access to a private object.
+   */
+  async getSignedUrl(key: string, expirySeconds = 3600): Promise<string> {
+    const bucket = process.env.R2_BUCKET_NAME;
+    if (!bucket) throw new Error('R2_BUCKET_NAME is not configured.');
+
+    const client = getClient();
+    const command = new GetObjectCommand({ Bucket: bucket, Key: key });
+    return getSignedUrl(client, command, { expiresIn: expirySeconds });
+  }
+
+  /**
+   * Build the public URL for an object (requires the bucket to be public).
+   */
+  getPublicUrl(key: string): string {
+    const base = process.env.R2_PUBLIC_BASE_URL;
+    if (!base) throw new Error('R2_PUBLIC_BASE_URL is not configured.');
+    return `${base.replace(/\/$/, '')}/${key}`;
+  }
+}

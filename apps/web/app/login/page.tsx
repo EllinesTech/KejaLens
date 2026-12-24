@@ -1,18 +1,62 @@
-import React from 'react';
+'use client';
+import React, { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import type { Metadata } from 'next';
+import { useRouter } from 'next/navigation';
 import { Navbar } from '../../components/layout/Navbar';
 import { Footer } from '../../components/layout/Footer';
 import { Input } from '../../components/ui/Input';
 import { Button } from '../../components/ui/Button';
+import { getEnv } from '../../lib/env';
+import { useAuth } from '../../lib/auth-context';
 
-export const metadata: Metadata = {
-  title: 'Log In | KejaLens',
-  description: 'Sign in to your KejaLens account to manage listings and saved properties.',
-};
+interface LoginResponse {
+  accessToken?: string;
+  message?: string;
+  nextStep?: string;
+}
 
 export default function LoginPage() {
+  const router = useRouter();
+  const { refresh } = useAuth();
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [errors, setErrors] = useState<string[]>([]);
+
+  const submit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setErrors([]);
+    setSubmitting(true);
+    try {
+      const apiUrl = getEnv().NEXT_PUBLIC_API_URL.replace(/\/$/, '');
+      const res = await fetch(`${apiUrl}/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ email: email.trim(), password }),
+      });
+      const data = (await res.json().catch(() => ({}))) as LoginResponse;
+      if (!res.ok) {
+        const message =
+          typeof data.message === 'string' ? data.message : 'Sign-in failed. Please try again.';
+        setErrors([message]);
+        return;
+      }
+      if (data.nextStep === 'TOTP_REQUIRED') {
+        router.replace('/login/mfa');
+        return;
+      }
+      await refresh();
+      const params = new URLSearchParams(window.location.search);
+      router.replace(params.get('next') ?? '/account');
+    } catch {
+      setErrors(['Could not reach KejaLens. Check your connection and try again.']);
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   return (
     <>
       <Navbar />
@@ -44,14 +88,24 @@ export default function LoginPage() {
             <p className="text-sm text-ink-secondary mt-1">Sign in to your KejaLens account</p>
           </div>
 
+          {errors.length > 0 && (
+            <div className="rounded-lg bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700">
+              {errors.map((e, i) => (
+                <p key={i}>{e}</p>
+              ))}
+            </div>
+          )}
+
           {/* Form */}
-          <form className="flex flex-col gap-4">
+          <form className="flex flex-col gap-4" onSubmit={submit}>
             <Input
               id="email"
               label="Email address"
               type="email"
               placeholder="you@example.com"
               required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
             />
             <div className="flex flex-col gap-1">
               <Input
@@ -60,6 +114,8 @@ export default function LoginPage() {
                 type="password"
                 placeholder="Enter your password"
                 required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
               />
               <div className="flex justify-end">
                 <a href="/forgot-password" className="text-xs text-primary hover:underline">
@@ -67,8 +123,8 @@ export default function LoginPage() {
                 </a>
               </div>
             </div>
-            <Button variant="primary" size="md" type="submit">
-              Log In
+            <Button variant="primary" size="md" type="submit" disabled={submitting}>
+              {submitting ? 'Signing in…' : 'Log In'}
             </Button>
           </form>
 

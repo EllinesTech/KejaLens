@@ -94,6 +94,15 @@ export class AccountsService {
     await this.prisma.savedSearch.delete({ where: { id } });
   }
 
+  async updateSavedSearch(userId: string, id: string, alertEnabled: boolean) {
+    const existing = await this.prisma.savedSearch.findFirst({ where: { id, userId } });
+    if (!existing) throw new NotFoundException('Saved search not found');
+    return this.prisma.savedSearch.update({
+      where: { id },
+      data: { alertEnabled },
+    });
+  }
+
   async getEnquiries(userId: string) {
     return this.prisma.enquiry.findMany({
       where: { seekerId: userId },

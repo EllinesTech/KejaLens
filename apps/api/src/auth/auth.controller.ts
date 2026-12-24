@@ -18,6 +18,7 @@ import { z } from 'zod';
 import { AuthService } from './auth.service';
 import { SessionGuard, REFRESH_COOKIE, LEGACY_SESSION_COOKIE, cookieOptions, RequestUser } from '../common/session.guard';
 import { RateLimit } from '../common/rate-limit.decorator';
+import { RateLimitGuard } from '../common/rate-limit.guard';
 import {
   registerBodySchema,
   verifyEmailBodySchema,
@@ -95,6 +96,7 @@ export class AuthController {
 
   @Post('resend-verification')
   @HttpCode(200)
+  @UseGuards(RateLimitGuard)
   @RateLimit({ window: 10 * 60, max: 3 })
   async resendVerification(@Body() body: unknown) {
     const input = parseOrThrow(resendVerificationBodySchema, body);
@@ -202,6 +204,7 @@ export class AuthController {
 
   @Post('forgot-password')
   @HttpCode(200)
+  @UseGuards(RateLimitGuard)
   @RateLimit({ window: 15 * 60, max: 5 })
   async forgotPassword(@Body() body: unknown) {
     const input = parseOrThrow(forgotPasswordBodySchema, body);

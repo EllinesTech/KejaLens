@@ -5,6 +5,7 @@ import {
   Delete,
   Get,
   HttpCode,
+  Logger,
   NotFoundException,
   Param,
   Patch,
@@ -44,6 +45,8 @@ const enquiryBodySchema = z.object({
 
 @Controller('listings')
 export class ListingsController {
+  private readonly logger = new Logger(ListingsController.name);
+
   constructor(
     private readonly listings: ListingsService,
     private readonly subscriptions: SubscriptionsService,
@@ -104,9 +107,21 @@ export class ListingsController {
 
   @Post()
   @HttpCode(201)
-  async create(@Body() body: unknown) {
+  @UseGuards(SessionGuard)
+  async create(
+    @Body() body: unknown,
+    @Req() req: FastifyRequest & { user?: { userId: string; roles: string[] } },
+  ) {
     const parsed = parseOrThrow(createListingBodySchema, body);
-    return this.listings.create(parsed);
+    const listing = await this.listings.create(parsed, req.user!.userId);
+    this.logger.log(JSON.stringify({
+      event: 'listing-create',
+      listingId: listing.id,
+      userId: req.user!.userId,
+      category: listing.category,
+      status: listing.status,
+    }));
+    return listing;
   }
 
   @Patch(':id')

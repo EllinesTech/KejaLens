@@ -6,9 +6,26 @@ import { AuditService } from './audit.service';
 import { MailService } from './mail.service';
 import { RedactInterceptor } from './redact.interceptor';
 
+// MailService is provided once here (global module) so AuthService and
+// AdminService can inject it without each feature module re-providing it.
+
 @Global()
 @Module({
-  providers: [SessionGuard, RolesGuard, RateLimitGuard, AuditService, RedactInterceptor],
-  exports: [SessionGuard, RolesGuard, RateLimitGuard, AuditService, RedactInterceptor],
+  providers: [
+    SessionGuard,
+    RolesGuard,
+    RateLimitGuard,
+    AuditService,
+    MailService,
+    RedactInterceptor,
+  ],
+  exports: [
+    SessionGuard,
+    RolesGuard,
+    RateLimitGuard,
+    AuditService,
+    MailService,
+    RedactInterceptor,
+  ],
 })
 export class SecurityModule {}

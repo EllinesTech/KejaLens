@@ -38,7 +38,7 @@ function fakeListing(overrides: Record<string, unknown> = {}) {
     title: 'Bright 2-bedroom apartment in Kileleshwa',
     description: 'A modern two bedroom apartment with ample parking and 24/7 security.',
     category: 'RENTAL',
-    status: 'DRAFT',
+    status: 'SUBMITTED',
     priceAmount: decimal('65000.00'),
     currency: 'KES',
     county: 'Nairobi',
@@ -48,7 +48,7 @@ function fakeListing(overrides: Record<string, unknown> = {}) {
     bathrooms: 1,
     landSizeValue: null,
     landSizeUnit: null,
-    advertiserId: 'seed-user-1',
+    advertiserId: 'user-123',
     publishedAt: null,
     sub_area: null,
     propertyType: null,
@@ -75,20 +75,18 @@ describe('ListingsService', () => {
   beforeEach(() => {
     service = new ListingsService(prismaMock as never, searchMock as never);
     jest.clearAllMocks();
-    prismaMock.user.upsert.mockResolvedValue({ id: 'seed-user-1' });
     prismaMock.$executeRaw.mockResolvedValue(1);
   });
 
   describe('create', () => {
-    it('inserts the row, updates geography, and indexes the document', async () => {
-      const listing = fakeListing({ status: 'DRAFT' });
+    it('inserts the row with status SUBMITTED, isVerified false, and correct advertiserId', async () => {
+      const listing = fakeListing({ status: 'SUBMITTED', advertiserId: 'user-123' });
       prismaMock.listing.create.mockResolvedValue(listing);
 
       const created = await service.create({
         title: 'Bright 2-bedroom apartment in Kileleshwa',
         description: 'A modern two bedroom apartment with ample parking and 24/7 security.',
         category: 'RENTAL',
-        status: 'DRAFT',
         priceAmount: 65000,
         currency: 'KES',
         county: 'Nairobi',
@@ -96,19 +94,23 @@ describe('ListingsService', () => {
         addressLabel: undefined,
         bedrooms: 2,
         bathrooms: 1,
+        amenities: [],
+        mediaRefs: [],
         latitude: -1.2756,
         longitude: 36.7824,
-      });
+      }, 'user-123');
 
       expect(created.id).toBe('listing-1');
-      expect(prismaMock.user.upsert).toHaveBeenCalledTimes(1);
+      expect(prismaMock.user.upsert).not.toHaveBeenCalled();
       expect(prismaMock.listing.create).toHaveBeenCalledTimes(1);
-      expect(prismaMock.listing.create.mock.calls[0][0].data.advertiserId).toBe('seed-user-1');
+      const createData = prismaMock.listing.create.mock.calls[0][0].data;
+      expect(createData.advertiserId).toBe('user-123');
+      expect(createData.status).toBe('SUBMITTED');
+      expect(createData.isVerified).toBe(false);
       expect(prismaMock.$executeRaw).toHaveBeenCalledTimes(1);
       expect(String(prismaMock.$executeRaw.mock.calls[0][0][0])).toContain('UPDATE "Listing"');
-      // DRAFT listings are removed from (never added to) the public index.
+      // SUBMITTED listings are not yet public — no index update needed.
       expect(searchMock.indexListingDocument).not.toHaveBeenCalled();
-      expect(searchMock.deleteListingDocument).toHaveBeenCalledWith('listing-1');
     });
   });
 

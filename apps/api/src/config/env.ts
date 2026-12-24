@@ -19,6 +19,8 @@ const envSchema = z.object({
   ACCESS_TOKEN_TTL_MINUTES: z.coerce.number().int().positive().default(15),
   REFRESH_TOKEN_TTL_DAYS: z.coerce.number().int().positive().default(7),
   REFRESH_ABSOLUTE_TTL_DAYS: z.coerce.number().int().positive().default(14),
+  /** Resend transactional email API key — leave empty to log-only (dev default). */
+  RESEND_API_KEY: z.string().default(''),
 });
 
 export type Env = z.infer<typeof envSchema>;

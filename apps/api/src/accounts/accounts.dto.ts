@@ -11,6 +11,10 @@ export const savedSearchBodySchema = z.object({
   criteriaJson: z.string().min(2),
 });
 
+export const updateSavedSearchBodySchema = z.object({
+  alertEnabled: z.boolean(),
+});
+
 export const availabilityBodySchema = z.object({
   availability: z.enum(['AVAILABLE', 'LET_AGREED', 'SOLD_STC', 'UNAVAILABLE']),
 });

@@ -27,23 +27,67 @@ const submitVerificationSchema = z.object({
   documentIds: z.array(z.string().min(1)).min(1).max(20),
 });
 
+const MAX_FILES = 5;
+const MAX_FILE_BYTES = 10 * 1024 * 1024; // 10 MB
+
 @Controller()
 export class VerificationController {
   constructor(private readonly verification: VerificationService) {}
 
   /**
    * POST /verification/documents
-   * Accepts multipart/form-data with file uploads.
-   * Note: actual multipart parsing requires @fastify/multipart plugin registration in main.ts.
-   * This endpoint handles the JSON body fallback; multipart handling added in production.
+   * Accepts multipart/form-data with up to 5 files, 10 MB each.
+   * Requires @fastify/multipart registered in main.ts.
    */
   @Post('verification/documents')
   @HttpCode(201)
   @UseGuards(SessionGuard)
-  async uploadDocuments(@Req() _req: AuthedRequest) {
-    // Multipart handling: in production use @fastify/multipart
-    // For now, return 400 until multipart middleware is wired
-    throw new BadRequestException('Multipart upload requires @fastify/multipart integration');
+  async uploadDocuments(@Req() req: AuthedRequest) {
+    // @fastify/multipart attaches `req.parts()` after plugin registration in main.ts.
+    if (typeof (req as unknown as Record<string, unknown>).parts !== 'function') {
+      throw new BadRequestException('Multipart support not available on this request');
+    }
+
+    const files: Array<{
+      buffer: Buffer;
+      mimetype: string;
+      originalname: string;
+      size: number;
+    }> = [];
+
+    const parts = (req as unknown as { parts: () => AsyncIterable<Record<string, unknown>> }).parts();
+    for await (const part of parts) {
+      if (part.type !== 'file') continue;
+      if (files.length >= MAX_FILES) {
+        throw new BadRequestException(`Maximum ${MAX_FILES} files per upload`);
+      }
+
+      const chunks: Buffer[] = [];
+      let totalBytes = 0;
+      const fileStream = part.file as AsyncIterable<Buffer>;
+      for await (const chunk of fileStream) {
+        totalBytes += chunk.length;
+        if (totalBytes > MAX_FILE_BYTES) {
+          throw new BadRequestException(
+            `File "${String(part.filename)}" exceeds the 10 MB per-file limit`,
+          );
+        }
+        chunks.push(chunk);
+      }
+
+      files.push({
+        buffer: Buffer.concat(chunks),
+        mimetype: String(part.mimetype ?? 'application/octet-stream'),
+        originalname: String(part.filename ?? 'upload'),
+        size: totalBytes,
+      });
+    }
+
+    if (files.length === 0) {
+      throw new BadRequestException('No files received');
+    }
+
+    return this.verification.uploadDocuments(req.user.userId, files);
   }
 
   @Post('me/verification/submit')

@@ -168,25 +168,16 @@ export class ListingsService {
     return listing;
   }
 
-  async create(body: CreateListingBody): Promise<Listing> {
-    const advertiser = await this.prisma.user.upsert({
-      where: { email: SEED_ADVERTISER_EMAIL },
-      update: {},
-      create: {
-        email: SEED_ADVERTISER_EMAIL,
-        passwordHash: 'internal-seed-not-a-login',
-        fullName: 'KejaLens Internal Seed',
-        status: 'ACTIVE',
-      },
-    });
-
+  async create(body: CreateListingBody, advertiserId: string): Promise<Listing> {
     const listing = await this.prisma.listing.create({
       data: {
         title: body.title,
         slug: slugifyTitle(body.title),
         description: body.description,
         category: body.category as PropertyCategory,
-        status: body.status as ListingStatus,
+        // Always set pending/unverified — never trust client-supplied values.
+        status: 'SUBMITTED' as ListingStatus,
+        isVerified: false,
         priceAmount: body.priceAmount,
         currency: body.currency,
         county: body.county,
@@ -194,14 +185,17 @@ export class ListingsService {
         addressLabel: body.addressLabel ?? null,
         bedrooms: body.bedrooms ?? null,
         bathrooms: body.bathrooms ?? null,
-        latitude: body.latitude,
-        longitude: body.longitude,
-        advertiserId: advertiser.id,
-        publishedAt: body.status === 'PUBLISHED' ? new Date() : null,
+        amenities: body.amenities ?? [],
+        transactionType: body.transactionType ?? null,
+        latitude: body.latitude ?? null,
+        longitude: body.longitude ?? null,
+        advertiserId,
       },
     });
 
-    await this.setLocation(listing.id, body.longitude, body.latitude);
+    if (body.latitude !== undefined && body.longitude !== undefined) {
+      await this.setLocation(listing.id, body.longitude, body.latitude);
+    }
     await this.syncListingSearchDocument(listing);
     return listing;
   }
