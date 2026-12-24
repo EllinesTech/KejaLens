@@ -50,7 +50,9 @@ export class ReportsController {
   @RateLimit({ window: 3600, max: 3, keyFn: (req) => `${req.ip}:report` })
   async createReport(@Body() body: unknown, @Req() req: MaybeAuthedRequest) {
     const input = parseOrThrow(createReportSchema, body);
-    const ipHash = createHash('sha256').update(req.ip ?? '').digest('hex');
+    const ipHash = createHash('sha256')
+      .update(req.ip ?? '')
+      .digest('hex');
     return this.reports.createReport({
       ...input,
       reporterId: req.user?.userId,

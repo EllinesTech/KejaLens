@@ -8,21 +8,7 @@ import { RedactInterceptor } from './redact.interceptor';
 
 @Global()
 @Module({
-  providers: [
-    SessionGuard,
-    RolesGuard,
-    RateLimitGuard,
-    AuditService,
-    MailService,
-    RedactInterceptor,
-  ],
-  exports: [
-    SessionGuard,
-    RolesGuard,
-    RateLimitGuard,
-    AuditService,
-    MailService,
-    RedactInterceptor,
-  ],
+  providers: [SessionGuard, RolesGuard, RateLimitGuard, AuditService, RedactInterceptor],
+  exports: [SessionGuard, RolesGuard, RateLimitGuard, AuditService, RedactInterceptor],
 })
 export class SecurityModule {}

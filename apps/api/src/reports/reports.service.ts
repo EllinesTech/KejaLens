@@ -54,11 +54,7 @@ export class ReportsService {
     return { items, total, page, pageSize };
   }
 
-  async actionReport(
-    id: string,
-    adminId: string,
-    action: 'ACTIONED' | 'DISMISSED',
-  ) {
+  async actionReport(id: string, adminId: string, action: 'ACTIONED' | 'DISMISSED') {
     const report = await this.prisma.fraudReport.update({
       where: { id },
       data: { status: action, assignedAdminId: adminId },

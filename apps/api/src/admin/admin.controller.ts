@@ -106,12 +106,10 @@ export class AdminController {
   }
 
   @Get('documents/:id')
-  async getDocument(
-    @Param('id') id: string,
-    @Req() req: AdminRequest,
-    @Res() res: FastifyReply,
-  ) {
-    const ipHash = createHash('sha256').update(req.ip ?? '').digest('hex');
+  async getDocument(@Param('id') id: string, @Req() req: AdminRequest, @Res() res: FastifyReply) {
+    const ipHash = createHash('sha256')
+      .update(req.ip ?? '')
+      .digest('hex');
     const { buf, mimeType } = await this.admin.getDocumentBytes(req.user.userId, id, ipHash);
     res.header('Content-Type', mimeType);
     res.header('Content-Disposition', 'inline');
@@ -133,11 +131,7 @@ export class AdminController {
 
   @Post('listings/:id/reject')
   @HttpCode(200)
-  async rejectListing(
-    @Param('id') id: string,
-    @Body() body: unknown,
-    @Req() req: AdminRequest,
-  ) {
+  async rejectListing(@Param('id') id: string, @Body() body: unknown, @Req() req: AdminRequest) {
     const input = parseOrThrow(z.object({ reason: z.string().min(1) }), body);
     await this.admin.rejectListing(req.user.userId, id, input.reason);
     return { message: 'Rejected' };

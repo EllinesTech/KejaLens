@@ -26,11 +26,15 @@ describe('ListingsController', () => {
     process.env.DATABASE_URL =
       process.env.DATABASE_URL ?? 'postgresql://kejalens:kejalens_dev_only@localhost:5432/kejalens';
     process.env.MEILISEARCH_HOST = process.env.MEILISEARCH_HOST ?? 'http://localhost:7700';
-    process.env.MEILISEARCH_MASTER_KEY = process.env.MEILISEARCH_MASTER_KEY ?? 'change_this_local_dev_key';
+    process.env.MEILISEARCH_MASTER_KEY =
+      process.env.MEILISEARCH_MASTER_KEY ?? 'change_this_local_dev_key';
   });
 
   beforeEach(() => {
-    controller = new ListingsController(listingsServiceMock as never, subscriptionsServiceMock as never);
+    controller = new ListingsController(
+      listingsServiceMock as never,
+      subscriptionsServiceMock as never,
+    );
     jest.clearAllMocks();
   });
 
@@ -53,7 +57,9 @@ describe('ListingsController', () => {
     });
 
     it('rejects lat without lng with BadRequestException', async () => {
-      await expect(controller.list({ page: '1', lat: '-1.26' })).rejects.toThrow(BadRequestException);
+      await expect(controller.list({ page: '1', lat: '-1.26' })).rejects.toThrow(
+        BadRequestException,
+      );
       expect(listingsServiceMock.findAll).not.toHaveBeenCalled();
     });
   });
@@ -63,7 +69,11 @@ describe('ListingsController', () => {
       const payload = { query: 'Kileleshwa', total: 1, hits: [{ id: 'listing-1' }] };
       listingsServiceMock.searchListings.mockResolvedValue(payload);
       const result = await controller.search({ q: ' Kileleshwa ', limit: '20', offset: '0' });
-      expect(listingsServiceMock.searchListings).toHaveBeenCalledWith({ q: 'Kileleshwa', limit: 20, offset: 0 });
+      expect(listingsServiceMock.searchListings).toHaveBeenCalledWith({
+        q: 'Kileleshwa',
+        limit: 20,
+        offset: 0,
+      });
       expect(result).toEqual(payload);
     });
 

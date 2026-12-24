@@ -26,9 +26,9 @@ export interface SearchHealthStatus {
 
 function getAppVersion(): string {
   try {
-    const pkg = JSON.parse(
-      readFileSync(join(__dirname, '../../package.json'), 'utf-8'),
-    ) as { version: string };
+    const pkg = JSON.parse(readFileSync(join(__dirname, '../../package.json'), 'utf-8')) as {
+      version: string;
+    };
     return pkg.version;
   } catch {
     return '0.1.0';

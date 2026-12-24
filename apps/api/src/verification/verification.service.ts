@@ -1,19 +1,10 @@
-import {
-  BadRequestException,
-  ForbiddenException,
-  Injectable,
-} from '@nestjs/common';
+import { BadRequestException, ForbiddenException, Injectable } from '@nestjs/common';
 import { createHash, randomBytes } from 'crypto';
 import { PrismaService } from '../database/prisma.service';
 import { writeDocument } from '../storage/document-store';
 import { scanBuffer } from '../storage/clamav-client';
 
-const ALLOWED_MIMES = new Set([
-  'application/pdf',
-  'image/jpeg',
-  'image/png',
-  'image/webp',
-]);
+const ALLOWED_MIMES = new Set(['application/pdf', 'image/jpeg', 'image/png', 'image/webp']);
 
 const MAGIC_BYTES: { mime: string; magic: Buffer }[] = [
   { mime: 'application/pdf', magic: Buffer.from('%PDF') },
@@ -88,7 +79,10 @@ export class VerificationService {
           const result = await scanBuffer(fileBuffer);
           await this.prisma.verificationDocument.update({
             where: { id: docId },
-            data: { scanStatus: result === 'CLEAN' ? 'CLEAN' : result === 'INFECTED' ? 'INFECTED' : 'FAILED' },
+            data: {
+              scanStatus:
+                result === 'CLEAN' ? 'CLEAN' : result === 'INFECTED' ? 'INFECTED' : 'FAILED',
+            },
           });
         } catch {
           await this.prisma.verificationDocument.update({
@@ -104,10 +98,7 @@ export class VerificationService {
     return created;
   }
 
-  async submitVerification(
-    userId: string,
-    input: { level: string; documentIds: string[] },
-  ) {
+  async submitVerification(userId: string, input: { level: string; documentIds: string[] }) {
     // Verify all documents belong to the user
     const docs = await this.prisma.verificationDocument.findMany({
       where: { id: { in: input.documentIds }, ownerId: userId, deletedAt: null },

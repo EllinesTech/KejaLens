@@ -38,12 +38,24 @@ export class AdminService {
       where: { userId, revokedAt: null },
       data: { revokedAt: new Date() },
     });
-    await this.audit.log({ actorUserId: adminId, actorRole: 'ADMIN', action: 'user.suspend', entityType: 'User', entityId: userId });
+    await this.audit.log({
+      actorUserId: adminId,
+      actorRole: 'ADMIN',
+      action: 'user.suspend',
+      entityType: 'User',
+      entityId: userId,
+    });
   }
 
   async reinstateUser(adminId: string, userId: string) {
     await this.prisma.user.update({ where: { id: userId }, data: { status: 'ACTIVE' } });
-    await this.audit.log({ actorUserId: adminId, actorRole: 'ADMIN', action: 'user.reinstate', entityType: 'User', entityId: userId });
+    await this.audit.log({
+      actorUserId: adminId,
+      actorRole: 'ADMIN',
+      action: 'user.reinstate',
+      entityType: 'User',
+      entityId: userId,
+    });
   }
 
   async updateUserRoles(adminId: string, userId: string, add: string[], remove: string[]) {
@@ -59,7 +71,14 @@ export class AdminService {
         where: { userId, role: { in: remove as never[] } },
       });
     }
-    await this.audit.log({ actorUserId: adminId, actorRole: 'ADMIN', action: 'user.roles_updated', entityType: 'User', entityId: userId, detailJson: JSON.stringify({ add, remove }) });
+    await this.audit.log({
+      actorUserId: adminId,
+      actorRole: 'ADMIN',
+      action: 'user.roles_updated',
+      entityType: 'User',
+      entityId: userId,
+      detailJson: JSON.stringify({ add, remove }),
+    });
   }
 
   /** Forces the user to enrol TOTP MFA at their next sign-in. */
@@ -79,7 +98,11 @@ export class AdminService {
   async listVerifications(page = 1, pageSize = 20) {
     const skip = (page - 1) * pageSize;
     const [items, total] = await Promise.all([
-      this.prisma.verificationRecord.findMany({ skip, take: pageSize, orderBy: { createdAt: 'desc' } }),
+      this.prisma.verificationRecord.findMany({
+        skip,
+        take: pageSize,
+        orderBy: { createdAt: 'desc' },
+      }),
       this.prisma.verificationRecord.count(),
     ]);
     return { items, total, page, pageSize };
@@ -95,30 +118,81 @@ export class AdminService {
     };
     const nextStatus = statusMap[record.status] ?? 'PROFESSIONAL_VERIFIED';
     const expiresAt = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000);
-    await this.prisma.verificationRecord.update({ where: { id }, data: { status: nextStatus as never, decidedBy: adminId, decidedAt: new Date(), expiresAt } });
-    await this.prisma.verificationEvent.create({ data: { recordId: id, actorId: adminId, fromStatus: record.status as never, toStatus: nextStatus as never } });
-    await this.audit.log({ actorUserId: adminId, actorRole: 'ADMIN', action: 'verification.approve', entityType: 'VerificationRecord', entityId: id });
+    await this.prisma.verificationRecord.update({
+      where: { id },
+      data: { status: nextStatus as never, decidedBy: adminId, decidedAt: new Date(), expiresAt },
+    });
+    await this.prisma.verificationEvent.create({
+      data: {
+        recordId: id,
+        actorId: adminId,
+        fromStatus: record.status as never,
+        toStatus: nextStatus as never,
+      },
+    });
+    await this.audit.log({
+      actorUserId: adminId,
+      actorRole: 'ADMIN',
+      action: 'verification.approve',
+      entityType: 'VerificationRecord',
+      entityId: id,
+    });
   }
 
   async rejectVerification(adminId: string, id: string, reason: string) {
     const record = await this.prisma.verificationRecord.findUniqueOrThrow({ where: { id } });
-    await this.prisma.verificationRecord.update({ where: { id }, data: { status: 'REJECTED', decidedBy: adminId, decidedAt: new Date(), reason } });
-    await this.prisma.verificationEvent.create({ data: { recordId: id, actorId: adminId, fromStatus: record.status as never, toStatus: 'REJECTED' } });
-    await this.audit.log({ actorUserId: adminId, actorRole: 'ADMIN', action: 'verification.reject', entityType: 'VerificationRecord', entityId: id });
+    await this.prisma.verificationRecord.update({
+      where: { id },
+      data: { status: 'REJECTED', decidedBy: adminId, decidedAt: new Date(), reason },
+    });
+    await this.prisma.verificationEvent.create({
+      data: {
+        recordId: id,
+        actorId: adminId,
+        fromStatus: record.status as never,
+        toStatus: 'REJECTED',
+      },
+    });
+    await this.audit.log({
+      actorUserId: adminId,
+      actorRole: 'ADMIN',
+      action: 'verification.reject',
+      entityType: 'VerificationRecord',
+      entityId: id,
+    });
   }
 
   async revokeVerification(adminId: string, id: string) {
     const record = await this.prisma.verificationRecord.findUniqueOrThrow({ where: { id } });
     await this.prisma.verificationRecord.update({ where: { id }, data: { status: 'SUSPENDED' } });
-    await this.prisma.verificationEvent.create({ data: { recordId: id, actorId: adminId, fromStatus: record.status as never, toStatus: 'SUSPENDED' } });
-    await this.audit.log({ actorUserId: adminId, actorRole: 'ADMIN', action: 'verification.revoke', entityType: 'VerificationRecord', entityId: id });
+    await this.prisma.verificationEvent.create({
+      data: {
+        recordId: id,
+        actorId: adminId,
+        fromStatus: record.status as never,
+        toStatus: 'SUSPENDED',
+      },
+    });
+    await this.audit.log({
+      actorUserId: adminId,
+      actorRole: 'ADMIN',
+      action: 'verification.revoke',
+      entityType: 'VerificationRecord',
+      entityId: id,
+    });
   }
 
-  async getDocumentBytes(adminId: string, id: string, ipHash?: string): Promise<{ buf: Buffer; mimeType: string }> {
+  async getDocumentBytes(
+    adminId: string,
+    id: string,
+    ipHash?: string,
+  ): Promise<{ buf: Buffer; mimeType: string }> {
     const doc = await this.prisma.verificationDocument.findUniqueOrThrow({ where: { id } });
     if (doc.scanStatus !== 'CLEAN') throw new ForbiddenException('Document not safe to serve');
     const buf = await readDocument(doc.storageKey);
-    await this.prisma.documentAccessLog.create({ data: { documentId: id, actorId: adminId, action: 'VIEW', ipHash } });
+    await this.prisma.documentAccessLog.create({
+      data: { documentId: id, actorId: adminId, action: 'VIEW', ipHash },
+    });
     return { buf, mimeType: doc.mimeType };
   }
 
@@ -166,22 +240,47 @@ export class AdminService {
         data: { status: 'PUBLISHED', publishedAt: new Date(), expiredAt, featured },
       });
     });
-    await this.audit.log({ actorUserId: adminId, actorRole: 'ADMIN', action: 'listing.publish', entityType: 'Listing', entityId: id });
+    await this.audit.log({
+      actorUserId: adminId,
+      actorRole: 'ADMIN',
+      action: 'listing.publish',
+      entityType: 'Listing',
+      entityId: id,
+    });
   }
 
   async rejectListing(adminId: string, id: string, reason: string) {
     await this.prisma.listing.update({ where: { id }, data: { status: 'REJECTED' } });
-    await this.audit.log({ actorUserId: adminId, actorRole: 'ADMIN', action: 'listing.reject', entityType: 'Listing', entityId: id, detailJson: JSON.stringify({ reason }) });
+    await this.audit.log({
+      actorUserId: adminId,
+      actorRole: 'ADMIN',
+      action: 'listing.reject',
+      entityType: 'Listing',
+      entityId: id,
+      detailJson: JSON.stringify({ reason }),
+    });
   }
 
   async suspendListing(adminId: string, id: string) {
     await this.prisma.listing.update({ where: { id }, data: { status: 'PAUSED' } });
-    await this.audit.log({ actorUserId: adminId, actorRole: 'ADMIN', action: 'listing.suspend', entityType: 'Listing', entityId: id });
+    await this.audit.log({
+      actorUserId: adminId,
+      actorRole: 'ADMIN',
+      action: 'listing.suspend',
+      entityType: 'Listing',
+      entityId: id,
+    });
   }
 
   async reinstateListing(adminId: string, id: string) {
     await this.prisma.listing.update({ where: { id }, data: { status: 'PUBLISHED' } });
-    await this.audit.log({ actorUserId: adminId, actorRole: 'ADMIN', action: 'listing.reinstate', entityType: 'Listing', entityId: id });
+    await this.audit.log({
+      actorUserId: adminId,
+      actorRole: 'ADMIN',
+      action: 'listing.reinstate',
+      entityType: 'Listing',
+      entityId: id,
+    });
   }
 
   // --- DSR ---
@@ -196,7 +295,10 @@ export class AdminService {
 
   async completeDsr(adminId: string, id: string) {
     const req = await this.prisma.dsRequest.findUniqueOrThrow({ where: { id } });
-    await this.prisma.dsRequest.update({ where: { id }, data: { status: 'COMPLETED', decidedAt: new Date() } });
+    await this.prisma.dsRequest.update({
+      where: { id },
+      data: { status: 'COMPLETED', decidedAt: new Date() },
+    });
     if (req.type === 'DELETION') {
       await this.prisma.user.update({
         where: { id: req.userId },
@@ -210,7 +312,13 @@ export class AdminService {
         },
       });
     }
-    await this.audit.log({ actorUserId: adminId, actorRole: 'ADMIN', action: 'dsr.complete', entityType: 'DsRequest', entityId: id });
+    await this.audit.log({
+      actorUserId: adminId,
+      actorRole: 'ADMIN',
+      action: 'dsr.complete',
+      entityType: 'DsRequest',
+      entityId: id,
+    });
   }
 
   // --- Audit / Flags ---
@@ -241,7 +349,14 @@ export class AdminService {
     return this.prisma.phoneDenyRule.create({ data: { ...data, updatedBy: adminId } });
   }
 
-  async updatePhoneDenyRule(id: string, data: { active?: boolean; reason?: string }, adminId: string) {
-    return this.prisma.phoneDenyRule.update({ where: { id }, data: { ...data, updatedBy: adminId } });
+  async updatePhoneDenyRule(
+    id: string,
+    data: { active?: boolean; reason?: string },
+    adminId: string,
+  ) {
+    return this.prisma.phoneDenyRule.update({
+      where: { id },
+      data: { ...data, updatedBy: adminId },
+    });
   }
 }

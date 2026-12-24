@@ -81,9 +81,7 @@ export class AuthController {
     const result = await this.auth.register(input);
     return {
       message: 'If that email is new, check your inbox',
-      ...(result.devVerificationToken
-        ? { devVerificationToken: result.devVerificationToken }
-        : {}),
+      ...(result.devVerificationToken ? { devVerificationToken: result.devVerificationToken } : {}),
     };
   }
 
@@ -114,6 +112,10 @@ export class AuthController {
     @Res({ passthrough: true }) res: FastifyReply,
   ) {
     const input = parseOrThrow(loginBodySchema, body);
+    const ipHash = createHash('sha256')
+      .update(req.ip ?? '')
+      .digest('hex');
+    const userAgent = (req.headers['user-agent'] ?? '').slice(0, 128);
 
     const result = await this.auth.login({
       ...input,
@@ -166,16 +168,12 @@ export class AuthController {
   @Post('logout')
   @HttpCode(200)
   @UseGuards(SessionGuard)
-  async logout(
-    @Req() req: FastifyRequest & { user?: RequestUser },
-    @Res({ passthrough: true }) res: FastifyReply,
-  ) {
-    await this.auth.logout({
-      refreshToken: refreshCookieOf(req),
-      accessToken: bearerOf(req),
-      userId: req.user?.userId,
-    });
-    clearAuthCookies(res);
+  async logout(@Req() req: FastifyRequest, @Res({ passthrough: true }) res: FastifyReply) {
+    const rawToken = (req.cookies as Record<string, string | undefined>)?.['kejalens_session'];
+    if (rawToken) {
+      await this.auth.logout(rawToken);
+    }
+    res.clearCookie('kejalens_session');
     return { message: 'Logged out' };
   }
 

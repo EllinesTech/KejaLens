@@ -32,10 +32,11 @@ export class RateLimitGuard implements CanActivate {
       header: (name: string, value: string) => unknown;
     }>();
     const now = new Date();
-    const windowStart = new Date(Math.floor(now.getTime() / (options.window * 1000)) * options.window * 1000);
+    const windowStart = new Date(
+      Math.floor(now.getTime() / (options.window * 1000)) * options.window * 1000,
+    );
 
-    const defaultKeyFn = (r: FastifyRequest) =>
-      `${r.ip}:${context.getHandler().name}`;
+    const defaultKeyFn = (r: FastifyRequest) => `${r.ip}:${context.getHandler().name}`;
     const key = (options.keyFn ?? defaultKeyFn)(req);
 
     const existing = await this.prisma.rateLimitCounter.findUnique({
@@ -43,13 +44,7 @@ export class RateLimitGuard implements CanActivate {
     });
 
     if (existing && existing.count >= options.max) {
-      const windowEndMs = windowStart.getTime() + options.window * 1000;
-      const retryAfterSec = Math.max(1, Math.ceil((windowEndMs - now.getTime()) / 1000));
-      res.header('Retry-After', String(retryAfterSec));
-      throw new HttpException(
-        { message: 'Too many requests', retryAfter: retryAfterSec },
-        HttpStatus.TOO_MANY_REQUESTS,
-      );
+      throw new HttpException({ retryAfter: options.window }, HttpStatus.TOO_MANY_REQUESTS);
     }
 
     await this.prisma.rateLimitCounter.upsert({

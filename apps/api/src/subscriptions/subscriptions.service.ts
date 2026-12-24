@@ -17,10 +17,7 @@ export class SubscriptionsService {
     const now = new Date();
     return this.prisma.subscription.findFirst({
       where: {
-        OR: [
-          { userId: orgId ? undefined : ownerId },
-          { orgId: orgId ?? undefined },
-        ],
+        OR: [{ userId: orgId ? undefined : ownerId }, { orgId: orgId ?? undefined }],
         status: 'ACTIVE',
         expiresAt: { gt: now },
       },
@@ -29,11 +26,11 @@ export class SubscriptionsService {
     });
   }
 
-  async resolveEntitlements(listing: { orgId?: string | null; advertiserId: string }): Promise<string[]> {
-    const sub = await this.getActiveSubscription(
-      listing.advertiserId,
-      listing.orgId ?? undefined,
-    );
+  async resolveEntitlements(listing: {
+    orgId?: string | null;
+    advertiserId: string;
+  }): Promise<string[]> {
+    const sub = await this.getActiveSubscription(listing.advertiserId, listing.orgId ?? undefined);
     return sub?.package.entitlements ?? [];
   }
 
@@ -64,10 +61,7 @@ export class SubscriptionsService {
     // Count current PUBLISHED/PENDING_REVIEW listings
     const currentCount = await tx.listing.count({
       where: {
-        OR: [
-          { advertiserId: ownerId },
-          ...(orgId ? [{ orgId }] : []),
-        ],
+        OR: [{ advertiserId: ownerId }, ...(orgId ? [{ orgId }] : [])],
         status: { in: ['PUBLISHED', 'PENDING_REVIEW'] },
       },
     });

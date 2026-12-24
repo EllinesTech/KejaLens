@@ -1,18 +1,8 @@
-import {
-  CallHandler,
-  ExecutionContext,
-  Injectable,
-  NestInterceptor,
-} from '@nestjs/common';
+import { CallHandler, ExecutionContext, Injectable, NestInterceptor } from '@nestjs/common';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 
-const REDACTED_KEYS = new Set([
-  'passwordHash',
-  'tokenHash',
-  'codeHash',
-  'totpSecretEncrypted',
-]);
+const REDACTED_KEYS = new Set(['passwordHash', 'tokenHash', 'codeHash', 'totpSecretEncrypted']);
 
 function redact(value: unknown): unknown {
   if (Array.isArray(value)) {

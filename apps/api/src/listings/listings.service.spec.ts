@@ -106,7 +106,9 @@ describe('ListingsService', () => {
       await service.findAll({ page: 1, pageSize: 20, radiusKm: 10 });
 
       expect(prismaMock.listing.findMany).toHaveBeenCalledTimes(1);
-      expect(prismaMock.listing.findMany.mock.calls[0][0].where).toMatchObject({ status: 'PUBLISHED' });
+      expect(prismaMock.listing.findMany.mock.calls[0][0].where).toMatchObject({
+        status: 'PUBLISHED',
+      });
       expect(prismaMock.$queryRaw).not.toHaveBeenCalled();
     });
 
@@ -168,7 +170,10 @@ describe('ListingsService', () => {
 
       const result = await service.searchListings({ q: 'Kileleshwa', limit: 20, offset: 0 });
 
-      expect(searchMock.searchListings).toHaveBeenCalledWith('Kileleshwa', { limit: 20, offset: 0 });
+      expect(searchMock.searchListings).toHaveBeenCalledWith('Kileleshwa', {
+        limit: 20,
+        offset: 0,
+      });
       expect(result).toEqual({ query: 'Kileleshwa', total: 1, hits });
     });
   });

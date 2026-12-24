@@ -1,9 +1,4 @@
-import {
-  CanActivate,
-  ExecutionContext,
-  Injectable,
-  UnauthorizedException,
-} from '@nestjs/common';
+import { CanActivate, ExecutionContext, Injectable, UnauthorizedException } from '@nestjs/common';
 import { createHash, randomBytes } from 'crypto';
 import type { FastifyRequest, FastifyReply } from 'fastify';
 import { PrismaService } from '../database/prisma.service';
@@ -33,10 +28,9 @@ export class SessionGuard implements CanActivate {
     const req = http.getRequest<FastifyRequest & { user?: RequestUser }>();
     const res = http.getResponse<FastifyReply>();
 
-    const authHeader = req.headers['authorization'];
-    const bearer = typeof authHeader === 'string' && authHeader.startsWith('Bearer ')
-      ? authHeader.slice('Bearer '.length)
-      : undefined;
+    const rawToken: string | undefined = (req.cookies as Record<string, string | undefined>)?.[
+      'kejalens_session'
+    ];
 
     if (bearer) {
       await this.authenticateWithAccessToken(bearer, req);

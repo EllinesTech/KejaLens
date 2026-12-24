@@ -56,11 +56,7 @@ export class OrganizationsController {
 
   @Patch(':id')
   @UseGuards(SessionGuard)
-  async updateOrg(
-    @Req() req: AuthedRequest,
-    @Param('id') id: string,
-    @Body() body: unknown,
-  ) {
+  async updateOrg(@Req() req: AuthedRequest, @Param('id') id: string, @Body() body: unknown) {
     const input = parseOrThrow(z.object({ name: z.string().min(1).optional() }), body);
     return this.orgs.updateOrg(req.user.userId, id, input);
   }
@@ -73,11 +69,7 @@ export class OrganizationsController {
 
   @Post(':id/members')
   @UseGuards(SessionGuard)
-  async addMember(
-    @Req() req: AuthedRequest,
-    @Param('id') id: string,
-    @Body() body: unknown,
-  ) {
+  async addMember(@Req() req: AuthedRequest, @Param('id') id: string, @Body() body: unknown) {
     const input = parseOrThrow(addMemberSchema, body);
     return this.orgs.addMember(req.user.userId, id, input.userId, input.orgRole);
   }

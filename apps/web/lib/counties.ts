@@ -1074,7 +1074,11 @@ export const COUNTY_NAMES: string[] = Object.keys(KENYA_COUNTIES);
 
 /** Look up sub-areas for a given county name. Returns empty array if not found. */
 export function getSubAreas(countyName: string): string[] {
-  return KENYA_COUNTIES[countyName] ?? [];
+  const subAreas = KENYA_COUNTIES[countyName];
+  if (!subAreas) return [];
+  // Constituency names and notable areas can overlap (e.g. 'Nyeri Town');
+  // dropdowns and autocomplete key options by name, so keep each entry once.
+  return [...new Set(subAreas)];
 }
 
 /**

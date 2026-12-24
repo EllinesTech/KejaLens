@@ -8,7 +8,10 @@ const envSchema = z.object({
   MEILISEARCH_MASTER_KEY: z.string().min(1, 'MEILISEARCH_MASTER_KEY is required'),
   WEB_ORIGIN: z.string().optional(),
   SESSION_SECRET: z.string().min(32).default('dev_session_secret_32_chars_minimum_xyz'),
-  DOCUMENT_ENCRYPTION_KEY: z.string().length(64).default('0000000000000000000000000000000000000000000000000000000000000000'),
+  DOCUMENT_ENCRYPTION_KEY: z
+    .string()
+    .length(64)
+    .default('0000000000000000000000000000000000000000000000000000000000000000'),
   CLAMAV_HOST: z.string().default('localhost'),
   /** Access-token TTL in minutes; refresh-token idle TTL in days; absolute session cap in days. */
   ACCESS_TOKEN_TTL_MINUTES: z.coerce.number().int().positive().default(15),

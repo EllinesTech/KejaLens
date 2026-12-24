@@ -1,9 +1,4 @@
-import {
-  CanActivate,
-  ExecutionContext,
-  ForbiddenException,
-  Injectable,
-} from '@nestjs/common';
+import { CanActivate, ExecutionContext, ForbiddenException, Injectable } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { ROLES_KEY } from './roles.decorator';
 import type { FastifyRequest } from 'fastify';
@@ -22,9 +17,9 @@ export class RolesGuard implements CanActivate {
       return true;
     }
 
-    const req = context.switchToHttp().getRequest<
-      FastifyRequest & { user?: { userId: string; roles: string[] } }
-    >();
+    const req = context
+      .switchToHttp()
+      .getRequest<FastifyRequest & { user?: { userId: string; roles: string[] } }>();
 
     const userRoles = req.user?.roles ?? [];
     const hasRole = requiredRoles.some((role) => userRoles.includes(role));

@@ -66,10 +66,7 @@ export const listListingsQuerySchema = z
     page: z.coerce.number().int().positive().default(1),
     pageSize: z.coerce.number().int().positive().max(50).default(20),
     category: z.enum(propertyCategoryValues).optional(),
-    county: z
-      .string()
-      .trim()
-      .optional(),
+    county: z.string().trim().optional(),
     bedrooms: z.coerce.number().int().positive().optional(),
     lat: z.coerce.number().optional(),
     lng: z.coerce.number().optional(),
@@ -79,53 +76,11 @@ export const listListingsQuerySchema = z
     message: 'lat and lng must be provided together',
   });
 
-/**
- * Public search query contract. Every accepted parameter is optional; an
- * empty query performs an unfiltered browse of published, non-expired
- * listings. See apps/web/lib/SEARCH_PARAMS.md for the browser-side contract.
- */
-export const searchListingsQuerySchema = z
-  .object({
-    q: z.string().trim().optional(),
-    category: z.enum(propertyCategoryValues).optional(),
-    transactionType: z.string().trim().optional(),
-    propertyType: z.string().trim().optional(),
-    county: z.string().trim().optional(),
-    subArea: z.string().trim().optional(),
-    minPrice: z.coerce.number().nonnegative().optional(),
-    maxPrice: z.coerce.number().nonnegative().optional(),
-    bedrooms: z.coerce.number().int().positive().optional(),
-    bathrooms: z.coerce.number().int().positive().optional(),
-    furnished: z.enum(furnishedStatusValues).optional(),
-    condition: z.enum(propertyConditionValues).optional(),
-    amenities: amenitiesParam,
-    advertiserType: z.enum(['OWNER', 'AGENT']).optional(),
-    isVerified: booleanParam,
-    isNewDevelopment: booleanParam,
-    floorAreaMin: z.coerce.number().nonnegative().optional(),
-    floorAreaMax: z.coerce.number().nonnegative().optional(),
-    landSizeMin: z.coerce.number().nonnegative().optional(),
-    landSizeMax: z.coerce.number().nonnegative().optional(),
-    availableFrom: z.coerce.date().optional(),
-    leaseDurationMonths: z.coerce.number().int().positive().optional(),
-    guestCapacity: z.coerce.number().int().positive().optional(),
-    lat: z.coerce.number().optional(),
-    lng: z.coerce.number().optional(),
-    radiusKm: z.coerce.number().positive().default(10),
-    page: z.coerce.number().int().positive().default(1),
-    pageSize: z.coerce.number().int().positive().max(50).default(20),
-    sort: z.enum(sortValues).default('relevant'),
-  })
-  .refine((data) => (data.lat === undefined) === (data.lng === undefined), {
-    message: 'lat and lng must be provided together',
-  })
-  .refine(
-    (data) =>
-      data.minPrice === undefined ||
-      data.maxPrice === undefined ||
-      data.minPrice <= data.maxPrice,
-    { message: 'minPrice must not exceed maxPrice' },
-  );
+export const searchListingsQuerySchema = z.object({
+  q: z.string().trim().min(1, 'q must be a non-empty search term'),
+  limit: z.coerce.number().int().positive().default(20),
+  offset: z.coerce.number().int().nonnegative().default(0),
+});
 
 export const createListingBodySchema = z.object({
   title: z.string().trim().min(8).max(120),
@@ -135,14 +90,8 @@ export const createListingBodySchema = z.object({
   priceAmount: z.coerce.number().positive(),
   currency: z.string().trim().min(3).max(3).default('KES'),
   county: z.string().trim().min(1),
-  locality: z
-    .string()
-    .trim()
-    .optional(),
-  addressLabel: z
-    .string()
-    .trim()
-    .optional(),
+  locality: z.string().trim().optional(),
+  addressLabel: z.string().trim().optional(),
   bedrooms: z.coerce.number().int().positive().optional(),
   bathrooms: z.coerce.number().int().positive().optional(),
   latitude: z.coerce.number().min(-90).max(90),

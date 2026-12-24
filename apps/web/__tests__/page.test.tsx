@@ -69,6 +69,22 @@ describe('HomePage', () => {
       expect(document.querySelector(`a[href="${href}"]`)).not.toBeNull();
     }
   });
+  it('renders every preserved homepage section heading', () => {
+    render(<HomePage />);
+    for (const name of [
+      'Browse by Category',
+      'Featured Properties',
+      'Popular Locations',
+      'Latest Listings',
+      'Premium Developments',
+      'How It Works',
+      'Why KejaLens',
+      'List Your Property',
+      'Join as an Agent',
+    ]) {
+      expect(screen.getByRole('heading', { name })).toBeInTheDocument();
+    }
+  });
   it('does not show placeholder disclaimer figures in the hero', () => {
     render(<HomePage />);
     expect(screen.queryByText(/10,000|Figures illustrative/)).not.toBeInTheDocument();

@@ -1,13 +1,7 @@
 import { PropertyCategory } from '@prisma/client';
 
 export type ListingStatus =
-  | 'DRAFT'
-  | 'PENDING_REVIEW'
-  | 'PUBLISHED'
-  | 'PAUSED'
-  | 'REJECTED'
-  | 'ARCHIVED'
-  | 'EXPIRED';
+  'DRAFT' | 'PENDING_REVIEW' | 'PUBLISHED' | 'PAUSED' | 'REJECTED' | 'ARCHIVED' | 'EXPIRED';
 
 export interface ListingEntity {
   id: string;

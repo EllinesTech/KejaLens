@@ -51,7 +51,7 @@ export const registerBodySchema = z.object({
   password: passwordPolicy,
   fullName: z.string().min(1).max(120),
   phone: z.string().regex(E164_REGEX, 'Phone must be E.164 format').optional(),
-  requestedRoles: z.array(z.enum(SELECTABLE_USER_ROLES)).optional(),
+  requestedRoles: z.array(z.enum(['TENANT', 'BUYER', 'OWNER', 'AGENT', 'AGENCY'])).optional(),
 });
 
 export const verifyEmailBodySchema = z.object({
