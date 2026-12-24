@@ -326,7 +326,7 @@ function NavMenuSection({
         <div className="h-[3px] w-full bg-primary" />
 
         {/* Panel body */}
-        <div className="bg-[#0f172a] px-6 pt-5 pb-6">
+        <div className="bg-[#0E2A1E] px-6 pt-5 pb-6">
           {/* Panel heading */}
           <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-primary mb-4">
             {section.panelHeading}
@@ -345,7 +345,7 @@ function NavMenuSection({
           >
             {section.groups.map((group) => (
               <div key={group.heading}>
-                <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500 mb-2">
+                <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-green-700/70 mb-2">
                   {group.heading}
                 </p>
                 <ul className="flex flex-col gap-0.5">
@@ -357,15 +357,15 @@ function NavMenuSection({
                           href={link.href}
                           className={[
                             'flex items-center gap-2 px-2 py-1.5 rounded-md',
-                            'text-sm text-slate-300 hover:text-white hover:bg-white/10',
+                            'text-sm text-green-100/80 hover:text-white hover:bg-white/10',
                             'transition-colors duration-150',
-                            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 focus-visible:ring-offset-[#0f172a]',
+                            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 focus-visible:ring-offset-[#0E2A1E]',
                             'group',
                           ].join(' ')}
                         >
                           <Icon
                             size={13}
-                            className="shrink-0 text-slate-500 group-hover:text-primary transition-colors duration-150"
+                            className="shrink-0 text-green-600 group-hover:text-primary transition-colors duration-150"
                           />
                           <span>{link.label}</span>
                         </a>
@@ -385,7 +385,7 @@ function NavMenuSection({
                 className={[
                   'inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:text-primary-hover',
                   'transition-colors duration-150',
-                  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 focus-visible:ring-offset-[#0f172a]',
+                  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 focus-visible:ring-offset-[#0E2A1E]',
                 ].join(' ')}
               >
                 {section.footerLink.label}

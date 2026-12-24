@@ -254,7 +254,7 @@ export default function HomePage() {
 
       <main>
         {/* 2. Hero — full-bleed background, text left ~55%, woman bleeds in from right */}
-        <section className="relative w-full overflow-visible" style={{ minHeight: '92vh' }}>
+        <section className="relative w-full overflow-visible" style={{ minHeight: '78vh' }}>
           {/* Background: Nairobi skyline fills the whole hero */}
           <Image
             src="/images/hero/nairobi-skyline.jpg"
@@ -271,7 +271,7 @@ export default function HomePage() {
           {/* Woman cutout — anchored bottom-right, visible on lg+ */}
           <div
             className="absolute bottom-0 right-0 hidden lg:block pointer-events-none select-none"
-            style={{ width: '50%', maxWidth: '680px' }}
+            style={{ width: '42%', maxWidth: '580px' }}
             aria-hidden="true"
           >
             <Image
@@ -287,7 +287,7 @@ export default function HomePage() {
           {/* Content left column — pb-56 leaves room above the pinned search bar */}
           <div
             className="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 flex flex-col justify-center hero-fade-up"
-            style={{ minHeight: '92vh', paddingTop: '72px', paddingBottom: '14rem' }}
+            style={{ minHeight: '78vh', paddingTop: '72px', paddingBottom: '10rem' }}
           >
             <div className="w-full lg:w-[54%] xl:w-[52%] flex flex-col gap-5">
 
