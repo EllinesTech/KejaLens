@@ -13,6 +13,9 @@ import {
 
 const SEED_ADVERTISER_EMAIL = 'seed@kejalens.internal';
 
+const FALLBACK_COVER_IMAGE = '/images/properties/modern-house.jpg';
+const RADIUS_CANDIDATE_CAP = 1000;
+
 function slugifyTitle(title: string): string {
   const base = title
     .toLowerCase()
@@ -21,6 +24,55 @@ function slugifyTitle(title: string): string {
     .slice(0, 60);
   const suffix = Math.random().toString(36).slice(2, 8);
   return `${base || 'listing'}-${suffix}`;
+}
+
+/** Hydrated listing row: authoritative DB fields plus its cover photo. */
+type HydratedListingRow = Prisma.ListingGetPayload<{
+  include: {
+    images: { where: { type: 'PHOTO' }; orderBy: { sortOrder: 'asc' }; take: number };
+  };
+}>;
+
+/** Search hit shape returned by the public search endpoint. */
+export interface SearchListingHit {
+  id: string;
+  slug: string;
+  title: string;
+  category: string;
+  status: string;
+  priceAmount: string;
+  currency: string;
+  county: string;
+  locality: string;
+  subArea: string | null;
+  propertyType: string | null;
+  transactionType: string | null;
+  furnished: string | null;
+  condition: string | null;
+  amenities: string[];
+  bedrooms: number | null;
+  bathrooms: number | null;
+  floorAreaValue: string | null;
+  floorAreaUnit: string | null;
+  landSizeValue: string | null;
+  landSizeUnit: string | null;
+  isVerified: boolean;
+  isNewDevelopment: boolean;
+  advertiserType: 'OWNER' | 'AGENT';
+  imageUrl: string;
+  publishedAt: string | null;
+}
+
+export interface SearchListingsResult {
+  q: string;
+  sort: string;
+  page: number;
+  pageSize: number;
+  /** Reconciled total (Meilisearch estimate adjusted for hydration drop-off). */
+  total: number;
+  /** Raw Meilisearch estimate, exposed for UI display. */
+  estimatedTotalHits: number;
+  hits: SearchListingHit[];
 }
 
 @Injectable()
@@ -108,10 +160,12 @@ export class ListingsService {
   }
 
   async softDelete(id: string): Promise<Listing> {
-    return this.prisma.listing.update({
+    const listing = await this.prisma.listing.update({
       where: { id },
       data: { status: 'ARCHIVED' },
     });
+    await this.searchService.deleteListingDocument(listing.id);
+    return listing;
   }
 
   async create(body: CreateListingBody): Promise<Listing> {
@@ -148,7 +202,7 @@ export class ListingsService {
     });
 
     await this.setLocation(listing.id, body.longitude, body.latitude);
-    await this.searchService.indexListingDocument(toListingDocument(listing));
+    await this.syncListingSearchDocument(listing);
     return listing;
   }
 
@@ -188,32 +242,158 @@ export class ListingsService {
       await this.setLocation(id, longitude, latitude);
     }
 
-    await this.searchService.indexListingDocument(toListingDocument(listing));
+    await this.syncListingSearchDocument(listing);
     return listing;
   }
 
-  async searchListings(query: SearchListingsQuery): Promise<{
-    query: string;
-    total: number;
-    hits: Record<string, unknown>[];
-  }> {
-    const hits = await this.searchService.searchListings(query.q, {
-      limit: query.limit,
-      offset: query.offset,
+  /**
+   * Public search: Meilisearch resolves the result id set (text relevance +
+   * facet filters + sort); PostgreSQL hydrates every hit so status, price and
+   * all display fields always come from the database, never the index alone.
+   */
+  async searchListings(query: SearchListingsQuery): Promise<SearchListingsResult> {
+    const limit = query.pageSize;
+    const offset = (query.page - 1) * query.pageSize;
+
+    let radiusCandidateIds: string[] | undefined;
+    if (query.lat !== undefined && query.lng !== undefined) {
+      radiusCandidateIds = await this.findIdsWithinRadius(
+        query.lat,
+        query.lng,
+        query.radiusKm,
+      );
+    }
+
+    const searchResult = await this.searchService.searchPublicListings({
+      q: query.q,
+      category: query.category,
+      transactionType: query.transactionType,
+      propertyType: query.propertyType,
+      county: query.county,
+      locality: query.subArea,
+      furnished: query.furnished,
+      condition: query.condition,
+      amenities: query.amenities,
+      advertiserType: query.advertiserType,
+      isVerified: query.isVerified,
+      isNewDevelopment: query.isNewDevelopment,
+      minPrice: query.minPrice,
+      maxPrice: query.maxPrice,
+      bedrooms: query.bedrooms,
+      bathrooms: query.bathrooms,
+      floorAreaMin: query.floorAreaMin,
+      floorAreaMax: query.floorAreaMax,
+      landSizeMin: query.landSizeMin,
+      landSizeMax: query.landSizeMax,
+      availableFromBefore: query.availableFrom,
+      leaseDurationMonths: query.leaseDurationMonths,
+      guestCapacity: query.guestCapacity,
+      sort: query.sort,
+      limit,
+      offset,
+      radiusCandidateIds,
     });
-    return { query: query.q, total: hits.length, hits };
+
+    const hitIds = searchResult.hits
+      .map((hit) => String(hit.id ?? ''))
+      .filter((id) => id.length > 0);
+
+    const rows = hitIds.length
+      ? await this.prisma.listing.findMany({
+          where: {
+            id: { in: hitIds },
+            status: 'PUBLISHED',
+            OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }],
+          },
+          include: {
+            images: {
+              where: { type: 'PHOTO' },
+              orderBy: { sortOrder: 'asc' },
+              take: 1,
+            },
+          },
+        })
+      : [];
+
+    // Preserve Meilisearch relevance/sort ordering across the hydrated rows.
+    const rowsById = new Map(rows.map((row) => [row.id, row]));
+    const hits = hitIds
+      .map((id) => rowsById.get(id))
+      .filter((row): row is HydratedListingRow => row !== undefined)
+      .map(toSearchListingHit);
+
+    const droppedInPage = hitIds.length - rows.length;
+    const total = Math.max(
+      hits.length,
+      searchResult.estimatedTotalHits - Math.max(0, droppedInPage),
+    );
+
+    return {
+      q: query.q ?? '',
+      sort: query.sort,
+      page: query.page,
+      pageSize: query.pageSize,
+      total,
+      estimatedTotalHits: searchResult.estimatedTotalHits,
+      hits,
+    };
   }
 
   @Cron('0 2 * * *')
   async expireListings(): Promise<void> {
     const now = new Date();
+    const expiryWhere: Prisma.ListingWhereInput = {
+      status: 'PUBLISHED',
+      OR: [{ expiredAt: { lt: now } }, { expiresAt: { lt: now } }],
+    };
+    const expired = await this.prisma.listing.findMany({
+      where: expiryWhere,
+      select: { id: true },
+    });
+    if (expired.length === 0) return;
     await this.prisma.listing.updateMany({
-      where: {
-        status: 'PUBLISHED',
-        expiredAt: { lt: now },
-      },
+      where: expiryWhere,
       data: { status: 'PAUSED' },
     });
+    await this.searchService.deleteListingDocuments(expired.map((row) => row.id));
+  }
+
+  private async findIdsWithinRadius(
+    lat: number,
+    lng: number,
+    radiusKm: number,
+    cap = RADIUS_CANDIDATE_CAP,
+  ): Promise<string[]> {
+    const rows = await this.prisma.$queryRaw<{ id: string }[]>`
+      SELECT id FROM "Listing"
+      WHERE status = 'PUBLISHED'
+        AND ST_DWithin(
+          location,
+          ST_SetSRID(ST_MakePoint(${lng}, ${lat}), 4326)::geography,
+          ${radiusKm} * 1000
+        )
+      ORDER BY location <-> ST_SetSRID(ST_MakePoint(${lng}, ${lat}), 4326)::geography
+      LIMIT ${cap}`;
+    return rows.map((row) => row.id);
+  }
+
+  /**
+   * Keeps the Meilisearch document in step with the listing lifecycle:
+   * published listings are (re)indexed via the mapper; every other status
+   * (draft/review/suspended/archived/sold/let/expired) is removed so it can
+   * never surface in public search.
+   *
+   * Lifecycle hooks for task group 5 (SUBMITTED/APPROVED/SUSPENDED/SOLD/LET/
+   * EXPIRED admin/advertiser endpoints): call this same helper after each
+   * status transition — publish/suspend/reinstate keep the document, the
+   * terminal statuses delete it.
+   */
+  private async syncListingSearchDocument(listing: Listing): Promise<void> {
+    if (listing.status === 'PUBLISHED') {
+      await this.searchService.indexListingDocument(toListingDocument(listing));
+    } else {
+      await this.searchService.deleteListingDocument(listing.id);
+    }
   }
 
   private async setLocation(id: string, longitude: number, latitude: number): Promise<void> {
@@ -222,4 +402,37 @@ export class ListingsService {
       SET location = ST_SetSRID(ST_MakePoint(${longitude}, ${latitude}), 4326)::geography
       WHERE id = ${id}`;
   }
+}
+
+function toSearchListingHit(row: HydratedListingRow): SearchListingHit {
+  const cover = row.images[0];
+  const coverUrl = cover?.urlOrPath ?? cover?.storageKey ?? FALLBACK_COVER_IMAGE;
+  return {
+    id: row.id,
+    slug: row.slug,
+    title: row.title,
+    category: row.category,
+    status: row.status,
+    priceAmount: row.priceAmount.toString(),
+    currency: row.currency,
+    county: row.county,
+    locality: row.locality,
+    subArea: row.sub_area,
+    propertyType: row.propertyType,
+    transactionType: row.transactionType,
+    furnished: row.furnished,
+    condition: row.condition,
+    amenities: row.amenities,
+    bedrooms: row.bedrooms,
+    bathrooms: row.bathrooms,
+    floorAreaValue: row.floorAreaValue === null ? null : row.floorAreaValue.toString(),
+    floorAreaUnit: row.floorAreaUnit,
+    landSizeValue: row.landSizeValue === null ? null : row.landSizeValue.toString(),
+    landSizeUnit: row.landSizeUnit,
+    isVerified: row.isVerified,
+    isNewDevelopment: row.isNewDevelopment,
+    advertiserType: row.orgId ? 'AGENT' : 'OWNER',
+    imageUrl: coverUrl,
+    publishedAt: row.publishedAt === null ? null : row.publishedAt.toISOString(),
+  };
 }

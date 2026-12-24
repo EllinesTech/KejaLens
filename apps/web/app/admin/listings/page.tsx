@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '../../../lib/auth-context';
+import { getEnv } from '../../../lib/env';
 import { Navbar } from '../../../components/layout/Navbar';
 import { Footer } from '../../../components/layout/Footer';
 
@@ -31,7 +32,7 @@ export default function AdminListingsPage() {
   useEffect(() => {
     if (!user?.roles?.includes('ADMIN')) return;
     setLoading(true);
-    fetch(`${process.env.NEXT_PUBLIC_API_URL}/admin/listings?status=${statusFilter}`, { credentials: 'include' })
+    fetch(`${getEnv().NEXT_PUBLIC_API_URL}/admin/listings?status=${statusFilter}`, { credentials: 'include' })
       .then((r) => (r.ok ? r.json() : []))
       .then((data) => setListings(Array.isArray(data) ? data : data.items ?? []))
       .catch(() => setListings([]))
@@ -39,7 +40,7 @@ export default function AdminListingsPage() {
   }, [user, statusFilter]);
 
   async function action(id: string, endpoint: string, body: Record<string, string> = {}) {
-    await fetch(`${process.env.NEXT_PUBLIC_API_URL}/admin/listings/${id}/${endpoint}`, {
+    await fetch(`${getEnv().NEXT_PUBLIC_API_URL}/admin/listings/${id}/${endpoint}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       credentials: 'include',

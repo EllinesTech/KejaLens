@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '../../../lib/auth-context';
+import { getEnv } from '../../../lib/env';
 import { Navbar } from '../../../components/layout/Navbar';
 import { Footer } from '../../../components/layout/Footer';
 
@@ -33,7 +34,7 @@ export default function SubscriptionPage() {
 
   useEffect(() => {
     if (!user) return;
-    fetch(`${process.env.NEXT_PUBLIC_API_URL}/me/subscription`, { credentials: 'include' })
+    fetch(`${getEnv().NEXT_PUBLIC_API_URL}/me/subscription`, { credentials: 'include' })
       .then((r) => (r.ok ? r.json() : null))
       .then(setSub)
       .catch(() => setSub(null))

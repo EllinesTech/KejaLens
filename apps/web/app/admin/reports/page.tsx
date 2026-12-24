@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '../../../lib/auth-context';
+import { getEnv } from '../../../lib/env';
 import { Navbar } from '../../../components/layout/Navbar';
 import { Footer } from '../../../components/layout/Footer';
 
@@ -31,7 +32,7 @@ export default function AdminReportsPage() {
 
   useEffect(() => {
     if (!user?.roles?.includes('ADMIN')) return;
-    fetch(`${process.env.NEXT_PUBLIC_API_URL}/admin/reports`, { credentials: 'include' })
+    fetch(`${getEnv().NEXT_PUBLIC_API_URL}/admin/reports`, { credentials: 'include' })
       .then((r) => (r.ok ? r.json() : []))
       .then((data) => setReports(Array.isArray(data) ? data : data.items ?? []))
       .catch(() => setReports([]))
@@ -39,7 +40,7 @@ export default function AdminReportsPage() {
   }, [user]);
 
   async function takeAction(id: string, status: 'ACTIONED' | 'DISMISSED') {
-    await fetch(`${process.env.NEXT_PUBLIC_API_URL}/admin/reports/${id}/action`, {
+    await fetch(`${getEnv().NEXT_PUBLIC_API_URL}/admin/reports/${id}/action`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       credentials: 'include',

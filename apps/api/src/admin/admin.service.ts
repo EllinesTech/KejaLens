@@ -1,13 +1,24 @@
-import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import { ForbiddenException, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { PrismaService } from '../database/prisma.service';
 import { AuditService } from '../common/audit.service';
+import { MailService } from '../common/mail.service';
 import { readDocument } from '../storage/document-store';
+
+function readPreferences(raw: string | null | undefined): Record<string, unknown> {
+  try {
+    const parsed = JSON.parse(raw ?? '{}');
+    return parsed && typeof parsed === 'object' ? (parsed as Record<string, unknown>) : {};
+  } catch {
+    return {};
+  }
+}
 
 @Injectable()
 export class AdminService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
+    private readonly mail: MailService,
   ) {}
 
   // --- Users ---
@@ -38,15 +49,30 @@ export class AdminService {
   async updateUserRoles(adminId: string, userId: string, add: string[], remove: string[]) {
     if (add.includes('ADMIN')) throw new ForbiddenException('Cannot add ADMIN role');
     if (add.length) {
-      await this.prisma.userRole.createMany({
+      await this.prisma.userRoleAssignment.createMany({
         data: add.map((role) => ({ userId, role: role as never })),
         skipDuplicates: true,
       });
     }
     if (remove.length) {
-      await this.prisma.userRole.deleteMany({ where: { userId, role: { in: remove as never[] } } });
+      await this.prisma.userRoleAssignment.deleteMany({
+        where: { userId, role: { in: remove as never[] } },
+      });
     }
     await this.audit.log({ actorUserId: adminId, actorRole: 'ADMIN', action: 'user.roles_updated', entityType: 'User', entityId: userId, detailJson: JSON.stringify({ add, remove }) });
+  }
+
+  /** Forces the user to enrol TOTP MFA at their next sign-in. */
+  async enforceUserMfa(adminId: string, userId: string) {
+    const user = await this.prisma.user.findUnique({ where: { id: userId } });
+    if (!user) throw new NotFoundException('User not found');
+    const preferences = readPreferences(user.preferencesJson);
+    await this.prisma.user.update({
+      where: { id: userId },
+      data: { preferencesJson: JSON.stringify({ ...preferences, mfaEnforced: true }) },
+    });
+    await this.mail.sendMfaEnforcedEmail(user.email);
+    await this.audit.log({ actorUserId: adminId, actorRole: 'ADMIN', action: 'auth.mfa_enforced', entityType: 'User', entityId: userId });
   }
 
   // --- Verifications ---
@@ -191,7 +217,7 @@ export class AdminService {
   async listAuditEvents(page = 1, pageSize = 50) {
     const skip = (page - 1) * pageSize;
     const [items, total] = await Promise.all([
-      this.prisma.auditEvent.findMany({ skip, take: pageSize, orderBy: { at: 'desc' } }),
+      this.prisma.auditEvent.findMany({ skip, take: pageSize, orderBy: { createdAt: 'desc' } }),
       this.prisma.auditEvent.count(),
     ]);
     return { items, total, page, pageSize };

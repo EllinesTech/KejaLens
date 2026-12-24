@@ -10,6 +10,10 @@ const envSchema = z.object({
   SESSION_SECRET: z.string().min(32).default('dev_session_secret_32_chars_minimum_xyz'),
   DOCUMENT_ENCRYPTION_KEY: z.string().length(64).default('0000000000000000000000000000000000000000000000000000000000000000'),
   CLAMAV_HOST: z.string().default('localhost'),
+  /** Access-token TTL in minutes; refresh-token idle TTL in days; absolute session cap in days. */
+  ACCESS_TOKEN_TTL_MINUTES: z.coerce.number().int().positive().default(15),
+  REFRESH_TOKEN_TTL_DAYS: z.coerce.number().int().positive().default(7),
+  REFRESH_ABSOLUTE_TTL_DAYS: z.coerce.number().int().positive().default(14),
 });
 
 export type Env = z.infer<typeof envSchema>;

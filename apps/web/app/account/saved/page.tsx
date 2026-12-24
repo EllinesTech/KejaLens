@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '../../../lib/auth-context';
+import { getEnv } from '../../../lib/env';
 import { Navbar } from '../../../components/layout/Navbar';
 import { Footer } from '../../../components/layout/Footer';
 import { COMPANY_INFO } from '../../../lib/company-info';
@@ -31,7 +32,7 @@ export default function SavedPropertiesPage() {
 
   useEffect(() => {
     if (!user) return;
-    fetch(`${process.env.NEXT_PUBLIC_API_URL}/me/saved-properties`, { credentials: 'include' })
+    fetch(`${getEnv().NEXT_PUBLIC_API_URL}/me/saved-properties`, { credentials: 'include' })
       .then((r) => (r.ok ? r.json() : []))
       .then((data) => setSaved(Array.isArray(data) ? data : data.items ?? []))
       .catch(() => setSaved([]))

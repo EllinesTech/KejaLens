@@ -8,6 +8,7 @@ import { FastifyAdapter, NestFastifyApplication } from '@nestjs/platform-fastify
 import fastifyCookie from '@fastify/cookie';
 import fastifyHelmet from '@fastify/helmet';
 import { AppModule } from './modules/app.module';
+import { ThrottlerExceptionFilter } from './common/throttler-exception.filter';
 
 async function bootstrap() {
   const app = await NestFactory.create<NestFastifyApplication>(
@@ -28,6 +29,7 @@ async function bootstrap() {
   });
 
   app.setGlobalPrefix('api/v1');
+  app.useGlobalFilters(new ThrottlerExceptionFilter());
 
   app.enableCors({
     origin: env.WEB_ORIGIN?.split(',') ?? ['http://localhost:3000'],

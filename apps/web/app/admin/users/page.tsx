@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '../../../lib/auth-context';
+import { getEnv } from '../../../lib/env';
 import { Navbar } from '../../../components/layout/Navbar';
 import { Footer } from '../../../components/layout/Footer';
 
@@ -28,7 +29,7 @@ export default function AdminUsersPage() {
 
   useEffect(() => {
     if (!user?.roles?.includes('ADMIN')) return;
-    fetch(`${process.env.NEXT_PUBLIC_API_URL}/admin/users`, { credentials: 'include' })
+    fetch(`${getEnv().NEXT_PUBLIC_API_URL}/admin/users`, { credentials: 'include' })
       .then((r) => (r.ok ? r.json() : []))
       .then((data) => setUsers(Array.isArray(data) ? data : data.items ?? []))
       .catch(() => setUsers([]))
@@ -36,7 +37,7 @@ export default function AdminUsersPage() {
   }, [user]);
 
   async function suspendUser(id: string) {
-    await fetch(`${process.env.NEXT_PUBLIC_API_URL}/admin/users/${id}/suspend`, { method: 'POST', credentials: 'include' });
+    await fetch(`${getEnv().NEXT_PUBLIC_API_URL}/admin/users/${id}/suspend`, { method: 'POST', credentials: 'include' });
     setUsers((prev) => prev.map((u) => u.id === id ? { ...u, status: 'SUSPENDED' } : u));
   }
 
@@ -77,7 +78,7 @@ export default function AdminUsersPage() {
                       {u.status === 'SUSPENDED' && (
                         <button
                           onClick={async () => {
-                            await fetch(`${process.env.NEXT_PUBLIC_API_URL}/admin/users/${u.id}/reinstate`, { method: 'POST', credentials: 'include' });
+                            await fetch(`${getEnv().NEXT_PUBLIC_API_URL}/admin/users/${u.id}/reinstate`, { method: 'POST', credentials: 'include' });
                             setUsers((prev) => prev.map((x) => x.id === u.id ? { ...x, status: 'ACTIVE' } : x));
                           }}
                           className="text-emerald-700 hover:underline text-xs"

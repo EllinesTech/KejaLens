@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '../../../lib/auth-context';
+import { getEnv } from '../../../lib/env';
 import { Navbar } from '../../../components/layout/Navbar';
 import { Footer } from '../../../components/layout/Footer';
 
@@ -19,7 +20,7 @@ export default function ProfilePage() {
 
   useEffect(() => {
     if (!user) return;
-    fetch(`${process.env.NEXT_PUBLIC_API_URL}/me`, { credentials: 'include' })
+    fetch(`${getEnv().NEXT_PUBLIC_API_URL}/me`, { credentials: 'include' })
       .then((r) => r.json())
       .then((data) => {
         setFullName(data.fullName ?? '');
@@ -33,7 +34,7 @@ export default function ProfilePage() {
     setSaving(true);
     setMessage('');
     try {
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/me`, {
+      const res = await fetch(`${getEnv().NEXT_PUBLIC_API_URL}/me`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',

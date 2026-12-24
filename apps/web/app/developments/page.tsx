@@ -10,61 +10,13 @@ import { PropertyGrid } from '../../components/property/PropertyGrid';
 import { Button } from '../../components/ui/Button';
 import type { PropertyCardProps } from '../../components/property/PropertyCard';
 import { filterListings } from '../../lib/filter';
+import { getCanonicalListings } from '../../lib/listings';
+import { formatSubCategoryLabel } from '../../lib/navigation';
 import { SlidersHorizontal, X } from 'lucide-react';
 
-const demoProperties: PropertyCardProps[] = [
-  {
-    id: 'prop-ridgeview-runda',
-    slug: 'ridgeview-runda-nairobi',
-    title: 'The Ridgeview Residences, Runda',
-    imageUrl: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=800&q=80',
-    category: 'DEVELOPMENT',
-    priceAmount: '18000000',
-    currency: 'KES',
-    county: 'Nairobi',
-    locality: 'Runda',
-    subArea: 'Runda',
-    lat: -1.222,
-    lng: 36.829,
-    bedrooms: 3,
-    bathrooms: 3,
-    status: 'PUBLISHED',
-  },
-  {
-    id: 'prop-azure-ocean-nyali',
-    slug: 'azure-ocean-nyali',
-    title: 'Azure Ocean Suites, Nyali',
-    imageUrl: 'https://images.unsplash.com/photo-1565536421961-1b571de2c20e?w=800&q=80',
-    category: 'DEVELOPMENT',
-    priceAmount: '8000000',
-    currency: 'KES',
-    county: 'Mombasa',
-    locality: 'Nyali',
-    subArea: 'Nyali',
-    lat: -4.0447,
-    lng: 39.686,
-    bedrooms: 2,
-    bathrooms: 2,
-    status: 'PUBLISHED',
-  },
-  {
-    id: 'prop-greenpark-athi-river',
-    slug: 'greenpark-athi-river',
-    title: 'Green Park Estate, Athi River',
-    imageUrl: 'https://images.unsplash.com/photo-1541888946425-d81bb19240f5?w=800&q=80',
-    category: 'DEVELOPMENT',
-    priceAmount: '6500000',
-    currency: 'KES',
-    county: 'Machakos',
-    locality: 'Athi River',
-    subArea: 'Mavoko',
-    lat: -1.445,
-    lng: 36.96,
-    bedrooms: 3,
-    bathrooms: 2,
-    status: 'PUBLISHED',
-  },
-];
+const categoryProperties: PropertyCardProps[] = getCanonicalListings().filter(
+  (listing) => listing.category === 'DEVELOPMENT',
+);
 
 function DevelopmentsContent() {
   const router = useRouter();
@@ -80,6 +32,7 @@ function DevelopmentsContent() {
     maxPrice: searchParams.get('maxPrice') || '',
     minBedrooms: searchParams.get('minBedrooms') || '',
   };
+  const subCategoryLabel = formatSubCategoryLabel(searchParams.get('type'));
 
   function handleFilterChange(updated: Partial<FilterValues>) {
     const next = { ...filters, ...updated };
@@ -94,7 +47,7 @@ function DevelopmentsContent() {
     router.replace(pathname + (qs ? '?' + qs : ''));
   }
 
-  const visibleProperties = filterListings(demoProperties, filters);
+  const visibleProperties = filterListings(categoryProperties, filters);
 
   return (
     <>
@@ -115,7 +68,7 @@ function DevelopmentsContent() {
             <span className="section-kicker block mb-2">New builds & off-plan</span>
             <h1 className="font-serif text-4xl text-white mb-3">New Developments</h1>
             <p className="text-white/80 text-base max-w-xl mx-auto">
-              Off-plan and newly completed residential developments from Kenya&apos;s leading developers.
+              {subCategoryLabel ? `${subCategoryLabel} · ` : ''}Off-plan and newly completed residential developments from Kenya&apos;s leading developers.
             </p>
           </div>
         </section>

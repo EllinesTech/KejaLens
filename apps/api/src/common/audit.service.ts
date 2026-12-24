@@ -7,8 +7,10 @@ export interface AuditEventInput {
   action: string;
   entityType: string;
   entityId: string;
-  ipHash?: string;
+  /** Pre-serialized JSON detail; stored in AuditEvent.meta. */
   detailJson?: string;
+  /** Hashed IP (never the raw IP). */
+  ipHash?: string;
 }
 
 @Injectable()
@@ -21,8 +23,13 @@ export class AuditService {
     try {
       await this.prisma.auditEvent.create({
         data: {
-          at: new Date(),
-          ...event,
+          actorId: event.actorUserId,
+          actorRole: event.actorRole,
+          action: event.action,
+          targetType: event.entityType,
+          targetId: event.entityId,
+          meta: event.detailJson,
+          ipAddress: event.ipHash,
         },
       });
     } catch (err) {

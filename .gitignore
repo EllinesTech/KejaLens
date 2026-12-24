@@ -9,6 +9,8 @@ coverage
 !.env.example
 .env.development
 .env*.local
+# committed dev default for the web app
+!apps/web/.env.development
 .DS_Store
 *.log
 # local agent/workflow state

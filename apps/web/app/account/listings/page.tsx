@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '../../../lib/auth-context';
+import { getEnv } from '../../../lib/env';
 import { Navbar } from '../../../components/layout/Navbar';
 import { Footer } from '../../../components/layout/Footer';
 
@@ -29,7 +30,7 @@ export default function MyListingsPage() {
 
   useEffect(() => {
     if (!user) return;
-    fetch(`${process.env.NEXT_PUBLIC_API_URL}/me/listings`, { credentials: 'include' })
+    fetch(`${getEnv().NEXT_PUBLIC_API_URL}/me/listings`, { credentials: 'include' })
       .then((r) => (r.ok ? r.json() : []))
       .then((data) => setListings(Array.isArray(data) ? data : data.items ?? []))
       .catch(() => setListings([]))
@@ -69,7 +70,7 @@ export default function MyListingsPage() {
             {listings.map((l) => (
               <div key={l.id} className="border border-gray-200 rounded-lg p-4 flex justify-between items-center">
                 <div>
-                  <Link href={`/account/listings?id=${l.id}`} className="font-medium text-gray-900 hover:text-emerald-700">
+                  <Link href={`/properties/${l.slug}`} className="font-medium text-gray-900 hover:text-emerald-700">
                     {l.title}
                   </Link>
                   <p className="text-sm text-gray-500">{l.county} · {l.currency} {parseFloat(l.priceAmount).toLocaleString('en-KE')}</p>

@@ -37,6 +37,14 @@ const propertyTypes = [
   { label: 'Developments', value: 'developments' },
 ];
 
+const CATEGORY_PARAM: Record<string, string> = {
+  rent: 'RENTAL',
+  buy: 'SALE',
+  land: 'LAND',
+  commercial: 'COMMERCIAL',
+  'short-stay': 'SHORT_STAY',
+  developments: 'DEVELOPMENT',
+};
 // ── Component ─────────────────────────────────────────────────────────────────
 
 export function HeroSearchWidget() {
@@ -49,7 +57,7 @@ export function HeroSearchWidget() {
     e.preventDefault();
     const params = new URLSearchParams();
     if (location.trim()) params.set('county', location.trim());
-    if (propertyType) params.set('type', propertyType);
+    if (propertyType) params.set('category', CATEGORY_PARAM[propertyType]);
     const qs = params.toString();
     if (propertyType) {
       router.push(`/${propertyType}${qs ? `?${qs}` : ''}`);

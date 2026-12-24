@@ -10,78 +10,13 @@ import { PropertyGrid } from '../../components/property/PropertyGrid';
 import { Button } from '../../components/ui/Button';
 import type { PropertyCardProps } from '../../components/property/PropertyCard';
 import { filterListings } from '../../lib/filter';
+import { getCanonicalListings } from '../../lib/listings';
+import { formatSubCategoryLabel } from '../../lib/navigation';
 import { SlidersHorizontal, X } from 'lucide-react';
 
-const demoProperties: PropertyCardProps[] = [
-  {
-    id: 'prop-3bed-lavington',
-    slug: '3bed-lavington-nairobi',
-    title: '3-Bedroom Townhouse, Lavington',
-    imageUrl: 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=800&q=80',
-    category: 'SALE',
-    priceAmount: '14500000',
-    currency: 'KES',
-    county: 'Nairobi',
-    locality: 'Lavington',
-    subArea: 'Lavington',
-    lat: -1.268,
-    lng: 36.78,
-    bedrooms: 3,
-    bathrooms: 2,
-    status: 'PUBLISHED',
-  },
-  {
-    id: 'prop-5bed-runda',
-    slug: '5bed-runda-nairobi',
-    title: '5-Bedroom Villa, Runda',
-    imageUrl: 'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=800&q=80',
-    category: 'SALE',
-    priceAmount: '45000000',
-    currency: 'KES',
-    county: 'Nairobi',
-    locality: 'Runda',
-    subArea: 'Runda',
-    lat: -1.222,
-    lng: 36.829,
-    bedrooms: 5,
-    bathrooms: 4,
-    status: 'PUBLISHED',
-  },
-  {
-    id: 'prop-4bed-nyali-sale',
-    slug: '4bed-nyali-mombasa',
-    title: '4-Bedroom Maisonette, Nyali',
-    imageUrl: 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=800&q=80',
-    category: 'SALE',
-    priceAmount: '22000000',
-    currency: 'KES',
-    county: 'Mombasa',
-    locality: 'Nyali',
-    subArea: 'Nyali',
-    lat: -4.0447,
-    lng: 39.686,
-    bedrooms: 4,
-    bathrooms: 3,
-    status: 'PUBLISHED',
-  },
-  {
-    id: 'prop-2bed-thika-road',
-    slug: '2bed-thika-road-nairobi',
-    title: '2-Bedroom Apartment, Thika Road',
-    imageUrl: 'https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=800&q=80',
-    category: 'SALE',
-    priceAmount: '7500000',
-    currency: 'KES',
-    county: 'Nairobi',
-    locality: 'Kasarani',
-    subArea: 'Kasarani',
-    lat: -1.221,
-    lng: 36.896,
-    bedrooms: 2,
-    bathrooms: 2,
-    status: 'PUBLISHED',
-  },
-];
+const categoryProperties: PropertyCardProps[] = getCanonicalListings().filter(
+  (listing) => listing.category === 'SALE',
+);
 
 function BuyContent() {
   const router = useRouter();
@@ -97,6 +32,7 @@ function BuyContent() {
     maxPrice: searchParams.get('maxPrice') || '',
     minBedrooms: searchParams.get('minBedrooms') || '',
   };
+  const subCategoryLabel = formatSubCategoryLabel(searchParams.get('type'));
 
   function handleFilterChange(updated: Partial<FilterValues>) {
     const next = { ...filters, ...updated };
@@ -111,7 +47,7 @@ function BuyContent() {
     router.replace(pathname + (qs ? '?' + qs : ''));
   }
 
-  const visibleProperties = filterListings(demoProperties, filters);
+  const visibleProperties = filterListings(categoryProperties, filters);
 
   return (
     <>
@@ -132,7 +68,7 @@ function BuyContent() {
             <span className="section-kicker block mb-2">Buy with clarity</span>
             <h1 className="font-serif text-4xl text-white mb-3">Properties for Sale</h1>
             <p className="text-white/80 text-base max-w-xl mx-auto">
-              Find your dream home — houses, apartments, townhouses and villas for sale across Kenya.
+              {subCategoryLabel ? `${subCategoryLabel} · ` : ''}Find your dream home — houses, apartments, townhouses and villas for sale across Kenya.
             </p>
           </div>
         </section>

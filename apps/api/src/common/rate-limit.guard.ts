@@ -28,6 +28,9 @@ export class RateLimitGuard implements CanActivate {
     }
 
     const req = context.switchToHttp().getRequest<FastifyRequest>();
+    const res = context.switchToHttp().getResponse<{
+      header: (name: string, value: string) => unknown;
+    }>();
     const now = new Date();
     const windowStart = new Date(Math.floor(now.getTime() / (options.window * 1000)) * options.window * 1000);
 
@@ -40,8 +43,11 @@ export class RateLimitGuard implements CanActivate {
     });
 
     if (existing && existing.count >= options.max) {
+      const windowEndMs = windowStart.getTime() + options.window * 1000;
+      const retryAfterSec = Math.max(1, Math.ceil((windowEndMs - now.getTime()) / 1000));
+      res.header('Retry-After', String(retryAfterSec));
       throw new HttpException(
-        { retryAfter: options.window },
+        { message: 'Too many requests', retryAfter: retryAfterSec },
         HttpStatus.TOO_MANY_REQUESTS,
       );
     }

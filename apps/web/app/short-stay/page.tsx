@@ -10,78 +10,13 @@ import { PropertyGrid } from '../../components/property/PropertyGrid';
 import { Button } from '../../components/ui/Button';
 import type { PropertyCardProps } from '../../components/property/PropertyCard';
 import { filterListings } from '../../lib/filter';
+import { getCanonicalListings } from '../../lib/listings';
+import { formatSubCategoryLabel } from '../../lib/navigation';
 import { SlidersHorizontal, X } from 'lucide-react';
 
-const demoProperties: PropertyCardProps[] = [
-  {
-    id: 'prop-beachfront-diani',
-    slug: 'beachfront-diani-kwale',
-    title: 'Beachfront Cottage, Diani',
-    imageUrl: 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=800&q=80',
-    category: 'SHORT_STAY',
-    priceAmount: '12000',
-    currency: 'KES',
-    county: 'Kwale',
-    locality: 'Diani',
-    subArea: 'Msambweni',
-    lat: -4.283,
-    lng: 39.596,
-    bedrooms: 2,
-    bathrooms: 1,
-    status: 'PUBLISHED',
-  },
-  {
-    id: 'prop-studio-airbnb-kilimani',
-    slug: 'studio-airbnb-kilimani',
-    title: 'Modern Studio, Kilimani',
-    imageUrl: 'https://images.unsplash.com/photo-1493809842364-78817add7ffb?w=800&q=80',
-    category: 'SHORT_STAY',
-    priceAmount: '4500',
-    currency: 'KES',
-    county: 'Nairobi',
-    locality: 'Kilimani',
-    subArea: 'Kilimani',
-    lat: -1.2921,
-    lng: 36.784,
-    bedrooms: 1,
-    bathrooms: 1,
-    status: 'PUBLISHED',
-  },
-  {
-    id: 'prop-lakeside-kisumu',
-    slug: 'lakeside-kisumu',
-    title: 'Lakeside Retreat, Kisumu',
-    imageUrl: 'https://images.unsplash.com/photo-1570129477492-45c003edd2be?w=800&q=80',
-    category: 'SHORT_STAY',
-    priceAmount: '8000',
-    currency: 'KES',
-    county: 'Kisumu',
-    locality: 'Milimani',
-    subArea: 'Kisumu Central',
-    lat: -0.1022,
-    lng: 34.76,
-    bedrooms: 2,
-    bathrooms: 2,
-    status: 'PUBLISHED',
-  },
-  {
-    id: 'prop-serviced-apt-upperhill',
-    slug: 'serviced-apt-upperhill',
-    title: 'Serviced Apartment, Upper Hill',
-    imageUrl: 'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=800&q=80',
-    category: 'SHORT_STAY',
-    priceAmount: '7500',
-    currency: 'KES',
-    county: 'Nairobi',
-    locality: 'Upper Hill',
-    subArea: 'Kibra',
-    lat: -1.2921,
-    lng: 36.81,
-    bedrooms: 1,
-    bathrooms: 1,
-    status: 'PUBLISHED',
-  },
-];
+const categoryProperties: PropertyCardProps[] = getCanonicalListings().filter(
+  (listing) => listing.category === 'SHORT_STAY',
+);
 
 function ShortStayContent() {
   const router = useRouter();
@@ -97,6 +32,7 @@ function ShortStayContent() {
     maxPrice: searchParams.get('maxPrice') || '',
     minBedrooms: searchParams.get('minBedrooms') || '',
   };
+  const subCategoryLabel = formatSubCategoryLabel(searchParams.get('type'));
 
   function handleFilterChange(updated: Partial<FilterValues>) {
     const next = { ...filters, ...updated };
@@ -111,7 +47,7 @@ function ShortStayContent() {
     router.replace(pathname + (qs ? '?' + qs : ''));
   }
 
-  const visibleProperties = filterListings(demoProperties, filters);
+  const visibleProperties = filterListings(categoryProperties, filters);
 
   return (
     <>
@@ -132,7 +68,7 @@ function ShortStayContent() {
             <span className="section-kicker block mb-2">Nightly &amp; weekly stays</span>
             <h1 className="font-serif text-4xl text-white mb-3">Short Stay</h1>
             <p className="text-white/80 text-base max-w-xl mx-auto">
-              Furnished apartments, cottages and serviced units for nightly and weekly stays across Kenya.
+              {subCategoryLabel ? `${subCategoryLabel} · ` : ''}Furnished apartments, cottages and serviced units for nightly and weekly stays across Kenya.
             </p>
           </div>
         </section>

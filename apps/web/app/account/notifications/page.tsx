@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '../../../lib/auth-context';
+import { getEnv } from '../../../lib/env';
 import { Navbar } from '../../../components/layout/Navbar';
 import { Footer } from '../../../components/layout/Footer';
 
@@ -25,7 +26,7 @@ export default function NotificationsPage() {
 
   useEffect(() => {
     if (!user) return;
-    fetch(`${process.env.NEXT_PUBLIC_API_URL}/me/notifications`, { credentials: 'include' })
+    fetch(`${getEnv().NEXT_PUBLIC_API_URL}/me/notifications`, { credentials: 'include' })
       .then((r) => (r.ok ? r.json() : []))
       .then((data) => setNotifications(Array.isArray(data) ? data : data.items ?? []))
       .catch(() => setNotifications([]))

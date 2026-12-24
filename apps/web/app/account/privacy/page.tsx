@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '../../../lib/auth-context';
+import { getEnv } from '../../../lib/env';
 import { Navbar } from '../../../components/layout/Navbar';
 import { Footer } from '../../../components/layout/Footer';
 
@@ -18,7 +19,7 @@ export default function PrivacyPage() {
   async function submitDsr(type: 'ACCESS' | 'CORRECTION' | 'DELETION') {
     setSubmitting(type);
     try {
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/me/delete-request`, {
+      const res = await fetch(`${getEnv().NEXT_PUBLIC_API_URL}/me/delete-request`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',

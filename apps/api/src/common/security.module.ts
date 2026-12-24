@@ -3,6 +3,7 @@ import { SessionGuard } from './session.guard';
 import { RolesGuard } from './roles.guard';
 import { RateLimitGuard } from './rate-limit.guard';
 import { AuditService } from './audit.service';
+import { MailService } from './mail.service';
 import { RedactInterceptor } from './redact.interceptor';
 
 @Global()
@@ -12,6 +13,7 @@ import { RedactInterceptor } from './redact.interceptor';
     RolesGuard,
     RateLimitGuard,
     AuditService,
+    MailService,
     RedactInterceptor,
   ],
   exports: [
@@ -19,6 +21,7 @@ import { RedactInterceptor } from './redact.interceptor';
     RolesGuard,
     RateLimitGuard,
     AuditService,
+    MailService,
     RedactInterceptor,
   ],
 })

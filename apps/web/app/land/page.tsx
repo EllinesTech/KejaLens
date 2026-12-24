@@ -10,70 +10,13 @@ import { PropertyGrid } from '../../components/property/PropertyGrid';
 import { Button } from '../../components/ui/Button';
 import type { PropertyCardProps } from '../../components/property/PropertyCard';
 import { filterListings } from '../../lib/filter';
+import { getCanonicalListings } from '../../lib/listings';
+import { formatSubCategoryLabel } from '../../lib/navigation';
 import { SlidersHorizontal, X } from 'lucide-react';
 
-const demoProperties: PropertyCardProps[] = [
-  {
-    id: 'prop-5acre-limuru',
-    slug: '5acre-limuru-kiambu',
-    title: '5-Acre Land Parcel, Limuru',
-    imageUrl: 'https://images.unsplash.com/photo-1416331108676-a22ccb276e35?w=800&q=80',
-    category: 'LAND',
-    priceAmount: '12000000',
-    currency: 'KES',
-    county: 'Kiambu',
-    locality: 'Limuru',
-    subArea: 'Limuru',
-    lat: -1.111,
-    lng: 36.64,
-    status: 'PUBLISHED',
-  },
-  {
-    id: 'prop-2acre-thika',
-    slug: '2acre-thika-kiambu',
-    title: '2-Acre Plot, Thika',
-    imageUrl: 'https://images.unsplash.com/photo-1448630360428-65456885c650?w=800&q=80',
-    category: 'LAND',
-    priceAmount: '4800000',
-    currency: 'KES',
-    county: 'Kiambu',
-    locality: 'Thika',
-    subArea: 'Thika Town',
-    lat: -1.045,
-    lng: 37.09,
-    status: 'PUBLISHED',
-  },
-  {
-    id: 'prop-halfacre-ruiru',
-    slug: 'halfacre-ruiru-kiambu',
-    title: '0.5-Acre Residential Plot, Ruiru',
-    imageUrl: 'https://images.unsplash.com/photo-1590274853856-f22d5ee3d228?w=800&q=80',
-    category: 'LAND',
-    priceAmount: '2200000',
-    currency: 'KES',
-    county: 'Kiambu',
-    locality: 'Ruiru',
-    subArea: 'Ruiru',
-    lat: -1.05,
-    lng: 36.97,
-    status: 'PUBLISHED',
-  },
-  {
-    id: 'prop-10acre-kajiado',
-    slug: '10acre-kajiado',
-    title: '10-Acre Farm Land, Kajiado',
-    imageUrl: 'https://images.unsplash.com/photo-1565536421961-1b571de2c20e?w=800&q=80',
-    category: 'LAND',
-    priceAmount: '18500000',
-    currency: 'KES',
-    county: 'Kajiado',
-    locality: 'Kitengela',
-    subArea: 'Kajiado East',
-    lat: -1.857,
-    lng: 36.94,
-    status: 'PUBLISHED',
-  },
-];
+const categoryProperties: PropertyCardProps[] = getCanonicalListings().filter(
+  (listing) => listing.category === 'LAND',
+);
 
 function LandContent() {
   const router = useRouter();
@@ -89,6 +32,7 @@ function LandContent() {
     maxPrice: searchParams.get('maxPrice') || '',
     minBedrooms: searchParams.get('minBedrooms') || '',
   };
+  const subCategoryLabel = formatSubCategoryLabel(searchParams.get('type'));
 
   function handleFilterChange(updated: Partial<FilterValues>) {
     const next = { ...filters, ...updated };
@@ -103,7 +47,7 @@ function LandContent() {
     router.replace(pathname + (qs ? '?' + qs : ''));
   }
 
-  const visibleProperties = filterListings(demoProperties, filters);
+  const visibleProperties = filterListings(categoryProperties, filters);
 
   return (
     <>
@@ -124,7 +68,7 @@ function LandContent() {
             <span className="section-kicker block mb-2">Plots, farms & parcels</span>
             <h1 className="font-serif text-4xl text-white mb-3">Land for Sale</h1>
             <p className="text-white/80 text-base max-w-xl mx-auto">
-              Discover agricultural, residential and commercial land parcels across Kenya&apos;s 47 counties.
+              {subCategoryLabel ? `${subCategoryLabel} · ` : ''}Discover agricultural, residential and commercial land parcels across Kenya&apos;s 47 counties.
             </p>
           </div>
         </section>

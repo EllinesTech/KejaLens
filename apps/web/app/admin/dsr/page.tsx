@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '../../../lib/auth-context';
+import { getEnv } from '../../../lib/env';
 import { Navbar } from '../../../components/layout/Navbar';
 import { Footer } from '../../../components/layout/Footer';
 
@@ -29,7 +30,7 @@ export default function AdminDsrPage() {
 
   useEffect(() => {
     if (!user?.roles?.includes('ADMIN')) return;
-    fetch(`${process.env.NEXT_PUBLIC_API_URL}/admin/dsr`, { credentials: 'include' })
+    fetch(`${getEnv().NEXT_PUBLIC_API_URL}/admin/dsr`, { credentials: 'include' })
       .then((r) => (r.ok ? r.json() : []))
       .then((data) => setRequests(Array.isArray(data) ? data : data.items ?? []))
       .catch(() => setRequests([]))
@@ -37,7 +38,7 @@ export default function AdminDsrPage() {
   }, [user]);
 
   async function complete(id: string) {
-    await fetch(`${process.env.NEXT_PUBLIC_API_URL}/admin/dsr/${id}/complete`, {
+    await fetch(`${getEnv().NEXT_PUBLIC_API_URL}/admin/dsr/${id}/complete`, {
       method: 'POST',
       credentials: 'include',
     });

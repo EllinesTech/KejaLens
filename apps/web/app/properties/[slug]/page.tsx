@@ -17,7 +17,7 @@ import PropertyMapLoader from '../../../components/map/PropertyMapLoader';
 import { ContactPanel } from '../../../components/property/ContactPanel';
 import { ReportPropertyButton } from '../../../components/property/ReportPropertyButton';
 import { apiClient } from '../../../lib/api';
-import { getAllSlugs, getCanonicalListings, getListingBySlug } from '../../../lib/listings';
+import { getCanonicalListings, getListingBySlug } from '../../../lib/listings';
 
 
 
@@ -31,7 +31,7 @@ const categoryLabels: Record<PropertyCardProps['category'], string> = {
 };
 
 export function generateStaticParams() {
-  return getAllSlugs().map((slug) => ({ slug }));
+  return getCanonicalListings().map((l) => ({ slug: l.slug }));
 }
 
 function formatPrice(amount: string): string {

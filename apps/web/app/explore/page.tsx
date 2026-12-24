@@ -10,96 +10,10 @@ import { PropertyGrid } from '../../components/property/PropertyGrid';
 import { Button } from '../../components/ui/Button';
 import type { PropertyCardProps } from '../../components/property/PropertyCard';
 import { filterListings } from '../../lib/filter';
+import { getCanonicalListings } from '../../lib/listings';
 import { SlidersHorizontal, X } from 'lucide-react';
 
-const demoProperties: PropertyCardProps[] = [
-  {
-    id: 'prop-3bed-westlands',
-    slug: '3bed-westlands-nairobi',
-    title: '3-Bedroom Apartment in Westlands',
-    imageUrl: 'https://images.unsplash.com/photo-1568605114967-8130f3a36994?w=800&q=80',
-    category: 'RENTAL',
-    priceAmount: '85000',
-    currency: 'KES',
-    county: 'Nairobi',
-    locality: 'Westlands',
-    bedrooms: 3,
-    bathrooms: 2,
-    status: 'PUBLISHED',
-  },
-  {
-    id: 'prop-4bed-karen',
-    slug: '4bed-karen-nairobi',
-    title: '4-Bedroom Family House, Karen',
-    imageUrl: 'https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?w=800&q=80',
-    category: 'RENTAL',
-    priceAmount: '180000',
-    currency: 'KES',
-    county: 'Nairobi',
-    locality: 'Karen',
-    bedrooms: 4,
-    bathrooms: 3,
-    status: 'PUBLISHED',
-  },
-  {
-    id: 'prop-5acre-limuru',
-    slug: '5acre-limuru-kiambu',
-    title: '5-Acre Land Parcel, Limuru',
-    imageUrl: 'https://images.unsplash.com/photo-1448630360428-65456885c650?w=800&q=80',
-    category: 'LAND',
-    priceAmount: '12000000',
-    currency: 'KES',
-    county: 'Kiambu',
-    locality: 'Limuru',
-    status: 'PUBLISHED',
-  },
-  {
-    id: 'prop-commercial-cbd',
-    slug: 'commercial-cbd-nairobi',
-    title: 'Prime Commercial Space, CBD Nairobi',
-    imageUrl: 'https://images.unsplash.com/photo-1554995207-c18c203602cb?w=800&q=80',
-    category: 'COMMERCIAL',
-    priceAmount: '250000',
-    currency: 'KES',
-    county: 'Nairobi',
-    locality: 'CBD',
-    status: 'PUBLISHED',
-  },
-  {
-    id: 'exp-5',
-    slug: 'demo-studio-kilimani-nairobi',
-    title: '1-Bedroom Studio, Kilimani',
-    imageUrl: 'https://images.unsplash.com/photo-1493809842364-78817add7ffb?w=800&q=80',
-    category: 'RENTAL',
-    priceAmount: '35000',
-    currency: 'KES',
-    county: 'Nairobi',
-    locality: 'Kilimani',
-    subArea: 'Kilimani',
-    lat: -1.2921,
-    lng: 36.784,
-    bedrooms: 1,
-    bathrooms: 1,
-    status: 'PUBLISHED',
-    isDemo: true,
-  },
-  {
-    id: 'exp-6',
-    slug: 'demo-2acre-thika-kiambu',
-    title: '2-Acre Plot, Thika',
-    imageUrl: 'https://images.unsplash.com/photo-1416331108676-a22ccb276e35?w=800&q=80',
-    category: 'LAND',
-    priceAmount: '4800000',
-    currency: 'KES',
-    county: 'Kiambu',
-    locality: 'Thika',
-    subArea: 'Thika Town',
-    lat: -1.045,
-    lng: 37.09,
-    status: 'PUBLISHED',
-    isDemo: true,
-  },
-];
+const allProperties: PropertyCardProps[] = getCanonicalListings();
 
 function ExploreContent() {
   const router = useRouter();
@@ -131,7 +45,7 @@ function ExploreContent() {
     router.replace(pathname + (qs ? '?' + qs : ''));
   }
 
-  const visibleProperties = filterListings(demoProperties, filters);
+  const visibleProperties = filterListings(allProperties, filters);
 
   return (
     <>

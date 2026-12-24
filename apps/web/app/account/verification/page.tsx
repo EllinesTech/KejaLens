@@ -2,6 +2,7 @@
 import { useEffect, useState, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '../../../lib/auth-context';
+import { getEnv } from '../../../lib/env';
 import { Navbar } from '../../../components/layout/Navbar';
 import { Footer } from '../../../components/layout/Footer';
 
@@ -33,7 +34,7 @@ export default function VerificationPage() {
 
   useEffect(() => {
     if (!user) return;
-    fetch(`${process.env.NEXT_PUBLIC_API_URL}/me/verification`, { credentials: 'include' })
+    fetch(`${getEnv().NEXT_PUBLIC_API_URL}/me/verification`, { credentials: 'include' })
       .then((r) => (r.ok ? r.json() : null))
       .then(setRecord)
       .catch(() => setRecord(null))
@@ -59,14 +60,14 @@ export default function VerificationPage() {
     try {
       const formData = new FormData();
       files.forEach((f) => formData.append('files', f));
-      const uploadRes = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/verification/documents`, {
+      const uploadRes = await fetch(`${getEnv().NEXT_PUBLIC_API_URL}/verification/documents`, {
         method: 'POST',
         credentials: 'include',
         body: formData,
       });
       if (!uploadRes.ok) { setMessage('Upload failed — please try again.'); return; }
       const { documentIds } = await uploadRes.json() as { documentIds: string[] };
-      const submitRes = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/me/verification/submit`, {
+      const submitRes = await fetch(`${getEnv().NEXT_PUBLIC_API_URL}/me/verification/submit`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',

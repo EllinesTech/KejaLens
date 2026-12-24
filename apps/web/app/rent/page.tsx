@@ -10,78 +10,13 @@ import { PropertyGrid } from '../../components/property/PropertyGrid';
 import { Button } from '../../components/ui/Button';
 import type { PropertyCardProps } from '../../components/property/PropertyCard';
 import { filterListings } from '../../lib/filter';
+import { getCanonicalListings } from '../../lib/listings';
+import { formatSubCategoryLabel } from '../../lib/navigation';
 import { SlidersHorizontal, X } from 'lucide-react';
 
-const demoProperties: PropertyCardProps[] = [
-  {
-    id: 'prop-3bed-westlands',
-    slug: '3bed-westlands-nairobi',
-    title: '3-Bedroom Apartment in Westlands',
-    imageUrl: 'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=800&q=80',
-    category: 'RENTAL',
-    priceAmount: '85000',
-    currency: 'KES',
-    county: 'Nairobi',
-    locality: 'Westlands',
-    subArea: 'Westlands',
-    lat: -1.2675,
-    lng: 36.8065,
-    bedrooms: 3,
-    bathrooms: 2,
-    status: 'PUBLISHED',
-  },
-  {
-    id: 'prop-4bed-karen',
-    slug: '4bed-karen-nairobi',
-    title: '4-Bedroom Family House, Karen',
-    imageUrl: 'https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?w=800&q=80',
-    category: 'RENTAL',
-    priceAmount: '180000',
-    currency: 'KES',
-    county: 'Nairobi',
-    locality: 'Karen',
-    subArea: 'Karen',
-    lat: -1.3197,
-    lng: 36.7078,
-    bedrooms: 4,
-    bathrooms: 3,
-    status: 'PUBLISHED',
-  },
-  {
-    id: 'prop-2bed-nyali-rental',
-    slug: '2bed-nyali-mombasa',
-    title: '2-Bedroom Apartment, Nyali',
-    imageUrl: 'https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=800&q=80',
-    category: 'RENTAL',
-    priceAmount: '55000',
-    currency: 'KES',
-    county: 'Mombasa',
-    locality: 'Nyali',
-    subArea: 'Nyali',
-    lat: -4.0447,
-    lng: 39.686,
-    bedrooms: 2,
-    bathrooms: 1,
-    status: 'PUBLISHED',
-  },
-  {
-    id: 'prop-studio-kilimani',
-    slug: 'studio-kilimani-nairobi',
-    title: '1-Bedroom Studio, Kilimani',
-    imageUrl: 'https://images.unsplash.com/photo-1493809842364-78817add7ffb?w=800&q=80',
-    category: 'RENTAL',
-    priceAmount: '35000',
-    currency: 'KES',
-    county: 'Nairobi',
-    locality: 'Kilimani',
-    subArea: 'Kilimani',
-    lat: -1.2921,
-    lng: 36.784,
-    bedrooms: 1,
-    bathrooms: 1,
-    status: 'PUBLISHED',
-  },
-];
+const categoryProperties: PropertyCardProps[] = getCanonicalListings().filter(
+  (listing) => listing.category === 'RENTAL',
+);
 
 function RentContent() {
   const router = useRouter();
@@ -97,6 +32,7 @@ function RentContent() {
     maxPrice: searchParams.get('maxPrice') || '',
     minBedrooms: searchParams.get('minBedrooms') || '',
   };
+  const subCategoryLabel = formatSubCategoryLabel(searchParams.get('type'));
 
   function handleFilterChange(updated: Partial<FilterValues>) {
     const next = { ...filters, ...updated };
@@ -111,7 +47,7 @@ function RentContent() {
     router.replace(pathname + (qs ? '?' + qs : ''));
   }
 
-  const visibleProperties = filterListings(demoProperties, filters);
+  const visibleProperties = filterListings(categoryProperties, filters);
 
   return (
     <>
@@ -132,7 +68,7 @@ function RentContent() {
             <span className="section-kicker block mb-2">Rentals across Kenya</span>
             <h1 className="font-serif text-4xl text-white mb-3">Houses for Rent</h1>
             <p className="text-white/80 text-base max-w-xl mx-auto">
-              Find your next home — apartments, houses, studios and townhouses for rent across Kenya.
+              {subCategoryLabel ? `${subCategoryLabel} · ` : ''}Find your next home — apartments, houses, studios and townhouses for rent across Kenya.
             </p>
           </div>
         </section>

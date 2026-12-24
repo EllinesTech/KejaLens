@@ -20,12 +20,31 @@ enum UserStatus {
 
 enum ListingStatus {
   DRAFT
+  SUBMITTED
   PENDING_REVIEW
   PUBLISHED
+  APPROVED
   PAUSED
+  SUSPENDED
   REJECTED
   ARCHIVED
   EXPIRED
+  SOLD
+  LET
+}
+
+enum FurnishedStatus {
+  FURNISHED
+  SEMI_FURNISHED
+  UNFURNISHED
+}
+
+enum PropertyCondition {
+  NEW
+  EXCELLENT
+  GOOD
+  FAIR
+  NEEDS_WORK
 }
 
 enum PropertyCategory {
@@ -54,8 +73,22 @@ enum Role {
   ADMIN
 }
 
+enum UserRole {
+  SEEKER
+  OWNER
+  LANDLORD
+  AGENT
+  DEVELOPER
+  ADMIN
+  SUPER_ADMIN
+}
+
 enum VerificationStatus {
   UNVERIFIED
+  SUBMITTED
+  UNDER_REVIEW
+  ADDITIONAL_INFO_REQUIRED
+  VERIFIED
   IDENTITY_VERIFIED
   OWNERSHIP_PENDING
   OWNERSHIP_VERIFIED
@@ -80,6 +113,7 @@ enum DocumentKind {
   LAND_SALE_AGREEMENT
   POWER_OF_ATTORNEY
   AGENCY_LICENSE
+  EARB_CERTIFICATE
   OTHER
 }
 
@@ -172,16 +206,30 @@ enum SubscriptionSource {
 
 enum SubscriptionStatus {
   ACTIVE
+  GRACE
   EXPIRED
   CANCELLED
   SUSPENDED
 }
 
+enum PaymentProvider {
+  MPESA
+  PAYSTACK
+  MANUAL
+}
+
+enum PaymentStatus {
+  PENDING
+  CONFIRMED
+  FAILED
+  REFUNDED
+}
+
 enum EnquiryStatus {
-  SENT
-  READ
+  OPEN
   REPLIED
-  ARCHIVED
+  VIEWING_ARRANGED
+  CLOSED
 }
 
 enum FlagReason {
@@ -193,9 +241,43 @@ enum FlagReason {
   SCAM
 }
 
-enum ImageKind {
-  BUNDLED_ASSET
-  UPLOADED
+enum MediaType {
+  PHOTO
+  VIDEO
+  FLOOR_PLAN
+  DOCUMENT
+}
+
+enum TicketStatus {
+  OPEN
+  ASSIGNED
+  IN_PROGRESS
+  AWAITING_CUSTOMER
+  ESCALATED
+  RESOLVED
+  CLOSED
+}
+
+enum TicketPriority {
+  LOW
+  NORMAL
+  HIGH
+  URGENT
+}
+
+enum NotificationChannel {
+  EMAIL
+  SMS
+  IN_APP
+  PUSH
+}
+
+enum LocationLevel {
+  COUNTRY
+  COUNTY
+  SUB_COUNTY
+  TOWN
+  NEIGHBOURHOOD
 }
 
 // ---------------------------------------------------------------------------
@@ -203,78 +285,94 @@ enum ImageKind {
 // ---------------------------------------------------------------------------
 
 model User {
-  id                   String     @id @default(cuid())
-  email                String     @unique
-  passwordHash         String
-  fullName             String
-  phone                String?
-  status               UserStatus @default(PENDING)
-  createdAt            DateTime   @default(now())
-  updatedAt            DateTime   @updatedAt
-  emailVerifiedAt      DateTime?
-  phoneVerifiedAt      DateTime?
-  marketingConsentAt   DateTime?
-  deletedAt            DateTime?
-  anonymizedAt         DateTime?
-  totpSecretEncrypted  String?
-  failedLogins         Int        @default(0)
-  lockedUntil          DateTime?
-  preferencesJson      String?    @default("{}")
+  id                  String             @id @default(cuid())
+  email               String             @unique
+  passwordHash        String
+  fullName            String
+  phone               String?
+  status              UserStatus         @default(PENDING)
+  createdAt           DateTime           @default(now())
+  updatedAt           DateTime           @updatedAt
+  emailVerifiedAt     DateTime?
+  phoneVerifiedAt     DateTime?
+  marketingConsentAt  DateTime?
+  deletedAt           DateTime?
+  anonymizedAt        DateTime?
+  totpSecretEncrypted String?
+  failedLogins        Int                @default(0)
+  lockedUntil         DateTime?
+  preferencesJson     String?            @default("{}")
+  role                UserRole           @default(SEEKER)
+  mfaEnabled          Boolean            @default(false)
+  mfaSecret           String?
+  verificationStatus  VerificationStatus @default(UNVERIFIED)
+  packageId           String?
 
-  listings             Listing[]  @relation("OwnerListings")
-  roles                UserRole[]
-  sessions             Session[]
-  otpCodes             OtpCode[]
-  verificationRecords  VerificationRecord[]
-  orgMemberships       OrgMember[]
-  savedProperties      SavedProperty[]
-  savedSearches        SavedSearch[]
-  viewingRequests      ViewingRequest[]
-  notifications        Notification[]
-  dsRequests           DsRequest[]
-  subscriptions        Subscription[]
+  listings              Listing[]              @relation("OwnerListings")
+  roleAssignments       UserRoleAssignment[]
+  sessions              Session[]
+  otpCodes              OtpCode[]
+  verificationRecords   VerificationRecord[]
+  verificationDocuments VerificationDocument[]
+  orgMemberships        OrgMember[]
+  savedProperties       SavedProperty[]
+  savedSearches         SavedSearch[]
+  viewingRequests       ViewingRequest[]
+  enquiries             Enquiry[]              @relation("SeekerEnquiries")
+  notifications         Notification[]
+  dsRequests            DsRequest[]
+  subscriptions         Subscription[]
+  supportTickets        SupportTicket[]
+  auditEvents           AuditEvent[]
+
+  package SubscriptionPackage? @relation(fields: [packageId], references: [id])
 }
 
-model UserRole {
+model UserRoleAssignment {
   id        String   @id @default(cuid())
   userId    String
   role      Role
   createdAt DateTime @default(now())
 
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([userId, role])
 }
 
 model Session {
-  id                 String    @id @default(cuid())
-  userId             String
-  tokenHash          String    @unique
-  createdAt          DateTime  @default(now())
-  lastSeenAt         DateTime?
-  rotatedAt          DateTime?
-  expiresAt          DateTime
-  absoluteExpiresAt  DateTime
-  revokedAt          DateTime?
-  ipHash             String?
-  userAgentTrunc     String?
+  id                String    @id @default(cuid())
+  userId            String
+  tokenHash         String    @unique
+  createdAt         DateTime  @default(now())
+  lastSeenAt        DateTime?
+  rotatedAt         DateTime?
+  expiresAt         DateTime
+  absoluteExpiresAt DateTime
+  revokedAt         DateTime?
+  ipHash            String?
+  userAgentTrunc    String?
+  refreshToken      String    @unique
+  deviceInfo        String?
+  ipAddress         String?
 
-  user               User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }
 
 model OtpCode {
-  id            String    @id @default(cuid())
+  id            String     @id @default(cuid())
   userId        String
   purpose       OtpPurpose
   kind          OtpKind
   codeHash      String
   expiresAt     DateTime
   consumedAt    DateTime?
-  attempts      Int       @default(0)
+  attempts      Int        @default(0)
   lastAttemptAt DateTime?
-  createdAt     DateTime  @default(now())
+  createdAt     DateTime   @default(now())
 
-  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 model Organization {
@@ -285,9 +383,9 @@ model Organization {
   verificationRecordId String?
   createdAt            DateTime  @default(now())
 
-  members              OrgMember[]
-  listings             Listing[]
-  subscriptions        Subscription[]
+  members       OrgMember[]
+  listings      Listing[]
+  subscriptions Subscription[]
 }
 
 model OrgMember {
@@ -296,8 +394,8 @@ model OrgMember {
   orgRole   OrgRole
   createdAt DateTime @default(now())
 
-  org       Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
-  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  org  Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
+  user User         @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([orgId, userId])
 }
@@ -316,9 +414,9 @@ model VerificationRecord {
   createdAt           DateTime           @default(now())
   updatedAt           DateTime           @updatedAt
 
-  subjectUser         User               @relation(fields: [subjectUserId], references: [id])
-  events              VerificationEvent[]
-  documents           VerificationDocument[]
+  subjectUser User                   @relation(fields: [subjectUserId], references: [id])
+  events      VerificationEvent[]
+  documents   VerificationDocument[]
 
   @@index([subjectUserId])
 }
@@ -332,101 +430,151 @@ model VerificationEvent {
   reason     String?
   createdAt  DateTime           @default(now())
 
-  record     VerificationRecord @relation(fields: [recordId], references: [id], onDelete: Cascade)
+  record VerificationRecord @relation(fields: [recordId], references: [id], onDelete: Cascade)
 }
 
 model VerificationDocument {
-  id                   String             @id @default(cuid())
-  ownerId              String
-  recordId             String?
-  kind                 DocumentKind
+  id                    String             @id @default(cuid())
+  userId                String
+  recordId              String?
+  kind                  DocumentKind
   originalFilenameTrunc String
-  storageKey           String             @unique
-  byteSize             Int
-  mimeType             String
-  sha256               String
-  scanStatus           DocumentScanStatus @default(PENDING)
-  createdAt            DateTime           @default(now())
-  deletedAt            DateTime?
+  storageKey            String             @unique
+  mimeType              String
+  sizeBytes             Int
+  sha256                String
+  status                VerificationStatus @default(SUBMITTED)
+  scanStatus            DocumentScanStatus @default(PENDING)
+  reviewedBy            String?
+  reviewedAt            DateTime?
+  reviewNote            String?
+  createdAt             DateTime           @default(now())
+  deletedAt             DateTime?
 
-  record               VerificationRecord? @relation(fields: [recordId], references: [id])
-  accessLogs           DocumentAccessLog[]
+  user       User                @relation(fields: [userId], references: [id])
+  record     VerificationRecord? @relation(fields: [recordId], references: [id])
+  accessLogs DocumentAccessLog[]
+
+  @@index([userId])
 }
 
 model DocumentAccessLog {
-  id         String               @id @default(cuid())
+  id         String   @id @default(cuid())
   documentId String
   actorId    String
   action     String
-  at         DateTime             @default(now())
+  at         DateTime @default(now())
   ipHash     String?
 
-  document   VerificationDocument @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  document VerificationDocument @relation(fields: [documentId], references: [id], onDelete: Cascade)
 }
 
 model ListingImage {
   id         String    @id @default(cuid())
   listingId  String
-  kind       ImageKind
-  urlOrPath  String
-  storageKey String?
+  type       MediaType
+  storageKey String
+  urlOrPath  String?
   sha256     String?
-  byteSize   Int?
-  mimeType   String?
-  position   Int
+  mimeType   String
+  sizeBytes  Int
+  width      Int?
+  height     Int?
+  sortOrder  Int       @default(0)
+  altText    String?
   createdAt  DateTime  @default(now())
 
-  listing    Listing   @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  listing Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
 
-  @@unique([listingId, urlOrPath])
+  @@index([listingId, sortOrder])
 }
 
 model SubscriptionPackage {
-  id                  String          @id @default(cuid())
-  code                String          @unique
-  name                String
+  id                  String           @id @default(cuid())
+  code                String           @unique
+  name                String           @unique
   listingQuota        Int
   listingDurationDays Int
   entitlements        EntitlementKey[]
-  featuredListings    Int             @default(0)
-  priceKes            Decimal         @db.Decimal(10, 2)
-  currency            String          @default("KES")
-  active              Boolean         @default(true)
-  createdAt           DateTime        @default(now())
+  features            Json?
+  featuredListings    Int              @default(0)
+  priceKes            Decimal          @db.Decimal(12, 2)
+  currency            String           @default("KES")
+  active              Boolean          @default(true)
+  createdAt           DateTime         @default(now())
 
-  subscriptions       Subscription[]
+  subscriptions Subscription[]
+  users         User[]
 }
 
 model Subscription {
-  id        String             @id @default(cuid())
-  userId    String?
-  orgId     String?
-  packageId String
-  startsAt  DateTime
-  expiresAt DateTime
-  source    SubscriptionSource
-  status    SubscriptionStatus
-  createdAt DateTime           @default(now())
+  id          String             @id @default(cuid())
+  userId      String?
+  orgId       String?
+  packageId   String
+  startsAt    DateTime
+  expiresAt   DateTime
+  cancelledAt DateTime?
+  source      SubscriptionSource
+  status      SubscriptionStatus
+  createdAt   DateTime           @default(now())
 
-  user      User?               @relation(fields: [userId], references: [id])
-  org       Organization?       @relation(fields: [orgId], references: [id])
-  package   SubscriptionPackage @relation(fields: [packageId], references: [id])
+  user     User?               @relation(fields: [userId], references: [id])
+  org      Organization?       @relation(fields: [orgId], references: [id])
+  package  SubscriptionPackage @relation(fields: [packageId], references: [id])
+  payments Payment[]
 
   @@index([userId, status])
   @@index([orgId, status])
+  @@index([userId])
+}
+
+model Payment {
+  id             String          @id @default(cuid())
+  subscriptionId String
+  provider       PaymentProvider
+  providerRef    String          @unique
+  amountKes      Decimal         @db.Decimal(12, 2)
+  status         PaymentStatus   @default(PENDING)
+  webhookPayload Json?
+  confirmedAt    DateTime?
+  createdAt      DateTime        @default(now())
+
+  subscription Subscription @relation(fields: [subscriptionId], references: [id])
+
+  @@index([subscriptionId])
 }
 
 model Enquiry {
   id          String        @id @default(cuid())
   listingId   String
-  senderId    String?
+  seekerId    String?
   senderEmail String
   senderPhone String?
   message     String
-  status      EnquiryStatus @default(SENT)
+  status      EnquiryStatus @default(OPEN)
+  viewingDate DateTime?
   createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
 
-  listing     Listing       @relation(fields: [listingId], references: [id])
+  listing  Listing          @relation(fields: [listingId], references: [id])
+  seeker   User?            @relation("SeekerEnquiries", fields: [seekerId], references: [id])
+  messages EnquiryMessage[]
+
+  @@index([listingId])
+  @@index([seekerId])
+}
+
+model EnquiryMessage {
+  id        String   @id @default(cuid())
+  enquiryId String
+  senderId  String
+  body      String
+  createdAt DateTime @default(now())
+
+  enquiry Enquiry @relation(fields: [enquiryId], references: [id], onDelete: Cascade)
+
+  @@index([enquiryId])
 }
 
 model SavedProperty {
@@ -434,19 +582,25 @@ model SavedProperty {
   listingId String
   createdAt DateTime @default(now())
 
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  listing   Listing  @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  listing Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
 
   @@unique([userId, listingId])
 }
 
 model SavedSearch {
-  id           String   @id @default(cuid())
+  id           String    @id @default(cuid())
   userId       String
-  criteriaJson String
-  createdAt    DateTime @default(now())
+  name         String?
+  criteria     Json
+  alertEnabled Boolean   @default(true)
+  lastAlertAt  DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
 
-  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }
 
 model ViewingRequest {
@@ -457,42 +611,54 @@ model ViewingRequest {
   status        String   @default("PENDING")
   createdAt     DateTime @default(now())
 
-  listing       Listing  @relation(fields: [listingId], references: [id])
-  requester     User     @relation(fields: [requesterId], references: [id])
+  listing   Listing @relation(fields: [listingId], references: [id])
+  requester User    @relation(fields: [requesterId], references: [id])
 }
 
 model Notification {
-  id          String   @id @default(cuid())
-  userId      String
-  kind        String
-  payloadJson String
-  readAt      DateTime?
-  createdAt   DateTime @default(now())
+  id        String              @id @default(cuid())
+  userId    String
+  type      String
+  channel   NotificationChannel @default(IN_APP)
+  payload   Json?
+  sentAt    DateTime?
+  readAt    DateTime?
+  failedAt  DateTime?
+  createdAt DateTime            @default(now())
 
-  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, readAt])
 }
 
 model ListingStat {
-  listingId  String   @id
-  views      Int      @default(0)
-  enquiries  Int      @default(0)
-  saves      Int      @default(0)
-  updatedAt  DateTime @updatedAt
+  listingId String   @id
+  views     Int      @default(0)
+  enquiries Int      @default(0)
+  saves     Int      @default(0)
+  updatedAt DateTime @updatedAt
 
-  listing    Listing  @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  listing Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
 }
 
 model FraudReport {
-  id               String       @id @default(cuid())
-  reporterId       String?
-  target           ReportTarget
-  targetListingId  String?
-  targetUserId     String?
-  category         String
-  details          String
-  status           ReportStatus @default(OPEN)
-  assignedAdminId  String?
-  createdAt        DateTime     @default(now())
+  id              String       @id @default(cuid())
+  reporterId      String?
+  target          ReportTarget
+  listingId       String?
+  targetUserId    String?
+  reason          String
+  details         String
+  status          ReportStatus @default(OPEN)
+  assignedAdminId String?
+  resolvedBy      String?
+  resolvedAt      DateTime?
+  createdAt       DateTime     @default(now())
+
+  listing Listing? @relation(fields: [listingId], references: [id])
+
+  @@index([listingId])
+  @@index([targetUserId])
 }
 
 model ListingFlag {
@@ -503,7 +669,7 @@ model ListingFlag {
   score     Decimal    @db.Decimal(5, 2)
   createdAt DateTime   @default(now())
 
-  listing   Listing    @relation(fields: [listingId], references: [id])
+  listing Listing @relation(fields: [listingId], references: [id])
 }
 
 model PhoneDenyRule {
@@ -515,6 +681,55 @@ model PhoneDenyRule {
   updatedBy String?
 }
 
+model SupportTicket {
+  id         String         @id @default(cuid())
+  userId     String
+  subject    String
+  status     TicketStatus   @default(OPEN)
+  priority   TicketPriority @default(NORMAL)
+  assignedTo String?
+  resolvedAt DateTime?
+  closedAt   DateTime?
+  createdAt  DateTime       @default(now())
+  updatedAt  DateTime       @updatedAt
+
+  user     User            @relation(fields: [userId], references: [id])
+  messages TicketMessage[]
+
+  @@index([userId])
+  @@index([status])
+}
+
+model TicketMessage {
+  id         String   @id @default(cuid())
+  ticketId   String
+  senderId   String
+  body       String
+  isInternal Boolean  @default(false)
+  createdAt  DateTime @default(now())
+
+  ticket SupportTicket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+
+  @@index([ticketId])
+}
+
+model Location {
+  id        String        @id @default(cuid())
+  slug      String        @unique
+  name      String
+  level     LocationLevel
+  parentId  String?
+  latitude  Decimal?      @db.Decimal(9, 6)
+  longitude Decimal?      @db.Decimal(9, 6)
+  createdAt DateTime      @default(now())
+
+  parent   Location?  @relation("LocationTree", fields: [parentId], references: [id])
+  children Location[] @relation("LocationTree")
+
+  @@index([parentId])
+  @@index([level])
+}
+
 model RateLimitCounter {
   key         String
   windowStart DateTime
@@ -524,15 +739,21 @@ model RateLimitCounter {
 }
 
 model AuditEvent {
-  id            String   @id @default(cuid())
-  at            DateTime @default(now())
-  actorUserId   String?
-  actorRole     String?
-  action        String
-  entityType    String
-  entityId      String
-  ipHash        String?
-  detailJson    String?
+  id         String   @id @default(cuid())
+  actorId    String?
+  actorRole  String?
+  action     String
+  targetType String?
+  targetId   String?
+  meta       Json?
+  ipAddress  String?
+  createdAt  DateTime @default(now())
+
+  actor User? @relation(fields: [actorId], references: [id])
+
+  @@index([actorId])
+  @@index([targetType, targetId])
+  @@index([createdAt])
 }
 
 model ConsentRecord {
@@ -545,65 +766,84 @@ model ConsentRecord {
 }
 
 model DsRequest {
-  id          String          @id @default(cuid())
-  userId      String
-  type        DsRequestType
-  status      DsRequestStatus @default(RECEIVED)
-  details     String?
-  decidedAt   DateTime?
+  id           String          @id @default(cuid())
+  userId       String
+  type         DsRequestType
+  status       DsRequestStatus @default(RECEIVED)
+  details      String?
+  decidedAt    DateTime?
   evidenceJson String?
-  createdAt   DateTime        @default(now())
+  createdAt    DateTime        @default(now())
 
-  user        User            @relation(fields: [userId], references: [id])
+  user User @relation(fields: [userId], references: [id])
 }
 
 model Listing {
-  id                       String           @id @default(cuid())
-  slug                     String           @unique
-  title                    String
-  description              String
-  category                 PropertyCategory
-  status                   ListingStatus    @default(DRAFT)
-  priceAmount              Decimal          @db.Decimal(14, 2)
-  currency                 String           @default("KES")
-  county                   String
-  locality                 String
-  sub_area                 String?
-  addressLabel             String?
-  bedrooms                 Int?
-  bathrooms                Int?
-  landSizeValue            Decimal?         @db.Decimal(12, 2)
-  landSizeUnit             String?
-  advertiserId             String
-  advertiser               User             @relation("OwnerListings", fields: [advertiserId], references: [id])
-  orgId                    String?
-  org                      Organization?    @relation(fields: [orgId], references: [id])
-  contactPhone             String?
-  contactWhatsapp          String?
-  publicContactEmail       String?
-  verificationRecordId     String?
-  availability             Availability     @default(AVAILABLE)
-  availabilityConfirmedAt  DateTime?
-  expiredAt                DateTime?
-  duplicateGroupKey        String?
-  featured                 Boolean          @default(false)
-  publishedAt              DateTime?
-  createdAt                DateTime         @default(now())
-  updatedAt                DateTime         @updatedAt
+  id                      String                                @id @default(cuid())
+  slug                    String                                @unique
+  title                   String
+  description             String
+  category                PropertyCategory
+  status                  ListingStatus                         @default(DRAFT)
+  priceAmount             Decimal                               @db.Decimal(14, 2)
+  currency                String                                @default("KES")
+  county                  String
+  locality                String
+  sub_area                String?
+  addressLabel            String?
+  bedrooms                Int?
+  bathrooms               Int?
+  landSizeValue           Decimal?                              @db.Decimal(12, 2)
+  landSizeUnit            String?
+  propertyType            String?
+  transactionType         String?
+  floorAreaValue          Decimal?                              @db.Decimal(12, 2)
+  floorAreaUnit           String?
+  furnished               FurnishedStatus                       @default(UNFURNISHED)
+  condition               PropertyCondition                     @default(GOOD)
+  amenities               String[]
+  availableFrom           DateTime?
+  leaseDurationMonths     Int?
+  guestCapacity           Int?
+  isNewDevelopment        Boolean                               @default(false)
+  isOffPlan               Boolean                               @default(false)
+  isVerified              Boolean                               @default(false)
+  verifiedAt              DateTime?
+  verifiedBy              String?
+  expiresAt               DateTime?
+  viewCount               Int                                   @default(0)
+  enquiryCount            Int                                   @default(0)
+  advertiserId            String
+  advertiser              User                                  @relation("OwnerListings", fields: [advertiserId], references: [id])
+  orgId                   String?
+  org                     Organization?                         @relation(fields: [orgId], references: [id])
+  contactPhone            String?
+  contactWhatsapp         String?
+  publicContactEmail      String?
+  verificationRecordId    String?
+  availability            Availability                          @default(AVAILABLE)
+  availabilityConfirmedAt DateTime?
+  expiredAt               DateTime?
+  duplicateGroupKey       String?
+  featured                Boolean                               @default(false)
+  publishedAt             DateTime?
+  createdAt               DateTime                              @default(now())
+  updatedAt               DateTime                              @updatedAt
   // Spatial fields: latitude/longitude are the source of truth; location is a
   // PostGIS geography(Point,4326) column maintained via raw SQL
   // (ST_SetSRID(ST_MakePoint(lng, lat), 4326)::geography) and indexed with GIST.
-  latitude                 Decimal?         @db.Decimal(9, 6)
-  longitude                Decimal?         @db.Decimal(9, 6)
+  latitude                Decimal?                              @db.Decimal(9, 6)
+  longitude               Decimal?                              @db.Decimal(9, 6)
   /// @Unsupported: PostGIS geography column; written via raw SQL, read as raw bytes.
-  location                 Unsupported("geography(Point,4326)")?
+  location                Unsupported("geography(Point,4326)")?
 
-  images                   ListingImage[]
-  stats                    ListingStat?
-  enquiries                Enquiry[]
-  saves                    SavedProperty[]
-  viewingRequests          ViewingRequest[]
-  flags                    ListingFlag[]
+  images          ListingImage[]
+  stats           ListingStat?
+  enquiries       Enquiry[]
+  saves           SavedProperty[]
+  viewingRequests ViewingRequest[]
+  flags           ListingFlag[]
+  fraudReports    FraudReport[]
 
   @@index([status, category, county])
   @@index([advertiserId])

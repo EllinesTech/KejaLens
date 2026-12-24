@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Bell, BellOff, Trash2 } from 'lucide-react';
 import { useAuth } from '../../../lib/auth-context';
+import { getEnv } from '../../../lib/env';
 import { Navbar } from '../../../components/layout/Navbar';
 import { Footer } from '../../../components/layout/Footer';
 import { COMPANY_INFO } from '../../../lib/company-info';
@@ -50,7 +51,7 @@ export default function SavedSearchesPage() {
 
   useEffect(() => {
     if (!user) return;
-    fetch(`${process.env.NEXT_PUBLIC_API_URL}/me/saved-searches`, { credentials: 'include' })
+    fetch(`${getEnv().NEXT_PUBLIC_API_URL}/me/saved-searches`, { credentials: 'include' })
       .then((r) => (r.ok ? r.json() : []))
       .then((data) => setSearches(Array.isArray(data) ? data : data.items ?? []))
       .catch(() => setSearches([]))
@@ -60,7 +61,7 @@ export default function SavedSearchesPage() {
   async function deleteSearch(id: string) {
     setUpdating(id);
     try {
-      const r = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/me/saved-searches/${id}`, {
+      const r = await fetch(`${getEnv().NEXT_PUBLIC_API_URL}/me/saved-searches/${id}`, {
         method: 'DELETE',
         credentials: 'include',
       });
@@ -83,7 +84,7 @@ export default function SavedSearchesPage() {
         prev.map((s) => (s.id === search.id ? { ...s, criteriaJson: newCriteriaJson } : s)),
       );
       // Persist via PATCH if the backend supports it; silently ignore if not
-      await fetch(`${process.env.NEXT_PUBLIC_API_URL}/me/saved-searches/${search.id}`, {
+      await fetch(`${getEnv().NEXT_PUBLIC_API_URL}/me/saved-searches/${search.id}`, {
         method: 'PATCH',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },

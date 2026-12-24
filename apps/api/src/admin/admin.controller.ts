@@ -56,6 +56,12 @@ export class AdminController {
     return { message: 'Reinstated' };
   }
 
+  @Post('users/:id/mfa-enforce')
+  @HttpCode(200)
+  async enforceUserMfa(@Param('id') id: string, @Req() req: AdminRequest) {
+    await this.admin.enforceUserMfa(req.user.userId, id);
+    return { message: 'MFA enforcement enabled for next login' };
+  }
   @Post('users/:id/roles')
   @HttpCode(200)
   async updateUserRoles(@Param('id') id: string, @Body() body: unknown, @Req() req: AdminRequest) {

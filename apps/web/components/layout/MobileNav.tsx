@@ -1,0 +1,128 @@
+'use client';
+
+import React, { useEffect, useState } from 'react';
+import { usePathname } from 'next/navigation';
+import { ChevronDown, Menu, X } from 'lucide-react';
+import { NAV_HOME, NAV_SECTIONS, NAV_ACTION_HREFS } from '../../lib/navigation';
+import { ButtonLink } from '../ui/Button';
+
+/**
+ * Mobile navigation drawer. Each top-level section is a native <details> /
+ * <summary> disclosure revealing its sub-category links, so the behaviour
+ * works with and without JavaScript-style pointer events. CTAs stay reachable
+ * at the bottom of the drawer and the drawer closes on route change.
+ */
+
+const DRAWER_ID = 'mobile-nav-drawer';
+
+export function MobileNav() {
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [expandedId, setExpandedId] = useState<string | null>(null);
+  const pathname = usePathname();
+
+  useEffect(() => {
+    setDrawerOpen(false);
+  }, [pathname]);
+
+  const toggleSection = (id: string) =>
+    setExpandedId((current) => (current === id ? null : id));
+
+  return (
+    <>
+      <button
+        type="button"
+        className="md:hidden p-2 rounded-lg text-ink-secondary hover:text-ink hover:bg-surface transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+        aria-label="Toggle navigation menu"
+        aria-expanded={drawerOpen}
+        aria-controls={DRAWER_ID}
+        onClick={() => setDrawerOpen((v) => !v)}
+      >
+        {drawerOpen ? <X size={22} /> : <Menu size={22} />}
+      </button>
+
+      <div
+        id={DRAWER_ID}
+        className={[
+          'md:hidden border-t border-surface bg-white px-4 py-4 flex-col gap-3',
+          drawerOpen ? 'flex' : 'hidden',
+        ].join(' ')}
+      >
+        <a
+          href={NAV_HOME.href}
+          className="text-sm font-medium text-ink-secondary hover:text-primary py-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 rounded-sm"
+        >
+          {NAV_HOME.label}
+        </a>
+
+        {NAV_SECTIONS.map((section) => {
+          const open = expandedId === section.id;
+          return (
+            <details
+              key={section.id}
+              open={open}
+              className="border-b border-surface"
+              data-testid={`mobile-section-${section.id}`}
+            >
+              <summary
+                className="flex items-center justify-between cursor-pointer list-none py-2 text-sm font-medium text-ink-secondary hover:text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 rounded-sm [&::-webkit-details-marker]:hidden"
+                onClick={(event) => {
+                  event.preventDefault();
+                  toggleSection(section.id);
+                }}
+              >
+                {section.label}
+                <ChevronDown
+                  size={16}
+                  aria-hidden="true"
+                  className={open ? 'rotate-180 transition-transform duration-150' : 'transition-transform duration-150'}
+                />
+              </summary>
+              <ul className="pb-2 pl-3 flex flex-col gap-1 border-l border-surface ml-1">
+                {section.groups.flatMap((group) =>
+                  group.links.map((link) => (
+                    <li key={`${section.id}-${link.label}`}>
+                      <a
+                        href={link.href}
+                        className="block py-1 text-sm text-ink-secondary hover:text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 rounded-sm"
+                      >
+                        {link.label}
+                      </a>
+                    </li>
+                  )),
+                )}
+                {section.footerLink ? (
+                  <li>
+                    <a
+                      href={section.footerLink.href}
+                      className="block py-1 text-sm font-medium text-primary hover:text-primary-hover transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 rounded-sm"
+                    >
+                      {section.footerLink.label}
+                    </a>
+                  </li>
+                ) : null}
+              </ul>
+            </details>
+          );
+        })}
+
+        <div className="pt-2 flex flex-col gap-2">
+          <ButtonLink href={NAV_ACTION_HREFS.postProperty} variant="primary" size="sm">
+            List Your Property
+          </ButtonLink>
+          <ButtonLink href={NAV_ACTION_HREFS.savedProperties} variant="ghost" size="sm">
+            Saved Properties
+          </ButtonLink>
+          <ButtonLink href={NAV_ACTION_HREFS.account} variant="ghost" size="sm">
+            Account
+          </ButtonLink>
+          <ButtonLink href={NAV_ACTION_HREFS.login} variant="secondary" size="sm">
+            Log In
+          </ButtonLink>
+          <ButtonLink href={NAV_ACTION_HREFS.register} variant="secondary" size="sm">
+            Sign Up
+          </ButtonLink>
+        </div>
+      </div>
+    </>
+  );
+}

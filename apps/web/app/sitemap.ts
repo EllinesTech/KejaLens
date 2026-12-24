@@ -1,5 +1,5 @@
 import type { MetadataRoute } from 'next';
-import { getAllSlugs } from '../lib/listings';
+import { getCanonicalListings } from '../lib/listings';
 
 export const dynamic = 'force-static';
 
@@ -31,7 +31,7 @@ const STATIC_ROUTES = [
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const slugs = getAllSlugs();
+  const slugs = getCanonicalListings().map((l) => l.slug);
   const listingRoutes = slugs.map((slug) => `/properties/${slug}`);
 
   return [...STATIC_ROUTES, ...listingRoutes].map((route) => ({
