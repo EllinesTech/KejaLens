@@ -42,8 +42,18 @@ async function bootstrap() {
   app.setGlobalPrefix('api/v1');
   app.useGlobalFilters(new ThrottlerExceptionFilter());
 
+  // CORS: WEB_ORIGIN is the authoritative allowlist (comma-separated) for the
+  // deployed API. The fallback keeps local development working and also admits
+  // the production site origin, so credentialed fetches (report submits,
+  // saved-properties) pass preflight even when the deployment variable is
+  // unset. See docs/OPERATIONS.md — WEB_ORIGIN must include
+  // https://kejalens.ellines.co.ke in production.
+  const corsOrigins = env.WEB_ORIGIN?.split(',') ?? [
+    'http://localhost:3000',
+    'https://kejalens.ellines.co.ke',
+  ];
   app.enableCors({
-    origin: env.WEB_ORIGIN?.split(',') ?? ['http://localhost:3000'],
+    origin: corsOrigins,
     credentials: true,
   });
 

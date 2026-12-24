@@ -144,6 +144,12 @@ describe('Navbar mega-menu', () => {
           );
           continue;
         }
+        // Commercial Land is a cross-category link: the type token lives in
+        // the Land category's option list, so the href must target /land.
+        if (link.label === 'Commercial Land') {
+          expect(anchor.getAttribute('href')).toBe('/land?type=commercial-land');
+          continue;
+        }
         expect(anchor.getAttribute('href')).toMatch(
           new RegExp(`^${base}(\\?type=[a-z-]+)?$`),
         );

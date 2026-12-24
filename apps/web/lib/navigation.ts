@@ -158,7 +158,10 @@ export const NAV_SECTIONS: readonly NavSection[] = [
         links: [
           subLink('Hotels and Hospitality', '/commercial', 'hotel'),
           subLink('Commercial Buildings', '/commercial', 'building'),
-          subLink('Commercial Land', '/commercial', 'commercial-land'),
+          // Cross-category link: commercial land is filtered by the Land
+          // category's option list ('commercial-land' lives in LAND_OPTIONS),
+          // so it must target /land even from the Commercial panel.
+          subLink('Commercial Land', '/land', 'commercial-land'),
         ],
       },
     ],
@@ -174,7 +177,7 @@ export const NAV_SECTIONS: readonly NavSection[] = [
         links: [
           subLink('Residential Plots', '/land', 'residential-plot'),
           subLink('Agricultural Land', '/land', 'agricultural'),
-          subLink('Commercial Land', '/land', 'commercial'),
+          subLink('Commercial Land', '/land', 'commercial-land'),
           subLink('Development Land', '/land', 'development'),
           subLink('Mixed-use Land', '/land', 'mixed-use'),
         ],
