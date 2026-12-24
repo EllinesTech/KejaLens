@@ -54,17 +54,17 @@ export function Navbar() {
           {/* Post Property — outline */}
           <Link
             href={NAV_ACTION_HREFS.postProperty}
-            className="inline-flex items-center gap-1.5 border border-primary text-primary text-sm font-medium px-4 py-1.5 rounded-full hover:bg-primary/5 transition-colors whitespace-nowrap"
+            className="inline-flex items-center gap-1 border border-primary text-primary text-xs font-medium px-3 py-1 rounded-full hover:bg-primary/5 transition-colors whitespace-nowrap"
           >
-            <User size={15} aria-hidden="true" />
+            <User size={13} aria-hidden="true" />
             Post Property
           </Link>
           {/* Register — filled */}
           <Link
             href={NAV_ACTION_HREFS.register}
-            className="inline-flex items-center gap-1.5 bg-primary hover:bg-primary-hover text-white text-sm font-medium px-4 py-1.5 rounded-full transition-colors whitespace-nowrap"
+            className="inline-flex items-center gap-1 bg-primary hover:bg-primary-hover text-white text-xs font-medium px-3 py-1 rounded-full transition-colors whitespace-nowrap"
           >
-            <User size={15} aria-hidden="true" />
+            <User size={13} aria-hidden="true" />
             Register
           </Link>
         </div>

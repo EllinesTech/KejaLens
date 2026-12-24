@@ -334,8 +334,8 @@ export default function HomePage() {
                 ))}
               </ul>
 
-              {/* Search widget */}
-              <div className="w-full mt-1">
+              {/* Search widget — pushed down so the box sits below the woman's arms */}
+              <div className="w-full mt-16 sm:mt-20">
                 <HeroSearchWidget />
               </div>
 
