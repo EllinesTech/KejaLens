@@ -4,8 +4,7 @@
 // index settings are pushed straight over HTTP so seeding works without the API running.
 
 import { PrismaClient } from '@prisma/client';
-
-const prisma = new PrismaClient();
+import { hash as argon2Hash } from '@node-rs/argon2';
 
 // Guard: skip seed if admin bootstrap credentials are not set.
 const ADMIN_BOOTSTRAP_EMAIL = process.env.ADMIN_BOOTSTRAP_EMAIL;
@@ -214,6 +213,35 @@ async function ensureMeiliIndex() {
 }
 
 async function main() {
+  // Create or update the bootstrap ADMIN user.
+  const adminPasswordHash = await argon2Hash(ADMIN_BOOTSTRAP_PASSWORD);
+  const adminUser = await prisma.user.upsert({
+    where: { email: ADMIN_BOOTSTRAP_EMAIL },
+    update: {
+      passwordHash: adminPasswordHash,
+      role: 'ADMIN',
+      status: 'ACTIVE',
+      emailVerifiedAt: new Date(),
+    },
+    create: {
+      email: ADMIN_BOOTSTRAP_EMAIL,
+      passwordHash: adminPasswordHash,
+      fullName: 'KejaLens Admin',
+      role: 'ADMIN',
+      status: 'ACTIVE',
+      emailVerifiedAt: new Date(),
+    },
+  });
+  // Legacy role assignment (UserRoleAssignment table).
+  await prisma.userRoleAssignment.upsert({
+    where: {
+      userId_role: { userId: adminUser.id, role: 'ADMIN' },
+    },
+    update: {},
+    create: { userId: adminUser.id, role: 'ADMIN' },
+  });
+  console.log(`Admin user ready (${adminUser.email})`);
+
   const advertiser = await prisma.user.upsert({
     where: { email: SEED_ADVERTISER_EMAIL },
     update: {},
