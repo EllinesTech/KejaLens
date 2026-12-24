@@ -12,7 +12,6 @@ import { filterListings } from '../../lib/filter';
 import { getCanonicalListings } from '../../lib/listings';
 import { formatSubCategoryLabel } from '../../lib/navigation';
 import { SlidersHorizontal, X } from 'lucide-react';
-import { formatSubCategoryLabel } from '../../lib/navigation';
 
 function ShortStayContent() {
   const router = useRouter();
