@@ -22,6 +22,7 @@ import { PropertyGrid } from '../components/property/PropertyGrid';
 import { ButtonLink } from '../components/ui/Button';
 import type { PropertyCardProps } from '../components/property/PropertyCard';
 import { COUNTY_NAMES } from '../lib/counties';
+import { getCanonicalListings, type ListingDetail } from '../lib/listings';
 
 // ─── Data ────────────────────────────────────────────────────────────────────
 
@@ -99,131 +100,13 @@ const propertyCategories = [
   },
 ];
 
-const featuredProperties: PropertyCardProps[] = [
-  {
-    id: 'prop-3bed-westlands',
-    slug: '3bed-westlands-nairobi',
-    title: '3-Bedroom Apartment in Westlands',
-    imageUrl: '/images/properties/modern-house.jpg',
-    category: 'RENTAL',
-    priceAmount: '85000',
-    currency: 'KES',
-    county: 'Nairobi',
-    locality: 'Westlands',
-    bedrooms: 3,
-    bathrooms: 2,
-    status: 'PUBLISHED',
-  },
-  {
-    id: 'prop-4bed-karen',
-    slug: '4bed-karen-nairobi',
-    title: '4-Bedroom Family House, Karen',
-    imageUrl: '/images/properties/house-exterior.jpg',
-    category: 'RENTAL',
-    priceAmount: '180000',
-    currency: 'KES',
-    county: 'Nairobi',
-    locality: 'Karen',
-    bedrooms: 4,
-    bathrooms: 3,
-    status: 'PUBLISHED',
-  },
-  {
-    id: 'prop-2bed-nyali-rental',
-    slug: '2bed-nyali-mombasa',
-    title: '2-Bedroom Apartment, Nyali',
-    imageUrl: '/images/properties/apartment-interior.jpg',
-    category: 'RENTAL',
-    priceAmount: '55000',
-    currency: 'KES',
-    county: 'Mombasa',
-    locality: 'Nyali',
-    bedrooms: 2,
-    bathrooms: 1,
-    status: 'PUBLISHED',
-  },
-  {
-    id: 'prop-commercial-cbd',
-    slug: 'commercial-cbd-nairobi',
-    title: 'Prime Commercial Space, CBD Nairobi',
-    imageUrl: '/images/properties/commercial.jpg',
-    category: 'COMMERCIAL',
-    priceAmount: '250000',
-    currency: 'KES',
-    county: 'Nairobi',
-    locality: 'CBD',
-    status: 'PUBLISHED',
-  },
-  {
-    id: 'prop-5acre-limuru',
-    slug: '5acre-limuru-kiambu',
-    title: '5-Acre Land Parcel, Limuru',
-    imageUrl: '/images/properties/land-field.jpg',
-    category: 'LAND',
-    priceAmount: '12000000',
-    currency: 'KES',
-    county: 'Kiambu',
-    locality: 'Limuru',
-    status: 'PUBLISHED',
-  },
-  {
-    id: 'prop-studio-kilimani',
-    slug: 'studio-kilimani-nairobi',
-    title: '1-Bedroom Studio, Kilimani',
-    imageUrl: '/images/properties/studio.jpg',
-    category: 'RENTAL',
-    priceAmount: '35000',
-    currency: 'KES',
-    county: 'Nairobi',
-    locality: 'Kilimani',
-    bedrooms: 1,
-    bathrooms: 1,
-    status: 'PUBLISHED',
-  },
-];
+// Featured and latest cards come from the canonical catalogue — the same source
+// the category pages use — so homepage cards never drift from real listing data.
+const featuredProperties: PropertyCardProps[] = getCanonicalListings().slice(0, 6);
 
-const latestListings: PropertyCardProps[] = [
-  {
-    id: 'prop-3bed-lavington',
-    slug: '3bed-lavington-nairobi',
-    title: '3-Bedroom Townhouse, Lavington',
-    imageUrl: '/images/properties/townhouse.jpg',
-    category: 'SALE',
-    priceAmount: '14500000',
-    currency: 'KES',
-    county: 'Nairobi',
-    locality: 'Lavington',
-    bedrooms: 3,
-    bathrooms: 2,
-    status: 'PUBLISHED',
-  },
-  {
-    id: 'prop-beachfront-diani',
-    slug: 'beachfront-diani-kwale',
-    title: 'Beachfront Cottage, Diani',
-    imageUrl: '/images/properties/beach-cottage.jpg',
-    category: 'SHORT_STAY',
-    priceAmount: '12000',
-    currency: 'KES',
-    county: 'Kwale',
-    locality: 'Diani',
-    bedrooms: 2,
-    bathrooms: 1,
-    status: 'PUBLISHED',
-  },
-  {
-    id: 'prop-warehouse-mlolongo',
-    slug: 'warehouse-mlolongo-machakos',
-    title: 'Industrial Warehouse, Mlolongo',
-    imageUrl: '/images/properties/warehouse.jpg',
-    category: 'COMMERCIAL',
-    priceAmount: '350000',
-    currency: 'KES',
-    county: 'Machakos',
-    locality: 'Mlolongo',
-    status: 'PUBLISHED',
-  },
-];
+const latestListings: PropertyCardProps[] = ['SALE', 'SHORT_STAY', 'COMMERCIAL']
+  .map((category) => getCanonicalListings().find((listing) => listing.category === category))
+  .filter((l): l is ListingDetail => l !== undefined);
 
 const popularLocations = [
   {
@@ -276,26 +159,19 @@ const popularLocations = [
   },
 ];
 
-const premiumDevelopments = [
-  {
-    id: 'dev-1',
-    slug: 'ridgeview-runda-nairobi',
-    name: 'The Ridgeview Residences',
-    location: 'Runda, Nairobi',
-    priceRange: 'KES 18M – 45M',
-    photo: '/images/properties/villa.jpg',
-    photoAlt: 'Luxury residential complex representing The Ridgeview Residences development',
-  },
-  {
-    id: 'dev-2',
-    slug: 'azure-ocean-nyali',
-    name: 'Azure Ocean Suites',
-    location: 'Nyali, Mombasa',
-    priceRange: 'KES 8M – 22M',
-    photo: '/images/properties/development.jpg',
-    photoAlt: 'Modern oceanside development representing Azure Ocean Suites in Nyali',
-  },
-];
+// Development cards also map onto canonical catalogue entries, so their photos
+// and price ranges stay in sync with the listing pages they link to.
+const premiumDevelopments = getCanonicalListings()
+  .filter((listing) => listing.category === 'DEVELOPMENT')
+  .map((listing) => ({
+    id: listing.id,
+    slug: listing.slug,
+    name: listing.title,
+    location: `${listing.locality}, ${listing.county}`,
+    priceRange: listing.priceLabel,
+    photo: listing.imageUrl,
+    photoAlt: `${listing.title} development in ${listing.locality}, ${listing.county}`,
+  }));
 
 const howItWorksSteps = [
   {

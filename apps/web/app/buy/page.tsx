@@ -11,6 +11,7 @@ import { Button } from '../../components/ui/Button';
 import { filterListings } from '../../lib/filter';
 import { getCanonicalListings } from '../../lib/listings';
 import { SlidersHorizontal, X } from 'lucide-react';
+import { formatSubCategoryLabel } from '../../lib/navigation';
 
 function BuyContent() {
   const router = useRouter();

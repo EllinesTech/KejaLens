@@ -65,20 +65,28 @@ describe('ListingsController', () => {
   });
 
   describe('GET /listings/search', () => {
-    it('delegates a trimmed non-empty q to the service', async () => {
+    it('delegates a trimmed q with parsed pagination to the service', async () => {
       const payload = { query: 'Kileleshwa', total: 1, hits: [{ id: 'listing-1' }] };
       listingsServiceMock.searchListings.mockResolvedValue(payload);
-      const result = await controller.search({ q: ' Kileleshwa ', limit: '20', offset: '0' });
+      const result = await controller.search({
+        q: ' Kileleshwa ',
+        page: '2',
+        pageSize: '5',
+        sort: 'price_asc',
+      });
       expect(listingsServiceMock.searchListings).toHaveBeenCalledWith({
         q: 'Kileleshwa',
-        limit: 20,
-        offset: 0,
+        page: 2,
+        pageSize: 5,
+        sort: 'price_asc',
+        radiusKm: 10,
       });
       expect(result).toEqual(payload);
     });
-
-    it('rejects an empty q with BadRequestException', async () => {
-      await expect(controller.search({ q: '   ' })).rejects.toThrow(BadRequestException);
+    it('rejects lat without lng with BadRequestException', async () => {
+      await expect(controller.search({ q: 'Kileleshwa', lat: '-1.26' })).rejects.toThrow(
+        BadRequestException,
+      );
       expect(listingsServiceMock.searchListings).not.toHaveBeenCalled();
     });
   });

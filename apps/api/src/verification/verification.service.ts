@@ -33,7 +33,7 @@ export class VerificationService {
     }
 
     const pendingCount = await this.prisma.verificationDocument.count({
-      where: { ownerId: userId, deletedAt: null, scanStatus: 'PENDING' },
+      where: { userId, deletedAt: null, scanStatus: 'PENDING' },
     });
     if (pendingCount + files.length > 20) {
       throw new BadRequestException('Maximum 20 pending documents per user');
@@ -60,11 +60,11 @@ export class VerificationService {
 
       const doc = await this.prisma.verificationDocument.create({
         data: {
-          ownerId: userId,
+          userId,
           kind: 'OTHER',
           originalFilenameTrunc,
           storageKey,
-          byteSize: file.size,
+          sizeBytes: file.size,
           mimeType: file.mimetype,
           sha256,
           scanStatus: 'PENDING',
@@ -101,7 +101,7 @@ export class VerificationService {
   async submitVerification(userId: string, input: { level: string; documentIds: string[] }) {
     // Verify all documents belong to the user
     const docs = await this.prisma.verificationDocument.findMany({
-      where: { id: { in: input.documentIds }, ownerId: userId, deletedAt: null },
+      where: { id: { in: input.documentIds }, userId, deletedAt: null },
     });
     if (docs.length !== input.documentIds.length) {
       throw new ForbiddenException('Some documents not found or not owned by user');

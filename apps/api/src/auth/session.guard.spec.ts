@@ -7,14 +7,14 @@ type AnyRecord = Record<string, any>;
 
 class FakePrisma {
   session = {
-    findUnique: jest.fn(),
-    findFirst: jest.fn(),
-    update: jest.fn(),
-    create: jest.fn(),
+    findUnique: jest.fn() as unknown as jest.Mock,
+    findFirst: jest.fn() as unknown as jest.Mock,
+    update: jest.fn() as unknown as jest.Mock,
+    create: jest.fn() as unknown as jest.Mock,
   };
-  update: jest.fn = jest.fn();
-  create: jest.fn = jest.fn();
-  $transaction = async (ops: AnyRecord[]) => Promise.all(ops);
+  update: jest.Mock = jest.fn();
+  create: jest.Mock = jest.fn();
+  $transaction = async (ops: AnyRecord[]): Promise<AnyRecord[]> => Promise.all(ops);
 }
 
 function executionContext(req: AnyRecord) {
@@ -36,7 +36,7 @@ function makeUserRow() {
   };
 }
 
-function makeSessionRow(user: AnyRecord) {
+function makeSessionRow(user: AnyRecord): AnyRecord {
   const now = new Date();
   return {
     id: 'sess-1',

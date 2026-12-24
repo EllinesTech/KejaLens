@@ -168,12 +168,16 @@ export class AuthController {
   @Post('logout')
   @HttpCode(200)
   @UseGuards(SessionGuard)
-  async logout(@Req() req: FastifyRequest, @Res({ passthrough: true }) res: FastifyReply) {
-    const rawToken = (req.cookies as Record<string, string | undefined>)?.['kejalens_session'];
-    if (rawToken) {
-      await this.auth.logout(rawToken);
-    }
-    res.clearCookie('kejalens_session');
+  async logout(
+    @Req() req: FastifyRequest & { user?: RequestUser },
+    @Res({ passthrough: true }) res: FastifyReply,
+  ) {
+    await this.auth.logout({
+      refreshToken: refreshCookieOf(req),
+      accessToken: bearerOf(req),
+      userId: req.user?.userId,
+    });
+    clearAuthCookies(res);
     return { message: 'Logged out' };
   }
 

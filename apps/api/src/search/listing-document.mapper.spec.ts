@@ -39,18 +39,38 @@ describe('toListingDocument', () => {
       description: 'A modern two bedroom apartment with ample parking and 24/7 security.',
       category: 'RENTAL',
       status: 'PUBLISHED',
-      priceAmount: '65000.00',
+      priceAmount: 65000,
+      priceAmountDisplay: '65000.00',
       currency: 'KES',
       county: 'Nairobi',
       locality: 'Kileleshwa',
+      subArea: null,
       addressLabel: 'Oloitokitok Road',
       bedrooms: 2,
       bathrooms: 1,
-      landSizeValue: '0.25',
+      propertyType: null,
+      transactionType: null,
+      floorAreaValue: null,
+      floorAreaUnit: null,
+      landSizeValue: 0.25,
       landSizeUnit: 'acre',
+      furnished: null,
+      condition: null,
+      amenities: [],
+      availableFrom: null,
+      leaseDurationMonths: null,
+      guestCapacity: null,
+      isNewDevelopment: false,
+      isOffPlan: false,
+      isVerified: false,
+      expiresAt: null,
+      publishedAt: 1796083200000,
+      createdAt: null,
+      advertiserType: 'OWNER',
     });
-    expect(typeof doc.priceAmount).toBe('string');
-    expect(doc.landSizeValue).toBe('0.25');
+    expect(typeof doc.priceAmount).toBe('number');
+    expect(doc.priceAmountDisplay).toBe('65000.00');
+    expect(doc.landSizeValue).toBe(0.25);
   });
 
   it('maps absent optional spatial/land fields to null', () => {

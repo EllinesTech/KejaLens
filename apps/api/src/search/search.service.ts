@@ -12,8 +12,85 @@ const LISTINGS_SEARCHABLE_ATTRIBUTES = [
   'locality',
   'addressLabel',
 ];
-const LISTINGS_FILTERABLE_ATTRIBUTES = ['status', 'category', 'county', 'bedrooms', 'bathrooms'];
+const LISTINGS_FILTERABLE_ATTRIBUTES = [
+  'id',
+  'status',
+  'expiresAt',
+  'category',
+  'transactionType',
+  'propertyType',
+  'county',
+  'locality',
+  'furnished',
+  'condition',
+  'amenities',
+  'advertiserType',
+  'isVerified',
+  'isNewDevelopment',
+  'priceAmount',
+  'bedrooms',
+  'bathrooms',
+  'floorAreaValue',
+  'landSizeValue',
+  'availableFrom',
+  'leaseDurationMonths',
+  'guestCapacity',
+];
 
+
+const LISTINGS_SORTABLE_ATTRIBUTES = ['priceAmount', 'publishedAt'];
+export type SearchSortOption = 'recent' | 'price_asc' | 'price_desc' | 'relevant';
+/** Structured facet filters translated into Meilisearch filter expressions. */
+export interface PublicSearchFilters {
+  category?: string;
+  transactionType?: string;
+  propertyType?: string;
+  county?: string;
+  locality?: string;
+  furnished?: string;
+  condition?: string;
+  amenities?: string[];
+  advertiserType?: 'OWNER' | 'AGENT';
+  isVerified?: boolean;
+  isNewDevelopment?: boolean;
+  minPrice?: number;
+  maxPrice?: number;
+  bedrooms?: number;
+  bathrooms?: number;
+  floorAreaMin?: number;
+  floorAreaMax?: number;
+  landSizeMin?: number;
+  landSizeMax?: number;
+  /** Only include listings that are (or become) available on/before this date. */
+  availableFromBefore?: Date;
+  leaseDurationMonths?: number;
+  guestCapacity?: number;
+}
+export interface PublicSearchParams extends PublicSearchFilters {
+  q?: string;
+  sort?: SearchSortOption;
+  limit: number;
+  offset: number;
+  /**
+   * PostGIS radius candidate ids (from ST_DWithin ordering) intersected with
+   * the Meilisearch result set via an `id IN (...)` predicate.
+   */
+  radiusCandidateIds?: string[];
+}
+export interface PublicSearchResult {
+  hits: Record<string, unknown>[];
+  estimatedTotalHits: number;
+}
+const SORT_ATTRIBUTE_MAP: Record<SearchSortOption, string[] | undefined> = {
+  recent: ['publishedAt:desc'],
+  price_asc: ['priceAmount:asc'],
+  price_desc: ['priceAmount:desc'],
+  relevant: undefined,
+};
+/** Escape a value into a Meilisearch single-quoted filter literal. */
+function meiliString(value: string): string {
+  return `'${value.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
+}
 @Injectable()
 export class SearchService {
   private readonly logger = new Logger(SearchService.name);

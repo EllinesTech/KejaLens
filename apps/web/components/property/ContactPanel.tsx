@@ -1,19 +1,20 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Phone, MessageCircle, Mail, Send } from 'lucide-react';
+import { Phone, MessageCircle, Send } from 'lucide-react';
 import { useAuth } from '../../lib/auth-context';
 import { getEnv } from '../../lib/env';
 
 interface ContactPanelProps {
   listingId: string;
+  /** Listing title shown in place of an advertiser name, which the API does not return. */
+  listingTitle?: string;
 }
 
 interface ContactData {
-  advertiserName?: string;
-  phone?: string;
-  email?: string;
-  deeplinks?: { tel?: string; mailto?: string; wa?: string };
+  phone?: string | null;
+  whatsapp?: string | null;
+  entitlements?: string[];
 }
 
 interface UpgradeInfo {
@@ -21,7 +22,7 @@ interface UpgradeInfo {
   upgrade?: { name: string; code: string };
 }
 
-export function ContactPanel({ listingId }: ContactPanelProps) {
+export function ContactPanel({ listingId, listingTitle }: ContactPanelProps) {
   const { user, isLoading } = useAuth();
   const [contactData, setContactData] = useState<ContactData | null>(null);
   const [upgradeInfo, setUpgradeInfo] = useState<UpgradeInfo | null>(null);
@@ -112,36 +113,27 @@ export function ContactPanel({ listingId }: ContactPanelProps) {
 
       {contactData && (
         <div className="space-y-3">
-          {contactData.advertiserName && (
-            <p className="text-sm text-ink font-medium">{contactData.advertiserName}</p>
+          {listingTitle && (
+            <p className="text-sm text-ink font-medium">{listingTitle}</p>
           )}
-          {contactData.deeplinks?.tel && (
+          {contactData.phone && (
             <a
-              href={contactData.deeplinks.tel}
+              href={`tel:${contactData.phone}`}
               className="flex items-center gap-2 text-sm text-emerald-700 font-medium"
             >
               <Phone size={16} />
               {contactData.phone}
             </a>
           )}
-          {contactData.deeplinks?.wa && (
+          {contactData.whatsapp && (
             <a
-              href={contactData.deeplinks.wa}
+              href={`https://wa.me/${contactData.whatsapp.replace(/\D/g, '')}`}
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-center gap-2 text-sm text-[#25D366] font-medium"
             >
               <MessageCircle size={16} />
               WhatsApp
-            </a>
-          )}
-          {contactData.deeplinks?.mailto && (
-            <a
-              href={contactData.deeplinks.mailto}
-              className="flex items-center gap-2 text-sm text-blue-600 font-medium"
-            >
-              <Mail size={16} />
-              {contactData.email}
             </a>
           )}
         </div>

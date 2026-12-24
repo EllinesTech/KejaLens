@@ -131,8 +131,8 @@ export default function RegisterPage() {
                 ))}
               </div>
 
-          {/* Form */}
-          <form className="flex flex-col gap-4">
+              {/* Form */}
+              <form className="flex flex-col gap-4">
             <Input id="name" label="Full Name" placeholder="Jane Mwangi" required />
             <Input
               id="reg-email"
@@ -167,14 +167,16 @@ export default function RegisterPage() {
             <Button variant="primary" size="md" type="submit">
               Create Account
             </Button>
-          </form>
+              </form>
 
-          <p className="text-center text-sm text-ink-secondary">
-            Already have an account?{' '}
-            <a href="/login" className="text-primary font-medium hover:underline">
-              Log in
-            </a>
-          </p>
+              <p className="text-center text-sm text-ink-secondary">
+                Already have an account?{' '}
+                <a href="/login" className="text-primary font-medium hover:underline">
+                  Log in
+                </a>
+              </p>
+            </>
+          )}
         </div>
       </main>
       <Footer />

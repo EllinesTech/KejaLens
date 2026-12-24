@@ -1,0 +1,4 @@
+# Cloudflare Pages redirects — `redirects()` in next.config.ts is ignored under `output: 'export'`.
+/terms /terms-and-conditions 301
+/privacy /privacy-policy 301
+/cookies /cookie-policy 301

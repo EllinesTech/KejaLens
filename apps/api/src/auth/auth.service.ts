@@ -753,7 +753,7 @@ export class AuthService {
 
   async enrollMfa(userId: string): Promise<{ secret: string; otpauthUrl: string }> {
     const user = await this.prisma.user.findUniqueOrThrow({ where: { id: userId } });
-    const secret = authenticator.generateSecret();
+    const secret = authenticator.generateSecret(32);
     const otpauthUrl = authenticator.keyuri(user.email, 'KejaLens', secret);
     await this.prisma.user.update({
       where: { id: userId },

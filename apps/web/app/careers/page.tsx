@@ -33,6 +33,21 @@ const perks = [
   },
 ];
 
+const leadership = [
+  {
+    image: '/images/people/elijah-portrait.png',
+    name: 'Elijah Mwangi M.',
+    role: 'Director & Founder',
+    bio: 'Elijah founded KejaLens to bring transparency and trust to property search in Kenya, building a platform that serves buyers, renters and owners across all 47 counties.',
+  },
+  {
+    image: '/images/people/irene-portrait-new.png',
+    name: 'Irene W. Wachira',
+    role: 'Head of Sales & Marketing',
+    bio: 'Irene leads commercial growth at KejaLens, building the brand and driving property sales across Kenya with warmth and sharp market instincts.',
+  },
+];
+
 const openRoles = [
   {
     title: 'Property Sales Agent',

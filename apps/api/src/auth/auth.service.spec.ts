@@ -202,9 +202,13 @@ class FakePrisma {
       let count = 0;
       for (const session of this.sessions.values()) {
         const ok = Object.entries(where).every(([key, value]) => {
-          if (value && typeof value === 'object' && !((value as AnyRecord).in)) {
+          if (value && typeof value === 'object' && !Array.isArray(value) && !(value as AnyRecord).in) {
             // e.g. revokedAt: null
-            return session[key] === (value as AnyRecord).equals ?? value;
+            const cond = value as AnyRecord;
+            const expected = Object.prototype.hasOwnProperty.call(cond, 'equals')
+              ? cond.equals
+              : value;
+            return session[key] === expected;
           }
           return session[key] === value;
         });
@@ -225,7 +229,7 @@ class FakePrisma {
     },
   };
 
-  $transaction = async (ops: AnyRecord[]) => Promise<AnyRecord[]> => Promise.all(ops);
+  $transaction = async (ops: AnyRecord[]): Promise<AnyRecord[]> => Promise.all(ops);
 }
 
 function makeMailMock() {
@@ -502,14 +506,14 @@ describe('AuthService auth lifecycle', () => {
     expect(challenge.nextStep).toBe('TOTP_REQUIRED');
     expect(challenge.accessToken).toBe('');
 
-    const code = authenticator.token(enrollment.secret);
+    const code = authenticator.generate(enrollment.secret);
     const totpLogin = await auth.login(loginInput(prisma, { totpCode: code }));
     expect(totpLogin.accessToken).toBeTruthy();
     await expect(
       auth.login(loginInput(prisma, { totpCode: '000000' })),
     ).rejects.toThrow(/Invalid TOTP code/);
 
-    await auth.verifyMfa(login.userId, authenticator.token(enrollment.secret));
+    await auth.verifyMfa(login.userId, authenticator.generate(enrollment.secret));
     expect([...prisma.users.values()][0].mfaEnabled).toBe(true);
     expect(prisma.auditEvents.some((e) => e.action === 'auth.mfa_enabled')).toBe(true);
   });
@@ -543,15 +547,18 @@ describe('AuthService auth lifecycle', () => {
     expect(prisma.auditEvents.some((e) => e.action === 'auth.login_suspicious')).toBe(true);
   });
 
-  it('does not disclose whether an unknown email exists on register/forgot/resend', async () => {
-    const unknown = await auth.register({
-      email: 'ghost@example.com',
+  it('does not disclose whether an email exists on forgot/resend and never re-leaks register tokens', async () => {
+    await registerDefaultUser();
+    const duplicate = await auth.register({
+      email: 'jane@example.com',
       password: STRONG_PASSWORD,
-      fullName: 'Ghost',
+      fullName: 'Jane again',
     });
-    expect(unknown.devVerificationToken).toBeUndefined();
+    expect(duplicate.devVerificationToken).toBeUndefined();
+    expect(duplicate.enumSafe).toBe(true);
     expect(await auth.forgotPassword('ghost@example.com')).toEqual({});
     await expect(auth.resendVerification('ghost@example.com')).resolves.toBeUndefined();
     expect(mail.sendPasswordResetEmail).not.toHaveBeenCalled();
+    expect(mail.sendVerificationEmail).toHaveBeenCalledTimes(1);
   });
 });

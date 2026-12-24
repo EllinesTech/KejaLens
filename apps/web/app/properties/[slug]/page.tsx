@@ -253,7 +253,7 @@ export default async function PropertyDetailPage({
 
             {/* Right — contact */}
             <div className="flex flex-col gap-6">
-              <ContactPanel listingId={listing.id} />
+              <ContactPanel listingId={listing.id} listingTitle={listing.title} />
             </div>
           </div>
 

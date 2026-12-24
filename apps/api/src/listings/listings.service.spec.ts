@@ -26,7 +26,9 @@ const prismaMock = {
 const searchMock = {
   ensureListingIndex: jest.fn().mockResolvedValue(undefined),
   indexListingDocument: jest.fn().mockResolvedValue(undefined),
-  searchListings: jest.fn(),
+  deleteListingDocument: jest.fn().mockResolvedValue(undefined),
+  deleteListingDocuments: jest.fn().mockResolvedValue(undefined),
+  searchPublicListings: jest.fn(),
 };
 
 function fakeListing(overrides: Record<string, unknown> = {}) {
@@ -48,6 +50,19 @@ function fakeListing(overrides: Record<string, unknown> = {}) {
     landSizeUnit: null,
     advertiserId: 'seed-user-1',
     publishedAt: null,
+    sub_area: null,
+    propertyType: null,
+    transactionType: null,
+    furnished: null,
+    condition: null,
+    amenities: [],
+    floorAreaValue: null,
+    floorAreaUnit: null,
+    isVerified: false,
+    isNewDevelopment: false,
+    isOffPlan: false,
+    orgId: null,
+    images: [],
     latitude: decimal('-1.2756'),
     longitude: decimal('36.7824'),
     ...overrides,
@@ -91,11 +106,9 @@ describe('ListingsService', () => {
       expect(prismaMock.listing.create.mock.calls[0][0].data.advertiserId).toBe('seed-user-1');
       expect(prismaMock.$executeRaw).toHaveBeenCalledTimes(1);
       expect(String(prismaMock.$executeRaw.mock.calls[0][0][0])).toContain('UPDATE "Listing"');
-      expect(searchMock.indexListingDocument).toHaveBeenCalledTimes(1);
-      expect((searchMock.indexListingDocument as jest.Mock).mock.calls[0][0]).toMatchObject({
-        id: 'listing-1',
-        priceAmount: '65000.00',
-      });
+      // DRAFT listings are removed from (never added to) the public index.
+      expect(searchMock.indexListingDocument).not.toHaveBeenCalled();
+      expect(searchMock.deleteListingDocument).toHaveBeenCalledWith('listing-1');
     });
   });
 
@@ -164,17 +177,33 @@ describe('ListingsService', () => {
   });
 
   describe('search', () => {
-    it('delegates to searchService.searchListings and wraps the hits', async () => {
-      const hits = [{ id: 'listing-1', title: 'Bright 2-bedroom apartment in Kileleshwa' }];
-      searchMock.searchListings.mockResolvedValue(hits);
+    it('delegates to searchService.searchPublicListings and hydrates DB rows', async () => {
+      searchMock.searchPublicListings.mockResolvedValue({
+        hits: [{ id: 'listing-1' }],
+        estimatedTotalHits: 1,
+      });
+      prismaMock.listing.findMany.mockResolvedValue([
+        fakeListing({ status: 'PUBLISHED', images: [] }),
+      ]);
 
-      const result = await service.searchListings({ q: 'Kileleshwa', limit: 20, offset: 0 });
+      const result = await service.searchListings({
+        q: 'Kileleshwa',
+        page: 1,
+        pageSize: 20,
+        sort: 'relevant',
+        radiusKm: 10,
+      });
 
-      expect(searchMock.searchListings).toHaveBeenCalledWith('Kileleshwa', {
+      expect(searchMock.searchPublicListings).toHaveBeenCalledTimes(1);
+      expect(searchMock.searchPublicListings.mock.calls[0][0]).toMatchObject({
+        q: 'Kileleshwa',
         limit: 20,
         offset: 0,
       });
-      expect(result).toEqual({ query: 'Kileleshwa', total: 1, hits });
+      expect(prismaMock.listing.findMany).toHaveBeenCalledTimes(1);
+      expect(result.total).toBe(1);
+      expect(result.hits).toHaveLength(1);
+      expect(result.hits[0].id).toBe('listing-1');
     });
   });
 });

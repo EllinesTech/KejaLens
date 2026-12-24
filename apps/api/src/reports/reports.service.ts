@@ -22,9 +22,9 @@ export class ReportsService {
       data: {
         reporterId: input.reporterId,
         target: input.target as never,
-        targetListingId: input.targetListingId,
+        listingId: input.targetListingId,
         targetUserId: input.targetUserId,
-        category: input.category,
+        reason: input.category,
         details: input.details,
         status: 'OPEN',
       },

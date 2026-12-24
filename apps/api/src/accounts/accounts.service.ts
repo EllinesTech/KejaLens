@@ -8,14 +8,14 @@ export class AccountsService {
   async getMe(userId: string) {
     const user = await this.prisma.user.findUniqueOrThrow({
       where: { id: userId },
-      include: { roles: true },
+      include: { roleAssignments: true },
     });
     return {
       id: user.id,
       email: user.email,
       fullName: user.fullName,
       phone: user.phone,
-      roles: user.roles.map((r) => r.role),
+      roles: [user.role, ...user.roleAssignments.map((r) => r.role)],
       emailVerifiedAt: user.emailVerifiedAt,
       phoneVerifiedAt: user.phoneVerifiedAt,
       status: user.status,
@@ -79,7 +79,13 @@ export class AccountsService {
   }
 
   async createSavedSearch(userId: string, criteriaJson: string) {
-    return this.prisma.savedSearch.create({ data: { userId, criteriaJson } });
+    let criteria: unknown;
+    try {
+      criteria = JSON.parse(criteriaJson);
+    } catch {
+      criteria = {};
+    }
+    return this.prisma.savedSearch.create({ data: { userId, criteria: criteria as never } });
   }
 
   async deleteSavedSearch(userId: string, id: string) {
@@ -90,7 +96,7 @@ export class AccountsService {
 
   async getEnquiries(userId: string) {
     return this.prisma.enquiry.findMany({
-      where: { senderId: userId },
+      where: { seekerId: userId },
       orderBy: { createdAt: 'desc' },
     });
   }
@@ -135,7 +141,7 @@ export class AccountsService {
       await Promise.all([
         this.prisma.user.findUnique({ where: { id: userId } }),
         this.prisma.listing.findMany({ where: { advertiserId: userId } }),
-        this.prisma.enquiry.findMany({ where: { senderId: userId } }),
+        this.prisma.enquiry.findMany({ where: { seekerId: userId } }),
         this.prisma.savedProperty.findMany({ where: { userId } }),
         this.prisma.savedSearch.findMany({ where: { userId } }),
         this.prisma.verificationRecord.findMany({ where: { subjectUserId: userId } }),
