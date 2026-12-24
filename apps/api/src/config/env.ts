@@ -13,6 +13,8 @@ const envSchema = z.object({
     .length(64)
     .default('0000000000000000000000000000000000000000000000000000000000000000'),
   CLAMAV_HOST: z.string().default('localhost'),
+  /** Secret key for the admin reindex endpoint (API key auth fallback). */
+  ADMIN_REINDEX_SECRET: z.string().min(16).default('dev_reindex_secret_32_chars_xyz_1234'),
   /** Access-token TTL in minutes; refresh-token idle TTL in days; absolute session cap in days. */
   ACCESS_TOKEN_TTL_MINUTES: z.coerce.number().int().positive().default(15),
   REFRESH_TOKEN_TTL_DAYS: z.coerce.number().int().positive().default(7),

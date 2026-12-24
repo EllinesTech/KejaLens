@@ -298,15 +298,18 @@ model User {
   marketingConsentAt  DateTime?
   deletedAt           DateTime?
   anonymizedAt        DateTime?
-  totpSecretEncrypted String?
-  failedLogins        Int                @default(0)
-  lockedUntil         DateTime?
-  preferencesJson     String?            @default("{}")
-  role                UserRole           @default(SEEKER)
-  mfaEnabled          Boolean            @default(false)
-  mfaSecret           String?
-  verificationStatus  VerificationStatus @default(UNVERIFIED)
-  packageId           String?
+  totpSecretEncrypted       String?
+  failedLogins              Int                @default(0)
+  lockedUntil               DateTime?
+  preferencesJson           String?            @default("{}")
+  role                      UserRole           @default(SEEKER)
+  mfaEnabled                Boolean            @default(false)
+  mfaSecret                 String?
+  verificationStatus        VerificationStatus @default(UNVERIFIED)
+  packageId                 String?
+  emailVerifyTokenHash      String?
+  emailVerifyTokenExpiresAt DateTime?
+  emailVerifyLastSentAt     DateTime?
 
   listings              Listing[]              @relation("OwnerListings")
   roleAssignments       UserRoleAssignment[]

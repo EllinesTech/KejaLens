@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   HttpException,
   HttpStatus,
   Injectable,
@@ -6,6 +7,7 @@ import {
 } from '@nestjs/common';
 import { createHash, createCipheriv, createDecipheriv, randomBytes } from 'crypto';
 import { hash as argon2Hash, verify as argon2Verify } from '@node-rs/argon2';
+import { hash as bcryptHash, compare as bcryptCompare } from 'bcryptjs';
 import { authenticator } from 'otplib';
 import { PrismaService } from '../database/prisma.service';
 import { AuditService } from '../common/audit.service';
@@ -13,7 +15,7 @@ import { MailService } from '../common/mail.service';
 import { getEnv } from '../config/env';
 import { signAccessToken } from '../common/jwt.util';
 import { sha256 } from '../common/session.guard';
-import { SELECTABLE_USER_ROLES } from './auth.dto';
+import { SELECTABLE_USER_ROLES, SelectableUserRole } from './auth.dto';
 
 const ARGON2_OPTIONS = {
   memoryCost: 65536, // 64 MiB
@@ -21,9 +23,11 @@ const ARGON2_OPTIONS = {
   parallelism: 1,
 };
 
+const BCRYPT_ROUNDS = 10;
 const FAILED_LOGIN_LOCK_THRESHOLD = 5;
 const LOCK_WINDOW_MS = 15 * 60 * 1000;
 const EMAIL_VERIFY_TOKEN_TTL_MS = 24 * 60 * 60 * 1000;
+const RESEND_RATE_LIMIT_MS = 60 * 1000; // once per 60 s
 const RESET_TOKEN_TTL_MS = 60 * 60 * 1000;
 const OTP_NUMERIC_TTL_MS = 10 * 60 * 1000;
 const SUSPICIOUS_SESSION_LOOKBACK_MS = 30 * 24 * 60 * 60 * 1000;
@@ -67,10 +71,19 @@ export class AuthService {
   ) {}
 
   async hashPassword(password: string): Promise<string> {
+    // Legacy: argon2 used for existing hashes; new registrations use bcrypt (see hashPasswordBcrypt).
     return argon2Hash(password, ARGON2_OPTIONS);
   }
 
+  async hashPasswordBcrypt(password: string): Promise<string> {
+    return bcryptHash(password, BCRYPT_ROUNDS);
+  }
+
   async verifyPassword(hash: string, password: string): Promise<boolean> {
+    // Try bcrypt first (new registrations), fall back to argon2 for existing hashes.
+    if (hash.startsWith('$2') || hash.startsWith('$2b') || hash.startsWith('$2a')) {
+      return bcryptCompare(password, hash);
+    }
     return argon2Verify(hash, password);
   }
 
@@ -123,21 +136,46 @@ export class AuthService {
     password: string;
     fullName: string;
     phone?: string;
+    role?: string;
+    termsAccepted?: boolean;
+    privacyAccepted?: boolean;
+    marketingConsent?: boolean;
     requestedRoles?: string[];
-  }): Promise<{ enumSafe: true; devVerificationToken?: string }> {
-    const requested = (input.requestedRoles ?? []).filter((role): role is SelectableRole =>
-      (SELECTABLE_USER_ROLES as readonly string[]).includes(role),
-    );
-    // Privilege roles (ADMIN/SUPER_ADMIN) are dropped here even if a caller
-    // bypasses DTO validation; they are only ever granted server-side.
-    const primaryRole: SelectableRole = requested[0] ?? 'SEEKER';
+    ipAddress?: string;
+  }): Promise<{ userId?: string; devVerificationToken?: string; enumSafe: true }> {
+    // Validate consent (server-side guard in addition to DTO validation)
+    if (input.termsAccepted === false) {
+      throw new BadRequestException('termsAccepted must be true');
+    }
+    if (input.privacyAccepted === false) {
+      throw new BadRequestException('privacyAccepted must be true');
+    }
+
+    // Determine primary role — drop any privileged escalation attempt
+    const PRIVILEGED = new Set(['ADMIN', 'SUPER_ADMIN']);
+    const candidateRole: string =
+      input.role && !PRIVILEGED.has(input.role) && (SELECTABLE_USER_ROLES as readonly string[]).includes(input.role)
+        ? input.role
+        : (input.requestedRoles ?? []).find(
+            (r) => !PRIVILEGED.has(r) && (SELECTABLE_USER_ROLES as readonly string[]).includes(r),
+          ) ?? 'SEEKER';
+    const primaryRole = candidateRole as SelectableRole;
 
     const existing = await this.prisma.user.findUnique({ where: { email: input.email } });
     if (existing) {
+      // Enumeration-safe: silently succeed without revealing existence.
       return { enumSafe: true };
     }
 
-    const passwordHash = await this.hashPassword(input.password);
+    // Task 2.1: hash password with bcrypt (10 rounds) as required.
+    const passwordHash = await this.hashPasswordBcrypt(input.password);
+
+    // Task 2.1: generate 32-byte token; store SHA-256 hash on User.
+    const verificationToken = generateToken();
+    const tokenHash = hashToken(verificationToken);
+    const tokenExpiry = new Date(Date.now() + EMAIL_VERIFY_TOKEN_TTL_MS);
+    const now = new Date();
+
     const user = await this.prisma.user.create({
       data: {
         email: input.email,
@@ -146,12 +184,30 @@ export class AuthService {
         phone: input.phone,
         status: 'PENDING',
         role: primaryRole,
+        ...(input.marketingConsent ? { marketingConsentAt: now } : {}),
+        // Store the SHA-256 hash of the verification token and its expiry on the User row.
+        emailVerifyTokenHash: tokenHash,
+        emailVerifyTokenExpiresAt: tokenExpiry,
+        emailVerifyLastSentAt: now,
+      },
+    });
+
+    // Also create legacy OtpCode row (keeps existing verify-email flow working).
+    await this.prisma.otpCode.create({
+      data: {
+        userId: user.id,
+        purpose: 'EMAIL_VERIFY',
+        kind: 'TOKEN',
+        codeHash: tokenHash,
+        expiresAt: tokenExpiry,
       },
     });
 
     const legacyRoles = [
       'HUNTER',
-      ...requested.map((role) => USER_ROLE_TO_LEGACY_ROLE[role]).filter((r): r is string => !!r),
+      ...([primaryRole] as SelectableRole[])
+        .map((role) => USER_ROLE_TO_LEGACY_ROLE[role])
+        .filter((r): r is string => !!r),
     ];
     const uniqueLegacyRoles = [...new Set(legacyRoles)];
     await this.prisma.userRoleAssignment.createMany({
@@ -159,63 +215,85 @@ export class AuthService {
       skipDuplicates: true,
     });
 
-    const verificationToken = generateToken();
-    await this.prisma.otpCode.create({
-      data: {
-        userId: user.id,
-        purpose: 'EMAIL_VERIFY',
-        kind: 'TOKEN',
-        codeHash: hashToken(verificationToken),
-        expiresAt: new Date(Date.now() + EMAIL_VERIFY_TOKEN_TTL_MS),
-      },
-    });
-
+    // Task 2.1: dispatch verification email via NotificationService stub.
     await this.mail.sendVerificationEmail(user.email, verificationToken);
+
+    // Task 2.1: create AuditEvent row.
     await this.audit.log({
       actorUserId: user.id,
       actorRole: primaryRole,
-      action: 'auth.register',
+      action: 'user.register',
       entityType: 'User',
       entityId: user.id,
-      detailJson: JSON.stringify({ roles: [primaryRole, ...requested] }),
+      ipHash: input.ipAddress,
+      detailJson: JSON.stringify({ role: primaryRole }),
     });
 
-    const result: { enumSafe: true; devVerificationToken?: string } = { enumSafe: true };
+    const result: { userId: string; enumSafe: true; devVerificationToken?: string } = {
+      userId: user.id,
+      enumSafe: true,
+    };
     if (getEnv().NODE_ENV !== 'production') {
       result.devVerificationToken = verificationToken;
     }
     return result;
   }
 
-  async resendVerification(email: string): Promise<void> {
+  async resendVerification(email: string, ipAddress?: string): Promise<void> {
     const user = await this.prisma.user.findUnique({ where: { email } });
     // Enumeration-safe: silently succeed for unknown/already-verified accounts.
     if (!user || user.emailVerifiedAt || user.status !== 'PENDING') {
       return;
     }
+
+    // Task 2.2: rate-limit to once per 60 s via emailVerifyLastSentAt on User.
     const now = new Date();
+    if (user.emailVerifyLastSentAt) {
+      const msSinceLast = now.getTime() - user.emailVerifyLastSentAt.getTime();
+      if (msSinceLast < RESEND_RATE_LIMIT_MS) {
+        // Silently swallow to avoid user enumeration (but still rate-limited server-side).
+        return;
+      }
+    }
+
     const token = generateToken();
+    const tokenHash = hashToken(token);
+    const tokenExpiry = new Date(now.getTime() + EMAIL_VERIFY_TOKEN_TTL_MS);
+
     await this.prisma.$transaction([
+      // Update User with new token hash and timestamp.
+      this.prisma.user.update({
+        where: { id: user.id },
+        data: {
+          emailVerifyTokenHash: tokenHash,
+          emailVerifyTokenExpiresAt: tokenExpiry,
+          emailVerifyLastSentAt: now,
+        },
+      }),
+      // Invalidate existing OtpCode rows for this purpose.
       this.prisma.otpCode.updateMany({
         where: { userId: user.id, purpose: 'EMAIL_VERIFY', consumedAt: null },
         data: { consumedAt: now },
       }),
+      // Create new OtpCode for the new token.
       this.prisma.otpCode.create({
         data: {
           userId: user.id,
           purpose: 'EMAIL_VERIFY',
           kind: 'TOKEN',
-          codeHash: hashToken(token),
-          expiresAt: new Date(now.getTime() + EMAIL_VERIFY_TOKEN_TTL_MS),
+          codeHash: tokenHash,
+          expiresAt: tokenExpiry,
         },
       }),
     ]);
+
     await this.mail.sendVerificationEmail(user.email, token);
     await this.audit.log({
       actorUserId: user.id,
       action: 'auth.verification_resent',
       entityType: 'User',
       entityId: user.id,
+      ipHash: ipAddress,
     });
   }
 
@@ -223,6 +301,53 @@ export class AuthService {
     const codeHash = hashToken(token);
     const now = new Date();
 
+    // Task 2.2: check the User.emailVerifyTokenHash field first (new flow).
+    const userByHash = await this.prisma.user.findFirst({
+      where: { emailVerifyTokenHash: codeHash },
+    });
+
+    if (userByHash) {
+      if (!userByHash.emailVerifyTokenExpiresAt || userByHash.emailVerifyTokenExpiresAt <= now) {
+        throw new BadRequestException({
+          code: 'TOKEN_EXPIRED',
+          message:
+            'Verification token has expired. Request a new one via POST /api/v1/auth/resend-verification.',
+        });
+      }
+      if (userByHash.emailVerifiedAt) {
+        throw new BadRequestException({
+          code: 'TOKEN_EXPIRED',
+          message: 'Email already verified.',
+        });
+      }
+
+      await this.prisma.user.update({
+        where: { id: userByHash.id },
+        data: {
+          emailVerifiedAt: now,
+          status: 'ACTIVE',
+          // Clear token fields after use.
+          emailVerifyTokenHash: null,
+          emailVerifyTokenExpiresAt: null,
+        },
+      });
+
+      // Also consume any matching OtpCode rows for consistency.
+      await this.prisma.otpCode.updateMany({
+        where: { userId: userByHash.id, purpose: 'EMAIL_VERIFY', consumedAt: null },
+        data: { consumedAt: now },
+      });
+
+      await this.audit.log({
+        actorUserId: userByHash.id,
+        action: 'user.email_verified',
+        entityType: 'User',
+        entityId: userByHash.id,
+      });
+      return;
+    }
+
+    // Fall back to OtpCode lookup (supports tokens issued before this migration).
     const otp = await this.prisma.otpCode.findFirst({
       where: {
         codeHash,
@@ -233,12 +358,16 @@ export class AuthService {
     });
 
     if (!otp) {
+      // Check if an OtpCode exists but is expired/consumed.
       const anyMatch = await this.prisma.otpCode.findFirst({ where: { codeHash } });
-      throw new UnauthorizedException(
-        anyMatch
-          ? 'Verification token expired or already used. Request a new one via POST /api/v1/auth/resend-verification.'
-          : 'Invalid verification token',
-      );
+      if (anyMatch) {
+        throw new BadRequestException({
+          code: 'TOKEN_EXPIRED',
+          message:
+            'Verification token expired or already used. Request a new one via POST /api/v1/auth/resend-verification.',
+        });
+      }
+      throw new UnauthorizedException('Invalid verification token');
     }
 
     await this.prisma.$transaction([
@@ -248,13 +377,18 @@ export class AuthService {
       }),
       this.prisma.user.update({
         where: { id: otp.userId },
-        data: { emailVerifiedAt: now, status: 'ACTIVE' },
+        data: {
+          emailVerifiedAt: now,
+          status: 'ACTIVE',
+          emailVerifyTokenHash: null,
+          emailVerifyTokenExpiresAt: null,
+        },
       }),
     ]);
 
     await this.audit.log({
       actorUserId: otp.userId,
-      action: 'auth.email_verified',
+      action: 'user.email_verified',
       entityType: 'User',
       entityId: otp.userId,
     });

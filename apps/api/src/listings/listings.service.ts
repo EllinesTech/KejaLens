@@ -330,7 +330,7 @@ export class ListingsService {
 
     return {
       q: query.q ?? '',
-      sort: query.sort,
+      sort: query.sort ?? 'relevant',
       page: query.page,
       pageSize: query.pageSize,
       total,

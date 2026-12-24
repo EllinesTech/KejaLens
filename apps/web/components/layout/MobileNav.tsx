@@ -11,6 +11,9 @@ import { ButtonLink } from '../ui/Button';
  * <summary> disclosure revealing its sub-category links, so the behaviour
  * works with and without JavaScript-style pointer events. CTAs stay reachable
  * at the bottom of the drawer and the drawer closes on route change.
+ *
+ * The hamburger button lives here (not in the server Navbar shell) because it
+ * needs useState to track the open/closed state of the drawer.
  */
 
 const DRAWER_ID = 'mobile-nav-drawer';
@@ -20,6 +23,7 @@ export function MobileNav() {
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const pathname = usePathname();
 
+  // Close the drawer whenever the route changes.
   useEffect(() => {
     setDrawerOpen(false);
   }, [pathname]);
@@ -27,8 +31,14 @@ export function MobileNav() {
   const toggleSection = (id: string) =>
     setExpandedId((current) => (current === id ? null : id));
 
+  const closeDrawer = () => {
+    setDrawerOpen(false);
+    setExpandedId(null);
+  };
+
   return (
     <>
+      {/* Hamburger / close toggle */}
       <button
         type="button"
         className="md:hidden p-2 rounded-lg text-ink-secondary hover:text-ink hover:bg-surface transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
@@ -40,6 +50,7 @@ export function MobileNav() {
         {drawerOpen ? <X size={22} /> : <Menu size={22} />}
       </button>
 
+      {/* Full-width drawer panel */}
       <div
         id={DRAWER_ID}
         className={[
@@ -47,13 +58,16 @@ export function MobileNav() {
           drawerOpen ? 'flex' : 'hidden',
         ].join(' ')}
       >
+        {/* Home link */}
         <a
           href={NAV_HOME.href}
+          onClick={closeDrawer}
           className="text-sm font-medium text-ink-secondary hover:text-primary py-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 rounded-sm"
         >
           {NAV_HOME.label}
         </a>
 
+        {/* Top-level sections as native <details> disclosures */}
         {NAV_SECTIONS.map((section) => {
           const open = expandedId === section.id;
           return (
@@ -74,15 +88,20 @@ export function MobileNav() {
                 <ChevronDown
                   size={16}
                   aria-hidden="true"
-                  className={open ? 'rotate-180 transition-transform duration-150' : 'transition-transform duration-150'}
+                  className={
+                    open
+                      ? 'rotate-180 transition-transform duration-150'
+                      : 'transition-transform duration-150'
+                  }
                 />
               </summary>
               <ul className="pb-2 pl-3 flex flex-col gap-1 border-l border-surface ml-1">
                 {section.groups.flatMap((group) =>
                   group.links.map((link) => (
-                    <li key={`${section.id}-${link.label}`}>
+                    <li key={section.id + '-' + link.label}>
                       <a
                         href={link.href}
+                        onClick={closeDrawer}
                         className="block py-1 text-sm text-ink-secondary hover:text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 rounded-sm"
                       >
                         {link.label}
@@ -94,6 +113,7 @@ export function MobileNav() {
                   <li>
                     <a
                       href={section.footerLink.href}
+                      onClick={closeDrawer}
                       className="block py-1 text-sm font-medium text-primary hover:text-primary-hover transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 rounded-sm"
                     >
                       {section.footerLink.label}
@@ -105,6 +125,7 @@ export function MobileNav() {
           );
         })}
 
+        {/* CTA buttons — mirrors the desktop action area */}
         <div className="pt-2 flex flex-col gap-2">
           <ButtonLink href={NAV_ACTION_HREFS.postProperty} variant="primary" size="sm">
             List Your Property

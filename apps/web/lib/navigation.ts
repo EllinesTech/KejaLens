@@ -5,7 +5,7 @@
  *
  * Link-target strategy (Requirement 1.10): dedicated sub-category routes do not
  * exist yet, so every sub-category link points at an existing category route
- * with a `type` query parameter the category pages read and surface in their
+ * with a type query parameter the category pages read and surface in their
  * hero. Category pages live at /rent, /buy, /short-stay, /commercial, /land,
  * /developments and /explore.
  */
@@ -31,7 +31,7 @@ export interface NavSection {
 
 const subLink = (label: string, base: string, type: string): NavLinkItem => ({
   label,
-  href: `${base}?type=${type}`,
+  href: base + '?type=' + type,
 });
 
 export const NAV_HOME: NavLinkItem = { label: 'Home', href: '/' };
@@ -67,8 +67,8 @@ export const NAV_SECTIONS: readonly NavSection[] = [
       {
         heading: 'Shared Living',
         links: [
-          subLink('Shared Accommodation', '/rent', 'shared-accommodation'),
-          subLink('Student Accommodation', '/rent', 'student-accommodation'),
+          subLink('Shared Accommodation', '/rent', 'shared'),
+          subLink('Student Accommodation', '/rent', 'student'),
         ],
       },
     ],
@@ -97,7 +97,7 @@ export const NAV_SECTIONS: readonly NavSection[] = [
         heading: 'Buying Paths',
         links: [
           subLink('Gated Communities', '/buy', 'gated-community'),
-          subLink('Luxury Homes', '/buy', 'luxury-home'),
+          subLink('Luxury Homes', '/buy', 'luxury'),
           subLink('New Homes', '/buy', 'new-home'),
           subLink('Off-plan Properties', '/buy', 'off-plan'),
         ],
@@ -125,8 +125,8 @@ export const NAV_SECTIONS: readonly NavSection[] = [
       {
         heading: 'Stay Lengths',
         links: [
-          subLink('Weekend Stays', '/short-stay', 'weekend-stay'),
-          subLink('Monthly Stays', '/short-stay', 'monthly-stay'),
+          subLink('Weekend Stays', '/short-stay', 'weekend'),
+          subLink('Monthly Stays', '/short-stay', 'monthly'),
         ],
       },
     ],
@@ -142,7 +142,7 @@ export const NAV_SECTIONS: readonly NavSection[] = [
         links: [
           subLink('Offices', '/commercial', 'office'),
           subLink('Shops', '/commercial', 'shop'),
-          subLink('Retail Spaces', '/commercial', 'retail-space'),
+          subLink('Retail Spaces', '/commercial', 'retail'),
         ],
       },
       {
@@ -150,15 +150,15 @@ export const NAV_SECTIONS: readonly NavSection[] = [
         links: [
           subLink('Warehouses', '/commercial', 'warehouse'),
           subLink('Godowns', '/commercial', 'godown'),
-          subLink('Industrial Properties', '/commercial', 'industrial-property'),
+          subLink('Industrial Properties', '/commercial', 'industrial'),
         ],
       },
       {
         heading: 'Investment Assets',
         links: [
-          subLink('Hotels and Hospitality', '/commercial', 'hospitality'),
-          subLink('Commercial Buildings', '/commercial', 'commercial-building'),
-          subLink('Commercial Land', '/commercial', 'commercial-land'),
+          subLink('Hotels and Hospitality', '/commercial', 'hotel'),
+          subLink('Commercial Buildings', '/commercial', 'building'),
+          { label: 'Commercial Land', href: '/land?type=commercial' },
         ],
       },
     ],
@@ -173,10 +173,10 @@ export const NAV_SECTIONS: readonly NavSection[] = [
         heading: 'Plots & Parcels',
         links: [
           subLink('Residential Plots', '/land', 'residential-plot'),
-          subLink('Agricultural Land', '/land', 'agricultural-land'),
-          subLink('Commercial Land', '/land', 'commercial-land'),
-          subLink('Development Land', '/land', 'development-land'),
-          subLink('Mixed-use Land', '/land', 'mixed-use-land'),
+          subLink('Agricultural Land', '/land', 'agricultural'),
+          subLink('Commercial Land', '/land', 'commercial'),
+          subLink('Development Land', '/land', 'development'),
+          subLink('Mixed-use Land', '/land', 'mixed-use'),
         ],
       },
     ],
@@ -190,12 +190,12 @@ export const NAV_SECTIONS: readonly NavSection[] = [
       {
         heading: 'Projects',
         links: [
-          subLink('New Developments', '/developments', 'new-development'),
-          subLink('Off-plan Projects', '/developments', 'off-plan-project'),
+          subLink('New Developments', '/developments', 'new'),
+          subLink('Off-plan Projects', '/developments', 'off-plan'),
           subLink('Apartments', '/developments', 'apartment'),
           subLink('Gated Communities', '/developments', 'gated-community'),
-          subLink('Housing Estates', '/developments', 'housing-estate'),
-          subLink('Developer Portfolios', '/developments', 'developer-portfolio'),
+          subLink('Housing Estates', '/developments', 'estate'),
+          subLink('Developer Portfolios', '/developments', 'portfolio'),
         ],
       },
     ],
@@ -216,9 +216,9 @@ export const NAV_SECTIONS: readonly NavSection[] = [
       {
         heading: 'Learn & Decide',
         links: [
-          { label: 'Property Guides', href: '/how-it-works' },
-          { label: 'Market Insights', href: '/about' },
-          { label: 'Investment Guides', href: '/developments' },
+          { label: 'Property Guides', href: '/explore' },
+          { label: 'Market Insights', href: '/explore' },
+          { label: 'Investment Guides', href: '/explore' },
         ],
       },
     ],
@@ -226,13 +226,13 @@ export const NAV_SECTIONS: readonly NavSection[] = [
 ];
 
 /**
- * Header action-area destinations. Account and Saved links point at routes that
- * already exist and redirect unauthenticated visitors through
- * /login?next=… themselves, so no authenticated UI is invented here.
+ * Header action-area destinations. Saved Properties links to /login for now;
+ * once auth is live it will redirect authenticated users to /dashboard via a
+ * next= parameter. Post-property also redirects through /login if no session.
  */
 export const NAV_ACTION_HREFS = {
   postProperty: '/post-property',
-  savedProperties: '/account/saved',
+  savedProperties: '/login',
   account: '/account',
   login: '/login',
   register: '/register',
@@ -242,10 +242,10 @@ const capitalizeWord = (word: string) =>
   word === 'and' ? 'and' : word.charAt(0).toUpperCase() + word.slice(1);
 
 /**
- * Humanizes a `type` query parameter slug (e.g. 'standalone-house' →
- * 'Standalone House', 'off-plan-project' → 'Off-plan Project'). Returns an
- * empty string for absent/empty values so callers can render untouched copy
- * when no sub-category is selected.
+ * Humanizes a type query parameter slug (e.g. 'standalone-house' becomes
+ * 'Standalone House', 'off-plan' becomes 'Off-plan'). Returns an empty string
+ * for absent/empty values so callers can render untouched copy when no
+ * sub-category is selected.
  */
 export function formatSubCategoryLabel(typeParam: string | null | undefined): string {
   if (!typeParam) return '';
@@ -259,7 +259,7 @@ export function formatSubCategoryLabel(typeParam: string | null | undefined): st
       return;
     }
     const joinsWithHyphen = words[index - 1] === 'off' || words[index - 1] === 'mixed';
-    label += joinsWithHyphen ? `-${word}` : ` ${capitalizeWord(word)}`;
+    label += joinsWithHyphen ? '-' + word : ' ' + capitalizeWord(word);
   });
   return label;
 }

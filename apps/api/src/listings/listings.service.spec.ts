@@ -205,5 +205,28 @@ describe('ListingsService', () => {
       expect(result.hits).toHaveLength(1);
       expect(result.hits[0].id).toBe('listing-1');
     });
+
+    it('always queries PostgreSQL hydration with status=PUBLISHED filter', async () => {
+      searchMock.searchPublicListings.mockResolvedValue({
+        hits: [{ id: 'listing-draft' }],
+        estimatedTotalHits: 1,
+      });
+      // DB returns 0 rows because the listing is not PUBLISHED
+      prismaMock.listing.findMany.mockResolvedValue([]);
+
+      const result = await service.searchListings({
+        page: 1,
+        pageSize: 20,
+        sort: 'relevant',
+        radiusKm: 10,
+      });
+
+      expect(prismaMock.listing.findMany).toHaveBeenCalledTimes(1);
+      const whereArg = prismaMock.listing.findMany.mock.calls[0][0].where;
+      // Hydration always constrains to PUBLISHED status
+      expect(whereArg).toMatchObject({ status: 'PUBLISHED' });
+      // Non-PUBLISHED hit is dropped from results
+      expect(result.hits).toHaveLength(0);
+    });
   });
 });

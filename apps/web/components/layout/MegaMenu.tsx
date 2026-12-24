@@ -7,13 +7,30 @@ import { NAV_HOME, NAV_SECTIONS, NAV_ACTION_HREFS, type NavSection } from '../..
 /**
  * Desktop navigation with one disclosure panel per top-level section.
  *
- * - Opens on mouseenter and keyboard focus, closes on mouseleave and Escape.
- * - Triggers are real buttons (Enter/Space toggle, Tab/Shift-Tab traversal)
- *   with aria-expanded / aria-haspopup / aria-controls wired to their panels.
- * - Clicking or tapping one trigger closes any other open panel, and a tap
- *   outside the navigation closes the active panel, so nothing is hover-only.
- * - Panels render plain <a> links at all times (CSS-hidden when closed) so
- *   crawlers and screen readers can reach every sub-category link.
+ * Keyboard / pointer behaviour:
+ * - Opens on mouseenter (hover) and onFocus (keyboard Tab into trigger).
+ * - Closes on the ul's mouseleave, Escape key, and when focus leaves the nav.
+ * - Clicking or tapping a trigger button toggles its panel; tapping another
+ *   trigger closes the first (only one panel is open at a time).
+ * - Tapping outside the navigation closes the active panel via a document
+ *   pointerdown listener that checks !navRef.contains(event.target).
+ *
+ * Crawlability:
+ * - All <a> links render in the DOM at all times; panels are CSS-hidden
+ *   (display:none) rather than conditionally rendered, so search crawlers and
+ *   screen readers reach every sub-category link even when panels are closed.
+ *
+ * ARIA:
+ * - Each trigger button carries aria-expanded, aria-haspopup="true" and
+ *   aria-controls pointing at the matching panel id.
+ * - Panels use aria-labelledby pointing back at the trigger.
+ *
+ * Touch (task 3.5):
+ * - On touch devices the same onClick toggle handler fires; opening one panel
+ *   closes others because openId is a single-value state.
+ * - The document pointerdown listener (which fires for touchstart on
+ *   pointer-capable touch devices) handles outside-tap close, checking
+ *   !navRef.current.contains(event.target).
  */
 
 export function MegaMenu() {
@@ -24,10 +41,13 @@ export function MegaMenu() {
   const close = () => setOpenId(null);
   const toggle = (id: string) => setOpenId((current) => (current === id ? null : id));
 
-  // Close the active panel when focus moves outside the navigation.
+  // Close the active panel when a pointer event lands outside the nav, and
+  // close on Escape from anywhere on the page.
   useEffect(() => {
     const onPointerDown = (event: PointerEvent) => {
-      if (navRef.current && !navRef.current.contains(event.target as Node)) close();
+      if (navRef.current && !navRef.current.contains(event.target as Node)) {
+        close();
+      }
     };
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') close();
@@ -41,7 +61,7 @@ export function MegaMenu() {
   }, []);
 
   const isActive = (href: string) =>
-    href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`);
+    href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(href + '/');
 
   const savedActive = isActive(NAV_ACTION_HREFS.savedProperties);
   const accountActive = isActive(NAV_ACTION_HREFS.account);
@@ -78,7 +98,8 @@ export function MegaMenu() {
           onTriggerEnter={() => setOpenId(section.id)}
           onTriggerEscape={() => {
             close();
-            document.getElementById(`nav-trigger-${section.id}`)?.focus();
+            const el = document.getElementById('nav-trigger-' + section.id);
+            if (el) el.focus();
           }}
         />
       ))}
@@ -131,8 +152,8 @@ function NavMenuSection({
   onTriggerEnter,
   onTriggerEscape,
 }: NavMenuSectionProps) {
-  const triggerId = `nav-trigger-${section.id}`;
-  const panelId = `nav-panel-${section.id}`;
+  const triggerId = 'nav-trigger-' + section.id;
+  const panelId = 'nav-panel-' + section.id;
 
   return (
     <li className="relative">
@@ -162,6 +183,7 @@ function NavMenuSection({
 
       <div
         id={panelId}
+        role="region"
         aria-labelledby={triggerId}
         className={[
           'absolute left-1/2 -translate-x-1/2 top-full z-50 w-80 max-w-[calc(100vw-2rem)]',
@@ -180,7 +202,7 @@ function NavMenuSection({
               </p>
               <ul>
                 {group.links.map((link) => (
-                  <li key={`${section.id}-${link.label}`}>
+                  <li key={section.id + '-' + link.label}>
                     <a
                       href={link.href}
                       className="block py-1 text-sm text-ink-secondary hover:text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 rounded-sm"

@@ -78,7 +78,7 @@ export const listListingsQuerySchema = z
 
 export const searchListingsQuerySchema = z
   .object({
-    q: z.string().trim().min(1, 'q must be a non-empty search term'),
+    q: z.string().trim().optional(),
     category: z.enum(propertyCategoryValues).optional(),
     transactionType: z.string().trim().optional(),
     propertyType: z.string().trim().optional(),

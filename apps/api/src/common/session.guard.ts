@@ -28,9 +28,8 @@ export class SessionGuard implements CanActivate {
     const req = http.getRequest<FastifyRequest & { user?: RequestUser }>();
     const res = http.getResponse<FastifyReply>();
 
-    const rawToken: string | undefined = (req.cookies as Record<string, string | undefined>)?.[
-      'kejalens_session'
-    ];
+    const authHeader = (req.headers as Record<string, string | undefined>)?.['authorization'];
+    const bearer = authHeader?.startsWith('Bearer ') ? authHeader.slice(7) : undefined;
 
     if (bearer) {
       await this.authenticateWithAccessToken(bearer, req);

@@ -83,6 +83,15 @@ describe('ListingsController', () => {
       });
       expect(result).toEqual(payload);
     });
+    it('allows search without a q parameter', async () => {
+      const payload = { total: 5, hits: [] };
+      listingsServiceMock.searchListings.mockResolvedValue(payload);
+      const result = await controller.search({ page: '1', sort: 'recent' });
+      expect(listingsServiceMock.searchListings).toHaveBeenCalledWith(
+        expect.objectContaining({ page: 1, sort: 'recent' }),
+      );
+      expect(result).toEqual(payload);
+    });
     it('rejects lat without lng with BadRequestException', async () => {
       await expect(controller.search({ q: 'Kileleshwa', lat: '-1.26' })).rejects.toThrow(
         BadRequestException,
