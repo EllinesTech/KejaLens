@@ -1,10 +1,11 @@
 import type { NextConfig } from 'next';
 import { getEnv } from './lib/env';
 
-// Production build: NEXT_PUBLIC_API_URL should be set, but fall back gracefully
-// for static-export builds on Cloudflare Pages where no backend API is needed yet.
+// Production build: NEXT_PUBLIC_API_URL should be set, but fall back to the
+// deployed NestJS API base (global prefix api/v1) so client fetches target the
+// API origin instead of the static site origin, which serves no /reports route.
 if (process.env.NODE_ENV === 'production' && !process.env.NEXT_PUBLIC_API_URL) {
-  process.env.NEXT_PUBLIC_API_URL = 'https://kejalens.ellines.co.ke';
+  process.env.NEXT_PUBLIC_API_URL = 'https://api.kejalens.ellines.co.ke/api/v1';
 }
 
 const apiOrigin = new URL(getEnv().NEXT_PUBLIC_API_URL).origin;
