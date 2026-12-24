@@ -15,7 +15,16 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   transpilePackages: ['leaflet', 'react-leaflet'],
   images: {
-    unoptimized: true,
+    // Cloudflare Pages provides /cdn-cgi/image/ edge transforms; the custom
+    // loader (lib/image-loader.ts) rewrites every Next.js srcset entry to that
+    // path so AVIF/WebP conversion, resizing and caching happen at the CDN edge
+    // instead of on a Node server (which doesn't exist in a static export).
+    loader: 'custom',
+    loaderFile: './lib/image-loader.ts',
+    formats: ['image/avif', 'image/webp'],
+    deviceSizes: [640, 750, 828, 1080, 1200, 1920],
+    imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
+    minimumCacheTTL: 2592000, // 30 days
     remotePatterns: [
       {
         protocol: 'https',
@@ -28,6 +37,16 @@ const nextConfig: NextConfig = {
       {
         protocol: 'https',
         hostname: 'i.pravatar.cc',
+      },
+      // Cloudflare R2 public bucket URLs (pub-*.r2.dev pattern)
+      {
+        protocol: 'https',
+        hostname: '**.r2.dev',
+      },
+      // Custom R2 domain
+      {
+        protocol: 'https',
+        hostname: 'media.kejalens.co.ke',
       },
     ],
   },

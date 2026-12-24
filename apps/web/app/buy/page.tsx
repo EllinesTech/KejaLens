@@ -59,6 +59,8 @@ function BuyContent() {
             priority
             className="object-cover"
             sizes="100vw"
+            placeholder="blur"
+            blurDataURL="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAYAAACNMs+9AAAAFklEQVR42mN8//8/AxAAAiABBfkG/gDQAQIDAQAD0wAAAABJRU5ErkJggg=="
           />
           <div className="absolute inset-0 bg-gradient-to-b from-night/90 via-black/50 to-night-deep" />
           <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 text-center">

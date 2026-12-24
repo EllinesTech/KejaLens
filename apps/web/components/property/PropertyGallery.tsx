@@ -39,6 +39,8 @@ export function PropertyGallery({ images, title }: PropertyGalleryProps) {
             priority
             className="object-cover transition-transform duration-300 group-hover:scale-105"
             sizes="(max-width: 768px) 100vw, 66vw"
+            placeholder="blur"
+            blurDataURL="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAYAAACNMs+9AAAAFklEQVR42mN8//8/AxAAAiABBfkG/gDQAQIDAQAD0wAAAABJRU5ErkJggg=="
           />
           <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors" />
         </button>
@@ -55,6 +57,8 @@ export function PropertyGallery({ images, title }: PropertyGalleryProps) {
             fill
             className="object-cover transition-transform duration-300 group-hover:scale-105"
             sizes="33vw"
+            placeholder="blur"
+            blurDataURL="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAYAAACNMs+9AAAAFklEQVR42mN8//8/AxAAAiABBfkG/gDQAQIDAQAD0wAAAABJRU5ErkJggg=="
           />
           <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors" />
         </button>
@@ -71,6 +75,8 @@ export function PropertyGallery({ images, title }: PropertyGalleryProps) {
             fill
             className="object-cover transition-transform duration-300 group-hover:scale-105"
             sizes="33vw"
+            placeholder="blur"
+            blurDataURL="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAYAAACNMs+9AAAAFklEQVR42mN8//8/AxAAAiABBfkG/gDQAQIDAQAD0wAAAABJRU5ErkJggg=="
           />
           <div className="absolute inset-0 bg-black/0 group-hover:bg-black/15 transition-colors" />
           {images.length > 3 && (

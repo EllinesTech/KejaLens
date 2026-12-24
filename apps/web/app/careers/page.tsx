@@ -97,6 +97,8 @@ export default function CareersPage() {
             priority
             className="object-cover object-top"
             sizes="100vw"
+            placeholder="blur"
+            blurDataURL="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAYAAACNMs+9AAAAFklEQVR42mN8//8/AxAAAiABBfkG/gDQAQIDAQAD0wAAAABJRU5ErkJggg=="
           />
           <div className="absolute inset-0 bg-gradient-to-b from-black/75 via-black/55 to-[#14532d]/80" />
           <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 text-center">

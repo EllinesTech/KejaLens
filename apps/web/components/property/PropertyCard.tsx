@@ -87,14 +87,16 @@ export function PropertyCard({
         href={`/properties/${slug}`}
         className="group block bg-white rounded-2xl shadow-sm border border-surface overflow-hidden hover:shadow-md transition-shadow duration-200"
       >
-        {/* Image */}
-        <div className="relative h-48 w-full bg-surface overflow-hidden">
+        {/* Image — aspect-ratio wrapper prevents CLS */}
+        <div className="relative aspect-[16/9] w-full bg-surface overflow-hidden">
           <Image
             src={imageUrl}
             alt={title}
             fill
             className="object-cover transition-transform duration-300 group-hover:scale-105"
             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+            placeholder="blur"
+            blurDataURL="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAYAAACNMs+9AAAAFklEQVR42mN8//8/AxAAAiABBfkG/gDQAQIDAQAD0wAAAABJRU5ErkJggg=="
           />
           <div className="absolute top-3 left-3 flex gap-2">
             <Badge variant="accent">{categoryLabels[category]}</Badge>
