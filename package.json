@@ -34,5 +34,6 @@
   },
   "dependencies": {
     "@prisma/client": "6.19.3"
-  }
+  },
+  "packageManager": "pnpm@10.11.1"
 }

@@ -10,9 +10,7 @@ import { PropertyGrid } from '../../components/property/PropertyGrid';
 import { Button } from '../../components/ui/Button';
 import { filterListings } from '../../lib/filter';
 import { getCanonicalListings } from '../../lib/listings';
-import { formatSubCategoryLabel } from '../../lib/navigation';
 import { SlidersHorizontal, X } from 'lucide-react';
-import { formatSubCategoryLabel } from '../../lib/navigation';
 
 function BuyContent() {
   const router = useRouter();
@@ -29,7 +27,6 @@ function BuyContent() {
     maxPrice: searchParams.get('maxPrice') || '',
     minBedrooms: searchParams.get('minBedrooms') || '',
   };
-  const subCategoryLabel = formatSubCategoryLabel(searchParams.get('type'));
 
   function handleFilterChange(updated: Partial<FilterValues>) {
     const next = { ...filters, ...updated };
