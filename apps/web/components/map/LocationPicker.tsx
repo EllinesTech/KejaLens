@@ -1,5 +1,4 @@
 'use client';
-import 'leaflet/dist/leaflet.css';
 import React, { useEffect, useState } from 'react';
 import { MapContainer, TileLayer, Marker, useMapEvents } from 'react-leaflet';
 import L from 'leaflet';
@@ -8,9 +7,9 @@ function fixLeafletIcon() {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   delete (L.Icon.Default.prototype as any)._getIconUrl;
   L.Icon.Default.mergeOptions({
-    iconUrl: '/images/leaflet/marker-icon.png',
-    iconRetinaUrl: '/images/leaflet/marker-icon-2x.png',
-    shadowUrl: '/images/leaflet/marker-shadow.png',
+    iconUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png',
+    iconRetinaUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png',
+    shadowUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png',
   });
 }
 
@@ -56,19 +55,20 @@ export default function LocationPicker({
 
   return (
     <div className="flex flex-col gap-2">
-      <MapContainer
-        center={markerPos ?? KENYA_CENTER}
-        zoom={6}
-        style={{ height: '288px', width: '100%' }}
-        className="rounded-xl overflow-hidden cursor-crosshair"
-      >
-        <TileLayer
-          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-        />
-        <ClickHandler onPick={handlePick} />
-        {markerPos && <Marker position={markerPos} />}
-      </MapContainer>
+      <div className="rounded-xl overflow-hidden cursor-crosshair" style={{ height: '288px', width: '100%' }}>
+        <MapContainer
+          center={markerPos ?? KENYA_CENTER}
+          zoom={6}
+          style={{ height: '100%', width: '100%' }}
+        >
+          <TileLayer
+            url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+          />
+          <ClickHandler onPick={handlePick} />
+          {markerPos && <Marker position={markerPos} />}
+        </MapContainer>
+      </div>
       <p className="text-xs text-ink-secondary">
         Click the map to drop a pin at the exact property location.
       </p>

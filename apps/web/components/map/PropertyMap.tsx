@@ -1,5 +1,4 @@
 'use client';
-import 'leaflet/dist/leaflet.css';
 import React, { useEffect } from 'react';
 import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
 import L from 'leaflet';
@@ -9,9 +8,9 @@ function fixLeafletIcon() {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   delete (L.Icon.Default.prototype as any)._getIconUrl;
   L.Icon.Default.mergeOptions({
-    iconUrl: '/images/leaflet/marker-icon.png',
-    iconRetinaUrl: '/images/leaflet/marker-icon-2x.png',
-    shadowUrl: '/images/leaflet/marker-shadow.png',
+    iconUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png',
+    iconRetinaUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png',
+    shadowUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png',
   });
 }
 
@@ -87,21 +86,22 @@ export default function PropertyMap({ latitude, longitude, countyName, title }: 
   const zoom = hasCoords ? 15 : countyName ? 10 : 6;
 
   return (
-    <MapContainer
-      center={center}
-      zoom={zoom}
-      style={{ height: '240px', width: '100%' }}
-      className="rounded-xl overflow-hidden"
-    >
-      <TileLayer
-        url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-      />
-      {hasCoords && (
-        <Marker position={[latitude!, longitude!]}>
-          <Popup>{title}</Popup>
-        </Marker>
-      )}
-    </MapContainer>
+    <div className="rounded-xl overflow-hidden" style={{ height: '240px', width: '100%' }}>
+      <MapContainer
+        center={center}
+        zoom={zoom}
+        style={{ height: '100%', width: '100%' }}
+      >
+        <TileLayer
+          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+          attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+        />
+        {hasCoords && (
+          <Marker position={[latitude!, longitude!]}>
+            <Popup>{title}</Popup>
+          </Marker>
+        )}
+      </MapContainer>
+    </div>
   );
 }
