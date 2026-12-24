@@ -262,80 +262,99 @@ export default function HomePage() {
       <Navbar />
 
       <main>
-        {/* 2. Hero — two-column on lg+, stacked below lg */}
-        <section className="relative min-h-screen flex flex-col justify-center px-4 pt-16 pb-10 lg:px-8 lg:pt-24 lg:pb-24 overflow-hidden">
-          {/* Background image */}
+        {/* 2. Hero — full-bleed background, left text column, right woman cutout */}
+        <section className="relative min-h-screen flex flex-col overflow-hidden">
+          {/* Background: Nairobi skyline */}
           <Image
             src="/images/hero/nairobi-skyline.jpg"
             alt="Nairobi skyline with the KICC tower rising over the city"
             fill
             priority
-            className="object-cover"
+            className="object-cover object-center"
             sizes="100vw"
           />
-          {/* Emerald horizontal gradient overlay — keeps the search card legible */}
-          <div className="absolute inset-0 bg-gradient-to-r from-night-deep via-night/80 to-[#065f46]/80" />
-          {/* Subtle tech grid layer */}
-          <div className="grid-overlay absolute inset-0 opacity-60" aria-hidden="true" />
+          {/* Left-to-right gradient: deep green left, fading to transparent right */}
+          <div className="absolute inset-0 bg-gradient-to-r from-[#0a2e1a] via-[#0f3d24]/90 to-[#1b5e3b]/30" />
+          {/* Subtle bottom fade to anchor the search card */}
+          <div className="absolute inset-x-0 bottom-0 h-48 bg-gradient-to-t from-[#0a2e1a]/60 to-transparent" />
 
-          {/* Content */}
-          <div className="relative z-10 mx-auto w-full max-w-7xl flex flex-col lg:flex-row lg:items-center lg:gap-12 hero-fade-up">
-            {/* Left column: badge, headline, search, trust */}
-            <div className="flex-1 flex flex-col items-center lg:items-start text-center lg:text-left gap-6">
-              {/* Tagline badge */}
-              <span className="inline-flex items-center border border-accent-light/40 bg-[#14532d] text-white/90 text-xs font-semibold uppercase tracking-[0.18em] px-3 py-1 rounded-full">
-                Kenya Property, Made Clearer
-              </span>
+          {/* Woman cutout — right side, bottom-anchored, visible lg+ */}
+          <div className="absolute right-0 bottom-0 hidden lg:block w-[42%] xl:w-[38%] pointer-events-none select-none" aria-hidden="true">
+            <Image
+              src="/images/people/smiling-woman-smartphone.png"
+              alt=""
+              width={1312}
+              height={1199}
+              priority
+              className="w-full h-auto object-contain object-bottom drop-shadow-2xl"
+            />
+          </div>
 
-              <h1 className="font-serif text-4xl md:text-6xl text-white leading-tight max-w-2xl">
-                Find a Place That Feels Like Yours
-              </h1>
-              <p className="text-white/80 text-base md:text-lg max-w-xl">
-                Explore verified homes, land and commercial spaces across all 47 counties — priced
-                in KES, no guesswork.
-              </p>
+          {/* Content: fills full height, flex column, space-between */}
+          <div className="relative z-10 flex flex-col flex-1 min-h-screen px-4 sm:px-6 lg:px-8 pt-10 pb-8 lg:pt-16 lg:pb-10">
+            {/* Top content block */}
+            <div className="mx-auto w-full max-w-7xl flex-1 flex flex-col justify-center hero-fade-up">
+              <div className="max-w-2xl flex flex-col gap-5">
 
-              {/* Modern search widget: two-field card + category icon cards */}
-              <div className="w-full max-w-xl rounded-2xl border border-accent-light/40">
+                {/* Tagline with gold line decorators */}
+                <div className="flex items-center gap-3">
+                  <span className="hidden sm:block h-px w-8 bg-[#c4913a]" aria-hidden="true" />
+                  <span className="text-[#c4913a] text-xs sm:text-sm font-semibold uppercase tracking-[0.22em]">
+                    Kenya Property, Made Clearer
+                  </span>
+                  <span className="hidden sm:block h-px w-8 bg-[#c4913a]" aria-hidden="true" />
+                </div>
+
+                {/* H1 */}
+                <h1 className="font-serif text-4xl sm:text-5xl lg:text-6xl text-white leading-[1.1] max-w-xl">
+                  Find a Place That Feels Like Yours
+                </h1>
+
+                {/* Subtext */}
+                <p className="text-white/80 text-base sm:text-lg max-w-lg leading-relaxed">
+                  Explore verified homes, land and commercial spaces across all 47 counties —
+                  priced in KES, no guesswork.
+                </p>
+
+                {/* Trust strip with pipe dividers */}
+                <ul className="flex flex-wrap items-center gap-x-0 gap-y-2">
+                  {heroTrustItems.map(({ label, icon: Icon }, i) => (
+                    <React.Fragment key={label}>
+                      {i > 0 && (
+                        <li className="hidden sm:block w-px h-4 bg-white/30 mx-3" aria-hidden="true" />
+                      )}
+                      <li className="flex items-center gap-2 text-xs sm:text-sm text-white/85">
+                        <Icon size={16} className="text-[#c4913a] shrink-0" />
+                        <span>{label}</span>
+                      </li>
+                    </React.Fragment>
+                  ))}
+                </ul>
+              </div>
+            </div>
+
+            {/* Bottom: search card + popular searches anchored to footer of hero */}
+            <div className="mx-auto w-full max-w-7xl lg:max-w-[58%] xl:max-w-[55%] self-start mt-6 lg:mt-0">
+              {/* Search card */}
+              <div className="rounded-2xl shadow-2xl overflow-visible">
                 <HeroSearchWidget />
               </div>
-              {/* Popular searches: each pill encodes real filters the grid understands */}
-              <div className="w-full max-w-xl flex flex-wrap items-center justify-center lg:justify-start gap-2">
+
+              {/* Popular searches */}
+              <div className="mt-4 flex flex-wrap items-center gap-2">
+                <span className="text-white/80 text-xs font-semibold flex items-center gap-1 shrink-0">
+                  🔥 <span>Popular Searches:</span>
+                </span>
                 {popularSearches.map(({ label, href }) => (
                   <Link
                     key={href}
                     href={href}
-                    className="bg-white/15 hover:bg-white/30 text-white/90 text-xs rounded-full px-3 py-1.5 border border-white/30"
+                    className="bg-white/10 hover:bg-white/25 text-white/90 text-xs rounded-full px-3 py-1.5 border border-white/25 transition-colors whitespace-nowrap"
                   >
                     {label}
                   </Link>
                 ))}
               </div>
-
-              {/* Trust row grounded in real product behaviour */}
-              <ul className="mt-2 flex flex-wrap items-center justify-center lg:justify-start gap-x-6 gap-y-2">
-                {heroTrustItems.map(({ label, icon: Icon }) => (
-                  <li
-                    key={label}
-                    className="flex items-center gap-2 text-xs sm:text-sm text-white/80"
-                  >
-                    <Icon size={16} className="text-accent-light shrink-0" />
-                    <span>{label}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            {/* Right column: transparent cutout composited over the skyline */}
-            <div className="hidden lg:flex items-end justify-end">
-              <Image
-                src="/images/people/smiling-woman-smartphone.png"
-                alt="Woman smiling while browsing property listings on her smartphone"
-                width={480}
-                height={439}
-                priority
-                className="object-contain"
-              />
             </div>
           </div>
         </section>

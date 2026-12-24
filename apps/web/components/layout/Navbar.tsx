@@ -1,24 +1,22 @@
 import React from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
+import { Heart, Bell, User } from 'lucide-react';
 import { MegaMenu } from './MegaMenu';
 import { MobileNav } from './MobileNav';
-import { ButtonLink } from '../ui/Button';
 import { NAV_ACTION_HREFS } from '../../lib/navigation';
 
 /**
  * Server-component header shell: sticky brand bar with the logo, the desktop
- * mega-menu mount, the mobile hamburger mount and the action area. All
- * interactive behaviour lives in the MegaMenu and MobileNav client
- * components, so this shell renders identically on server and client.
+ * mega-menu mount, the mobile hamburger mount and the action area.
  *
- * Design: single row on desktop — logo | nav links (Saved + Account included)
- * | compact CTAs. Log In removed; login access is via the Account nav link.
+ * Design: logo | nav links | icon actions (heart, bell) | Sign In + Register CTAs.
  */
 export function Navbar() {
   return (
     <header className="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-surface shadow-sm">
       <nav className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 flex items-center justify-between h-[72px]">
-        {/* Logo — slightly larger than the previous 64 px height */}
+        {/* Logo */}
         <a href="/" className="shrink-0" aria-label="KejaLens home">
           <Image
             src="/brand/logo.png"
@@ -30,27 +28,45 @@ export function Navbar() {
           />
         </a>
 
-        {/* Desktop navigation — includes Saved and Account in nav flow */}
+        {/* Desktop navigation */}
         <MegaMenu />
 
-        {/* Desktop action area — compact CTA pair; Log In removed */}
-        <div className="hidden md:flex items-center gap-1.5">
-          <ButtonLink
-            href={NAV_ACTION_HREFS.postProperty}
-            variant="primary"
-            size="sm"
-            className="text-xs px-3 py-1.5 whitespace-nowrap"
+        {/* Desktop action area: icon buttons + Sign In + Register */}
+        <div className="hidden md:flex items-center gap-2">
+          {/* Saved / wishlist */}
+          <Link
+            href={NAV_ACTION_HREFS.savedProperties}
+            aria-label="Saved properties"
+            className="w-9 h-9 flex items-center justify-center rounded-full text-ink-secondary hover:text-primary hover:bg-surface transition-colors"
           >
-            List Your Property
-          </ButtonLink>
-          <ButtonLink
+            <Heart size={20} />
+          </Link>
+          {/* Notifications */}
+          <Link
+            href={NAV_ACTION_HREFS.account}
+            aria-label="Notifications"
+            className="relative w-9 h-9 flex items-center justify-center rounded-full text-ink-secondary hover:text-primary hover:bg-surface transition-colors"
+          >
+            <Bell size={20} />
+            {/* notification dot */}
+            <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-accent" aria-hidden="true" />
+          </Link>
+          {/* Sign In — outline */}
+          <Link
+            href={NAV_ACTION_HREFS.login}
+            className="inline-flex items-center gap-1.5 border border-primary text-primary text-sm font-medium px-4 py-1.5 rounded-full hover:bg-primary/5 transition-colors whitespace-nowrap"
+          >
+            <User size={15} aria-hidden="true" />
+            Sign In
+          </Link>
+          {/* Register — filled */}
+          <Link
             href={NAV_ACTION_HREFS.register}
-            variant="secondary"
-            size="sm"
-            className="text-xs px-3 py-1.5 whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 bg-primary hover:bg-primary-hover text-white text-sm font-medium px-4 py-1.5 rounded-full transition-colors whitespace-nowrap"
           >
-            Sign Up
-          </ButtonLink>
+            <User size={15} aria-hidden="true" />
+            Register
+          </Link>
         </div>
 
         {/* Mobile hamburger + drawer */}
