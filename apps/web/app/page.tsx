@@ -39,20 +39,11 @@ const heroTrustItems = [
 // filter params the results grid consumes (category/county/subArea/type).
 const popularSearches = [
   { label: 'Houses in Nairobi', href: '/explore?category=RENTAL&county=Nairobi&type=houses' },
-  {
-    label: 'Apartments in Westlands',
-    href: '/explore?category=RENTAL&county=Nairobi&subArea=Westlands&type=apartments',
-  },
+  { label: 'Apartments to Rent', href: '/explore?category=RENTAL&type=apartments' },
   { label: 'Land in Kiambu', href: '/explore?category=LAND&county=Kiambu' },
-  {
-    label: 'Mansions in Karen',
-    href: '/explore?category=RENTAL&county=Nairobi&subArea=Karen&type=mansions',
-  },
-  { label: 'Houses in Nyeri', href: '/explore?category=RENTAL&county=Nyeri&type=houses' },
-  {
-    label: 'Holiday homes in Mombasa',
-    href: '/explore?category=SHORT_STAY&county=Mombasa&type=holiday-homes',
-  },
+  { label: 'Mansions', href: '/explore?type=mansions' },
+  { label: 'Commercial Spaces', href: '/explore?category=COMMERCIAL' },
+  { label: 'Holiday Homes', href: '/explore?category=SHORT_STAY&type=holiday-homes' },
 ];
 
 const propertyCategories = [
@@ -262,94 +253,102 @@ export default function HomePage() {
       <Navbar />
 
       <main>
-        {/* 2. Hero — full-bleed background, left text column, right woman cutout */}
-        <section className="relative min-h-screen flex flex-col overflow-hidden">
-          {/* Background: Nairobi skyline */}
+        {/* 2. Hero — full-bleed background, text left ~55%, woman bleeds in from right */}
+        <section className="relative w-full overflow-hidden" style={{ minHeight: '92vh' }}>
+          {/* Background: Nairobi skyline fills the whole hero */}
           <Image
             src="/images/hero/nairobi-skyline.jpg"
-            alt="Nairobi skyline with the KICC tower rising over the city"
+            alt="Nairobi skyline with the KICC tower"
             fill
             priority
             className="object-cover object-center"
             sizes="100vw"
           />
-          {/* Left-to-right gradient: deep green left, fading to transparent right */}
-          <div className="absolute inset-0 bg-gradient-to-r from-[#0a2e1a] via-[#0f3d24]/90 to-[#1b5e3b]/30" />
-          {/* Subtle bottom fade to anchor the search card */}
-          <div className="absolute inset-x-0 bottom-0 h-48 bg-gradient-to-t from-[#0a2e1a]/60 to-transparent" />
 
-          {/* Woman cutout — right side, bottom-anchored, visible lg+ */}
-          <div className="absolute right-0 bottom-0 hidden lg:block w-[42%] xl:w-[38%] pointer-events-none select-none" aria-hidden="true">
+          {/* Dark green gradient: strong on the left, fades to transparent right */}
+          <div className="absolute inset-0 bg-gradient-to-r from-[#061a0f] from-0% via-[#0a2317]/90 via-45% to-transparent to-75%" />
+
+          {/* Woman cutout — anchored bottom-right, visible on lg+ */}
+          <div
+            className="absolute bottom-0 right-0 hidden lg:block pointer-events-none select-none"
+            style={{ width: '48%', maxWidth: '660px' }}
+            aria-hidden="true"
+          >
             <Image
               src="/images/people/smiling-woman-smartphone.png"
               alt=""
               width={1312}
               height={1199}
               priority
-              className="w-full h-auto object-contain object-bottom drop-shadow-2xl"
+              className="w-full h-auto object-contain object-bottom"
             />
           </div>
 
-          {/* Content: fills full height, flex column, space-between */}
-          <div className="relative z-10 flex flex-col flex-1 min-h-screen px-4 sm:px-6 lg:px-8 pt-10 pb-8 lg:pt-16 lg:pb-10">
-            {/* Top content block */}
-            <div className="mx-auto w-full max-w-7xl flex-1 flex flex-col justify-center hero-fade-up">
-              <div className="max-w-2xl flex flex-col gap-5">
+          {/* Content left column */}
+          <div
+            className="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 flex flex-col justify-center hero-fade-up"
+            style={{ minHeight: '92vh', paddingTop: '72px', paddingBottom: '40px' }}
+          >
+            <div className="w-full lg:w-[56%] flex flex-col gap-5">
 
-                {/* Tagline with gold line decorators */}
-                <div className="flex items-center gap-3">
-                  <span className="hidden sm:block h-px w-8 bg-[#c4913a]" aria-hidden="true" />
-                  <span className="text-[#c4913a] text-xs sm:text-sm font-semibold uppercase tracking-[0.22em]">
-                    Kenya Property, Made Clearer
-                  </span>
-                  <span className="hidden sm:block h-px w-8 bg-[#c4913a]" aria-hidden="true" />
-                </div>
-
-                {/* H1 */}
-                <h1 className="font-serif text-4xl sm:text-5xl lg:text-6xl text-white leading-[1.1] max-w-xl">
-                  Find a Place That Feels Like Yours
-                </h1>
-
-                {/* Subtext */}
-                <p className="text-white/80 text-base sm:text-lg max-w-lg leading-relaxed">
-                  Explore verified homes, land and commercial spaces across all 47 counties —
-                  priced in KES, no guesswork.
-                </p>
-
-                {/* Trust strip with pipe dividers */}
-                <ul className="flex flex-wrap items-center gap-x-0 gap-y-2">
-                  {heroTrustItems.map(({ label, icon: Icon }, i) => (
-                    <React.Fragment key={label}>
-                      {i > 0 && (
-                        <li className="hidden sm:block w-px h-4 bg-white/30 mx-3" aria-hidden="true" />
-                      )}
-                      <li className="flex items-center gap-2 text-xs sm:text-sm text-white/85">
-                        <Icon size={16} className="text-[#c4913a] shrink-0" />
-                        <span>{label}</span>
-                      </li>
-                    </React.Fragment>
-                  ))}
-                </ul>
+              {/* Eyebrow: gold lines + label */}
+              <div className="flex items-center gap-3">
+                <span className="block h-px w-8 bg-[#c4913a]" aria-hidden="true" />
+                <span className="text-[#c4913a] text-xs sm:text-sm font-semibold uppercase tracking-[0.22em]">
+                  Kenya Property, Made Clearer
+                </span>
+                <span className="block h-px w-8 bg-[#c4913a]" aria-hidden="true" />
               </div>
-            </div>
 
-            {/* Bottom: search card + popular searches anchored to footer of hero */}
-            <div className="mx-auto w-full max-w-7xl lg:max-w-[58%] xl:max-w-[55%] self-start mt-6 lg:mt-0">
-              {/* Search card */}
-              <div className="rounded-2xl shadow-2xl overflow-visible">
+              {/* Headline with gold underline on "Feels Like Yours" */}
+              <h1 className="font-serif text-4xl sm:text-5xl lg:text-6xl text-white leading-[1.1]">
+                Find a Place That{' '}
+                <span className="relative inline whitespace-nowrap">
+                  Feels Like Yours
+                  <span
+                    className="absolute left-0 -bottom-1.5 w-full h-[3px] rounded-full"
+                    style={{ background: 'linear-gradient(90deg, #c4913a 0%, #e8b96a 100%)' }}
+                    aria-hidden="true"
+                  />
+                </span>
+              </h1>
+
+              {/* Subtitle */}
+              <p className="text-white/85 text-base sm:text-lg max-w-lg leading-relaxed">
+                Explore verified homes, land and commercial spaces across all 47 counties — priced
+                in KES, no guesswork.
+              </p>
+
+              {/* Trust badges: icon above label, pipe dividers between */}
+              <ul className="flex flex-wrap items-center gap-y-3">
+                {heroTrustItems.map(({ label, icon: Icon }, i) => (
+                  <React.Fragment key={label}>
+                    <li className="flex flex-col items-center gap-1 px-4 first:pl-0">
+                      <Icon size={22} className="text-[#c4913a]" aria-hidden="true" />
+                      <span className="text-white text-xs font-medium">{label}</span>
+                    </li>
+                    {i < heroTrustItems.length - 1 && (
+                      <span className="hidden sm:block w-px h-8 bg-white/25" aria-hidden="true" />
+                    )}
+                  </React.Fragment>
+                ))}
+              </ul>
+
+              {/* Search widget */}
+              <div className="w-full mt-1">
                 <HeroSearchWidget />
               </div>
 
               {/* Popular searches */}
-              <div className="mt-4 flex flex-wrap items-center gap-2">
-                <span className="text-white/80 text-xs font-semibold flex items-center gap-1 shrink-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-white text-sm font-medium flex items-center gap-1.5 shrink-0">
                   🔥 <span>Popular Searches:</span>
                 </span>
                 {popularSearches.map(({ label, href }) => (
                   <Link
                     key={href}
                     href={href}
-                    className="bg-white/10 hover:bg-white/25 text-white/90 text-xs rounded-full px-3 py-1.5 border border-white/25 transition-colors whitespace-nowrap"
+                    className="bg-white/10 hover:bg-white/20 text-white/90 text-xs rounded-full px-3 py-1.5 border border-white/25 transition-colors whitespace-nowrap"
                   >
                     {label}
                   </Link>

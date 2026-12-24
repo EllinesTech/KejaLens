@@ -13,8 +13,7 @@ import {
   MapPin,
   ChevronDown,
   Search,
-  X,
-  Navigation,
+  Tag,
 } from 'lucide-react';
 import { COUNTY_NAMES, getSubAreas } from '../../lib/counties';
 import { PROPERTY_TYPE_OPTIONS } from '../../lib/propertyTypes';
@@ -25,13 +24,24 @@ type CategoryKey = '' | 'RENTAL' | 'SALE' | 'LAND' | 'COMMERCIAL' | 'SHORT_STAY'
 type TabIcon = typeof Home;
 
 const categoryTabs: { key: CategoryKey; label: string; icon: TabIcon }[] = [
-  { key: '', label: 'All Properties', icon: Layers },
+  { key: '', label: 'All Properties', icon: Home },
   { key: 'RENTAL', label: 'For Rent', icon: Key },
-  { key: 'SALE', label: 'For Sale', icon: Home },
+  { key: 'SALE', label: 'For Sale', icon: Layers },
   { key: 'LAND', label: 'Land', icon: Trees },
-  { key: 'COMMERCIAL', label: 'Commercial', icon: Briefcase },
+  { key: 'COMMERCIAL', label: 'Commercial', icon: Building2 },
   { key: 'SHORT_STAY', label: 'Short Stay', icon: Calendar },
-  { key: 'DEVELOPMENT', label: 'Developments', icon: Building2 },
+  { key: 'DEVELOPMENT', label: 'Developments', icon: Briefcase },
+];
+
+const PRICE_RANGE_OPTIONS = [
+  { value: '', label: 'Any Price' },
+  { value: '0-50000', label: 'Under KES 50K' },
+  { value: '50000-100000', label: 'KES 50K – 100K' },
+  { value: '100000-300000', label: 'KES 100K – 300K' },
+  { value: '300000-500000', label: 'KES 300K – 500K' },
+  { value: '500000-1000000', label: 'KES 500K – 1M' },
+  { value: '1000000-5000000', label: 'KES 1M – 5M' },
+  { value: '5000000-', label: 'Above KES 5M' },
 ];
 
 interface LocationSuggestion {
@@ -40,13 +50,10 @@ interface LocationSuggestion {
   subArea?: string;
 }
 
-/** Every county plus every known sub-area, shown as "{area}, {county}". */
 interface LocationEntry extends LocationSuggestion {}
 
 function buildLocationEntries(): LocationEntry[] {
   const entries: LocationEntry[] = [];
-  // Some county lists repeat an area name; de-duplicate so each suggestion
-  // renders once and keeps a unique React key.
   const seen = new Set<string>();
   for (const county of COUNTY_NAMES) {
     for (const area of [county, ...getSubAreas(county)]) {
@@ -70,8 +77,7 @@ export function HeroSearchWidget() {
   const [selectedLocation, setSelectedLocation] = useState<LocationSuggestion | null>(null);
   const [suggestionsOpen, setSuggestionsOpen] = useState(false);
   const [propertyType, setPropertyType] = useState('');
-  const [minPrice, setMinPrice] = useState('');
-  const [maxPrice, setMaxPrice] = useState('');
+  const [priceRange, setPriceRange] = useState('');
   const [geoMessage, setGeoMessage] = useState('');
 
   const locationEntries = useMemo(buildLocationEntries, []);
@@ -79,30 +85,23 @@ export function HeroSearchWidget() {
   const suggestions = useMemo(() => {
     const query = locationInput.trim().toLowerCase();
     if (!query) return [];
-    return (
-      locationEntries
-        .filter((entry) => entry.display.toLowerCase().includes(query))
-        // Prefix matches (typed start of an area) surface before looser substring
-        // hits so the 8-item cap keeps the most likely suggestions on screen.
-        .map((entry, index) => ({
-          entry,
-          index,
-          rank: entry.display.toLowerCase().startsWith(query) ? 0 : 1,
-        }))
-        .sort((a, b) => a.rank - b.rank || a.index - b.index)
-        .map(({ entry }) => entry)
-        .slice(0, MAX_SUGGESTIONS)
-    );
+    return locationEntries
+      .filter((entry) => entry.display.toLowerCase().includes(query))
+      .map((entry, index) => ({
+        entry,
+        index,
+        rank: entry.display.toLowerCase().startsWith(query) ? 0 : 1,
+      }))
+      .sort((a, b) => a.rank - b.rank || a.index - b.index)
+      .map(({ entry }) => entry)
+      .slice(0, MAX_SUGGESTIONS);
   }, [locationInput, locationEntries]);
 
   const typeOptions = PROPERTY_TYPE_OPTIONS[activeCategory];
   const rentAware = activeCategory === 'RENTAL' || activeCategory === 'SHORT_STAY';
-  const minPriceLabel = rentAware ? 'Min rent (KES/month)' : 'Min price (KES)';
-  const maxPriceLabel = rentAware ? 'Max rent' : 'Max price';
 
   function handleTabClick(key: CategoryKey) {
     setActiveCategory(key);
-    // Option lists differ per tab, so any prior selection is no longer valid.
     setPropertyType('');
   }
 
@@ -118,12 +117,6 @@ export function HeroSearchWidget() {
     setSuggestionsOpen(false);
   }
 
-  function clearLocation() {
-    setLocationInput('');
-    setSelectedLocation(null);
-    setSuggestionsOpen(false);
-  }
-
   function handleSearch(e: React.FormEvent) {
     e.preventDefault();
     const params = new URLSearchParams();
@@ -132,23 +125,16 @@ export function HeroSearchWidget() {
       params.set('county', selectedLocation.county);
       if (selectedLocation.subArea) params.set('subArea', selectedLocation.subArea);
     } else if (locationInput.trim()) {
-      // Free-typed unmatched location: carried as q only, which filters nothing.
       params.set('q', locationInput.trim());
     }
     if (propertyType) params.set('type', propertyType);
-    if (minPrice.trim()) params.set('minPrice', minPrice.trim());
-    if (maxPrice.trim()) params.set('maxPrice', maxPrice.trim());
+    if (priceRange) {
+      const [min, max] = priceRange.split('-');
+      if (min) params.set('minPrice', min);
+      if (max) params.set('maxPrice', max);
+    }
     const qs = params.toString();
     router.push('/explore' + (qs ? '?' + qs : ''));
-  }
-
-  function handleReset() {
-    setActiveCategory('');
-    clearLocation();
-    setPropertyType('');
-    setMinPrice('');
-    setMaxPrice('');
-    setGeoMessage('');
   }
 
   function handleUseLocation() {
@@ -174,10 +160,10 @@ export function HeroSearchWidget() {
   }
 
   return (
-    <div className="flex flex-col gap-4 w-full">
-      {/* ── Category tabs ──────────────────────────────────────────────────── */}
+    <div className="bg-white rounded-2xl shadow-2xl overflow-visible">
+      {/* ── Category tabs row ─────────────────────────────────────────────── */}
       <div
-        className="flex gap-2 overflow-x-auto pb-1 scrollbar-hide"
+        className="flex items-center gap-1 px-3 pt-3 pb-2 overflow-x-auto scrollbar-hide"
         role="tablist"
         aria-label="Search by category"
       >
@@ -191,56 +177,43 @@ export function HeroSearchWidget() {
               aria-selected={isActive}
               onClick={() => handleTabClick(key)}
               className={[
-                'shrink-0 inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-full border text-sm font-medium transition-colors',
+                'shrink-0 inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-medium transition-colors whitespace-nowrap',
                 isActive
-                  ? 'bg-primary text-white border-primary'
-                  : 'bg-white/85 text-ink border-white/50 hover:border-primary',
+                  ? 'bg-primary text-white'
+                  : 'text-ink-secondary hover:text-primary hover:bg-surface',
               ].join(' ')}
             >
-              <Icon size={16} aria-hidden="true" />
+              <Icon size={15} aria-hidden="true" className={isActive ? 'text-white' : 'text-[#c4913a]'} />
               <span>{label}</span>
             </button>
           );
         })}
       </div>
 
-      {/* ── Search card ─────────────────────────────────────────────────────── */}
+      {/* ── Search fields row ─────────────────────────────────────────────── */}
       <form
         onSubmit={handleSearch}
         aria-label="Property search"
-        className="w-full bg-white rounded-2xl shadow-2xl border border-white/60 p-4 flex flex-col gap-4"
+        className="flex items-stretch gap-0 px-3 pb-3"
       >
-        {/* Location autocomplete */}
-        <div className="relative flex flex-col gap-1">
-          <label
-            htmlFor="hero-location"
-            className="text-[10px] font-semibold uppercase tracking-widest text-muted"
-          >
-            Location
-          </label>
-          <div className="flex items-center gap-2 rounded-xl border border-surface px-3 py-2.5 focus-within:ring-2 focus-within:ring-primary">
-            <MapPin size={18} className="text-primary shrink-0" aria-hidden="true" />
-            <input
-              id="hero-location"
-              type="text"
-              value={locationInput}
-              onChange={(e) => handleLocationChange(e.target.value)}
-              onFocus={() => setSuggestionsOpen(true)}
-              placeholder="County, town or area…"
-              autoComplete="off"
-              aria-label="Location"
-              className="bg-transparent text-sm text-ink placeholder:text-muted focus:outline-none w-full min-w-0"
-            />
-            {locationInput && (
-              <button
-                type="button"
-                onClick={clearLocation}
-                aria-label="Clear location"
-                className="shrink-0 text-muted hover:text-ink"
-              >
-                <X size={16} aria-hidden="true" />
-              </button>
-            )}
+        {/* Location field */}
+        <div className="relative flex-1 min-w-0">
+          <div className="flex flex-col h-full border border-surface rounded-l-xl px-3 py-2 focus-within:ring-2 focus-within:ring-primary focus-within:z-10 relative bg-white">
+            <span className="text-[10px] font-semibold text-ink-secondary mb-0.5">Where?</span>
+            <div className="flex items-center gap-2">
+              <MapPin size={16} className="text-[#c4913a] shrink-0" aria-hidden="true" />
+              <input
+                type="text"
+                value={locationInput}
+                onChange={(e) => handleLocationChange(e.target.value)}
+                onFocus={() => setSuggestionsOpen(true)}
+                onBlur={() => setTimeout(() => setSuggestionsOpen(false), 150)}
+                placeholder="County, town, estate or area..."
+                autoComplete="off"
+                aria-label="Location"
+                className="bg-transparent text-sm text-ink placeholder:text-muted focus:outline-none w-full min-w-0"
+              />
+            </div>
           </div>
           {suggestionsOpen && suggestions.length > 0 && (
             <ul className="absolute left-0 right-0 top-full z-50 mt-1 max-h-72 overflow-y-auto bg-white rounded-xl border border-surface shadow-xl">
@@ -248,7 +221,7 @@ export function HeroSearchWidget() {
                 <li key={suggestion.display}>
                   <button
                     type="button"
-                    onClick={() => handleSuggestionClick(suggestion)}
+                    onMouseDown={() => handleSuggestionClick(suggestion)}
                     className="w-full text-left px-4 py-2.5 text-sm text-ink hover:bg-surface"
                   >
                     {suggestion.display}
@@ -257,108 +230,73 @@ export function HeroSearchWidget() {
               ))}
             </ul>
           )}
+          {geoMessage && (
+            <p className="absolute top-full mt-1 left-0 text-xs text-error bg-white px-2 py-1 rounded shadow z-50">
+              {geoMessage}
+            </p>
+          )}
         </div>
 
-        {/* Property type */}
-        <div className="flex flex-col gap-1">
-          <label
-            htmlFor="hero-property-type"
-            className="text-[10px] font-semibold uppercase tracking-widest text-muted"
-          >
-            Property type
-          </label>
-          <div className="flex items-center gap-2 rounded-xl border border-surface px-3 py-2.5 focus-within:ring-2 focus-within:ring-primary">
-            <ChevronDown size={18} className="text-primary shrink-0" aria-hidden="true" />
+        {/* Divider */}
+        <div className="w-px bg-surface self-stretch" />
+
+        {/* Property Type field */}
+        <div className="flex-1 min-w-0 border-t border-b border-surface px-3 py-2 bg-white focus-within:ring-2 focus-within:ring-primary focus-within:z-10 relative">
+          <span className="block text-[10px] font-semibold text-ink-secondary mb-0.5">Property Type</span>
+          <div className="flex items-center gap-2">
+            <Home size={16} className="text-[#c4913a] shrink-0" aria-hidden="true" />
             <select
-              id="hero-property-type"
               value={propertyType}
               onChange={(e) => setPropertyType(e.target.value)}
               aria-label="Property type"
               className="bg-transparent text-sm text-ink focus:outline-none w-full appearance-none cursor-pointer"
             >
-              <option value="">Any type</option>
+              <option value="">All Types</option>
               {typeOptions.map((option) => (
                 <option key={option.value} value={option.value}>
                   {option.label}
                 </option>
               ))}
             </select>
+            <ChevronDown size={16} className="text-ink-secondary shrink-0 pointer-events-none" aria-hidden="true" />
           </div>
         </div>
 
-        {/* Price range */}
-        <div className="flex flex-col sm:flex-row gap-3">
-          <div className="flex-1 flex flex-col gap-1">
-            <label
-              htmlFor="hero-min-price"
-              className="text-[10px] font-semibold uppercase tracking-widest text-muted"
+        {/* Divider */}
+        <div className="w-px bg-surface self-stretch" />
+
+        {/* Price Range field */}
+        <div className="flex-1 min-w-0 border border-surface rounded-r-xl px-3 py-2 bg-white focus-within:ring-2 focus-within:ring-primary focus-within:z-10 relative">
+          <span className="block text-[10px] font-semibold text-ink-secondary mb-0.5">
+            Price Range
+          </span>
+          <div className="flex items-center gap-2">
+            <Tag size={16} className="text-[#c4913a] shrink-0" aria-hidden="true" />
+            <select
+              value={priceRange}
+              onChange={(e) => setPriceRange(e.target.value)}
+              aria-label={rentAware ? 'Rent range' : 'Price range'}
+              className="bg-transparent text-sm text-ink focus:outline-none w-full appearance-none cursor-pointer"
             >
-              {minPriceLabel}
-            </label>
-            <input
-              id="hero-min-price"
-              type="number"
-              min={0}
-              inputMode="numeric"
-              value={minPrice}
-              onChange={(e) => setMinPrice(e.target.value)}
-              aria-label={minPriceLabel}
-              placeholder="Min"
-              className="w-full rounded-xl border border-surface px-3 py-2.5 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-primary"
-            />
-          </div>
-          <div className="flex-1 flex flex-col gap-1">
-            <label
-              htmlFor="hero-max-price"
-              className="text-[10px] font-semibold uppercase tracking-widest text-muted"
-            >
-              {maxPriceLabel}
-            </label>
-            <input
-              id="hero-max-price"
-              type="number"
-              min={0}
-              inputMode="numeric"
-              value={maxPrice}
-              onChange={(e) => setMaxPrice(e.target.value)}
-              aria-label={maxPriceLabel}
-              placeholder="Max"
-              className="w-full rounded-xl border border-surface px-3 py-2.5 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-primary"
-            />
+              {PRICE_RANGE_OPTIONS.map((opt) => (
+                <option key={opt.value} value={opt.value}>
+                  {opt.label}
+                </option>
+              ))}
+            </select>
+            <ChevronDown size={16} className="text-ink-secondary shrink-0 pointer-events-none" aria-hidden="true" />
           </div>
         </div>
 
-        {/* Actions */}
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-          <button
-            type="submit"
-            aria-label="Search properties"
-            className="flex-1 inline-flex items-center justify-center gap-2 bg-primary hover:bg-[#166534] text-white text-sm font-bold tracking-wide uppercase px-6 py-3.5 rounded-xl transition-colors"
-          >
-            <Search size={16} aria-hidden="true" />
-            <span>Search Properties</span>
-          </button>
-          <button
-            type="button"
-            onClick={handleReset}
-            className="shrink-0 inline-flex items-center justify-center px-4 py-3 rounded-xl text-sm font-medium text-ink-secondary border border-surface hover:border-primary hover:text-primary transition-colors"
-          >
-            Reset
-          </button>
-        </div>
-
-        {/* Optional current location — click-only, never prompts on load */}
-        <div className="flex flex-col gap-1">
-          <button
-            type="button"
-            onClick={handleUseLocation}
-            className="self-start inline-flex items-center gap-2 text-xs font-medium text-primary hover:text-[#166534]"
-          >
-            <Navigation size={14} aria-hidden="true" />
-            Use my current location
-          </button>
-          {geoMessage && <p className="text-xs text-accent">{geoMessage}</p>}
-        </div>
+        {/* Search button */}
+        <button
+          type="submit"
+          aria-label="Search properties"
+          className="ml-3 shrink-0 inline-flex items-center justify-center gap-2 bg-primary hover:bg-primary-hover text-white text-sm font-semibold px-6 py-3 rounded-xl transition-colors whitespace-nowrap"
+        >
+          <Search size={16} aria-hidden="true" />
+          <span>Search Properties</span>
+        </button>
       </form>
     </div>
   );
