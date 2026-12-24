@@ -103,8 +103,8 @@ export default function CareersPage() {
               {/* Image */}
               <div className="relative h-72 md:h-[440px] rounded-2xl overflow-hidden shadow-lg">
                 <Image
-                  src="/images/people/agent-meeting.jpg"
-                  alt="KejaLens agents in a team meeting"
+                  src="/images/people/kejalens-nairobi-office-branding.png"
+                  alt="KejaLens Nairobi office"
                   fill
                   className="object-cover"
                   sizes="(max-width: 1024px) 100vw, 50vw"
