@@ -58,6 +58,18 @@ const teamMembers = [
     bio: 'Benson ensures every listing on KejaLens is accurate, complete and easy to navigate for buyers and renters alike. He partners with landlords, agents and developers to keep the platform\'s property database current and trustworthy.',
   },
   {
+    photo: '/team/wafula-wekesa.png',
+    name: 'Wafula Wekesa',
+    title: 'Legal & Compliance Officer',
+    bio: 'Wafula ensures KejaLens operates within all applicable legal frameworks, overseeing property contracts and safeguarding both buyers and sellers throughout every transaction. He works closely with regulatory bodies to keep the platform fully compliant with Kenyan property law, so our users can transact with complete confidence.',
+  },
+  {
+    photo: '/team/kemunto-nyaboke.png',
+    name: 'Kemunto Nyaboke',
+    title: 'Finance & Operations Manager',
+    bio: 'Kemunto manages KejaLens finances, budgets and payment processes, keeping the business on a sound financial footing. She also oversees the smooth running of day-to-day operations, coordinating across teams to maintain the high standards our users and partners rely on.',
+  },
+  {
     photo: '/images/people/david-waweru-portrait.png',
     name: 'David Waweru',
     title: 'IT Specialist',
