@@ -116,7 +116,7 @@ export default function AboutPage() {
               <div className="flex flex-col gap-4">
                 <div className="relative h-80 md:h-[480px] rounded-2xl overflow-hidden shadow-lg">
                   <Image
-                    src="/images/people/elijah-portrait.png"
+                    src="/team/elijah-founder.png"
                     alt="Elijah Mwangi M., Director & Founder of KejaLens"
                     fill
                     className="object-cover"
