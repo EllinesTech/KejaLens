@@ -31,7 +31,7 @@ export function Navbar() {
             width={420}
             height={140}
             priority
-            className="h-14 md:h-[90px] w-auto object-contain"
+            className="h-12 md:h-[78px] w-auto object-contain"
           />
         </a>
 
@@ -51,7 +51,7 @@ export function Navbar() {
           {/* List Property — gold outlined pill, before the bell */}
           <Link
             href={NAV_ACTION_HREFS.postProperty}
-            className="inline-flex items-center gap-1.5 border border-[#c4913a] text-[#c4913a] text-sm font-medium px-3 py-1.5 rounded-full hover:bg-[#c4913a]/10 transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c4913a] focus-visible:ring-offset-2"
+            className="inline-flex items-center gap-1.5 border border-[#c4913a] text-[#c4913a] text-xs font-medium px-2.5 py-1 rounded-full hover:bg-[#c4913a]/10 transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c4913a] focus-visible:ring-offset-2"
           >
             <Home size={13} aria-hidden="true" />
             List Property

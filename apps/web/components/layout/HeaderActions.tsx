@@ -148,14 +148,14 @@ export function HeaderActions() {
     <div className="flex items-center gap-2">
       <Link
         href={NAV_ACTION_HREFS.login}
-        className="inline-flex items-center gap-1.5 border border-emerald-600 text-emerald-700 text-sm font-medium px-3 py-1.5 rounded-full hover:bg-emerald-50 transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
+        className="inline-flex items-center gap-1.5 border border-emerald-600 text-emerald-700 text-xs font-medium px-2.5 py-1 rounded-full hover:bg-emerald-50 transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
       >
-        <UserCircle size={14} aria-hidden="true" />
+        <UserCircle size={12} aria-hidden="true" />
         Login
       </Link>
       <Link
         href={NAV_ACTION_HREFS.register}
-        className="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium px-3 py-1.5 rounded-full transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
+        className="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium px-2.5 py-1 rounded-full transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
       >
         Sign Up
       </Link>
