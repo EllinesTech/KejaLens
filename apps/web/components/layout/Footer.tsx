@@ -206,8 +206,8 @@ export function Footer() {
                 className="
                   flex items-center justify-center
                   w-10 h-10 rounded-full
-                  bg-[#1B5E3B] text-white
-                  hover:bg-[#C4622D] hover:scale-110
+                  bg-brand-emerald text-white
+                  hover:bg-brand-gold hover:scale-110
                   transition-all duration-200 ease-in-out
                   focus-visible:outline focus-visible:outline-2 focus-visible:outline-white/60
                 "

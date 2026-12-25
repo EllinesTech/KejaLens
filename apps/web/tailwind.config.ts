@@ -7,20 +7,26 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        primary: '#1B5E3B',
-        'primary-hover': '#2D7A56',
-        accent: '#C4622D',
-        'accent-light': '#E07B45',
-        background: '#FAF7F2',
-        surface: '#F0EBE3',
+        // KejaLens brand tokens
+        'brand-emerald': '#087653',
+        'brand-gold': '#C5A04A',
+        'brand-ivory': '#F7F6F1',
+        'brand-charcoal': '#202A25',
+        // Semantic aliases wired to brand tokens
+        primary: '#087653',
+        'primary-hover': '#065f42',
+        accent: '#C5A04A',
+        'accent-light': '#d4b06a',
+        background: '#F7F6F1',
+        surface: '#EDECE7',
         ink: '#1A1A1A',
         'ink-secondary': '#4A4A4A',
         muted: '#9E9E9E',
         success: '#2D7A56',
         warning: '#F59E0B',
         error: '#EF4444',
-        night: '#0E2A1E',
-        'night-deep': '#0A1F16',
+        night: '#202A25',
+        'night-deep': '#131a16',
       },
       fontFamily: {
         sans: ['var(--font-inter)', 'ui-sans-serif', 'system-ui'],

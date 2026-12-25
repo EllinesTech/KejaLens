@@ -259,7 +259,7 @@ export default async function PropertyDetailPage({
                   {listing.isVerified ? (
                     <span
                       title="This listing has been verified by KejaLens"
-                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800 cursor-help"
+                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-primary/10 text-primary cursor-help"
                     >
                       <CheckCircle2 size={12} />
                       Verified
@@ -267,7 +267,7 @@ export default async function PropertyDetailPage({
                   ) : (
                     <span
                       title="This listing has not been verified by KejaLens"
-                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-500 cursor-help"
+                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-surface text-muted cursor-help"
                     >
                       <XCircle size={12} />
                       Unverified

@@ -9,12 +9,19 @@
 /* KejaLens brand design tokens. Font variables (--font-inter, --font-playfair)
    are injected at runtime by next/font in app/layout.tsx. */
 :root {
-  --color-primary: #1b5e3b;
-  --color-primary-hover: #2d7a56;
-  --color-accent: #c4622d;
-  --color-accent-light: #e07b45;
-  --color-background: #faf7f2;
-  --color-surface: #f0ebe3;
+  /* ── Brand palette ──────────────────────────────── */
+  --brand-emerald: #087653;
+  --brand-gold: #c5a04a;
+  --brand-ivory: #f7f6f1;
+  --brand-charcoal: #202a25;
+
+  /* ── Semantic tokens (wired to brand palette) ───── */
+  --color-primary: #087653;
+  --color-primary-hover: #065f42;
+  --color-accent: #c5a04a;
+  --color-accent-light: #d4b06a;
+  --color-background: #f7f6f1;
+  --color-surface: #edece7;
   --color-ink: #1a1a1a;
   --color-ink-secondary: #4a4a4a;
   --color-muted: #9e9e9e;
@@ -71,7 +78,7 @@
 
   /* Soft emerald radial glow layer for dark sections. */
   .glow-accent {
-    background-image: radial-gradient(closest-side, rgb(45 122 86 / 0.35), transparent 70%);
+    background-image: radial-gradient(closest-side, rgb(8 118 83 / 0.35), transparent 70%);
   }
 }
 

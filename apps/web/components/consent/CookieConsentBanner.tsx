@@ -94,17 +94,17 @@ export function CookieConsentBanner() {
       role="dialog"
       aria-modal="true"
       aria-label="Cookie consent"
-      className="fixed bottom-0 inset-x-0 z-50 bg-white border-t border-gray-200 shadow-xl p-4 sm:p-6"
+      className="fixed bottom-0 inset-x-0 z-50 bg-white border-t border-surface shadow-xl p-4 sm:p-6"
     >
       {!showPreferences ? (
         <div className="mx-auto max-w-4xl flex flex-col sm:flex-row items-start sm:items-center gap-4">
           <div className="flex-1">
-            <p className="text-sm text-gray-700">
+            <p className="text-sm text-ink-secondary">
               We use essential cookies to run this website. You can choose to allow optional cookies
               to improve your experience.{' '}
               <a
                 href="/cookie-policy"
-                className="underline text-emerald-700 hover:text-emerald-900"
+                className="underline text-primary hover:text-primary-hover"
               >
                 Cookie Policy
               </a>
@@ -113,19 +113,19 @@ export function CookieConsentBanner() {
           <div className="flex flex-wrap gap-2 shrink-0">
             <button
               onClick={() => setShowPreferences(true)}
-              className="px-4 py-2 text-sm border border-gray-300 rounded-lg hover:bg-gray-50"
+              className="px-4 py-2 text-sm border border-surface rounded-lg hover:bg-surface"
             >
               Manage Preferences
             </button>
             <button
               onClick={rejectNonEssential}
-              className="px-4 py-2 text-sm border border-gray-300 rounded-lg hover:bg-gray-50"
+              className="px-4 py-2 text-sm border border-surface rounded-lg hover:bg-surface"
             >
               Reject Non-Essential
             </button>
             <button
               onClick={acceptAll}
-              className="px-4 py-2 text-sm bg-emerald-700 text-white rounded-lg hover:bg-emerald-800"
+              className="px-4 py-2 text-sm bg-primary text-white rounded-lg hover:bg-primary-hover"
             >
               Accept All
             </button>
@@ -133,38 +133,38 @@ export function CookieConsentBanner() {
         </div>
       ) : (
         <div className="mx-auto max-w-2xl">
-          <h2 className="font-semibold text-gray-900 mb-4">Cookie Preferences</h2>
+          <h2 className="font-semibold text-ink mb-4">Cookie Preferences</h2>
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-gray-900">Necessary</p>
-                <p className="text-xs text-gray-500">Required for the site to function</p>
+                <p className="text-sm font-medium text-ink">Necessary</p>
+                <p className="text-xs text-muted">Required for the site to function</p>
               </div>
               <input
                 type="checkbox"
                 checked
                 disabled
                 aria-label="Necessary cookies (always on)"
-                className="accent-emerald-700"
+                className="accent-primary"
               />
             </div>
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-gray-900">Functional</p>
-                <p className="text-xs text-gray-500">Saves preferences across sessions</p>
+                <p className="text-sm font-medium text-ink">Functional</p>
+                <p className="text-xs text-muted">Saves preferences across sessions</p>
               </div>
               <input
                 type="checkbox"
                 checked={functional}
                 onChange={(e) => setFunctional(e.target.checked)}
                 aria-label="Functional cookies"
-                className="accent-emerald-700"
+                className="accent-primary"
               />
             </div>
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-gray-900">Analytics</p>
-                <p className="text-xs text-gray-500">
+                <p className="text-sm font-medium text-ink">Analytics</p>
+                <p className="text-xs text-muted">
                   Helps us understand how visitors use the site
                 </p>
               </div>
@@ -173,13 +173,13 @@ export function CookieConsentBanner() {
                 checked={analytics}
                 onChange={(e) => setAnalytics(e.target.checked)}
                 aria-label="Analytics cookies"
-                className="accent-emerald-700"
+                className="accent-primary"
               />
             </div>
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-sm font-medium text-gray-900">Advertising</p>
-                <p className="text-xs text-gray-500">
+                <p className="text-sm font-medium text-ink">Advertising</p>
+                <p className="text-xs text-muted">
                   Used to show relevant ads (none currently deployed)
                 </p>
               </div>
@@ -188,20 +188,20 @@ export function CookieConsentBanner() {
                 checked={advertising}
                 onChange={(e) => setAdvertising(e.target.checked)}
                 aria-label="Advertising cookies"
-                className="accent-emerald-700"
+                className="accent-primary"
               />
             </div>
           </div>
           <div className="flex gap-2 mt-4 justify-end">
             <button
               onClick={() => setShowPreferences(false)}
-              className="px-4 py-2 text-sm border border-gray-300 rounded-lg hover:bg-gray-50"
+              className="px-4 py-2 text-sm border border-surface rounded-lg hover:bg-surface"
             >
               Back
             </button>
             <button
               onClick={savePreferences}
-              className="px-4 py-2 text-sm bg-emerald-700 text-white rounded-lg hover:bg-emerald-800"
+              className="px-4 py-2 text-sm bg-primary text-white rounded-lg hover:bg-primary-hover"
             >
               Save Preferences
             </button>

@@ -230,7 +230,7 @@ export function ImageLightbox({
           <button
             onClick={onClose}
             aria-label="Close image viewer"
-            className="flex items-center justify-center w-10 h-10 rounded-full text-white bg-white/10 hover:bg-[#1B5E3B] transition-colors ml-1"
+            className="flex items-center justify-center w-10 h-10 rounded-full text-white bg-white/10 hover:bg-primary transition-colors ml-1"
           >
             <X size={20} />
           </button>
@@ -252,7 +252,7 @@ export function ImageLightbox({
           <button
             onClick={prev}
             aria-label="Previous image"
-            className="absolute left-3 top-1/2 -translate-y-1/2 z-10 flex items-center justify-center w-12 h-12 rounded-full bg-black/40 hover:bg-[#1B5E3B] text-white transition-colors"
+            className="absolute left-3 top-1/2 -translate-y-1/2 z-10 flex items-center justify-center w-12 h-12 rounded-full bg-black/40 hover:bg-primary text-white transition-colors"
           >
             <ChevronLeft size={26} />
           </button>
@@ -286,7 +286,7 @@ export function ImageLightbox({
           <button
             onClick={next}
             aria-label="Next image"
-            className="absolute right-3 top-1/2 -translate-y-1/2 z-10 flex items-center justify-center w-12 h-12 rounded-full bg-black/40 hover:bg-[#1B5E3B] text-white transition-colors"
+            className="absolute right-3 top-1/2 -translate-y-1/2 z-10 flex items-center justify-center w-12 h-12 rounded-full bg-black/40 hover:bg-primary text-white transition-colors"
           >
             <ChevronRight size={26} />
           </button>
@@ -307,7 +307,7 @@ export function ImageLightbox({
               aria-current={i === index ? 'true' : undefined}
               className={`relative shrink-0 rounded-md overflow-hidden transition-all duration-200 ${
                 i === index
-                  ? 'ring-2 ring-[#1B5E3B] opacity-100 w-16 h-11'
+                  ? 'ring-2 ring-primary opacity-100 w-16 h-11'
                   : 'opacity-50 hover:opacity-80 w-14 h-10'
               }`}
             >

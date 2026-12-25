@@ -48,57 +48,57 @@ export default function SubscriptionPage() {
     <>
       <Navbar />
       <main className="max-w-2xl mx-auto px-4 py-10">
-        <h1 className="text-2xl font-bold text-gray-900 mb-6">My Subscription</h1>
+        <h1 className="text-2xl font-bold text-ink mb-6">My Subscription</h1>
         {loading ? (
-          <p className="text-gray-500">Loading…</p>
+          <p className="text-muted">Loading…</p>
         ) : !sub ? (
           <div>
-            <p className="text-gray-600 mb-4">You do not have an active subscription.</p>
+            <p className="text-ink-secondary mb-4">You do not have an active subscription.</p>
             <Link
               href="/subscription-and-refund-policy"
-              className="text-emerald-700 underline text-sm"
+              className="text-primary underline text-sm"
             >
               View available packages
             </Link>
           </div>
         ) : (
-          <div className="border border-gray-200 rounded-xl p-6">
+          <div className="border border-surface rounded-xl p-6">
             <div className="flex justify-between items-start">
               <div>
-                <h2 className="text-xl font-semibold text-gray-900">{sub.package.name}</h2>
-                <p className="text-sm text-gray-500 mt-0.5">
+                <h2 className="text-xl font-semibold text-ink">{sub.package.name}</h2>
+                <p className="text-sm text-muted mt-0.5">
                   KES {parseFloat(sub.package.priceKes).toLocaleString('en-KE')} / period
                 </p>
               </div>
               <span
-                className={`text-xs font-medium px-2 py-1 rounded ${sub.status === 'ACTIVE' ? 'bg-emerald-100 text-emerald-800' : 'bg-gray-100 text-gray-600'}`}
+                className={`text-xs font-medium px-2 py-1 rounded ${sub.status === 'ACTIVE' ? 'bg-primary/10 text-primary' : 'bg-surface text-ink-secondary'}`}
               >
                 {sub.status}
               </span>
             </div>
             <dl className="mt-4 grid grid-cols-2 gap-3 text-sm">
               <div>
-                <dt className="text-gray-500">Listing quota</dt>
-                <dd className="font-medium text-gray-900">{sub.package.listingQuota} listings</dd>
+                <dt className="text-muted">Listing quota</dt>
+                <dd className="font-medium text-ink">{sub.package.listingQuota} listings</dd>
               </div>
               <div>
-                <dt className="text-gray-500">Listing duration</dt>
-                <dd className="font-medium text-gray-900">
+                <dt className="text-muted">Listing duration</dt>
+                <dd className="font-medium text-ink">
                   {sub.package.listingDurationDays} days
                 </dd>
               </div>
               <div>
-                <dt className="text-gray-500">Expires</dt>
-                <dd className="font-medium text-gray-900">
+                <dt className="text-muted">Expires</dt>
+                <dd className="font-medium text-ink">
                   {new Date(sub.expiresAt).toLocaleDateString('en-KE')}
                 </dd>
               </div>
             </dl>
             <div className="mt-4">
-              <h3 className="text-sm font-medium text-gray-700 mb-1">Entitlements</h3>
+              <h3 className="text-sm font-medium text-ink-secondary mb-1">Entitlements</h3>
               <ul className="flex flex-wrap gap-2">
                 {sub.package.entitlements.map((e) => (
-                  <li key={e} className="text-xs bg-gray-100 text-gray-700 px-2 py-0.5 rounded">
+                  <li key={e} className="text-xs bg-surface text-ink-secondary px-2 py-0.5 rounded">
                     {e}
                   </li>
                 ))}
