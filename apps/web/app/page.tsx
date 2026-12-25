@@ -343,8 +343,8 @@ export default function HomePage() {
             <div className="mx-auto max-w-7xl">
               <HeroSearchWidget />
               {/* Popular searches */}
-              <div className="hidden sm:flex flex-wrap items-center gap-2 mt-3 pb-1">
-                <span className="text-white text-sm font-medium flex items-center gap-1.5 shrink-0 drop-shadow">
+              <div className="hidden sm:flex flex-wrap items-center justify-center gap-2 mt-3 pb-1">
+                <span className="bg-black/50 text-white text-xs font-semibold rounded-full px-3 py-1.5 flex items-center gap-1.5 shrink-0 shadow-sm">
                   🔥 <span>Popular:</span>
                 </span>
                 {popularSearches.map(({ label, href }) => (
@@ -362,7 +362,7 @@ export default function HomePage() {
         </section>
 
         {/* 4. Property Categories — pt accounts for the hero search bar overlapping from above */}
-        <section className="bg-background pt-28 md:pt-32 pb-16 md:pb-20">
+        <section className="bg-background pt-32 md:pt-36 pb-16 md:pb-20">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <span className="section-kicker block text-center mb-2">Start where you are</span>
             <h2 className="font-serif text-3xl text-ink text-center mb-10">Browse by Category</h2>
