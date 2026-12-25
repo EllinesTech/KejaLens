@@ -19,6 +19,16 @@ const subscriptionsServiceMock = {
   findUpgradePackage: jest.fn(),
 };
 
+const r2ServiceMock = {
+  getPresignedPutUrl: jest.fn(),
+  objectExists: jest.fn(),
+};
+
+const prismaServiceMock = {
+  listing: { findUnique: jest.fn() },
+  listingImage: { create: jest.fn() },
+};
+
 describe('ListingsController', () => {
   let controller: ListingsController;
 
@@ -34,6 +44,8 @@ describe('ListingsController', () => {
     controller = new ListingsController(
       listingsServiceMock as never,
       subscriptionsServiceMock as never,
+      r2ServiceMock as never,
+      prismaServiceMock as never,
     );
     jest.clearAllMocks();
   });

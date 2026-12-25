@@ -529,7 +529,7 @@ describe('ListingsService — property creation', () => {
 
   beforeEach(() => {
     prisma = new FakePrisma();
-    listingsService = new ListingsService(prisma as never, searchMock as never);
+    listingsService = new ListingsService(prisma as never, searchMock as never, { log: async () => undefined } as never);
     jest.clearAllMocks();
     prisma.$executeRaw.mockResolvedValue(1);
   });

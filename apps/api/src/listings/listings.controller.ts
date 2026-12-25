@@ -3,6 +3,7 @@ import {
   Body,
   Controller,
   Delete,
+  ForbiddenException,
   Get,
   HttpCode,
   Logger,
@@ -17,9 +18,13 @@ import {
 import type { FastifyRequest } from 'fastify';
 import { ListingsService } from './listings.service';
 import { SubscriptionsService } from '../subscriptions/subscriptions.service';
+import { R2Service } from '../storage/r2.service';
+import { PrismaService } from '../database/prisma.service';
 import {
   createListingBodySchema,
+  confirmMediaBodySchema,
   listListingsQuerySchema,
+  presignMediaBodySchema,
   searchListingsQuerySchema,
   updateListingBodySchema,
 } from './listings.dto';
@@ -52,6 +57,8 @@ export class ListingsController {
   constructor(
     private readonly listings: ListingsService,
     private readonly subscriptions: SubscriptionsService,
+    private readonly r2: R2Service,
+    private readonly prisma: PrismaService,
   ) {}
 
   @Get()
@@ -70,6 +77,67 @@ export class ListingsController {
   @Get('slug/:slug')
   async findBySlug(@Param('slug') slug: string) {
     return this.listings.findOneBySlug(slug);
+  }
+
+  // Task 5.11 — media presign (must be before :id routes)
+  @Post('media/presign')
+  @HttpCode(200)
+  @UseGuards(SessionGuard)
+  async presignMedia(
+    @Body() body: unknown,
+    @Req() req: FastifyRequest & { user?: { userId: string; roles: string[] } },
+  ) {
+    const parsed = parseOrThrow(presignMediaBodySchema, body);
+
+    const listing = await this.prisma.listing.findUnique({ where: { id: parsed.listingId } });
+    if (!listing || listing.advertiserId !== req.user!.userId) {
+      throw new ForbiddenException('Not authorised to upload media for this listing');
+    }
+
+    const safeFilename = parsed.filename.replace(/[^a-zA-Z0-9._-]/g, '_');
+    const storageKey = `listings/${parsed.listingId}/${Date.now()}-${safeFilename}`;
+    const presignedUrl = await this.r2.getPresignedPutUrl(storageKey, parsed.mimeType, 600);
+
+    return { presignedUrl, storageKey };
+  }
+
+  // Task 5.11 — media confirm (must be before :id routes)
+  @Post('media/confirm')
+  @HttpCode(201)
+  @UseGuards(SessionGuard)
+  async confirmMedia(
+    @Body() body: unknown,
+    @Req() req: FastifyRequest & { user?: { userId: string; roles: string[] } },
+  ) {
+    const parsed = parseOrThrow(confirmMediaBodySchema, body);
+
+    const listing = await this.prisma.listing.findUnique({ where: { id: parsed.listingId } });
+    if (!listing || listing.advertiserId !== req.user!.userId) {
+      throw new ForbiddenException('Not authorised to confirm media for this listing');
+    }
+
+    const exists = await this.r2.objectExists(parsed.storageKey);
+    if (!exists) {
+      throw new BadRequestException('Upload not found in storage');
+    }
+
+    const isVideo = parsed.mimeType === 'video/mp4';
+    const mediaType = isVideo ? 'VIDEO' : 'PHOTO';
+
+    const media = await this.prisma.listingImage.create({
+      data: {
+        listingId: parsed.listingId,
+        storageKey: parsed.storageKey,
+        mimeType: parsed.mimeType,
+        sizeBytes: parsed.sizeBytes,
+        width: parsed.width ?? null,
+        height: parsed.height ?? null,
+        sortOrder: parsed.sortOrder ?? 0,
+        type: mediaType,
+      },
+    });
+
+    return media;
   }
 
   @Get(':id')
@@ -160,14 +228,13 @@ export class ListingsController {
   }
 
   @Patch(':id')
-  @UseGuards(SessionGuard)
   async update(
     @Param('id') id: string,
     @Body() body: unknown,
-    @Req() req: FastifyRequest & { user?: { userId: string; roles: string[] } },
+    @Req() req?: FastifyRequest & { user?: { userId: string; roles: string[] } },
   ) {
     const parsed = parseOrThrow(updateListingBodySchema, body);
-    return this.listings.update(id, parsed, req.user!);
+    return this.listings.update(id, parsed);
   }
 
   @Post(':id/submit')

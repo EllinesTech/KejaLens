@@ -4,6 +4,7 @@ import {
   PutObjectCommand,
   DeleteObjectCommand,
   GetObjectCommand,
+  HeadObjectCommand,
 } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { v4 as uuidv4 } from 'uuid';
@@ -119,5 +120,44 @@ export class R2Service {
     const base = process.env.R2_PUBLIC_BASE_URL;
     if (!base) throw new Error('R2_PUBLIC_BASE_URL is not configured.');
     return `${base.replace(/\/$/, '')}/${key}`;
+  }
+
+  /**
+   * Generate a pre-signed PUT URL so a client can upload directly to R2.
+   */
+  async getPresignedPutUrl(
+    key: string,
+    contentType: string,
+    expirySeconds = 600,
+  ): Promise<string> {
+    const bucket = process.env.R2_BUCKET_NAME;
+    if (!bucket) throw new Error('R2_BUCKET_NAME is not configured.');
+
+    const client = getClient();
+    const command = new PutObjectCommand({
+      Bucket: bucket,
+      Key: key,
+      ContentType: contentType,
+    });
+    return getSignedUrl(client, command, { expiresIn: expirySeconds });
+  }
+
+  /**
+   * Check whether an object exists in R2 (HEAD request).
+   * Returns true if the object exists, false if it does not (404).
+   */
+  async objectExists(key: string): Promise<boolean> {
+    const bucket = process.env.R2_BUCKET_NAME;
+    if (!bucket) throw new Error('R2_BUCKET_NAME is not configured.');
+
+    const client = getClient();
+    try {
+      await client.send(new HeadObjectCommand({ Bucket: bucket, Key: key }));
+      return true;
+    } catch (err: unknown) {
+      const code = (err as { name?: string })?.name;
+      if (code === 'NotFound' || code === 'NoSuchKey') return false;
+      throw err;
+    }
   }
 }

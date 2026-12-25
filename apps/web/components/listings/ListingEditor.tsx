@@ -6,6 +6,7 @@ import { Input } from '../ui/Input';
 import { Button } from '../ui/Button';
 import { getEnv } from '../../lib/env';
 import { useAuth } from '../../lib/auth-context';
+import MediaUploader from './MediaUploader';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -107,6 +108,8 @@ export default function ListingEditor({ listingId }: ListingEditorProps) {
   const [serverError, setServerError] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [loadError, setLoadError] = useState('');
+  // After a new listing is created, show the media upload step
+  const [createdListingId, setCreatedListingId] = useState<string | null>(null);
 
   // Reset propertyType when transactionType changes
   useEffect(() => {
@@ -352,7 +355,16 @@ export default function ListingEditor({ listingId }: ListingEditorProps) {
         return;
       }
 
-      router.push('/account/listings');
+      if (isEditMode) {
+        router.push('/account/listings');
+      } else {
+        const created = (await res.json()) as { id?: string };
+        if (created.id) {
+          setCreatedListingId(created.id);
+        } else {
+          router.push('/account/listings');
+        }
+      }
     } catch {
       setServerError('Could not reach KejaLens. Check your connection and try again.');
     } finally {
@@ -371,6 +383,33 @@ export default function ListingEditor({ listingId }: ListingEditorProps) {
     return (
       <div className="rounded-lg bg-red-50 border border-red-200 px-6 py-8 text-center text-sm text-red-700">
         {loadError}
+      </div>
+    );
+  }
+
+  // Step 2: media upload after a new listing is created
+  if (createdListingId) {
+    return (
+      <div className="flex flex-col gap-6">
+        <div className="rounded-lg bg-green-50 border border-green-200 px-4 py-3 text-sm text-green-800">
+          Listing saved! Add photos or videos below, then continue to your listings.
+        </div>
+
+        <fieldset className="flex flex-col gap-4">
+          <legend className="text-base font-semibold text-ink mb-1">Photos &amp; Videos</legend>
+          <MediaUploader listingId={createdListingId} />
+        </fieldset>
+
+        <div className="pt-2">
+          <Button
+            variant="primary"
+            size="md"
+            type="button"
+            onClick={() => router.push('/account/listings')}
+          >
+            Done — go to my listings
+          </Button>
+        </div>
       </div>
     );
   }

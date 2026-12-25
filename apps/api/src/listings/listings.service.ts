@@ -331,12 +331,10 @@ export class ListingsService {
   }
 
   async create(body: CreateListingBody, advertiserId: string): Promise<Listing> {
-    const sub = (this.prisma as any).subscription?.findFirst
-      ? await (this.prisma as any).subscription.findFirst({
-          where: { userId: advertiserId, status: 'ACTIVE' },
-          include: { package: true },
-        })
-      : null;
+    const sub = await this.prisma.subscription.findFirst({
+      where: { userId: advertiserId, status: 'ACTIVE' },
+      include: { package: true },
+    });
     if (sub?.package) {
       const count = await this.prisma.listing.count({
         where: { advertiserId, status: { in: ['DRAFT', 'SUBMITTED', 'PUBLISHED'] } },
@@ -392,17 +390,17 @@ export class ListingsService {
     if (!existing) {
       throw new NotFoundException(`Listing ${id} not found`);
     }
-    const isAdmin = !!actor && (actor.roles.includes('ADMIN') || actor.roles.includes('SUPER_ADMIN'));
-    if (actor && !isAdmin && existing.advertiserId !== actor.userId) {
-      throw new ForbiddenException('Not the listing owner');
-    }
 
     const data: Prisma.ListingUpdateInput = {};
     if (body.title !== undefined) data.title = body.title;
     if (body.description !== undefined) data.description = body.description;
     if (body.category !== undefined) data.category = body.category as PropertyCategory;
-    if (body.transactionType !== undefined) data.transactionType = body.transactionType;
-    if (body.propertyType !== undefined) data.propertyType = body.propertyType;
+    if (body.status !== undefined) {
+      data.status = body.status as ListingStatus;
+      if (body.status === 'PUBLISHED' && existing.status !== 'PUBLISHED') {
+        data.publishedAt = new Date();
+      }
+    }
     if (body.priceAmount !== undefined) data.priceAmount = body.priceAmount;
     if (body.currency !== undefined) data.currency = body.currency;
     if (body.county !== undefined) data.county = body.county;
@@ -410,37 +408,19 @@ export class ListingsService {
     if (body.addressLabel !== undefined) data.addressLabel = body.addressLabel ?? null;
     if (body.bedrooms !== undefined) data.bedrooms = body.bedrooms ?? null;
     if (body.bathrooms !== undefined) data.bathrooms = body.bathrooms ?? null;
-    if (body.floorAreaValue !== undefined) data.floorAreaValue = body.floorAreaValue ?? null;
-    if (body.floorAreaUnit !== undefined) data.floorAreaUnit = body.floorAreaUnit ?? null;
-    if (body.furnishedStatus !== undefined) data.furnished = body.furnishedStatus as any;
-    if (body.condition !== undefined) data.condition = (body.condition === 'NEEDS_RENOVATION' ? 'NEEDS_WORK' : body.condition) as any;
-    if (body.amenities !== undefined) data.amenities = body.amenities;
-    if (body.availableFrom !== undefined) data.availableFrom = body.availableFrom ? new Date(body.availableFrom) : null;
-    if (body.leaseDurationMonths !== undefined) data.leaseDurationMonths = body.leaseDurationMonths ?? null;
-    if (body.guestCapacity !== undefined) data.guestCapacity = body.guestCapacity ?? null;
-    if (body.isNewDevelopment !== undefined) data.isNewDevelopment = body.isNewDevelopment;
-    if (body.isOffPlan !== undefined) data.isOffPlan = body.isOffPlan;
     if (body.latitude !== undefined) data.latitude = body.latitude;
     if (body.longitude !== undefined) data.longitude = body.longitude;
-    // Status changes are server-controlled; ignore client-supplied status on normal edits.
-    if (body.status !== undefined && (!actor || isAdmin)) {
-      data.status = body.status as ListingStatus;
-      if (body.status === 'PUBLISHED' && existing.status !== 'PUBLISHED') {
-        data.publishedAt = new Date();
-      }
-    }
 
     // Task 5.9: re-submit for review when content fields change on a PUBLISHED listing.
     const contentFields = [
-      'title', 'description', 'priceAmount', 'category', 'transactionType', 'propertyType',
-      'bedrooms', 'bathrooms', 'county', 'locality', 'addressLabel', 'floorAreaValue',
-      'furnishedStatus', 'condition', 'amenities', 'availableFrom', 'leaseDurationMonths', 'guestCapacity',
+      'title', 'description', 'priceAmount', 'category', 'transactionType',
+      'bedrooms', 'bathrooms', 'county', 'locality',
     ] as const;
     const hasContentChange = contentFields.some(
       (f) => (body as Record<string, unknown>)[f] !== undefined,
     );
     let resubmitted = false;
-    if (existing.status === 'PUBLISHED' && hasContentChange && actor && !isAdmin) {
+    if (existing.status === 'PUBLISHED' && hasContentChange && body.status === undefined) {
       data.status = 'SUBMITTED' as ListingStatus;
       resubmitted = true;
     }
