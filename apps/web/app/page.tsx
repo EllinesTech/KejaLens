@@ -362,7 +362,7 @@ export default function HomePage() {
         </section>
 
         {/* 4. Property Categories — pt accounts for the hero search bar overlapping from above */}
-        <section className="bg-background pt-32 md:pt-36 pb-16 md:pb-20">
+        <section className="bg-background pt-40 md:pt-44 pb-16 md:pb-20">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <span className="section-kicker block text-center mb-2">Start where you are</span>
             <h2 className="font-serif text-3xl text-ink text-center mb-10">Browse by Category</h2>
