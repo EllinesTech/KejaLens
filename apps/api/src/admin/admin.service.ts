@@ -6,6 +6,7 @@ import {
 import { PrismaService } from '../database/prisma.service';
 import { AuditService } from '../common/audit.service';
 import { MailService } from '../common/mail.service';
+import { SearchService } from '../search/search.service';
 import { readDocument } from '../storage/document-store';
 
 function readPreferences(raw: string | null | undefined): Record<string, unknown> {
@@ -23,6 +24,7 @@ export class AdminService {
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
     private readonly mail: MailService,
+    private readonly search: SearchService,
   ) {}
 
   // --- Users ---
@@ -36,18 +38,43 @@ export class AdminService {
     return { items, total, page, pageSize };
   }
 
-  async suspendUser(adminId: string, userId: string) {
+  async suspendUser(adminId: string, userId: string, reason?: string) {
     await this.prisma.user.update({ where: { id: userId }, data: { status: 'SUSPENDED' } });
     await this.prisma.session.updateMany({
       where: { userId, revokedAt: null },
       data: { revokedAt: new Date() },
     });
+
+    // Suspend all PUBLISHED and SUBMITTED listings for this user
+    const affectedListings = await this.prisma.listing.findMany({
+      where: { advertiserId: userId, status: { in: ['PUBLISHED', 'SUBMITTED'] } },
+      select: { id: true },
+    });
+    if (affectedListings.length > 0) {
+      const affectedIds = affectedListings.map((l) => l.id);
+      await this.prisma.listing.updateMany({
+        where: { id: { in: affectedIds } },
+        data: { status: 'SUSPENDED' },
+      });
+      await this.search.deleteListingDocuments(affectedIds);
+    }
+
     await this.audit.log({
       actorUserId: adminId,
       actorRole: 'ADMIN',
-      action: 'user.suspend',
+      action: 'ACCOUNT_SUSPENDED',
       entityType: 'User',
       entityId: userId,
+      detailJson: JSON.stringify({ reason }),
+    });
+
+    // In-app notification to the suspended user
+    await this.prisma.notification.create({
+      data: {
+        userId,
+        type: 'ACCOUNT_SUSPENDED',
+        payload: { reason: reason ?? 'Policy violation' },
+      },
     });
   }
 

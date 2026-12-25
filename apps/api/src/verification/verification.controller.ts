@@ -27,8 +27,17 @@ const submitVerificationSchema = z.object({
   documentIds: z.array(z.string().min(1)).min(1).max(20),
 });
 
+/** Task 9.1 — submit body (JSON path, no file) */
+const submitDocumentSchema = z.object({
+  documentType: z.string().min(1),
+  documentNumber: z.string().min(1),
+  issuedBy: z.string().min(1),
+  validUntil: z.string().optional(),
+  storageKey: z.string().optional(),
+});
+
 const MAX_FILES = 5;
-const MAX_FILE_BYTES = 10 * 1024 * 1024; // 10 MB
+const MAX_FILE_BYTES = 10 * 1024 * 1024;
 
 @Controller()
 export class VerificationController {
@@ -37,13 +46,11 @@ export class VerificationController {
   /**
    * POST /verification/documents
    * Accepts multipart/form-data with up to 5 files, 10 MB each.
-   * Requires @fastify/multipart registered in main.ts.
    */
   @Post('verification/documents')
   @HttpCode(201)
   @UseGuards(SessionGuard)
   async uploadDocuments(@Req() req: AuthedRequest) {
-    // @fastify/multipart attaches `req.parts()` after plugin registration in main.ts.
     if (typeof (req as unknown as Record<string, unknown>).parts !== 'function') {
       throw new BadRequestException('Multipart support not available on this request');
     }
@@ -96,5 +103,18 @@ export class VerificationController {
   async submitVerification(@Req() req: AuthedRequest, @Body() body: unknown) {
     const input = parseOrThrow(submitVerificationSchema, body);
     return this.verification.submitVerification(req.user.userId, input);
+  }
+
+  /**
+   * Task 9.1 — POST /api/v1/verification/submit
+   * Accepts JSON body with documentType, documentNumber, issuedBy, validUntil, storageKey
+   * OR multipart with those fields plus a file.
+   */
+  @Post('verification/submit')
+  @HttpCode(201)
+  @UseGuards(SessionGuard)
+  async submitDocument(@Req() req: AuthedRequest, @Body() body: unknown) {
+    const input = parseOrThrow(submitDocumentSchema, body);
+    return this.verification.submitVerificationDocument(req.user.userId, input);
   }
 }

@@ -169,10 +169,10 @@ export class ListingsController {
   @HttpCode(201)
   @UseGuards(RateLimitGuard)
   @RateLimit({ window: 3600, max: 3, keyFn: (req) => req.ip ?? 'unknown' })
-  async createEnquiry(@Param('id') id: string, @Body() body: unknown) {
+  async createEnquiry(@Param('id') id: string, @Body() body: unknown, @Req() req: FastifyRequest & { user?: { userId: string; roles: string[] } }) {
     const parsed = parseOrThrow(enquiryBodySchema, body);
-    const listing = await this.listings.findPublishedById(id);
-    return this.listings.createEnquiry(listing.id, parsed);
+    // Task 8.4: createEnquiry validates listing.status and throws 422 for non-PUBLISHED.
+    return this.listings.createEnquiry(id, { ...parsed, seekerId: req.user?.userId });
   }
 
   // Task 5.7

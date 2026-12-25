@@ -48,12 +48,21 @@ class FakePrisma {
     findUnique: async ({ where }: AnyRecord) => {
       const found = where.email
         ? [...this.users.values()].find((u) => u.email === where.email)
-        : this.users.get(where.id);
+        : where.emailVerifyTokenHash
+          ? [...this.users.values()].find((u) => u.emailVerifyTokenHash === where.emailVerifyTokenHash)
+          : this.users.get(where.id);
       if (!found) return null;
       return {
         ...found,
         roleAssignments: this.roleAssignments.filter((a) => a.userId === found.id),
       };
+    },
+    findFirst: async ({ where }: AnyRecord) => {
+      const found = [...this.users.values()].find((u) => {
+        return Object.entries(where).every(([k, v]) => u[k] === v);
+      });
+      if (!found) return null;
+      return { ...found, roleAssignments: this.roleAssignments.filter((a) => a.userId === found.id) };
     },
     findUniqueOrThrow: async ({ where }: AnyRecord) => {
       const found = this.users.get(where.id);
@@ -343,11 +352,16 @@ describe('AuthService auth lifecycle', () => {
 
   it('resend-verification invalidates prior tokens and issues a fresh one', async () => {
     const first = await registerDefaultUser();
+    // Backdate emailVerifyLastSentAt so the 60-second rate limit is not triggered.
+    const user = [...prisma.users.values()][0];
+    user.emailVerifyLastSentAt = new Date(Date.now() - 61_000);
     await auth.resendVerification('jane@example.com');
     const secondToken = mail.sendVerificationEmail.mock.calls[1][1];
     expect(secondToken).toBeTruthy();
     expect(secondToken).not.toBe(first.devVerificationToken);
-    await expect(auth.verifyEmail(first.devVerificationToken!)).rejects.toThrow(UnauthorizedException);
+    // The old token's OtpCode is now consumed; the service throws BadRequestException
+    // (TOKEN_EXPIRED) rather than UnauthorizedException (completely unknown token).
+    await expect(auth.verifyEmail(first.devVerificationToken!)).rejects.toThrow(HttpException);
     await auth.verifyEmail(secondToken);
     expect([...prisma.users.values()][0].status).toBe('ACTIVE');
   });

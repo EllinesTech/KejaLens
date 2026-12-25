@@ -115,7 +115,7 @@ describe('document-store (R2 backend)', () => {
 
   afterEach(() => {
     // Restore only the keys we set.
-    for (const key of Object.keys(TEST_ENV_VARS)) {
+    for (const key of [...Object.keys(TEST_ENV_VARS), 'R2_BUCKET_NAME']) {
       if (key in originalEnv) {
         process.env[key] = originalEnv[key];
       } else {
@@ -160,11 +160,20 @@ describe('document-store (R2 backend)', () => {
     );
   });
 
-  it('writeDocument throws when the bucket is not configured', async () => {
+  it('writeDocument throws when R2_DOCUMENT_BUCKET is not configured', async () => {
     delete process.env.R2_DOCUMENT_BUCKET;
-    delete process.env.R2_BUCKET_NAME;
     await expect(writeDocument(Buffer.from('x'), 'test/no-bucket')).rejects.toThrow(
-      'R2 document bucket not configured',
+      'R2_DOCUMENT_BUCKET is not configured',
+    );
+  });
+
+  it('writeDocument does NOT fall back to R2_BUCKET_NAME when R2_DOCUMENT_BUCKET is absent', async () => {
+    // Explicitly verify that the public-assets bucket cannot be used as a
+    // fallback for identity documents, even when it is configured.
+    delete process.env.R2_DOCUMENT_BUCKET;
+    process.env.R2_BUCKET_NAME = 'public-assets-bucket';
+    await expect(writeDocument(Buffer.from('x'), 'test/no-fallback')).rejects.toThrow(
+      'R2_DOCUMENT_BUCKET is not configured',
     );
   });
 

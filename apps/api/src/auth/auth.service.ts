@@ -222,7 +222,7 @@ export class AuthService {
     await this.audit.log({
       actorUserId: user.id,
       actorRole: primaryRole,
-      action: 'user.register',
+      action: 'auth.register',
       entityType: 'User',
       entityId: user.id,
       ipHash: input.ipAddress,
@@ -340,7 +340,7 @@ export class AuthService {
 
       await this.audit.log({
         actorUserId: userByHash.id,
-        action: 'user.email_verified',
+        action: 'auth.email_verified',
         entityType: 'User',
         entityId: userByHash.id,
       });
@@ -388,7 +388,7 @@ export class AuthService {
 
     await this.audit.log({
       actorUserId: otp.userId,
-      action: 'user.email_verified',
+      action: 'auth.email_verified',
       entityType: 'User',
       entityId: otp.userId,
     });

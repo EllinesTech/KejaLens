@@ -4,6 +4,7 @@ import {
   Controller,
   Delete,
   Get,
+  HttpCode,
   Param,
   Patch,
   Post,
@@ -175,5 +176,16 @@ export class AccountsController {
   @Roles('OWNER', 'AGENT', 'AGENCY')
   async getListingAnalytics(@Req() req: AuthedRequest, @Param('id') id: string) {
     return this.accounts.getListingAnalytics(req.user.userId, id);
+  }
+
+  // Task 10.5: POST /account/appeal — suspend appeal
+  @Post('account/appeal')
+  @HttpCode(201)
+  async submitAppeal(@Req() req: AuthedRequest, @Body() body: unknown) {
+    const input = parseOrThrow(
+      z.object({ message: z.string().min(20, 'Message must be at least 20 characters') }),
+      body,
+    );
+    return this.accounts.submitAppeal(req.user.userId, input.message);
   }
 }

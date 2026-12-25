@@ -33,10 +33,15 @@ function getR2Client(): S3Client {
 }
 
 function getDocumentBucket(): string {
-  const bucket = process.env.R2_DOCUMENT_BUCKET ?? process.env.R2_BUCKET_NAME;
+  // R2_DOCUMENT_BUCKET must be a dedicated private bucket for identity documents.
+  // Falling back to R2_BUCKET_NAME (the public-assets bucket) is intentionally
+  // rejected: verification documents must never share a bucket with public assets.
+  const bucket = process.env.R2_DOCUMENT_BUCKET;
   if (!bucket) {
     throw new Error(
-      'R2 document bucket not configured. Set R2_DOCUMENT_BUCKET (or R2_BUCKET_NAME).',
+      'R2_DOCUMENT_BUCKET is not configured. ' +
+        'Set this to a dedicated private R2 bucket for identity documents. ' +
+        'Do not reuse R2_BUCKET_NAME (the public-assets bucket).',
     );
   }
   return bucket;
