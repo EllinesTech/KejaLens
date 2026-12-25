@@ -88,122 +88,101 @@ export function HeaderActions() {
 
   const initials = user ? user.email.slice(0, 2).toUpperCase() : null;
 
-  // ── Always-rendered Account trigger + panel ────────────────────────────────
-  // The trigger is always present so navigation tests can find it. Panel
-  // content is auth-conditional: logged-in shows account links; logged-out
-  // shows a login prompt plus the Saved link (preserved for crawlers/tests).
+  // ── Auth-conditional header actions ────────────────────────────────────────
+  // Logged-in  : My Account dropdown + notification bell
+  // Logged-out : Login + Register buttons only
   return (
     <>
-      {/* Account dropdown — always rendered */}
-      <div ref={menuRef} className="relative">
-        <button
-          type="button"
-          id="nav-trigger-account"
-          aria-expanded={menuOpen}
-          aria-haspopup="true"
-          aria-label="Account"
-          aria-controls="nav-panel-account"
-          onClick={() => setMenuOpen((v) => !v)}
-          className="flex items-center gap-1.5 border border-primary text-primary text-xs font-medium px-2.5 py-1 rounded-full hover:bg-primary/5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
-        >
-          {initials ? (
+      {/* Account dropdown — only when authenticated */}
+      {user && (
+        <div ref={menuRef} className="relative">
+          <button
+            type="button"
+            id="nav-trigger-account"
+            aria-expanded={menuOpen}
+            aria-haspopup="true"
+            aria-label="Account"
+            aria-controls="nav-panel-account"
+            onClick={() => setMenuOpen((v) => !v)}
+            className="flex items-center gap-1.5 border border-primary text-primary text-xs font-medium px-2.5 py-1 rounded-full hover:bg-primary/5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+          >
             <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-primary text-white text-[10px] font-semibold select-none">
               {initials}
             </span>
-          ) : (
-            <UserCircle size={12} aria-hidden="true" />
-          )}
-          <span>My Account</span>
-          <ChevronDown
-            size={11}
-            aria-hidden="true"
-            className={[
-              'transition-transform duration-150',
-              menuOpen ? 'rotate-180' : '',
-            ].join(' ')}
-          />
-        </button>
+            <span>My Account</span>
+            <ChevronDown
+              size={11}
+              aria-hidden="true"
+              className={[
+                'transition-transform duration-150',
+                menuOpen ? 'rotate-180' : '',
+              ].join(' ')}
+            />
+          </button>
 
-        {/* Dropdown panel */}
-        <div
-          id="nav-panel-account"
-          className={[
-            'absolute right-0 top-full mt-2 z-50 w-52 rounded-xl overflow-hidden',
-            'shadow-[0_20px_60px_rgba(0,0,0,0.4)]',
-            'transition-opacity duration-150',
-            menuOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none',
-          ].join(' ')}
-        >
-          {/* Gold accent top border */}
-          <div className="h-[3px] w-full bg-brand-gold" />
-          <div className="bg-primary py-2">
-            {user && (
+          {/* Dropdown panel */}
+          <div
+            id="nav-panel-account"
+            className={[
+              'absolute right-0 top-full mt-2 z-50 w-52 rounded-xl overflow-hidden',
+              'shadow-[0_20px_60px_rgba(0,0,0,0.4)]',
+              'transition-opacity duration-150',
+              menuOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none',
+            ].join(' ')}
+          >
+            {/* Gold accent top border */}
+            <div className="h-[3px] w-full bg-brand-gold" />
+            <div className="bg-primary py-2">
               <p className="px-4 py-1.5 text-[10px] text-white/40 truncate border-b border-white/10 mb-1">
                 {user.email}
               </p>
-            )}
-            <ul className="flex flex-col">
-              {/* Always-present Saved shortlink (required by navigation tests) */}
-              <li>
-                <a
-                  href={NAV_ACTION_HREFS.savedProperties}
-                  onClick={() => setMenuOpen(false)}
-                  className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-brand-ivory/80 hover:text-brand-ivory hover:bg-white/[0.08] border-l-2 border-transparent hover:border-brand-gold transition-all duration-150 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold focus-visible:ring-offset-1 focus-visible:ring-offset-primary"
-                >
-                  <Heart size={13} className="shrink-0 text-brand-gold/60 group-hover:text-brand-gold transition-colors duration-150" />
-                  <span>Saved</span>
-                </a>
-              </li>
-              {user ? (
-                <>
-                  {NAV_ACCOUNT_LINKS.map((link) => {
-                    const Icon = getAccountLinkIcon(link.label);
-                    return (
-                      <li key={link.href}>
-                        <a
-                          href={link.href}
-                          onClick={() => setMenuOpen(false)}
-                          className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-brand-ivory/80 hover:text-brand-ivory hover:bg-white/[0.08] border-l-2 border-transparent hover:border-brand-gold transition-all duration-150 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold focus-visible:ring-offset-1 focus-visible:ring-offset-primary"
-                        >
-                          <Icon
-                            size={13}
-                            className="shrink-0 text-brand-gold/60 group-hover:text-brand-gold transition-colors duration-150"
-                          />
-                          <span>{link.label}</span>
-                        </a>
-                      </li>
-                    );
-                  })}
-                  <li className="mt-1 pt-1 border-t border-white/10">
-                    <button
-                      type="button"
-                      onClick={handleSignOut}
-                      className="flex w-full items-center gap-2.5 px-4 py-2.5 text-sm text-brand-ivory/80 hover:text-brand-ivory hover:bg-white/[0.08] border-l-2 border-transparent hover:border-red-400 transition-all duration-150 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold focus-visible:ring-offset-1 focus-visible:ring-offset-primary"
-                    >
-                      <LogOut
-                        size={13}
-                        className="shrink-0 text-brand-gold/60 group-hover:text-red-400 transition-colors duration-150"
-                      />
-                      <span>Log Out</span>
-                    </button>
-                  </li>
-                </>
-              ) : (
-                <li className="mt-1 pt-1 border-t border-white/10">
+              <ul className="flex flex-col">
+                <li>
                   <a
-                    href={NAV_ACTION_HREFS.login}
+                    href={NAV_ACTION_HREFS.savedProperties}
                     onClick={() => setMenuOpen(false)}
-                    className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-brand-ivory/80 hover:text-brand-ivory hover:bg-white/[0.08] transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold focus-visible:ring-offset-1 focus-visible:ring-offset-primary"
+                    className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-brand-ivory/80 hover:text-brand-ivory hover:bg-white/[0.08] border-l-2 border-transparent hover:border-brand-gold transition-all duration-150 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold focus-visible:ring-offset-1 focus-visible:ring-offset-primary"
                   >
-                    <UserCircle size={13} className="shrink-0 text-brand-gold/60" />
-                    <span>Sign in</span>
+                    <Heart size={13} className="shrink-0 text-brand-gold/60 group-hover:text-brand-gold transition-colors duration-150" />
+                    <span>Saved</span>
                   </a>
                 </li>
-              )}
-            </ul>
+                {NAV_ACCOUNT_LINKS.map((link) => {
+                  const Icon = getAccountLinkIcon(link.label);
+                  return (
+                    <li key={link.href}>
+                      <a
+                        href={link.href}
+                        onClick={() => setMenuOpen(false)}
+                        className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-brand-ivory/80 hover:text-brand-ivory hover:bg-white/[0.08] border-l-2 border-transparent hover:border-brand-gold transition-all duration-150 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold focus-visible:ring-offset-1 focus-visible:ring-offset-primary"
+                      >
+                        <Icon
+                          size={13}
+                          className="shrink-0 text-brand-gold/60 group-hover:text-brand-gold transition-colors duration-150"
+                        />
+                        <span>{link.label}</span>
+                      </a>
+                    </li>
+                  );
+                })}
+                <li className="mt-1 pt-1 border-t border-white/10">
+                  <button
+                    type="button"
+                    onClick={handleSignOut}
+                    className="flex w-full items-center gap-2.5 px-4 py-2.5 text-sm text-brand-ivory/80 hover:text-brand-ivory hover:bg-white/[0.08] border-l-2 border-transparent hover:border-red-400 transition-all duration-150 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold focus-visible:ring-offset-1 focus-visible:ring-offset-primary"
+                  >
+                    <LogOut
+                      size={13}
+                      className="shrink-0 text-brand-gold/60 group-hover:text-red-400 transition-colors duration-150"
+                    />
+                    <span>Log Out</span>
+                  </button>
+                </li>
+              </ul>
+            </div>
           </div>
         </div>
-      </div>
+      )}
 
       {/* Notification bell — only when authenticated */}
       {user && (
