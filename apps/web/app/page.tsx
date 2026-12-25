@@ -397,7 +397,7 @@ export default function HomePage() {
           </div>
 
           {/* Search bar — pinned to the bottom of the hero, overlaps the section below */}
-          <div className="absolute bottom-0 left-0 right-0 z-20 translate-y-1/2 px-4 sm:px-6 lg:px-8 hero-search-widget">
+          <div className="absolute bottom-0 left-0 right-0 z-20 translate-y-[75%] px-4 sm:px-6 lg:px-8 hero-search-widget">
             <div className="mx-auto max-w-7xl">
               <HeroSearchWidget />
               {/* Popular searches */}
@@ -420,7 +420,7 @@ export default function HomePage() {
         </section>
 
         {/* 4. Property Categories — pt accounts for the hero search bar overlapping from above */}
-        <section className="bg-background pt-40 md:pt-44 pb-16 md:pb-20">
+        <section className="bg-background pt-56 md:pt-60 pb-16 md:pb-20">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <span className="section-kicker block text-center mb-2">Start where you are</span>
             <h2 className="font-serif text-3xl text-ink text-center mb-10">Browse by Category</h2>
