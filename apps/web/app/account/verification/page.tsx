@@ -102,32 +102,32 @@ export default function VerificationPage() {
     <>
       <Navbar />
       <main className="max-w-2xl mx-auto px-4 py-10">
-        <h1 className="text-2xl font-bold text-gray-900 mb-2">Advertiser Verification</h1>
-        <p className="text-gray-600 mb-6">
+        <h1 className="text-2xl font-bold text-ink mb-2">Advertiser Verification</h1>
+        <p className="text-ink-secondary mb-6">
           Submit identity or property ownership documents for verification. Accepted: PDF, JPEG,
           PNG, WEBP (max 10 MB each, up to 5 files).
         </p>
 
         {!loadingRecord && record && (
-          <div className="mb-6 p-4 border border-gray-200 rounded-lg">
-            <h2 className="font-medium text-gray-900">Current Status</h2>
+          <div className="mb-6 p-4 border border-surface rounded-lg">
+            <h2 className="font-medium text-ink">Current Status</h2>
             <dl className="mt-2 text-sm space-y-1">
               <div className="flex gap-2">
-                <dt className="text-gray-500">Level:</dt>
-                <dd className="text-gray-900">{record.level}</dd>
+                <dt className="text-muted">Level:</dt>
+                <dd className="text-ink">{record.level}</dd>
               </div>
               <div className="flex gap-2">
-                <dt className="text-gray-500">Status:</dt>
+                <dt className="text-muted">Status:</dt>
                 <dd
-                  className={`font-medium ${record.status === 'IDENTITY_VERIFIED' || record.status === 'OWNERSHIP_VERIFIED' ? 'text-emerald-700' : 'text-amber-600'}`}
+                  className={`font-medium ${record.status === 'IDENTITY_VERIFIED' || record.status === 'OWNERSHIP_VERIFIED' ? 'text-primary' : 'text-amber-600'}`}
                 >
                   {record.status}
                 </dd>
               </div>
               {record.expiresAt && (
                 <div className="flex gap-2">
-                  <dt className="text-gray-500">Expires:</dt>
-                  <dd className="text-gray-900">
+                  <dt className="text-muted">Expires:</dt>
+                  <dd className="text-ink">
                     {new Date(record.expiresAt).toLocaleDateString('en-KE')}
                   </dd>
                 </div>
@@ -138,30 +138,30 @@ export default function VerificationPage() {
 
         <form onSubmit={handleSubmit} className="space-y-5">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="block text-sm font-medium text-ink-secondary mb-1">
               Verification Level
             </label>
             <select
               value={level}
               onChange={(e) => setLevel(e.target.value)}
-              className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              className="w-full border border-surface rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary"
             >
               <option value="IDENTITY">Identity Verification</option>
               <option value="OWNERSHIP">Property Ownership Verification</option>
             </select>
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Documents</label>
+            <label className="block text-sm font-medium text-ink-secondary mb-1">Documents</label>
             <input
               ref={fileRef}
               type="file"
               accept={ACCEPTED_TYPES}
               multiple
               onChange={handleFileChange}
-              className="block w-full text-sm text-gray-600 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100"
+              className="block w-full text-sm text-ink-secondary file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-primary/10 file:text-primary hover:file:bg-primary/20"
             />
             {files.length > 0 && (
-              <ul className="mt-2 text-xs text-gray-500 space-y-0.5">
+              <ul className="mt-2 text-xs text-muted space-y-0.5">
                 {files.map((f) => (
                   <li key={f.name}>
                     {f.name} ({(f.size / 1024 / 1024).toFixed(1)} MB)
@@ -172,7 +172,7 @@ export default function VerificationPage() {
           </div>
           {message && (
             <p
-              className={`text-sm ${message.includes('submitted') ? 'text-emerald-700' : 'text-red-600'}`}
+              className={`text-sm ${message.includes('submitted') ? 'text-primary' : 'text-red-600'}`}
             >
               {message}
             </p>
@@ -180,7 +180,7 @@ export default function VerificationPage() {
           <button
             type="submit"
             disabled={submitting}
-            className="w-full bg-emerald-700 text-white py-2 rounded-lg font-medium hover:bg-emerald-800 disabled:opacity-50"
+            className="w-full bg-primary text-white py-2 rounded-lg font-medium hover:bg-primary-hover disabled:opacity-50"
           >
             {submitting ? 'Submitting…' : 'Submit for Verification'}
           </button>

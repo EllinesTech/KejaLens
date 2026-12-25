@@ -58,31 +58,31 @@ export default function AdminListingsPage() {
     <>
       <Navbar />
       <main className="max-w-5xl mx-auto px-4 py-10">
-        <h1 className="text-2xl font-bold text-gray-900 mb-4">Listings</h1>
+        <h1 className="text-2xl font-bold text-ink mb-4">Listings</h1>
         <div className="mb-4 flex gap-2">
           {['PENDING_REVIEW', 'PUBLISHED', 'REJECTED', 'PAUSED', 'ARCHIVED'].map((s) => (
             <button
               key={s}
               onClick={() => setStatusFilter(s)}
-              className={`text-xs px-3 py-1 rounded-full border ${statusFilter === s ? 'bg-emerald-700 text-white border-emerald-700' : 'border-gray-300 text-gray-600 hover:bg-gray-50'}`}
+              className={`text-xs px-3 py-1 rounded-full border ${statusFilter === s ? 'bg-primary text-white border-primary' : 'border-surface text-ink-secondary hover:bg-surface'}`}
             >
               {s}
             </button>
           ))}
         </div>
         {loading ? (
-          <p className="text-gray-500">Loading…</p>
+          <p className="text-muted">Loading…</p>
         ) : (
           <div className="space-y-3">
-            {listings.length === 0 && <p className="text-gray-500">No listings in this status.</p>}
+            {listings.length === 0 && <p className="text-muted">No listings in this status.</p>}
             {listings.map((l) => (
               <div
                 key={l.id}
-                className="border border-gray-200 rounded-lg p-4 flex justify-between items-center"
+                className="border border-surface rounded-lg p-4 flex justify-between items-center"
               >
                 <div>
-                  <p className="font-medium text-gray-900">{l.title}</p>
-                  <p className="text-sm text-gray-500">
+                  <p className="font-medium text-ink">{l.title}</p>
+                  <p className="text-sm text-muted">
                     {l.county} · {new Date(l.createdAt).toLocaleDateString('en-KE')}
                   </p>
                 </div>
@@ -91,7 +91,7 @@ export default function AdminListingsPage() {
                     <>
                       <button
                         onClick={() => action(l.id, 'publish')}
-                        className="text-xs text-emerald-700 border border-emerald-700 px-3 py-1 rounded hover:bg-emerald-50"
+                        className="text-xs text-primary border border-primary px-3 py-1 rounded hover:bg-primary/10"
                       >
                         Publish
                       </button>
@@ -116,7 +116,7 @@ export default function AdminListingsPage() {
                   {l.status === 'PAUSED' && (
                     <button
                       onClick={() => action(l.id, 'reinstate')}
-                      className="text-xs text-emerald-700 border border-emerald-700 px-3 py-1 rounded hover:bg-emerald-50"
+                      className="text-xs text-primary border border-primary px-3 py-1 rounded hover:bg-primary/10"
                     >
                       Reinstate
                     </button>

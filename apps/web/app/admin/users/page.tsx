@@ -51,14 +51,14 @@ export default function AdminUsersPage() {
     <>
       <Navbar />
       <main className="max-w-5xl mx-auto px-4 py-10">
-        <h1 className="text-2xl font-bold text-gray-900 mb-6">Users</h1>
+        <h1 className="text-2xl font-bold text-ink mb-6">Users</h1>
         {loading ? (
-          <p className="text-gray-500">Loading…</p>
+          <p className="text-muted">Loading…</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm border-collapse">
               <thead>
-                <tr className="border-b border-gray-200 text-left text-gray-500">
+                <tr className="border-b border-surface text-left text-ink-secondary">
                   <th className="py-2 pr-4">Email</th>
                   <th className="py-2 pr-4">Name</th>
                   <th className="py-2 pr-4">Status</th>
@@ -66,7 +66,7 @@ export default function AdminUsersPage() {
                   <th className="py-2">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100">
+              <tbody className="divide-y divide-surface">
                 {users.map((u) => (
                   <tr key={u.id}>
                     <td className="py-2 pr-4">{u.email}</td>
@@ -95,7 +95,7 @@ export default function AdminUsersPage() {
                               prev.map((x) => (x.id === u.id ? { ...x, status: 'ACTIVE' } : x)),
                             );
                           }}
-                          className="text-emerald-700 hover:underline text-xs"
+                          className="text-primary hover:underline text-xs"
                         >
                           Reinstate
                         </button>

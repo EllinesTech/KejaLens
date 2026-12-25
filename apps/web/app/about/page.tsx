@@ -100,7 +100,7 @@ export default function AboutPage() {
             placeholder="blur"
             blurDataURL="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAYAAACNMs+9AAAAFklEQVR42mN8//8/AxAAAiABBfkG/gDQAQIDAQAD0wAAAABJRU5ErkJggg=="
           />
-          <div className="absolute inset-0 bg-gradient-to-b from-black/80 via-black/50 to-[#14532d]/80" />
+          <div className="absolute inset-0 bg-gradient-to-b from-black/80 via-black/50 to-brand-charcoal/80" />
           <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 text-center">
             <span className="section-kicker block mb-3">See property clearly</span>
             <h1 className="font-serif text-4xl md:text-5xl text-white mb-4">About KejaLens</h1>
@@ -127,7 +127,7 @@ export default function AboutPage() {
                 </div>
                 <div className="text-center">
                   <p className="font-semibold text-ink">Elijah Mwangi M.</p>
-                  <p className="text-sm text-[#14532d] font-medium mt-0.5">Director &amp; Founder</p>
+                  <p className="text-sm text-primary font-medium mt-0.5">Director &amp; Founder</p>
                 </div>
               </div>
 
@@ -168,8 +168,8 @@ export default function AboutPage() {
                   key={title}
                   className="bg-white rounded-2xl border border-surface p-6 flex flex-col gap-4"
                 >
-                  <div className="w-12 h-12 rounded-xl bg-[#14532d]/10 flex items-center justify-center">
-                    <Icon size={22} className="text-[#14532d]" />
+                  <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center">
+                    <Icon size={22} className="text-primary" />
                   </div>
                   <h3 className="font-semibold text-ink">{title}</h3>
                   <p className="text-ink-secondary text-sm leading-relaxed">{description}</p>
@@ -193,7 +193,7 @@ export default function AboutPage() {
                   </div>
                   <div className="p-6 flex flex-col gap-2 flex-1 border-t-4 border-accent/60">
                     <h3 className="font-semibold text-ink text-lg">{name}</h3>
-                    <p className="text-sm text-[#14532d] font-medium">{memberTitle}</p>
+                    <p className="text-sm text-primary font-medium">{memberTitle}</p>
                     <p className="text-ink-secondary text-sm leading-relaxed mt-1">{bio}</p>
                   </div>
                 </div>

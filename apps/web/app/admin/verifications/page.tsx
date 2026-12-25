@@ -58,20 +58,20 @@ export default function AdminVerificationsPage() {
     <>
       <Navbar />
       <main className="max-w-5xl mx-auto px-4 py-10">
-        <h1 className="text-2xl font-bold text-gray-900 mb-6">Verifications</h1>
+        <h1 className="text-2xl font-bold text-ink mb-6">Verifications</h1>
         {loading ? (
-          <p className="text-gray-500">Loading…</p>
+          <p className="text-muted">Loading…</p>
         ) : (
           <div className="space-y-3">
-            {records.length === 0 && <p className="text-gray-500">No pending verifications.</p>}
+            {records.length === 0 && <p className="text-muted">No pending verifications.</p>}
             {records.map((r) => (
               <div
                 key={r.id}
-                className="border border-gray-200 rounded-lg p-4 flex justify-between items-center"
+                className="border border-surface rounded-lg p-4 flex justify-between items-center"
               >
                 <div>
-                  <p className="font-medium text-gray-900">User: {r.subjectUserId}</p>
-                  <p className="text-sm text-gray-500">
+                  <p className="font-medium text-ink">User: {r.subjectUserId}</p>
+                  <p className="text-sm text-muted">
                     {r.level} · {r.status} · {new Date(r.createdAt).toLocaleDateString('en-KE')}
                   </p>
                 </div>
@@ -79,7 +79,7 @@ export default function AdminVerificationsPage() {
                   <div className="flex gap-2">
                     <button
                       onClick={() => decide(r.id, 'approve')}
-                      className="text-xs text-emerald-700 border border-emerald-700 px-3 py-1 rounded hover:bg-emerald-50"
+                      className="text-xs text-primary border border-primary px-3 py-1 rounded hover:bg-primary/10"
                     >
                       Approve
                     </button>
