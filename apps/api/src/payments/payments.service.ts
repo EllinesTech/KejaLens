@@ -7,12 +7,16 @@ import {
 import Stripe from 'stripe';
 import { PrismaService } from '../database/prisma.service';
 import { getEnv } from '../config/env';
+import { NotificationService } from '../notifications/notification.service';
 
 @Injectable()
 export class PaymentsService {
   private readonly logger = new Logger(PaymentsService.name);
 
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly notifications: NotificationService,
+  ) {}
 
   // ---------------------------------------------------------------------------
   // Helpers
@@ -371,6 +375,15 @@ export class PaymentsService {
     await this.prisma.payment.update({
       where: { id: paymentId },
       data: { subscriptionId: subscription.id },
+    });
+
+    // Task 14.4 — Requirement 17.2: PAYMENT_CONFIRMED notification
+    await this.notifications.dispatch({
+      userId,
+      event: 'PAYMENT_CONFIRMED',
+      subject: 'Payment confirmed',
+      body: `Your payment for ${pkg.name} has been confirmed. Your subscription is active until ${expiresAt.toLocaleDateString('en-KE')}.`,
+      data: { packageId, paymentId, subscriptionId: subscription.id },
     });
   }
 }

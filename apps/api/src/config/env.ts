@@ -21,6 +21,14 @@ const envSchema = z.object({
   REFRESH_ABSOLUTE_TTL_DAYS: z.coerce.number().int().positive().default(14),
   /** Resend transactional email API key — leave empty to log-only (dev default). */
   RESEND_API_KEY: z.string().default(''),
+  /** Africa's Talking SMS credentials — leave empty to log-only. */
+  AT_API_KEY: z.string().default(''),
+  AT_USERNAME: z.string().default(''),
+  AT_SENDER_ID: z.string().default(''),
+  /** VAPID keys for web-push — leave empty to disable push (dev default). */
+  VAPID_PUBLIC_KEY: z.string().default(''),
+  VAPID_PRIVATE_KEY: z.string().default(''),
+  VAPID_SUBJECT: z.string().default('mailto:support@kejalens.co.ke'),
 });
 
 export type Env = z.infer<typeof envSchema>;

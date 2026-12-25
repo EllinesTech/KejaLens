@@ -15,6 +15,7 @@ import { AdminModule } from '../admin/admin.module';
 import { ConsentModule } from '../consent/consent.module';
 import { EnquiriesModule } from '../enquiries/enquiries.module';
 import { PaymentsModule } from '../payments/payments.module';
+import { NotificationsModule } from '../notifications/notifications.module';
 
 @Module({
   imports: [
@@ -34,6 +35,7 @@ import { PaymentsModule } from '../payments/payments.module';
     ConsentModule,
     EnquiriesModule,
     PaymentsModule,
+    NotificationsModule,
   ],
 })
 export class AppModule {}
