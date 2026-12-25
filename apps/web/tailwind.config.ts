@@ -8,15 +8,16 @@ const config: Config = {
     extend: {
       colors: {
         // KejaLens brand tokens
-        'brand-emerald': '#087653',
-        'brand-gold': '#C5A04A',
+        'brand-emerald': '#087A3F',
+        'brand-gold': '#D99A16',
+        'brand-forest': '#173426',
         'brand-ivory': '#F7F6F1',
         'brand-charcoal': '#202A25',
         // Semantic aliases wired to brand tokens
-        primary: '#087653',
-        'primary-hover': '#065f42',
-        accent: '#C5A04A',
-        'accent-light': '#d4b06a',
+        primary: '#087A3F',
+        'primary-hover': '#065f30',
+        accent: '#D99A16',
+        'accent-light': '#e3b040',
         background: '#F7F6F1',
         surface: '#EDECE7',
         ink: '#1A1A1A',

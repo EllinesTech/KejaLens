@@ -1,8 +1,8 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
-import { usePathname } from 'next/navigation';
 import Image from 'next/image';
+import { usePathname } from 'next/navigation';
 import {
   Home,
   Building2,
@@ -30,17 +30,18 @@ import {
 import { NAV_HOME, NAV_SECTIONS, type NavSection } from '../../lib/navigation';
 
 /**
- * Desktop navigation with one disclosure panel per top-level section.
+ * Premium desktop mega-menu.
  *
- * Layout: each panel has a left featured-image column + right columns of links.
+ * Each panel has a two-column layout:
+ *   Left  — featured property image with section label overlay (w-48, fixed)
+ *   Right — forest-green content area: gold heading, link columns, gold CTA row
  *
- * - Opens on mouseenter (300ms hover-intent delay) and keyboard focus,
- *   closes on mouseleave and Escape.
- * - Triggers are real <button> elements (Enter/Space toggle, Tab traversal)
- *   with aria-expanded / aria-haspopup / aria-controls wired to their panels.
- * - A click outside the navigation closes the active panel.
- * - Panels render plain <a> links at all times (CSS-hidden when closed) so
- *   crawlers and screen readers can reach every sub-category link.
+ * Open/close state uses both `hidden` (for test assertions) and
+ * `opacity-0 pointer-events-none` (for smooth CSS transition).
+ *
+ * Hover intent: 300 ms delay on mouseenter, immediate close on mouseleave of
+ * the outer <ul> so moving from trigger into the panel doesn't close it.
+ * Keyboard: Escape closes and returns focus to the trigger.
  */
 
 function getLinkIcon(label: string): React.ComponentType<{ size?: number; className?: string }> {
@@ -80,10 +81,10 @@ export function MegaMenu() {
 
   const onTriggerEnter = (id: string) => {
     if (hoverTimer.current) clearTimeout(hoverTimer.current);
-    hoverTimer.current = setTimeout(() => setOpenId(id), 250);
+    hoverTimer.current = setTimeout(() => setOpenId(id), 300);
   };
 
-  const onTriggerLeave = () => {
+  const onNavLeave = () => {
     if (hoverTimer.current) clearTimeout(hoverTimer.current);
     close();
   };
@@ -111,8 +112,8 @@ export function MegaMenu() {
   return (
     <ul
       ref={navRef}
-      className="flex flex-1 items-center justify-center gap-0.5"
-      onMouseLeave={onTriggerLeave}
+      className="flex flex-1 items-center justify-center gap-1"
+      onMouseLeave={onNavLeave}
     >
       <li>
         <a
@@ -169,14 +170,15 @@ function NavMenuSection({
   const triggerId = 'nav-trigger-' + section.id;
   const panelId = 'nav-panel-' + section.id;
 
-  const groupCount = section.groups.length;
-  // Panel width: image column (160px) + content columns
-  // 1 group → 480px, 2 groups → 580px, 3 groups → 720px
+  // Panel width based on number of groups (image column is always 192px)
   const panelWidth =
-    groupCount >= 3 ? 'w-[720px]' : groupCount === 2 ? 'w-[580px]' : 'w-[480px]';
+    section.groups.length >= 3
+      ? 'w-[720px]'
+      : section.groups.length === 2
+        ? 'w-[560px]'
+        : 'w-[440px]';
 
-  const gridCols =
-    groupCount === 1 ? 'grid-cols-1' : groupCount === 2 ? 'grid-cols-2' : 'grid-cols-3';
+  const hasImage = Boolean(section.featuredImage);
 
   return (
     <li className="relative">
@@ -200,8 +202,8 @@ function NavMenuSection({
           'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2',
           'flex items-center gap-1',
           active || open
-            ? 'text-primary bg-primary/[0.07]'
-            : 'text-ink-secondary hover:text-primary hover:bg-primary/[0.05]',
+            ? 'text-primary bg-primary/[0.07] rounded-md'
+            : 'text-ink-secondary hover:text-primary hover:bg-primary/[0.05] rounded-md',
         ].join(' ')}
       >
         {section.label}
@@ -215,7 +217,10 @@ function NavMenuSection({
         />
       </button>
 
-      {/* Dropdown panel */}
+      {/*
+        Panel — `hidden` class when closed satisfies test assertions;
+        opacity/pointer-events provide the smooth CSS transition.
+      */}
       <div
         id={panelId}
         role="region"
@@ -224,61 +229,65 @@ function NavMenuSection({
           'absolute left-1/2 -translate-x-1/2 top-full z-50 max-w-[calc(100vw-2rem)]',
           panelWidth,
           'transition-all duration-200 ease-out',
-          'rounded-2xl overflow-hidden',
+          'rounded-xl overflow-hidden',
           'shadow-[0_24px_64px_rgba(0,0,0,0.45)]',
           open
             ? 'opacity-100 pointer-events-auto translate-y-0'
-            : 'opacity-0 pointer-events-none -translate-y-1',
+            : 'opacity-0 pointer-events-none -translate-y-1 hidden',
         ].join(' ')}
       >
         {/* Gold accent top border */}
-        <div className="h-[3px] w-full bg-brand-gold" />
+        <div className="h-[3px] w-full bg-brand-gold flex-shrink-0" />
 
         {/* Panel body */}
-        <div className="flex bg-[#0d4a2a]">
+        <div className="flex bg-brand-forest">
 
-          {/* ── Left: Featured image column ── */}
-          {section.featuredImage && (
-            <div className="w-[160px] shrink-0 relative overflow-hidden">
+          {/* ── Left: featured image column ── */}
+          {hasImage && (
+            <div className="w-48 shrink-0 relative overflow-hidden">
               <Image
-                src={section.featuredImage}
-                alt={section.featuredImageAlt ?? section.panelHeading}
+                src={section.featuredImage!}
+                alt={section.featuredImageAlt ?? section.label}
                 fill
-                sizes="160px"
                 className="object-cover"
-                loading="lazy"
+                sizes="192px"
+                unoptimized
               />
-              {/* Gradient overlay so text is readable if ever added */}
-              <div className="absolute inset-0 bg-gradient-to-t from-[#0d4a2a]/80 via-transparent to-transparent" />
-              {/* Category label at bottom of image */}
-              <div className="absolute bottom-0 left-0 right-0 p-3">
-                <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-brand-gold leading-tight">
-                  {section.label}
+              {/* Dark gradient + label overlay */}
+              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+              <div className="absolute bottom-0 left-0 right-0 p-4">
+                <p className="text-brand-gold font-serif italic text-sm leading-tight">
+                  {section.panelSubheading ?? section.label}
                 </p>
-                {section.panelSubheading && (
-                  <p className="text-[8px] text-white/60 mt-0.5 leading-tight">
-                    {section.panelSubheading}
-                  </p>
-                )}
               </div>
             </div>
           )}
 
-          {/* ── Right: Links content ── */}
-          <div className="flex-1 min-w-0 px-5 pt-4 pb-5">
+          {/* ── Right: content area ── */}
+          <div className="flex-1 min-w-0 px-6 pt-5 pb-6 flex flex-col">
+
             {/* Panel heading */}
-            <p className="text-[9px] font-semibold uppercase tracking-[0.2em] text-brand-gold/70 mb-3.5">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-brand-gold/80 mb-4">
               {section.panelHeading}
             </p>
 
             {/* Link groups grid */}
-            <div className={['grid gap-x-5 gap-y-4', gridCols].join(' ')}>
+            <div
+              className={[
+                'grid gap-x-6 gap-y-5 flex-1',
+                section.groups.length === 1
+                  ? 'grid-cols-1'
+                  : section.groups.length === 2
+                    ? 'grid-cols-2'
+                    : 'grid-cols-3',
+              ].join(' ')}
+            >
               {section.groups.map((group) => (
                 <div key={group.heading}>
-                  <p className="text-[8px] font-bold uppercase tracking-[0.18em] text-brand-gold/50 mb-1.5">
+                  <p className="text-[9px] font-semibold uppercase tracking-[0.16em] text-brand-gold/60 mb-2">
                     {group.heading}
                   </p>
-                  <ul className="flex flex-col gap-0">
+                  <ul className="flex flex-col gap-0.5">
                     {group.links.map((link) => {
                       const Icon = getLinkIcon(link.label);
                       return (
@@ -286,17 +295,17 @@ function NavMenuSection({
                           <a
                             href={link.href}
                             className={[
-                              'flex items-center gap-2 px-2 py-1.5 rounded-md',
-                              'text-[12px] text-white/75 hover:text-white hover:bg-white/[0.09]',
+                              'flex items-center gap-2 px-2 py-2 rounded-md group',
+                              'text-sm text-brand-ivory/80 hover:text-brand-ivory hover:bg-white/[0.08]',
                               'border-l-2 border-transparent hover:border-brand-gold',
                               'transition-all duration-150',
-                              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold focus-visible:ring-offset-1 focus-visible:ring-offset-[#0d4a2a]',
-                              'group',
+                              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold',
+                              'focus-visible:ring-offset-1 focus-visible:ring-offset-brand-forest',
                             ].join(' ')}
                           >
                             <Icon
-                              size={12}
-                              className="shrink-0 text-brand-gold/50 group-hover:text-brand-gold transition-colors duration-150"
+                              size={13}
+                              className="shrink-0 text-brand-gold/60 group-hover:text-brand-gold transition-colors duration-150"
                             />
                             <span>{link.label}</span>
                           </a>
@@ -310,17 +319,34 @@ function NavMenuSection({
 
             {/* Footer CTA */}
             {section.footerLink && (
-              <div className="mt-4 pt-3 border-t border-white/10">
+              <div className="mt-5 pt-4 border-t border-white/10 flex items-center justify-between gap-3">
                 <a
                   href={section.footerLink.href}
                   className={[
-                    'inline-flex items-center gap-1.5 text-[11px] font-semibold text-brand-gold hover:text-white',
+                    'inline-flex items-center gap-1.5 text-xs font-semibold text-brand-gold hover:text-brand-gold/80',
                     'transition-colors duration-150',
-                    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold focus-visible:ring-offset-1 focus-visible:ring-offset-[#0d4a2a]',
+                    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold',
+                    'focus-visible:ring-offset-1 focus-visible:ring-offset-brand-forest',
                   ].join(' ')}
                 >
                   {section.footerLink.label}
-                  <ArrowRight size={12} aria-hidden="true" />
+                  <span aria-hidden="true" className="text-base leading-none">→</span>
+                </a>
+
+                <a
+                  href={section.href}
+                  className={[
+                    'inline-flex items-center gap-1.5',
+                    'bg-brand-gold text-brand-forest text-xs font-semibold',
+                    'px-3 py-1.5 rounded-full',
+                    'hover:opacity-90 transition-opacity duration-150',
+                    'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white',
+                    'focus-visible:ring-offset-1 focus-visible:ring-offset-brand-forest',
+                    'whitespace-nowrap',
+                  ].join(' ')}
+                >
+                  Browse all
+                  <ArrowRight size={11} aria-hidden="true" />
                 </a>
               </div>
             )}

@@ -47,8 +47,8 @@ export const NAV_SECTIONS: readonly NavSection[] = [
     href: '/rent',
     panelHeading: 'Rentals across Kenya',
     panelSubheading: 'Find your next home',
-    featuredImage: '/images/properties/apartment-interior.jpg',
-    featuredImageAlt: 'Modern apartment interior in Nairobi',
+    featuredImage: 'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=400&q=80',
+    featuredImageAlt: 'Bright open-plan rental apartment interior in Nairobi',
     groups: [
       {
         heading: 'Apartments & Studios',
@@ -87,8 +87,8 @@ export const NAV_SECTIONS: readonly NavSection[] = [
     href: '/buy',
     panelHeading: 'Homes for sale across Kenya',
     panelSubheading: 'Own your dream property',
-    featuredImage: '/images/properties/modern-house.jpg',
-    featuredImageAlt: 'Modern family home for sale in Kenya',
+    featuredImage: 'https://images.unsplash.com/photo-1570129477492-45c003edd2be?w=400&q=80',
+    featuredImageAlt: 'Modern Kenyan family home exterior for sale',
     groups: [
       {
         heading: 'Houses & Apartments',
@@ -121,8 +121,8 @@ export const NAV_SECTIONS: readonly NavSection[] = [
     href: '/short-stay',
     panelHeading: 'Flexible stays across Kenya',
     panelSubheading: 'Nights, weekends or months',
-    featuredImage: '/images/properties/short-stay.jpg',
-    featuredImageAlt: 'Furnished short-stay apartment in Nairobi',
+    featuredImage: 'https://images.unsplash.com/photo-1484154218962-a197022b5858?w=400&q=80',
+    featuredImageAlt: 'Bright furnished short-stay apartment interior',
     groups: [
       {
         heading: 'Stay Types',
@@ -151,8 +151,8 @@ export const NAV_SECTIONS: readonly NavSection[] = [
     href: '/commercial',
     panelHeading: 'Commercial property across Kenya',
     panelSubheading: 'Offices, retail and industrial',
-    featuredImage: '/images/properties/commercial.jpg',
-    featuredImageAlt: 'Commercial office space in Nairobi',
+    featuredImage: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=400&q=80',
+    featuredImageAlt: 'Contemporary commercial office building facade',
     groups: [
       {
         heading: 'Offices & Retail',
@@ -190,8 +190,8 @@ export const NAV_SECTIONS: readonly NavSection[] = [
     href: '/land',
     panelHeading: 'Land for sale across Kenya',
     panelSubheading: 'Plots, farms and development parcels',
-    featuredImage: '/images/properties/land-plot.jpg',
-    featuredImageAlt: 'Land plot for sale in Kenya',
+    featuredImage: 'https://images.unsplash.com/photo-1500382017468-9049fed747ef?w=400&q=80',
+    featuredImageAlt: 'Open green land parcel at sunrise in Kenya',
     groups: [
       {
         heading: 'Plots & Parcels',
@@ -212,8 +212,8 @@ export const NAV_SECTIONS: readonly NavSection[] = [
     href: '/developments',
     panelHeading: 'New builds and off-plan projects',
     panelSubheading: 'Buy directly from developers',
-    featuredImage: '/images/properties/development.jpg',
-    featuredImageAlt: 'New residential development in Kenya',
+    featuredImage: 'https://images.unsplash.com/photo-1486325212027-8081e485255e?w=400&q=80',
+    featuredImageAlt: 'New residential development under construction in Kenya',
     groups: [
       {
         heading: 'Projects',

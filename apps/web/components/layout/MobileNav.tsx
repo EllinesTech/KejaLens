@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
 import { ChevronDown, Home, Menu, UserCircle, X } from 'lucide-react';
 import { NAV_HOME, NAV_SECTIONS, NAV_ACCOUNT_LINKS, NAV_ACTION_HREFS } from '../../lib/navigation';
@@ -117,6 +118,18 @@ export function MobileNav() {
                 />
               </summary>
               <ul className="pb-2 pl-3 flex flex-col gap-0 border-l-2 border-brand-gold/30 ml-1 mt-0.5">
+                {section.featuredImage && (
+                  <li key="featured-img" className="-mx-3 mb-2 overflow-hidden rounded-lg">
+                    <Image
+                      src={section.featuredImage}
+                      alt={section.featuredImageAlt ?? section.label}
+                      width={340}
+                      height={80}
+                      className="w-full h-20 object-cover"
+                      unoptimized
+                    />
+                  </li>
+                )}
                 {section.groups.flatMap((group) => [
                   <li key={`${section.id}-heading-${group.heading}`} className="pt-2 pb-0.5">
                     <span className="text-[9px] font-bold uppercase tracking-[0.18em] text-brand-gold/50">
