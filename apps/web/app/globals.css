@@ -287,9 +287,9 @@
     animation: hero-slide-up 0.6s ease-out both;
   }
 
-  /* Background: slow Ken Burns zoom, starts immediately */
+  /* Background: zoom animation disabled — static image */
   .hero-bg-zoom {
-    animation: hero-bg-zoom 14s ease-in-out 0s alternate infinite;
+    animation: none;
   }
 
   /*
