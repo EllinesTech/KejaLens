@@ -86,7 +86,7 @@ export default function PropertyMap({ latitude, longitude, countyName, title }: 
   const zoom = hasCoords ? 15 : countyName ? 10 : 6;
 
   return (
-    <div className="rounded-xl overflow-hidden" style={{ height: '240px', width: '100%' }}>
+    <div className="relative z-[10] rounded-xl overflow-hidden" style={{ height: '240px', width: '100%' }}>
       <MapContainer
         center={center}
         zoom={zoom}

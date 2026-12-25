@@ -2,6 +2,15 @@
    even when the map component is loaded via next/dynamic with ssr:false. */
 @import 'leaflet/dist/leaflet.css';
 
+/* Keep the Leaflet map below the sticky navbar (z-50 = 50).
+   Setting position + z-index on .leaflet-container creates a local stacking
+   context so Leaflet's internal panes (z-index 200–1000) are scoped inside
+   the map and never bleed above the navbar. */
+.leaflet-container {
+  position: relative;
+  z-index: 10;
+}
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
