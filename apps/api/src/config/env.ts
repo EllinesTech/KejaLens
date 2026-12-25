@@ -24,6 +24,25 @@ const envSchema = z.object({
   REFRESH_ABSOLUTE_TTL_DAYS: z.coerce.number().int().positive().default(14),
   /** Resend transactional email API key — leave empty to log-only (dev default). */
   RESEND_API_KEY: z.string().default(''),
+  /** Africa's Talking SMS credentials — leave empty to log-only. */
+  AT_API_KEY: z.string().default(''),
+  AT_USERNAME: z.string().default(''),
+  AT_SENDER_ID: z.string().default(''),
+  /** VAPID keys for web-push — leave empty to disable push (dev default). */
+  VAPID_PUBLIC_KEY: z.string().default(''),
+  VAPID_PRIVATE_KEY: z.string().default(''),
+  VAPID_SUBJECT: z.string().default('mailto:support@kejalens.co.ke'),
+  /** M-Pesa / Daraja — leave empty to disable STK Push (dev default). */
+  MPESA_CONSUMER_KEY: z.string().default(''),
+  MPESA_CONSUMER_SECRET: z.string().default(''),
+  MPESA_SHORTCODE: z.string().default(''),
+  MPESA_PASSKEY: z.string().default(''),
+  MPESA_CALLBACK_URL: z.string().default(''),
+  /** Stripe — leave empty to disable Stripe checkout (dev default). */
+  STRIPE_SECRET_KEY: z.string().default(''),
+  STRIPE_WEBHOOK_SECRET: z.string().default(''),
+  /** API base URL — used for payment callback URLs. Leave empty in dev (callbacks use ngrok etc). */
+  API_BASE_URL: z.string().default(''),
 });
 
 export type Env = z.infer<typeof envSchema>;
