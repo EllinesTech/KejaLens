@@ -1,6 +1,7 @@
 import React from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import type { Metadata } from 'next';
 import {
   MapPin,
   ShieldCheck,
@@ -169,8 +170,8 @@ const howItWorksSteps = [
     num: '01',
     icon: Search,
     title: 'Search',
-    photo: '/images/people/man-advisor-courtyard.webp',
-    photoAlt: 'Black Kenyan property advisor outdoors browsing listings on his phone',
+    photo: '/images/people/how-it-works-search.png',
+    photoAlt: 'KejaLens property search workspace',
     description:
       'Search by location, property type or keyword — county by county, across all 47 counties.',
   },
@@ -178,8 +179,8 @@ const howItWorksSteps = [
     num: '02',
     icon: Eye,
     title: 'Discover',
-    photo: '/images/people/woman-manager-office.webp',
-    photoAlt: 'Black African woman property manager reviewing a listing in her office',
+    photo: '/images/people/how-it-works-discover.png',
+    photoAlt: 'KejaLens property search showcase',
     description:
       'Open listings with photos, KES pricing and property details, each one reviewed before it was published.',
   },
@@ -187,8 +188,8 @@ const howItWorksSteps = [
     num: '03',
     icon: MessageCircle,
     title: 'Connect',
-    photo: '/images/people/beatrice-portrait.webp',
-    photoAlt: 'Black African professional woman ready to connect with property seekers',
+    photo: '/images/people/how-it-works-connect.png',
+    photoAlt: 'KejaLens real estate consultation',
     description:
       'Message the landlord, agent or developer directly on WhatsApp or email from the listing page.',
   },
@@ -246,6 +247,53 @@ const lifestyleCards = [
 
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
+export const metadata: Metadata = {
+  title: 'KejaLens — Kenya Property, Made Clearer',
+  description:
+    'Find verified homes, land and commercial spaces across all 47 counties in Kenya. Search properties for sale, rent and short stay, priced in KES on KejaLens.',
+  alternates: {
+    canonical: 'https://www.kejalens.co.ke/',
+  },
+  openGraph: {
+    title: 'KejaLens — Kenya Property, Made Clearer',
+    description:
+      'Find verified homes, land and commercial spaces across all 47 counties in Kenya.',
+    url: 'https://www.kejalens.co.ke/',
+    siteName: 'KejaLens',
+    type: 'website',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'KejaLens — Kenya Property, Made Clearer',
+    description:
+      'Find verified homes, land and commercial spaces across all 47 counties in Kenya.',
+  },
+};
+
+const organizationJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  name: 'KejaLens',
+  url: 'https://www.kejalens.co.ke',
+  logo: 'https://www.kejalens.co.ke/images/logo.png',
+  sameAs: [],
+};
+
+const websiteJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: 'KejaLens',
+  url: 'https://www.kejalens.co.ke',
+  potentialAction: {
+    '@type': 'SearchAction',
+    target: {
+      '@type': 'EntryPoint',
+      urlTemplate: 'https://www.kejalens.co.ke/search?q={search_term_string}',
+    },
+    'query-input': 'required name=search_term_string',
+  },
+};
+
 export default function HomePage() {
   return (
     <>
@@ -253,8 +301,16 @@ export default function HomePage() {
       <Navbar />
 
       <main>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
+        />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}
+        />
         {/* 2. Hero — full-bleed background, text left ~55%, woman bleeds in from right */}
-        <section className="relative w-full overflow-visible" style={{ minHeight: '78vh' }}>
+        <section className="relative w-full overflow-visible" style={{ minHeight: '88vh' }}>
           {/* Background: Nairobi skyline fills the whole hero, slow Ken Burns zoom */}
           <Image
             src="/images/hero/nairobi-skyline.jpg"
@@ -289,7 +345,7 @@ export default function HomePage() {
           {/* Content left column — pb-56 leaves room above the pinned search bar */}
           <div
             className="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 flex flex-col justify-center"
-            style={{ minHeight: '78vh', paddingTop: '72px', paddingBottom: '10rem' }}
+            style={{ minHeight: '88vh', paddingTop: '72px', paddingBottom: '10rem' }}
           >
             <div className="w-full lg:w-[54%] xl:w-[52%] flex flex-col gap-5">
 
