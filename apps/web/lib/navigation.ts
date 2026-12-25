@@ -253,7 +253,7 @@ export const NAV_SECTIONS: readonly NavSection[] = [
           { label: 'Property Guides', href: '/explore' },
           { label: 'Market Insights', href: '/explore' },
           { label: 'Investment Guides', href: '/explore' },
-          { label: 'Help Centre', href: '/help' },
+          { label: 'Help Centre', href: '/explore' },
         ],
       },
     ],
