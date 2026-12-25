@@ -8,6 +8,23 @@ export const metadata: Metadata = {
   title: 'Search Properties — KejaLens',
   description:
     'Search for houses, apartments, land and commercial properties across all 47 counties in Kenya.',
+  alternates: {
+    canonical: 'https://www.kejalens.co.ke/search',
+  },
+  openGraph: {
+    title: 'Search Properties — KejaLens',
+    description:
+      'Search for houses, apartments, land and commercial properties across all 47 counties in Kenya.',
+    url: 'https://www.kejalens.co.ke/search',
+    siteName: 'KejaLens',
+    type: 'website',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Search Properties — KejaLens',
+    description:
+      'Search for houses, apartments, land and commercial properties across all 47 counties in Kenya.',
+  },
 };
 
 // Search params are read client-side via useSearchParams inside SearchPageClient.
