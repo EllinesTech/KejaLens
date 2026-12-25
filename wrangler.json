@@ -1,7 +1,4 @@
 {
   "name": "kejalens",
-  "pages_build_output_dir": "apps/web/out",
-  "build": {
-    "command": "cd apps/web && npx next build"
-  }
+  "pages_build_output_dir": "apps/web/out"
 }
