@@ -1,12 +1,16 @@
 import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../database/prisma.service';
 import { AuditService } from '../common/audit.service';
+import { SearchService } from '../search/search.service';
+import { R2Service } from '../storage/r2.service';
 
 @Injectable()
 export class AccountsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
+    private readonly search: SearchService,
+    private readonly r2: R2Service,
   ) {}
 
   async getMe(userId: string) {
@@ -143,24 +147,23 @@ export class AccountsService {
   }
 
   async getDataExport(userId: string) {
-    const hasCompletedAccess = await this.prisma.dsRequest.findFirst({
-      where: { userId, type: 'ACCESS', status: 'COMPLETED' },
-    });
-    if (!hasCompletedAccess) {
-      throw new ForbiddenException('No completed ACCESS data subject request found');
-    }
-
-    const [user, listings, enquiries, savedProperties, savedSearches, verificationRecords] =
+    const [user, listings, enquiries, savedProperties, savedSearches, payments] =
       await Promise.all([
         this.prisma.user.findUnique({ where: { id: userId } }),
-        this.prisma.listing.findMany({ where: { advertiserId: userId } }),
+        this.prisma.listing.findMany({
+          where: { advertiserId: userId },
+          include: { images: { select: { storageKey: true, mimeType: true, sizeBytes: true } } },
+        }),
         this.prisma.enquiry.findMany({ where: { seekerId: userId } }),
         this.prisma.savedProperty.findMany({ where: { userId } }),
         this.prisma.savedSearch.findMany({ where: { userId } }),
-        this.prisma.verificationRecord.findMany({ where: { subjectUserId: userId } }),
+        this.prisma.payment.findMany({
+          where: { subscription: { userId } },
+          include: { subscription: { select: { packageId: true, status: true } } },
+        }),
       ]);
 
-    return { user, listings, enquiries, savedProperties, savedSearches, verificationRecords };
+    return { user, listings, enquiries, savedProperties, savedSearches, payments };
   }
 
   async getOwnListings(userId: string) {
@@ -199,6 +202,64 @@ export class AccountsService {
     });
     if (!listing) throw new NotFoundException('Listing not found');
     return this.prisma.listingStat.findUnique({ where: { listingId } });
+  }
+
+  // Task 18.6: DELETE /account — pseudonymise and purge user data
+  async deleteAccount(userId: string): Promise<void> {
+    // 1. Pseudonymise user record.
+    await this.prisma.user.update({
+      where: { id: userId },
+      data: {
+        email: `deleted_${userId}@deleted.kejalens`,
+        fullName: 'Deleted User',
+        phone: null,
+        status: 'DELETED' as never,
+      },
+    });
+
+    // 2. Revoke all active sessions.
+    await this.prisma.session.updateMany({
+      where: { userId, revokedAt: null },
+      data: { revokedAt: new Date() },
+    });
+
+    // 3. Archive published/submitted listings and remove from search index.
+    const listingsToArchive = await this.prisma.listing.findMany({
+      where: {
+        advertiserId: userId,
+        status: { in: ['PUBLISHED', 'SUBMITTED'] as never[] },
+      },
+      include: { images: true },
+    });
+
+    for (const listing of listingsToArchive) {
+      await this.prisma.listing.update({
+        where: { id: listing.id },
+        data: { status: 'ARCHIVED' as never },
+      });
+      try {
+        await this.search.deleteListingDocument(listing.id);
+      } catch {
+        // Best-effort: search removal should not block account deletion.
+      }
+
+      // 4. Delete all ListingMedia (images) from R2.
+      for (const image of listing.images) {
+        try {
+          await this.r2.deleteFile(image.storageKey);
+        } catch {
+          // Best-effort: R2 deletion should not block account deletion.
+        }
+      }
+    }
+
+    // 5. Audit the deletion.
+    await this.audit.log({
+      actorUserId: userId,
+      action: 'ACCOUNT_DELETED',
+      entityType: 'User',
+      entityId: userId,
+    });
   }
 
   // Task 10.5: POST /account/appeal — submit a suspension appeal

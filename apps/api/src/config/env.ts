@@ -29,6 +29,15 @@ const envSchema = z.object({
   VAPID_PUBLIC_KEY: z.string().default(''),
   VAPID_PRIVATE_KEY: z.string().default(''),
   VAPID_SUBJECT: z.string().default('mailto:support@kejalens.co.ke'),
+  /** M-Pesa / Daraja — leave empty to disable STK Push (dev default). */
+  MPESA_CONSUMER_KEY: z.string().default(''),
+  MPESA_CONSUMER_SECRET: z.string().default(''),
+  MPESA_SHORTCODE: z.string().default(''),
+  MPESA_PASSKEY: z.string().default(''),
+  MPESA_CALLBACK_URL: z.string().default(''),
+  /** Stripe — leave empty to disable Stripe checkout (dev default). */
+  STRIPE_SECRET_KEY: z.string().default(''),
+  STRIPE_WEBHOOK_SECRET: z.string().default(''),
 });
 
 export type Env = z.infer<typeof envSchema>;

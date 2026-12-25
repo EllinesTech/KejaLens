@@ -123,6 +123,14 @@ export class R2Service {
   }
 
   /**
+   * Generate a pre-signed GET URL for temporary read access (task 18.4 alias).
+   * Default TTL is 15 minutes (900 s).
+   */
+  async getPresignedGetUrl(storageKey: string, ttlSeconds = 900): Promise<string> {
+    return this.getSignedUrl(storageKey, ttlSeconds);
+  }
+
+  /**
    * Generate a pre-signed PUT URL so a client can upload directly to R2.
    */
   async getPresignedPutUrl(

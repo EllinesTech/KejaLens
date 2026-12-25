@@ -1,6 +1,7 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../database/prisma.service';
 import { MailService } from '../common/mail.service';
+import { NotificationService } from '../notifications/notification.service';
 
 type TicketStatus = 'OPEN' | 'ASSIGNED' | 'IN_PROGRESS' | 'AWAITING_CUSTOMER' | 'ESCALATED' | 'RESOLVED' | 'CLOSED';
 type TicketPriority = 'LOW' | 'NORMAL' | 'HIGH' | 'URGENT';
@@ -20,6 +21,7 @@ export class SupportService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly mail: MailService,
+    private readonly notifications: NotificationService,
   ) {}
 
   // ------------------------------------------------------------------ user API
@@ -162,28 +164,29 @@ export class SupportService {
       },
     });
 
-    // Notify ticket owner
-    await this.prisma.notification.create({
-      data: {
-        userId: ticket.userId,
-        type: 'SUPPORT_TICKET_STATUS_CHANGED',
-        payload: { ticketId: ticket.id, subject: ticket.subject, newStatus: input.status },
-      },
+    // Task 14.4 — SUPPORT_TICKET_UPDATE via NotificationService
+    await this.notifications.dispatch({
+      userId: ticket.userId,
+      event: 'SUPPORT_TICKET_UPDATE',
+      subject: `Your support ticket status has changed to ${input.status}`,
+      body: `Your ticket "${ticket.subject}" has been updated to ${input.status}.`,
+      data: { ticketId: ticket.id, subject: ticket.subject, newStatus: input.status },
     });
 
-    // On escalation: additionally notify all SUPER_ADMIN users
+    // On escalation: additionally notify all SUPER_ADMIN users (in-app only)
     if (isEscalated) {
       const superAdmins = await this.prisma.userRoleAssignment.findMany({
         where: { role: 'SUPER_ADMIN' as never },
         select: { userId: true },
       });
       for (const admin of superAdmins) {
-        await this.prisma.notification.create({
-          data: {
-            userId: admin.userId,
-            type: 'SUPPORT_TICKET_ESCALATED',
-            payload: { ticketId: ticket.id, subject: ticket.subject },
-          },
+        await this.notifications.dispatch({
+          userId: admin.userId,
+          event: 'SUPPORT_TICKET_UPDATE',
+          subject: `Support ticket escalated: ${ticket.subject}`,
+          body: `Ticket "${ticket.subject}" has been escalated and requires urgent attention.`,
+          data: { ticketId: ticket.id, subject: ticket.subject, newStatus: 'ESCALATED' },
+          channels: ['IN_APP'],
         });
       }
     }

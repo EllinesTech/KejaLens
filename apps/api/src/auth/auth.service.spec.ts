@@ -283,6 +283,7 @@ describe('AuthService auth lifecycle', () => {
       prisma as never,
       new AuditService(prisma as never),
       mail as never,
+      { dispatch: jest.fn().mockResolvedValue(undefined) } as never,
     );
     jest.clearAllMocks();
   });

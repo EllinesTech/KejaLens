@@ -17,6 +17,7 @@ import { getEnv } from '../config/env';
 import { signAccessToken } from '../common/jwt.util';
 import { sha256 } from '../common/session.guard';
 import { SELECTABLE_USER_ROLES, SelectableUserRole } from './auth.dto';
+import { NotificationService } from '../notifications/notification.service';
 
 const ARGON2_OPTIONS = {
   memoryCost: 65536, // 64 MiB
@@ -69,6 +70,7 @@ export class AuthService {
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
     private readonly mail: MailService,
+    private readonly notifications: NotificationService,
   ) {}
 
   async hashPassword(password: string): Promise<string> {
@@ -217,6 +219,22 @@ export class AuthService {
 
     // Task 2.1: dispatch verification email via NotificationService stub.
     await this.mail.sendVerificationEmail(user.email, verificationToken);
+
+    // Task 14.4 — REGISTRATION and EMAIL_VERIFICATION via NotificationService
+    await this.notifications.dispatch({
+      userId: user.id,
+      event: 'REGISTRATION',
+      subject: 'Welcome to KejaLens',
+      body: `Welcome to KejaLens! Your account has been created. Please verify your email to get started.`,
+      data: { role: primaryRole },
+    });
+    await this.notifications.dispatch({
+      userId: user.id,
+      event: 'EMAIL_VERIFICATION',
+      subject: 'Verify your KejaLens email',
+      body: `Please verify your email address to activate your KejaLens account.`,
+      data: { role: primaryRole },
+    });
 
     // Task 2.1: create AuditEvent row.
     await this.audit.log({
@@ -464,6 +482,14 @@ export class AuthService {
       });
       if (shouldLock) {
         await this.mail.sendAccountLockAlertEmail(user.email);
+        // Task 14.4 — SECURITY_EVENT via NotificationService
+        await this.notifications.dispatch({
+          userId: user.id,
+          event: 'SECURITY_EVENT',
+          subject: 'Your KejaLens account has been temporarily locked',
+          body: 'Your account has been locked after multiple failed login attempts. If this was not you, contact support.',
+          data: { action: 'account_locked' },
+        });
       }
       await this.audit.log({
         actorUserId: user.id,
@@ -830,6 +856,14 @@ export class AuthService {
       action: 'auth.password_reset_completed',
       entityType: 'User',
       entityId: otp.userId,
+    });
+    // Task 14.4 — PASSWORD_CHANGE via NotificationService
+    await this.notifications.dispatch({
+      userId: otp.userId,
+      event: 'PASSWORD_CHANGE',
+      subject: 'Your KejaLens password has been changed',
+      body: 'Your password was successfully reset. If you did not make this change, contact support immediately.',
+      data: { action: 'password_reset' },
     });
   }
 

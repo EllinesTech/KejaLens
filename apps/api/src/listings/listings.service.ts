@@ -5,6 +5,7 @@ import { PrismaService } from '../database/prisma.service';
 import { SearchService } from '../search/search.service';
 import { AuditService } from '../common/audit.service';
 import { MailService } from '../common/mail.service';
+import { NotificationService } from '../notifications/notification.service';
 import { toListingDocument } from '../search/listing-document.mapper';
 import {
   CreateListingBody,
@@ -84,6 +85,7 @@ export class ListingsService {
     private readonly searchService: SearchService,
     private readonly audit: AuditService,
     private readonly mail: MailService,
+    private readonly notifications: NotificationService,
   ) {}
 
   async findAll(query: ListListingsQuery): Promise<Listing[]> {
@@ -177,32 +179,17 @@ export class ListingsService {
       },
     });
 
-    // In-app notification to the advertiser
-    await this.prisma.notification.create({
-      data: {
-        userId: listing.advertiserId,
-        type: 'NEW_ENQUIRY',
-        payload: {
-          enquiryId: enquiry.id,
-          listingId,
-          message: `You have a new enquiry for ${listing.title}`,
-        },
-      },
+    // Task 14.4 — NEW_ENQUIRY via NotificationService (handles all channels + retry)
+    await this.notifications.dispatch({
+      userId: listing.advertiserId,
+      event: 'NEW_ENQUIRY',
+      subject: `New enquiry for your listing: ${listing.title}`,
+      body:
+        `You have received a new enquiry for "${listing.title}".\n\n` +
+        `From: ${body.senderEmail}\n` +
+        `Message: ${body.message}`,
+      data: { enquiryId: enquiry.id, listingId },
     });
-
-    // Email notification to the advertiser (fire-and-forget; failures are logged internally)
-    if (listing.advertiser?.email) {
-      this.mail
-        .send({
-          to: listing.advertiser.email,
-          subject: `New enquiry for your listing: ${listing.title}`,
-          text:
-            `You have received a new enquiry for "${listing.title}".\n\n` +
-            `From: ${body.senderEmail}\n` +
-            `Message: ${body.message}`,
-        })
-        .catch(() => {/* mail errors are non-fatal */});
-    }
 
     return enquiry;
   }
@@ -379,13 +366,18 @@ export class ListingsService {
       data: { status: 'PUBLISHED', publishedAt: new Date() },
     });
     await this.audit.log({ action: 'listing.publish', entityType: 'Listing', entityId: id, actorUserId: adminId });
-    await this.prisma.notification.create({
-      data: {
-        userId: listing.advertiserId,
-        type: 'LISTING_PUBLISHED',
-        payload: { listingId: id },
-      },
+    // Task 14.4 — LISTING_APPROVED via NotificationService
+    await this.notifications.dispatch({
+      userId: listing.advertiserId,
+      event: 'LISTING_APPROVED',
+      subject: 'Your listing has been approved',
+      body: `Your listing "${listing.title}" is now published and visible to buyers.`,
+      data: { listingId: id },
     });
+
+    // Task 14.4 — SAVED_SEARCH_MATCH: notify users whose saved searches match this listing
+    await this.notifySavedSearchMatches(updated);
+
     await this.syncListingSearchDocument(updated);
     return updated;
   }
@@ -403,12 +395,13 @@ export class ListingsService {
       actorUserId: adminId,
       detailJson: JSON.stringify({ reason }),
     });
-    await this.prisma.notification.create({
-      data: {
-        userId: listing.advertiserId,
-        type: 'LISTING_REJECTED',
-        payload: { listingId: id, reason },
-      },
+    // Task 14.4 — LISTING_REJECTED via NotificationService
+    await this.notifications.dispatch({
+      userId: listing.advertiserId,
+      event: 'LISTING_REJECTED',
+      subject: 'Your listing has been rejected',
+      body: `Your listing "${listing.title}" was not approved. Reason: ${reason}`,
+      data: { listingId: id, reason },
     });
     await this.syncListingSearchDocument(updated);
     return updated;
@@ -554,6 +547,17 @@ export class ListingsService {
       });
     }
 
+    // Task 14.4 — PRICE_CHANGE via NotificationService
+    if (body.priceAmount !== undefined && String(body.priceAmount) !== String(existing.priceAmount) && actor) {
+      await this.notifications.dispatch({
+        userId: existing.advertiserId,
+        event: 'PRICE_CHANGE',
+        subject: 'Your listing price has been updated',
+        body: `The price for your listing "${existing.title}" has been updated to ${body.priceAmount} ${existing.currency}.`,
+        data: { listingId: id, oldPrice: existing.priceAmount, newPrice: body.priceAmount },
+      });
+    }
+
     const latitude = listing.latitude === null ? null : Number(listing.latitude);
     const longitude = listing.longitude === null ? null : Number(listing.longitude);
     const latitudeChanged = body.latitude !== undefined && body.latitude !== latitude;
@@ -682,12 +686,13 @@ export class ListingsService {
         entityType: 'Listing',
         entityId: row.id,
       });
-      await this.prisma.notification.create({
-        data: {
-          userId: row.advertiserId,
-          type: 'LISTING_EXPIRED',
-          payload: { listingId: row.id },
-        },
+      // Task 14.4 — LISTING_EXPIRY_WARNING via NotificationService
+      await this.notifications.dispatch({
+        userId: row.advertiserId,
+        event: 'LISTING_EXPIRY_WARNING',
+        subject: 'Your listing has expired',
+        body: `Your listing has expired and is no longer visible. Renew your subscription to re-publish it.`,
+        data: { listingId: row.id },
       });
     }
   }
@@ -735,6 +740,35 @@ export class ListingsService {
       UPDATE "Listing"
       SET location = ST_SetSRID(ST_MakePoint(${longitude}, ${latitude}), 4326)::geography
       WHERE id = ${id}`;
+  }
+
+  /**
+   * Task 14.4 — SAVED_SEARCH_MATCH: when a listing is published, find all
+   * saved searches with alertEnabled = true whose criteria match the listing's
+   * category/county and notify those users.
+   */
+  private async notifySavedSearchMatches(listing: Listing): Promise<void> {
+    const alertSearches = await this.prisma.savedSearch.findMany({
+      where: { alertEnabled: true },
+      select: { userId: true, criteria: true },
+    });
+    for (const ss of alertSearches) {
+      const criteria = ss.criteria as Record<string, unknown> | null;
+      if (!criteria) continue;
+      const categoryMatch =
+        !criteria['category'] || criteria['category'] === listing.category;
+      const countyMatch =
+        !criteria['county'] || criteria['county'] === listing.county;
+      if (categoryMatch && countyMatch) {
+        await this.notifications.dispatch({
+          userId: ss.userId,
+          event: 'SAVED_SEARCH_MATCH',
+          subject: 'A new listing matches your saved search',
+          body: `A new listing "${listing.title}" in ${listing.county} matches your saved search.`,
+          data: { listingId: listing.id },
+        });
+      }
+    }
   }
 }
 

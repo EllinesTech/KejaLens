@@ -1,10 +1,15 @@
 import { ForbiddenException, Injectable } from '@nestjs/common';
+import { Cron } from '@nestjs/schedule';
 import { Prisma, SubscriptionPackage } from '@prisma/client';
 import { PrismaService } from '../database/prisma.service';
+import { NotificationService } from '../notifications/notification.service';
 
 @Injectable()
 export class SubscriptionsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly notifications: NotificationService,
+  ) {}
 
   async getPackages() {
     return this.prisma.subscriptionPackage.findMany({
@@ -105,5 +110,34 @@ export class SubscriptionsService {
       where: { id },
       data: { status: 'CANCELLED' },
     });
+  }
+
+  /**
+   * Task 14.4 — SUBSCRIPTION_RENEWAL_REMINDER: runs daily at 09:00 and sends
+   * a reminder to users whose active subscriptions expire in 7 days.
+   */
+  @Cron('0 9 * * *')
+  async sendRenewalReminders(): Promise<void> {
+    const now = new Date();
+    const in7Days = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
+    const in8Days = new Date(now.getTime() + 8 * 24 * 60 * 60 * 1000);
+    const expiring = await this.prisma.subscription.findMany({
+      where: {
+        status: 'ACTIVE',
+        expiresAt: { gte: in7Days, lt: in8Days },
+        userId: { not: null },
+      },
+      select: { userId: true, expiresAt: true, package: { select: { name: true } } },
+    });
+    for (const sub of expiring) {
+      if (!sub.userId) continue;
+      await this.notifications.dispatch({
+        userId: sub.userId,
+        event: 'SUBSCRIPTION_RENEWAL_REMINDER',
+        subject: 'Your KejaLens subscription expires in 7 days',
+        body: `Your ${sub.package.name} subscription expires on ${sub.expiresAt?.toLocaleDateString('en-KE')}. Renew now to keep your listings active.`,
+        data: { packageName: sub.package.name, expiresAt: sub.expiresAt?.toISOString() },
+      });
+    }
   }
 }

@@ -12,6 +12,7 @@ import fastifyMultipart from '@fastify/multipart';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 import { AppModule } from './modules/app.module';
 import { ThrottlerExceptionFilter } from './common/throttler-exception.filter';
+import { CsrfMiddleware } from './common/csrf.middleware';
 
 async function bootstrap() {
   const app = await NestFactory.create<NestFastifyApplication>(
@@ -52,6 +53,10 @@ async function bootstrap() {
 
   app.setGlobalPrefix('api/v1');
   app.useGlobalFilters(new ThrottlerExceptionFilter());
+
+  // CSRF double-submit cookie protection for all state-mutating routes.
+  const csrf = new CsrfMiddleware();
+  app.use((req: never, res: never, next: () => void) => csrf.use(req, res, next));
 
   // CORS: WEB_ORIGIN is the authoritative allowlist (comma-separated) for the
   // deployed API. The fallback keeps local development working and also admits

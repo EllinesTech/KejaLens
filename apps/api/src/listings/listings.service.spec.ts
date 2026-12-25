@@ -92,7 +92,8 @@ describe('ListingsService', () => {
   let service: ListingsService;
 
   beforeEach(() => {
-    service = new ListingsService(prismaMock as never, searchMock as never, auditMock as never, mailMock as never);
+    const notificationsMock = { dispatch: jest.fn().mockResolvedValue(undefined) };
+    service = new ListingsService(prismaMock as never, searchMock as never, auditMock as never, mailMock as never, notificationsMock as never);
     jest.clearAllMocks();
     prismaMock.$executeRaw.mockResolvedValue(1);
     prismaMock.userRoleAssignment.findMany.mockResolvedValue([]);

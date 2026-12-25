@@ -8,6 +8,7 @@ import { EnquiryStatus } from '@prisma/client';
 import { PrismaService } from '../database/prisma.service';
 import { MailService } from '../common/mail.service';
 import { AuditService } from '../common/audit.service';
+import { NotificationService } from '../notifications/notification.service';
 
 @Injectable()
 export class EnquiriesService {
@@ -15,6 +16,7 @@ export class EnquiriesService {
     private readonly prisma: PrismaService,
     private readonly mail: MailService,
     private readonly audit: AuditService,
+    private readonly notifications: NotificationService,
   ) {}
 
   /**
@@ -141,18 +143,14 @@ export class EnquiriesService {
       data: { status: 'REPLIED' as EnquiryStatus },
     });
 
-    // Notify the seeker (in-app)
+    // Task 14.4 — NEW_MESSAGE (enquiry reply) via NotificationService
     if (enquiry.seekerId) {
-      await this.prisma.notification.create({
-        data: {
-          userId: enquiry.seekerId,
-          type: 'ENQUIRY_REPLY',
-          payload: {
-            enquiryId,
-            listingId: enquiry.listing.id,
-            message: `You have a reply to your enquiry for ${enquiry.listing.title}`,
-          },
-        },
+      await this.notifications.dispatch({
+        userId: enquiry.seekerId,
+        event: 'NEW_MESSAGE',
+        subject: `Reply to your enquiry for ${enquiry.listing.title}`,
+        body: `You have a reply to your enquiry for ${enquiry.listing.title}.`,
+        data: { enquiryId, listingId: enquiry.listing.id },
       });
     }
 
@@ -193,19 +191,18 @@ export class EnquiriesService {
       },
     });
 
-    // Notify the other party
+    // Task 14.4 — VIEWING_CONFIRMED via NotificationService
     const notifyUserId = isAdvertiser ? enquiry.seekerId : enquiry.listing.advertiserId;
     if (notifyUserId) {
-      await this.prisma.notification.create({
+      await this.notifications.dispatch({
+        userId: notifyUserId,
+        event: 'VIEWING_CONFIRMED',
+        subject: `Viewing arranged for ${enquiry.listing.title}`,
+        body: `A viewing has been arranged for ${enquiry.listing.title} on ${viewingDate.toLocaleDateString('en-KE')}.`,
         data: {
-          userId: notifyUserId,
-          type: 'VIEWING_ARRANGED',
-          payload: {
-            enquiryId,
-            listingId: enquiry.listing.id,
-            viewingDate: viewingDate.toISOString(),
-            message: `A viewing has been arranged for ${enquiry.listing.title}`,
-          },
+          enquiryId,
+          listingId: enquiry.listing.id,
+          viewingDate: viewingDate.toISOString(),
         },
       });
     }

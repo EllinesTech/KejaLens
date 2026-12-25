@@ -11,9 +11,10 @@ import {
   Put,
   Query,
   Req,
+  Res,
   UseGuards,
 } from '@nestjs/common';
-import type { FastifyRequest } from 'fastify';
+import type { FastifyRequest, FastifyReply } from 'fastify';
 import { z } from 'zod';
 import { AccountsService } from './accounts.service';
 import { SessionGuard } from '../common/session.guard';
@@ -22,7 +23,6 @@ import { RolesGuard } from '../common/roles.guard';
 import { updateMeBodySchema, savedSearchBodySchema, updateSavedSearchBodySchema, availabilityBodySchema } from './accounts.dto';
 
 type AuthedRequest = FastifyRequest & { user: { userId: string; roles: string[] } };
-
 function parseOrThrow<O, I>(schema: z.ZodType<O, z.ZodTypeDef, I>, input: unknown): O {
   const result = schema.safeParse(input);
   if (!result.success) {
@@ -134,8 +134,19 @@ export class AccountsController {
   }
 
   @Get('me/data-export')
-  async getDataExport(@Req() req: AuthedRequest) {
-    return this.accounts.getDataExport(req.user.userId);
+  async getDataExport(@Req() req: AuthedRequest, @Res() res: FastifyReply) {
+    const data = await this.accounts.getDataExport(req.user.userId);
+    res
+      .header('Content-Disposition', 'attachment; filename=kejalens-data-export.json')
+      .header('Content-Type', 'application/json')
+      .send(JSON.stringify(data, null, 2));
+  }
+
+  // Task 18.6: DELETE /account — pseudonymise user and purge data
+  @Delete('account')
+  @HttpCode(204)
+  async deleteAccount(@Req() req: AuthedRequest) {
+    await this.accounts.deleteAccount(req.user.userId);
   }
 
   @Get('me/listings')
