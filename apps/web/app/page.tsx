@@ -351,7 +351,7 @@ export default function HomePage() {
                   <Link
                     key={href}
                     href={href}
-                    className="bg-primary hover:bg-primary-hover text-white text-xs font-medium rounded-full px-3 py-1.5 transition-colors whitespace-nowrap shadow-sm"
+                    className="bg-white/15 backdrop-blur-sm border border-white/30 text-white text-xs font-medium rounded-full px-3 py-1.5 hover:bg-white/25 transition-colors whitespace-nowrap shadow-sm"
                   >
                     {label}
                   </Link>

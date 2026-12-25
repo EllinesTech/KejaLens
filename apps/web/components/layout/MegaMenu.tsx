@@ -23,13 +23,15 @@ import {
   Calendar,
   Compass,
   Gem,
+  ChevronDown,
 } from 'lucide-react';
 import { NAV_HOME, NAV_SECTIONS, NAV_ACCOUNT_LINKS, NAV_ACTION_HREFS, type NavSection } from '../../lib/navigation';
 
 /**
  * Desktop navigation with one disclosure panel per top-level section.
  *
- * - Opens on mouseenter and keyboard focus, closes on mouseleave and Escape.
+ * - Opens on mouseenter (with 300ms hover-intent delay) and keyboard focus,
+ *   closes on mouseleave and Escape.
  * - Triggers are real buttons (Enter/Space toggle, Tab/Shift-Tab traversal)
  *   with aria-expanded / aria-haspopup / aria-controls wired to their panels.
  * - Clicking or tapping one trigger closes any other open panel, and a tap
@@ -68,10 +70,21 @@ function getLinkIcon(label: string): React.ComponentType<{ size?: number; classN
 export function MegaMenu() {
   const [openId, setOpenId] = useState<string | null>(null);
   const navRef = useRef<HTMLUListElement>(null);
+  const hoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pathname = usePathname();
 
   const close = () => setOpenId(null);
   const toggle = (id: string) => setOpenId((current) => (current === id ? null : id));
+
+  const onTriggerEnter = (id: string) => {
+    if (hoverTimer.current) clearTimeout(hoverTimer.current);
+    hoverTimer.current = setTimeout(() => setOpenId(id), 300);
+  };
+
+  const onTriggerLeave = () => {
+    if (hoverTimer.current) clearTimeout(hoverTimer.current);
+    close();
+  };
 
   // Close the active panel when a pointer event lands outside the nav, and
   // close on Escape from anywhere on the page.
@@ -102,7 +115,7 @@ export function MegaMenu() {
     <ul
       ref={navRef}
       className="hidden md:flex items-center gap-0.5"
-      onMouseLeave={close}
+      onMouseLeave={onTriggerLeave}
     >
       <li>
         <a
@@ -127,7 +140,7 @@ export function MegaMenu() {
           open={openId === section.id}
           active={isActive(section.href)}
           onTriggerClick={() => toggle(section.id)}
-          onTriggerEnter={() => setOpenId(section.id)}
+          onTriggerEnter={() => onTriggerEnter(section.id)}
           onTriggerEscape={() => {
             close();
             const el = document.getElementById('nav-trigger-' + section.id);
@@ -143,7 +156,7 @@ export function MegaMenu() {
         active={accountActive}
         savedActive={savedActive}
         onTriggerClick={() => toggle('account')}
-        onTriggerEnter={() => setOpenId('account')}
+        onTriggerEnter={() => onTriggerEnter('account')}
         onTriggerEscape={() => {
           close();
           const el = document.getElementById('nav-trigger-account');
@@ -199,10 +212,21 @@ function AccountMenu({
         className={[
           'px-2.5 py-2 rounded-md text-xs font-medium transition-colors whitespace-nowrap',
           'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2',
-          active || open ? 'text-primary' : 'text-ink-secondary hover:text-primary',
+          'flex items-center gap-1',
+          active || open
+            ? 'text-primary bg-primary/[0.07] rounded-md'
+            : 'text-ink-secondary hover:text-primary hover:bg-primary/[0.05] rounded-md',
         ].join(' ')}
       >
         Account
+        <ChevronDown
+          size={10}
+          aria-hidden="true"
+          className={[
+            'transition-transform duration-150',
+            open ? 'rotate-180' : '',
+          ].join(' ')}
+        />
       </button>
 
       <div
@@ -211,11 +235,11 @@ function AccountMenu({
         aria-labelledby={triggerId}
         className={[
           'absolute left-1/2 -translate-x-1/2 top-full z-50 w-80 max-w-[calc(100vw-2rem)]',
-          'bg-white border border-surface shadow-lg rounded-b-2xl px-5 py-4',
+          'bg-[#0E2A1E] border border-white/10 shadow-[0_20px_60px_rgba(0,0,0,0.4)] rounded-xl px-5 py-4',
           open ? 'block' : 'hidden',
         ].join(' ')}
       >
-        <p className="text-xs uppercase tracking-wider text-muted mb-3">Your KejaLens account</p>
+        <p className="text-xs uppercase tracking-wider text-white/40 mb-3">Your KejaLens account</p>
         <ul>
           {NAV_ACCOUNT_LINKS.map((link) => (
             <li key={link.href}>
@@ -227,11 +251,12 @@ function AccountMenu({
                     : undefined
                 }
                 className={[
-                  'block py-1 text-sm transition-colors',
-                  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 rounded-sm',
+                  'flex items-center gap-2 px-2 py-2 rounded-md',
+                  'text-sm border-l-2 border-transparent transition-all duration-150',
+                  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 focus-visible:ring-offset-[#0E2A1E]',
                   link.href === NAV_ACTION_HREFS.savedProperties && savedActive
                     ? 'text-primary font-medium'
-                    : 'text-ink-secondary hover:text-primary',
+                    : 'text-white/80 hover:text-white hover:bg-white/[0.08] hover:border-primary',
                 ].join(' ')}
               >
                 {link.label}
@@ -288,10 +313,21 @@ function NavMenuSection({
         className={[
           'px-2.5 py-2 rounded-md text-xs font-medium transition-colors whitespace-nowrap',
           'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2',
-          active || open ? 'text-primary' : 'text-ink-secondary hover:text-primary',
+          'flex items-center gap-1',
+          active || open
+            ? 'text-primary bg-primary/[0.07] rounded-md'
+            : 'text-ink-secondary hover:text-primary hover:bg-primary/[0.05] rounded-md',
         ].join(' ')}
       >
         {section.label}
+        <ChevronDown
+          size={10}
+          aria-hidden="true"
+          className={[
+            'transition-transform duration-150',
+            open ? 'rotate-180' : '',
+          ].join(' ')}
+        />
       </button>
 
       {/* Dropdown panel — always in DOM for crawlers, visually toggled */}
@@ -327,8 +363,8 @@ function NavMenuSection({
 
         {/* Panel body */}
         <div className="bg-[#0E2A1E] px-6 pt-5 pb-6">
-          {/* Panel heading */}
-          <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-primary mb-4">
+          {/* Panel heading — Fix 1: text-white/40 instead of text-primary */}
+          <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-white/40 mb-4">
             {section.panelHeading}
           </p>
 
@@ -345,7 +381,8 @@ function NavMenuSection({
           >
             {section.groups.map((group) => (
               <div key={group.heading}>
-                <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-green-700/70 mb-2">
+                {/* Fix 2: text-white/30 text-[9px] instead of text-green-700/70 */}
+                <p className="text-[9px] font-semibold uppercase tracking-[0.16em] text-white/30 mb-2">
                   {group.heading}
                 </p>
                 <ul className="flex flex-col gap-0.5">
@@ -356,16 +393,19 @@ function NavMenuSection({
                         <a
                           href={link.href}
                           className={[
-                            'flex items-center gap-2 px-2 py-1.5 rounded-md',
-                            'text-sm text-green-100/80 hover:text-white hover:bg-white/10',
-                            'transition-colors duration-150',
+                            'flex items-center gap-2 px-2 py-2 rounded-md',
+                            // Fix 4: text-white/80, hover:bg-white/[0.08], border-l-2 border-transparent hover:border-primary
+                            'text-sm text-white/80 hover:text-white hover:bg-white/[0.08]',
+                            'border-l-2 border-transparent hover:border-primary',
+                            'transition-all duration-150',
                             'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 focus-visible:ring-offset-[#0E2A1E]',
                             'group',
                           ].join(' ')}
                         >
+                          {/* Fix 3: text-primary/60 instead of text-green-600 */}
                           <Icon
                             size={13}
-                            className="shrink-0 text-green-600 group-hover:text-primary transition-colors duration-150"
+                            className="shrink-0 text-primary/60 group-hover:text-primary transition-colors duration-150"
                           />
                           <span>{link.label}</span>
                         </a>

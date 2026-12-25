@@ -14,7 +14,7 @@ import { NAV_ACTION_HREFS } from '../../lib/navigation';
  */
 export function Navbar() {
   return (
-    <header className="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-surface shadow-sm">
+    <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-surface shadow-sm">
       <nav className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 flex items-center justify-between h-16 md:h-[104px]">
         {/* Logo — sized prominently (~1.5x the previous height) on desktop,
             with a compact height below md so the sticky bar stays slim on phones */}
