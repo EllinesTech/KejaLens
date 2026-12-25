@@ -326,10 +326,10 @@ export default function HomePage() {
           {/* Dark green gradient: strong on the left, fades to transparent right */}
           <div className="absolute inset-0 bg-gradient-to-r from-brand-charcoal/95 from-0% via-brand-charcoal/80 via-45% to-transparent to-75%" />
 
-          {/* Woman cutout — anchored bottom-right, visible on lg+ */}
+          {/* Woman cutout — anchored top-right, head level with eyebrow, visible on lg+ */}
           <div
-            className="absolute bottom-0 right-0 hidden lg:block pointer-events-none select-none hero-girl"
-            style={{ width: '42%', maxWidth: '580px', right: '60px' }}
+            className="absolute top-0 right-0 hidden lg:block pointer-events-none select-none hero-girl"
+            style={{ width: '42%', maxWidth: '580px', right: '-60px' }}
             aria-hidden="true"
           >
             <Image
@@ -345,7 +345,7 @@ export default function HomePage() {
           {/* Content left column — pb-56 leaves room above the pinned search bar */}
           <div
             className="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 flex flex-col justify-start"
-            style={{ minHeight: '88vh', paddingTop: '24px', paddingBottom: '10rem' }}
+            style={{ minHeight: '88vh', paddingTop: '48px', paddingBottom: '10rem' }}
           >
             <div className="w-full lg:w-[54%] xl:w-[52%] flex flex-col gap-5">
 
@@ -397,7 +397,7 @@ export default function HomePage() {
           </div>
 
           {/* Search bar — pinned to the bottom of the hero, overlaps the section below */}
-          <div className="absolute left-0 right-0 z-20 px-4 sm:px-6 lg:px-8 hero-search-widget" style={{ bottom: '-120px' }}>
+          <div className="absolute left-0 right-0 z-20 px-4 sm:px-6 lg:px-8 hero-search-widget" style={{ bottom: '-80px' }}>
             <div className="mx-auto max-w-7xl">
               <HeroSearchWidget />
               {/* Popular searches */}
@@ -420,7 +420,7 @@ export default function HomePage() {
         </section>
 
         {/* 4. Property Categories — pt accounts for the hero search bar overlapping from above */}
-        <section className="bg-background pt-56 md:pt-60 pb-16 md:pb-20">
+        <section className="bg-background pt-44 md:pt-48 pb-16 md:pb-20">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <span className="section-kicker block text-center mb-2">Start where you are</span>
             <h2 className="font-serif text-3xl text-ink text-center mb-10">Browse by Category</h2>
