@@ -25,6 +25,10 @@ export interface NavSection {
   readonly label: string;
   readonly href: string;
   readonly panelHeading: string;
+  readonly panelSubheading?: string;
+  /** Path to a featured image shown in the left panel of the mega-menu */
+  readonly featuredImage?: string;
+  readonly featuredImageAlt?: string;
   readonly groups: readonly NavLinkGroup[];
   readonly footerLink?: NavLinkItem;
 }
@@ -42,6 +46,9 @@ export const NAV_SECTIONS: readonly NavSection[] = [
     label: 'Rent',
     href: '/rent',
     panelHeading: 'Rentals across Kenya',
+    panelSubheading: 'Find your next home',
+    featuredImage: '/images/properties/apartment-interior.jpg',
+    featuredImageAlt: 'Modern apartment interior in Nairobi',
     groups: [
       {
         heading: 'Apartments & Studios',
@@ -79,6 +86,9 @@ export const NAV_SECTIONS: readonly NavSection[] = [
     label: 'Buy',
     href: '/buy',
     panelHeading: 'Homes for sale across Kenya',
+    panelSubheading: 'Own your dream property',
+    featuredImage: '/images/properties/modern-house.jpg',
+    featuredImageAlt: 'Modern family home for sale in Kenya',
     groups: [
       {
         heading: 'Houses & Apartments',
@@ -110,6 +120,9 @@ export const NAV_SECTIONS: readonly NavSection[] = [
     label: 'Short Stay',
     href: '/short-stay',
     panelHeading: 'Flexible stays across Kenya',
+    panelSubheading: 'Nights, weekends or months',
+    featuredImage: '/images/properties/short-stay.jpg',
+    featuredImageAlt: 'Furnished short-stay apartment in Nairobi',
     groups: [
       {
         heading: 'Stay Types',
@@ -130,12 +143,16 @@ export const NAV_SECTIONS: readonly NavSection[] = [
         ],
       },
     ],
+    footerLink: { label: 'All Short Stays', href: '/short-stay' },
   },
   {
     id: 'commercial',
     label: 'Commercial',
     href: '/commercial',
     panelHeading: 'Commercial property across Kenya',
+    panelSubheading: 'Offices, retail and industrial',
+    featuredImage: '/images/properties/commercial.jpg',
+    featuredImageAlt: 'Commercial office space in Nairobi',
     groups: [
       {
         heading: 'Offices & Retail',
@@ -165,12 +182,16 @@ export const NAV_SECTIONS: readonly NavSection[] = [
         ],
       },
     ],
+    footerLink: { label: 'All Commercial Properties', href: '/commercial' },
   },
   {
     id: 'land',
     label: 'Land',
     href: '/land',
     panelHeading: 'Land for sale across Kenya',
+    panelSubheading: 'Plots, farms and development parcels',
+    featuredImage: '/images/properties/land-plot.jpg',
+    featuredImageAlt: 'Land plot for sale in Kenya',
     groups: [
       {
         heading: 'Plots & Parcels',
@@ -183,12 +204,16 @@ export const NAV_SECTIONS: readonly NavSection[] = [
         ],
       },
     ],
+    footerLink: { label: 'All Land for Sale', href: '/land' },
   },
   {
     id: 'developments',
     label: 'Developments',
     href: '/developments',
     panelHeading: 'New builds and off-plan projects',
+    panelSubheading: 'Buy directly from developers',
+    featuredImage: '/images/properties/development.jpg',
+    featuredImageAlt: 'New residential development in Kenya',
     groups: [
       {
         heading: 'Projects',
@@ -202,18 +227,24 @@ export const NAV_SECTIONS: readonly NavSection[] = [
         ],
       },
     ],
+    footerLink: { label: 'All Developments', href: '/developments' },
   },
   {
     id: 'explore',
     label: 'Explore',
     href: '/explore',
     panelHeading: 'Discover property in Kenya',
+    panelSubheading: 'Guides, locations and insights',
+    featuredImage: '/images/hero/nairobi-skyline.jpg',
+    featuredImageAlt: 'Nairobi skyline at dusk',
     groups: [
       {
         heading: 'Discover Kenya',
         links: [
           { label: 'Counties', href: '/explore' },
           { label: 'Towns and Neighbourhoods', href: '/explore' },
+          { label: 'Mombasa Properties', href: '/explore' },
+          { label: 'Nakuru Properties', href: '/explore' },
         ],
       },
       {
@@ -222,9 +253,11 @@ export const NAV_SECTIONS: readonly NavSection[] = [
           { label: 'Property Guides', href: '/explore' },
           { label: 'Market Insights', href: '/explore' },
           { label: 'Investment Guides', href: '/explore' },
+          { label: 'Help Centre', href: '/help' },
         ],
       },
     ],
+    footerLink: { label: 'Explore Kenya', href: '/explore' },
   },
 ];
 
