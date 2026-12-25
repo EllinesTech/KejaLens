@@ -72,11 +72,11 @@ export function EnquiryForm({ listingId, listingSlug }: EnquiryFormProps) {
     return (
       <div className="bg-white rounded-2xl border border-surface p-6 shadow-sm space-y-3">
         <h3 className="font-semibold text-ink text-base">Send an Enquiry</h3>
-        <div className="bg-gray-50 rounded-lg p-4 text-sm text-ink-secondary">
+        <div className="bg-surface rounded-lg p-4 text-sm text-ink-secondary">
           <p className="mb-2">Login to send an enquiry</p>
           <Link
             href={`/login?next=/properties/${listingSlug}`}
-            className="text-emerald-700 underline font-medium"
+            className="text-primary underline font-medium"
           >
             Log in
           </Link>
@@ -89,7 +89,7 @@ export function EnquiryForm({ listingId, listingSlug }: EnquiryFormProps) {
     return (
       <div className="bg-white rounded-2xl border border-surface p-6 shadow-sm">
         <h3 className="font-semibold text-ink text-base mb-3">Send an Enquiry</h3>
-        <p className="text-sm text-emerald-700">
+        <p className="text-sm text-primary">
           Your enquiry has been sent! The advertiser will contact you shortly.
         </p>
       </div>
@@ -165,7 +165,7 @@ export function EnquiryForm({ listingId, listingSlug }: EnquiryFormProps) {
         <button
           type="submit"
           disabled={loading}
-          className="flex items-center justify-center gap-2 w-full bg-emerald-700 text-white rounded-lg py-2.5 text-sm font-medium hover:bg-emerald-800 disabled:opacity-60"
+          className="flex items-center justify-center gap-2 w-full bg-primary text-white rounded-lg py-2.5 text-sm font-medium hover:bg-primary-hover disabled:opacity-60"
           aria-label="Send enquiry"
         >
           <Send size={16} />

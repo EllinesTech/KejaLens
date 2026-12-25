@@ -50,10 +50,10 @@ export function Navbar() {
         {/* ── Zone 3: Right actions ── shrink-0, never compressed */}
         <div className="hidden md:flex items-center gap-2 shrink-0 ml-4">
 
-          {/* List Property — always visible, emerald outlined pill */}
+          {/* List Property — always visible, brand-token outlined pill */}
           <Link
             href={NAV_ACTION_HREFS.postProperty}
-            className="inline-flex items-center gap-1.5 border border-emerald-600 text-emerald-700 text-xs font-medium px-2.5 py-1 rounded-full hover:bg-emerald-50 transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
+            className="inline-flex items-center gap-1.5 border border-primary text-primary text-xs font-medium px-2.5 py-1 rounded-full hover:bg-primary/5 transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
           >
             <Home size={12} aria-hidden="true" />
             List Property

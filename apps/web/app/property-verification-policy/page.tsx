@@ -121,22 +121,22 @@ export default function PropertyVerificationPolicyPage() {
   return (
     <>
       <Navbar />
-      <main className="min-h-screen bg-[#faf7f2]">
+      <main className="min-h-screen bg-background">
         {/* Hero banner */}
         <div
           className="w-full py-16 px-4"
           style={{
-            background: 'linear-gradient(135deg, #0f3522 0%, #1B5E3B 60%, #2d7a56 100%)',
+            background: 'linear-gradient(135deg, var(--brand-charcoal) 0%, var(--brand-emerald) 60%, var(--color-primary-hover) 100%)',
           }}
         >
           <div className="mx-auto max-w-4xl">
-            <p className="text-emerald-300 text-sm font-medium tracking-widest uppercase mb-3">
+            <p className="text-brand-gold/70 text-sm font-medium tracking-widest uppercase mb-3">
               Legal
             </p>
             <h1 className="text-white text-4xl sm:text-5xl font-bold mb-4">
               Property Verification Policy
             </h1>
-            <div className="flex flex-wrap gap-4 text-emerald-200 text-sm">
+            <div className="flex flex-wrap gap-4 text-brand-gold/50 text-sm">
               <span>Effective: {EFFECTIVE_DATE}</span>
               <span className="hidden sm:inline">·</span>
               <span>Last updated: {LAST_UPDATED}</span>
@@ -148,39 +148,39 @@ export default function PropertyVerificationPolicyPage() {
 
         <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 py-12">
           {/* Key Points box */}
-          <div className="mb-10 rounded-xl border border-emerald-200 bg-emerald-50 p-6">
-            <h2 className="text-[#1B5E3B] font-bold text-lg mb-3">Key Points Summary</h2>
-            <ul className="space-y-2 text-sm text-gray-700">
+          <div className="mb-10 rounded-xl border border-primary/20 bg-primary/5 p-6">
+            <h2 className="text-primary font-bold text-lg mb-3">Key Points Summary</h2>
+            <ul className="space-y-2 text-sm text-ink-secondary">
               <li className="flex gap-2">
-                <span className="text-[#1B5E3B] font-bold shrink-0">→</span>
+                <span className="text-primary font-bold shrink-0">→</span>
                 <span>
                   Verification badges are displayed only when a formal check has been completed and
                   recorded — never based on self-declaration alone.
                 </span>
               </li>
               <li className="flex gap-2">
-                <span className="text-[#1B5E3B] font-bold shrink-0">→</span>
+                <span className="text-primary font-bold shrink-0">→</span>
                 <span>
                   There are nine verification statuses. The most meaningful are Ownership Verified,
                   Authority Verified, and Professional Verified.
                 </span>
               </li>
               <li className="flex gap-2">
-                <span className="text-[#1B5E3B] font-bold shrink-0">→</span>
+                <span className="text-primary font-bold shrink-0">→</span>
                 <span>
                   Verification documents are stored encrypted and are never publicly accessible.
                   Only authorised administrators can view them, and all access is logged.
                 </span>
               </li>
               <li className="flex gap-2">
-                <span className="text-[#1B5E3B] font-bold shrink-0">→</span>
+                <span className="text-primary font-bold shrink-0">→</span>
                 <span>
                   KejaLens reviews documents but cannot guarantee current legal ownership. Always
                   conduct independent due diligence before entering any property transaction.
                 </span>
               </li>
               <li className="flex gap-2">
-                <span className="text-[#1B5E3B] font-bold shrink-0">→</span>
+                <span className="text-primary font-bold shrink-0">→</span>
                 <span>Verification badges expire after 12 months and must be renewed.</span>
               </li>
             </ul>
@@ -189,8 +189,8 @@ export default function PropertyVerificationPolicyPage() {
           <div className="lg:grid lg:grid-cols-[260px_1fr] lg:gap-12">
             {/* Sidebar TOC */}
             <aside className="hidden lg:block">
-              <div className="sticky top-24 rounded-xl border border-gray-200 bg-white p-5">
-                <p className="text-xs font-semibold uppercase tracking-widest text-[#1B5E3B] mb-4">
+              <div className="sticky top-24 rounded-xl border border-surface bg-white p-5">
+                <p className="text-xs font-semibold uppercase tracking-widest text-primary mb-4">
                   Contents
                 </p>
                 <nav>
@@ -199,7 +199,7 @@ export default function PropertyVerificationPolicyPage() {
                       <li key={item.id}>
                         <a
                           href={`#${item.id}`}
-                          className="block text-xs text-gray-600 hover:text-[#1B5E3B] py-1 leading-snug transition-colors"
+                          className="block text-xs text-ink-secondary hover:text-primary py-1 leading-snug transition-colors"
                         >
                           {item.label}
                         </a>
@@ -211,10 +211,10 @@ export default function PropertyVerificationPolicyPage() {
             </aside>
 
             {/* Content */}
-            <article className="space-y-10 text-gray-800 text-sm leading-relaxed">
+            <article className="space-y-10 text-ink text-sm leading-relaxed">
               {/* Mobile TOC */}
-              <div className="lg:hidden mb-8 rounded-xl border border-gray-200 bg-white p-5">
-                <p className="text-xs font-semibold uppercase tracking-widest text-[#1B5E3B] mb-3">
+              <div className="lg:hidden mb-8 rounded-xl border border-surface bg-white p-5">
+                <p className="text-xs font-semibold uppercase tracking-widest text-primary mb-3">
                   Contents
                 </p>
                 <ul className="space-y-1 columns-2 gap-4">
@@ -222,7 +222,7 @@ export default function PropertyVerificationPolicyPage() {
                     <li key={item.id}>
                       <a
                         href={`#${item.id}`}
-                        className="block text-xs text-gray-600 hover:text-[#1B5E3B] py-0.5 leading-snug break-inside-avoid"
+                        className="block text-xs text-ink-secondary hover:text-primary py-0.5 leading-snug break-inside-avoid"
                       >
                         {item.label}
                       </a>
@@ -232,7 +232,7 @@ export default function PropertyVerificationPolicyPage() {
               </div>
 
               <section id="purpose">
-                <h2 className="text-xl font-bold text-[#1B5E3B] border-l-4 border-[#1B5E3B] pl-4 mb-4">
+                <h2 className="text-xl font-bold text-primary border-l-4 border-primary pl-4 mb-4">
                   1. Purpose
                 </h2>
                 <p>
@@ -245,7 +245,7 @@ export default function PropertyVerificationPolicyPage() {
               </section>
 
               <section id="verification-levels">
-                <h2 className="text-xl font-bold text-[#1B5E3B] border-l-4 border-[#1B5E3B] pl-4 mb-4">
+                <h2 className="text-xl font-bold text-primary border-l-4 border-primary pl-4 mb-4">
                   2. Verification Levels and Badges
                 </h2>
                 <p className="mb-4">
@@ -256,7 +256,7 @@ export default function PropertyVerificationPolicyPage() {
                   {BADGES.map((badge) => (
                     <div
                       key={badge.status}
-                      className="flex gap-4 p-4 rounded-lg border border-gray-200 bg-white"
+                      className="flex gap-4 p-4 rounded-lg border border-surface bg-white"
                     >
                       <div className="shrink-0 pt-0.5">
                         <span
@@ -265,14 +265,14 @@ export default function PropertyVerificationPolicyPage() {
                           {badge.label}
                         </span>
                       </div>
-                      <p className="text-sm text-gray-700">{badge.description}</p>
+                      <p className="text-sm text-ink-secondary">{badge.description}</p>
                     </div>
                   ))}
                 </div>
               </section>
 
               <section id="ownership-documents">
-                <h2 className="text-xl font-bold text-[#1B5E3B] border-l-4 border-[#1B5E3B] pl-4 mb-4">
+                <h2 className="text-xl font-bold text-primary border-l-4 border-primary pl-4 mb-4">
                   3. Accepted Ownership Evidence Documents
                 </h2>
                 <p className="mb-3">
@@ -297,7 +297,7 @@ export default function PropertyVerificationPolicyPage() {
                     allotting the land, for newly allocated plots.
                   </li>
                 </ul>
-                <p className="mt-3 text-xs text-gray-500 italic">
+                <p className="mt-3 text-xs text-muted italic">
                   Disclaimer: KejaLens reviews submitted documents but cannot guarantee that the
                   document is authentic, current, or that the submitter is currently the legal owner
                   at the time of a transaction. Documents are reviewed as a fraud deterrent; they do
@@ -318,7 +318,7 @@ export default function PropertyVerificationPolicyPage() {
               </section>
 
               <section id="professional-documents">
-                <h2 className="text-xl font-bold text-[#1B5E3B] border-l-4 border-[#1B5E3B] pl-4 mb-4">
+                <h2 className="text-xl font-bold text-primary border-l-4 border-primary pl-4 mb-4">
                   4. Professional Agent Documents
                 </h2>
                 {/* LEGAL REVIEW NEEDED: Confirm EARB registration requirements and current practising certificate format under Cap 533. */}
@@ -353,13 +353,13 @@ export default function PropertyVerificationPolicyPage() {
               </section>
 
               <section id="review-process">
-                <h2 className="text-xl font-bold text-[#1B5E3B] border-l-4 border-[#1B5E3B] pl-4 mb-4">
+                <h2 className="text-xl font-bold text-primary border-l-4 border-primary pl-4 mb-4">
                   5. Review Process
                 </h2>
                 <ol className="list-decimal pl-5 space-y-2">
                   <li>
                     Log in and navigate to{' '}
-                    <a href="/account/verification" className="text-[#1B5E3B] underline">
+                    <a href="/account/verification" className="text-primary underline">
                       Account &rsaquo; Verification
                     </a>
                     .
@@ -382,7 +382,7 @@ export default function PropertyVerificationPolicyPage() {
               </section>
 
               <section id="badge-display">
-                <h2 className="text-xl font-bold text-[#1B5E3B] border-l-4 border-[#1B5E3B] pl-4 mb-4">
+                <h2 className="text-xl font-bold text-primary border-l-4 border-primary pl-4 mb-4">
                   6. Badge Display Rules
                 </h2>
                 <ul className="list-disc pl-5 space-y-1">
@@ -404,7 +404,7 @@ export default function PropertyVerificationPolicyPage() {
               </section>
 
               <section id="document-security">
-                <h2 className="text-xl font-bold text-[#1B5E3B] border-l-4 border-[#1B5E3B] pl-4 mb-4">
+                <h2 className="text-xl font-bold text-primary border-l-4 border-primary pl-4 mb-4">
                   7. Document Security
                 </h2>
                 <ul className="list-disc pl-5 space-y-1">
@@ -420,7 +420,7 @@ export default function PropertyVerificationPolicyPage() {
                   <li>Documents are served only after a malware scan confirms a CLEAN status.</li>
                   <li>
                     For the full data retention schedule for verification documents, see the{' '}
-                    <a href="/privacy-policy#retention" className="text-[#1B5E3B] underline">
+                    <a href="/privacy-policy#retention" className="text-primary underline">
                       Privacy Policy — Data Retention
                     </a>
                     .
@@ -429,7 +429,7 @@ export default function PropertyVerificationPolicyPage() {
               </section>
 
               <section id="expiry-renewal">
-                <h2 className="text-xl font-bold text-[#1B5E3B] border-l-4 border-[#1B5E3B] pl-4 mb-4">
+                <h2 className="text-xl font-bold text-primary border-l-4 border-primary pl-4 mb-4">
                   8. Expiry and Renewal
                 </h2>
                 <ul className="list-disc pl-5 space-y-1">
@@ -454,7 +454,7 @@ export default function PropertyVerificationPolicyPage() {
               </section>
 
               <section id="disclaimer">
-                <h2 className="text-xl font-bold text-[#1B5E3B] border-l-4 border-[#1B5E3B] pl-4 mb-4">
+                <h2 className="text-xl font-bold text-primary border-l-4 border-primary pl-4 mb-4">
                   9. Disclaimer
                 </h2>
                 <p>
@@ -481,7 +481,7 @@ export default function PropertyVerificationPolicyPage() {
               </section>
 
               <section id="fraud-reporting">
-                <h2 className="text-xl font-bold text-[#1B5E3B] border-l-4 border-[#1B5E3B] pl-4 mb-4">
+                <h2 className="text-xl font-bold text-primary border-l-4 border-primary pl-4 mb-4">
                   10. Reporting Suspected Fraud
                 </h2>
                 <p>If you suspect a property listing or advertiser is fraudulent:</p>
@@ -494,7 +494,7 @@ export default function PropertyVerificationPolicyPage() {
                     Email{' '}
                     <a
                       href={`mailto:${COMPANY_INFO.emails.support}`}
-                      className="text-[#1B5E3B] underline"
+                      className="text-primary underline"
                     >
                       {COMPANY_INFO.emails.support}
                     </a>{' '}
@@ -514,7 +514,7 @@ export default function PropertyVerificationPolicyPage() {
               </section>
 
               <section id="complaints">
-                <h2 className="text-xl font-bold text-[#1B5E3B] border-l-4 border-[#1B5E3B] pl-4 mb-4">
+                <h2 className="text-xl font-bold text-primary border-l-4 border-primary pl-4 mb-4">
                   11. Complaints and Escalation
                 </h2>
                 <ol className="list-decimal pl-5 space-y-2">
@@ -523,7 +523,7 @@ export default function PropertyVerificationPolicyPage() {
                     concern, email{' '}
                     <a
                       href={`mailto:${COMPANY_INFO.emails.support}`}
-                      className="text-[#1B5E3B] underline"
+                      className="text-primary underline"
                     >
                       {COMPANY_INFO.emails.support}
                     </a>
@@ -537,30 +537,30 @@ export default function PropertyVerificationPolicyPage() {
               </section>
 
               <section id="contact">
-                <h2 className="text-xl font-bold text-[#1B5E3B] border-l-4 border-[#1B5E3B] pl-4 mb-4">
+                <h2 className="text-xl font-bold text-primary border-l-4 border-primary pl-4 mb-4">
                   12. Contact
                 </h2>
                 <div className="rounded-xl border border-[#C4622D]/30 bg-orange-50 p-6 space-y-2">
-                  <p className="font-semibold text-gray-900">Verification &amp; Fraud Contact</p>
-                  <p className="text-gray-700">{BUSINESS_NAME}</p>
-                  <p className="text-gray-700">{REGISTERED_ADDRESS}</p>
-                  <p className="text-gray-700">{PO_BOX}</p>
-                  <p className="text-gray-700">
+                  <p className="font-semibold text-ink">Verification &amp; Fraud Contact</p>
+                  <p className="text-ink-secondary">{BUSINESS_NAME}</p>
+                  <p className="text-ink-secondary">{REGISTERED_ADDRESS}</p>
+                  <p className="text-ink-secondary">{PO_BOX}</p>
+                  <p className="text-ink-secondary">
                     Email:{' '}
                     <a
                       href={`mailto:${COMPANY_INFO.emails.support}`}
-                      className="text-[#1B5E3B] underline"
+                      className="text-primary underline"
                     >
                       {COMPANY_INFO.emails.support}
                     </a>
                   </p>
-                  <p className="text-gray-700">
+                  <p className="text-ink-secondary">
                     Phone:{' '}
-                    <a href={`tel:${COMPANY_INFO.phones[0]}`} className="text-[#1B5E3B] underline">
+                    <a href={`tel:${COMPANY_INFO.phones[0]}`} className="text-primary underline">
                       {COMPANY_INFO.phones[0]}
                     </a>{' '}
                     ·{' '}
-                    <a href={`tel:${COMPANY_INFO.phones[1]}`} className="text-[#1B5E3B] underline">
+                    <a href={`tel:${COMPANY_INFO.phones[1]}`} className="text-primary underline">
                       {COMPANY_INFO.phones[1]}
                     </a>
                   </p>
@@ -568,8 +568,8 @@ export default function PropertyVerificationPolicyPage() {
               </section>
 
               {/* Other legal pages */}
-              <div className="border-t border-gray-200 pt-8">
-                <p className="text-xs font-semibold uppercase tracking-widest text-gray-500 mb-3">
+              <div className="border-t border-surface pt-8">
+                <p className="text-xs font-semibold uppercase tracking-widest text-muted mb-3">
                   Other Legal Pages
                 </p>
                 <div className="flex flex-wrap gap-2">
@@ -577,7 +577,7 @@ export default function PropertyVerificationPolicyPage() {
                     <a
                       key={p.href}
                       href={p.href}
-                      className="text-xs rounded-full border border-[#1B5E3B] text-[#1B5E3B] px-3 py-1.5 hover:bg-[#1B5E3B] hover:text-white transition-colors"
+                      className="text-xs rounded-full border border-primary text-primary px-3 py-1.5 hover:bg-primary hover:text-white transition-colors"
                     >
                       {p.label}
                     </a>

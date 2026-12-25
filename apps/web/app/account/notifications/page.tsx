@@ -40,11 +40,11 @@ export default function NotificationsPage() {
     <>
       <Navbar />
       <main className="max-w-4xl mx-auto px-4 py-10">
-        <h1 className="text-2xl font-bold text-gray-900 mb-6">Notifications</h1>
+        <h1 className="text-2xl font-bold text-ink mb-6">Notifications</h1>
         {loading ? (
-          <p className="text-gray-500">Loading…</p>
+          <p className="text-muted">Loading…</p>
         ) : notifications.length === 0 ? (
-          <p className="text-gray-500">No notifications yet.</p>
+          <p className="text-muted">No notifications yet.</p>
         ) : (
           <ul className="space-y-2">
             {notifications.map((n) => {
@@ -57,13 +57,13 @@ export default function NotificationsPage() {
               return (
                 <li
                   key={n.id}
-                  className={`border rounded-lg p-4 ${n.readAt ? 'border-gray-100 bg-white' : 'border-emerald-200 bg-emerald-50'}`}
+                  className={`border rounded-lg p-4 ${n.readAt ? 'border-surface bg-white' : 'border-primary/20 bg-primary/5'}`}
                 >
                   <div className="flex justify-between">
-                    <span className="text-sm font-medium text-gray-800">
+                    <span className="text-sm font-medium text-ink">
                       {payload.message ?? n.kind}
                     </span>
-                    <span className="text-xs text-gray-400">
+                    <span className="text-xs text-muted">
                       {new Date(n.createdAt).toLocaleDateString('en-KE')}
                     </span>
                   </div>

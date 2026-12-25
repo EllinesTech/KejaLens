@@ -100,7 +100,7 @@ export default function CareersPage() {
             placeholder="blur"
             blurDataURL="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAYAAACNMs+9AAAAFklEQVR42mN8//8/AxAAAiABBfkG/gDQAQIDAQAD0wAAAABJRU5ErkJggg=="
           />
-          <div className="absolute inset-0 bg-gradient-to-b from-black/75 via-black/55 to-[#14532d]/80" />
+          <div className="absolute inset-0 bg-gradient-to-b from-black/75 via-black/55 to-brand-charcoal/80" />
           <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 text-center">
             <span className="section-kicker block mb-3">Join the team</span>
             <h1 className="font-serif text-4xl md:text-5xl text-white mb-4">
@@ -143,8 +143,8 @@ export default function CareersPage() {
                 <div className="flex flex-col gap-6">
                   {perks.map(({ icon: Icon, title, description }) => (
                     <div key={title} className="flex gap-4 items-start">
-                      <div className="w-11 h-11 rounded-xl bg-[#14532d]/10 flex items-center justify-center shrink-0">
-                        <Icon size={20} className="text-[#14532d]" />
+                      <div className="w-11 h-11 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
+                        <Icon size={20} className="text-primary" />
                       </div>
                       <div>
                         <h3 className="font-semibold text-ink mb-1">{title}</h3>
@@ -179,9 +179,9 @@ export default function CareersPage() {
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <h3 className="font-semibold text-ink text-lg">{title}</h3>
-                      <p className="text-xs text-[#14532d] font-medium mt-0.5">{department}</p>
+                      <p className="text-xs text-primary font-medium mt-0.5">{department}</p>
                     </div>
-                    <div className="shrink-0 flex items-center gap-1 bg-[#14532d]/10 text-[#14532d] text-xs font-medium px-2.5 py-1 rounded-full">
+                    <div className="shrink-0 flex items-center gap-1 bg-primary/10 text-primary text-xs font-medium px-2.5 py-1 rounded-full">
                       <Briefcase size={12} />
                       {type}
                     </div>
@@ -197,7 +197,7 @@ export default function CareersPage() {
                   <div className="mt-auto pt-2">
                     <a
                       href="/contact"
-                      className="inline-flex items-center gap-1 text-sm font-medium text-[#14532d] hover:underline"
+                      className="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline"
                     >
                       Apply now <ChevronRight size={14} />
                     </a>
@@ -230,7 +230,7 @@ export default function CareersPage() {
                   </div>
                   <div>
                     <p className="font-semibold text-ink text-lg">{name}</p>
-                    <p className="text-xs text-[#14532d] font-medium mt-0.5">{role}</p>
+                    <p className="text-xs text-primary font-medium mt-0.5">{role}</p>
                   </div>
                   <p className="text-ink-secondary text-sm leading-relaxed">{bio}</p>
                 </div>
@@ -248,7 +248,7 @@ export default function CareersPage() {
             className="object-cover"
             sizes="100vw"
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#14532d]/90 to-black/70" />
+          <div className="absolute inset-0 bg-gradient-to-r from-brand-charcoal/90 to-black/70" />
           <div className="relative z-10 mx-auto max-w-3xl px-4 sm:px-6 lg:px-8 text-center">
             <h2 className="font-serif text-3xl md:text-4xl text-white mb-4">
               Ready to shape Kenya&apos;s property future?

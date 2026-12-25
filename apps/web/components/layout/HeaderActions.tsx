@@ -21,7 +21,7 @@ import { getEnv } from '../../lib/env';
 /**
  * Auth-conditional right-side actions for the desktop header.
  *
- * Logged-out : Login (emerald outlined pill) + Sign Up (solid emerald pill)
+ * Logged-out : Login (primary outlined pill) + Sign Up (solid primary pill)
  *              — no bell, no account control
  * Logged-in  : My Account dropdown + notification bell (far right)
  *              — no Login or Sign Up
@@ -99,9 +99,9 @@ export function HeaderActions() {
             aria-haspopup="true"
             aria-label="My Account menu"
             onClick={() => setMenuOpen((v) => !v)}
-            className="flex items-center gap-1.5 border border-emerald-600 text-emerald-700 text-xs font-medium px-2.5 py-1 rounded-full hover:bg-emerald-50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
+            className="flex items-center gap-1.5 border border-primary text-primary text-xs font-medium px-2.5 py-1 rounded-full hover:bg-primary/5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
           >
-            <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-emerald-600 text-white text-[10px] font-semibold select-none">
+            <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-primary text-white text-[10px] font-semibold select-none">
               {initials}
             </span>
             <span>My Account</span>
@@ -125,8 +125,8 @@ export function HeaderActions() {
             ].join(' ')}
           >
             {/* Gold accent top border */}
-            <div className="h-[3px] w-full bg-[#c4913a]" />
-            <div className="bg-[#111827] py-2">
+            <div className="h-[3px] w-full bg-brand-gold" />
+            <div className="bg-primary py-2">
               {/* User email hint */}
               <p className="px-4 py-1.5 text-[10px] text-white/40 truncate border-b border-white/10 mb-1">
                 {user.email}
@@ -139,11 +139,11 @@ export function HeaderActions() {
                       <a
                         href={link.href}
                         onClick={() => setMenuOpen(false)}
-                        className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-white/75 hover:text-white hover:bg-white/[0.06] border-l-2 border-transparent hover:border-[#c4913a] transition-all duration-150 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c4913a] focus-visible:ring-offset-1 focus-visible:ring-offset-[#111827]"
+                        className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-brand-ivory/80 hover:text-brand-ivory hover:bg-white/[0.08] border-l-2 border-transparent hover:border-brand-gold transition-all duration-150 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold focus-visible:ring-offset-1 focus-visible:ring-offset-primary"
                       >
                         <Icon
                           size={13}
-                          className="shrink-0 text-[#c4913a]/60 group-hover:text-[#c4913a] transition-colors duration-150"
+                          className="shrink-0 text-brand-gold/60 group-hover:text-brand-gold transition-colors duration-150"
                         />
                         <span>{link.label}</span>
                       </a>
@@ -154,11 +154,11 @@ export function HeaderActions() {
                   <button
                     type="button"
                     onClick={handleSignOut}
-                    className="flex w-full items-center gap-2.5 px-4 py-2.5 text-sm text-white/75 hover:text-white hover:bg-white/[0.06] border-l-2 border-transparent hover:border-red-400 transition-all duration-150 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c4913a] focus-visible:ring-offset-1 focus-visible:ring-offset-[#111827]"
+                    className="flex w-full items-center gap-2.5 px-4 py-2.5 text-sm text-brand-ivory/80 hover:text-brand-ivory hover:bg-white/[0.08] border-l-2 border-transparent hover:border-red-400 transition-all duration-150 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold focus-visible:ring-offset-1 focus-visible:ring-offset-primary"
                   >
                     <LogOut
                       size={13}
-                      className="shrink-0 text-[#c4913a]/60 group-hover:text-red-400 transition-colors duration-150"
+                      className="shrink-0 text-brand-gold/60 group-hover:text-red-400 transition-colors duration-150"
                     />
                     <span>Log Out</span>
                   </button>
@@ -190,14 +190,14 @@ export function HeaderActions() {
     <div className="flex items-center gap-2">
       <Link
         href={NAV_ACTION_HREFS.login}
-        className="inline-flex items-center gap-1.5 border border-emerald-600 text-emerald-700 text-xs font-medium px-2.5 py-1 rounded-full hover:bg-emerald-50 transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
+        className="inline-flex items-center gap-1.5 border border-primary text-primary text-xs font-medium px-2.5 py-1 rounded-full hover:bg-primary/5 transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
       >
         <UserCircle size={12} aria-hidden="true" />
         Login
       </Link>
       <Link
         href={NAV_ACTION_HREFS.register}
-        className="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium px-2.5 py-1 rounded-full transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
+        className="inline-flex items-center gap-1.5 bg-primary hover:bg-primary-hover text-white text-xs font-medium px-2.5 py-1 rounded-full transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
       >
         Sign Up
       </Link>

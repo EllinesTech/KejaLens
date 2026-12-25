@@ -41,27 +41,27 @@ export default function EnquiriesPage() {
     <>
       <Navbar />
       <main className="max-w-4xl mx-auto px-4 py-10">
-        <h1 className="text-2xl font-bold text-gray-900 mb-6">My Enquiries</h1>
+        <h1 className="text-2xl font-bold text-ink mb-6">My Enquiries</h1>
         {loading ? (
-          <p className="text-gray-500">Loading…</p>
+          <p className="text-muted">Loading…</p>
         ) : enquiries.length === 0 ? (
-          <p className="text-gray-500">No enquiries sent yet.</p>
+          <p className="text-muted">No enquiries sent yet.</p>
         ) : (
           <ul className="space-y-3">
             {enquiries.map((e) => (
-              <li key={e.id} className="border border-gray-200 rounded-lg p-4">
+              <li key={e.id} className="border border-surface rounded-lg p-4">
                 <div className="flex justify-between items-start">
                   <div>
-                    <p className="font-medium text-gray-900">
+                    <p className="font-medium text-ink">
                       {e.listing?.title ?? `Listing #${e.listingId}`}
                     </p>
-                    <p className="text-sm text-gray-600 mt-1 line-clamp-2">{e.message}</p>
+                    <p className="text-sm text-ink-secondary mt-1 line-clamp-2">{e.message}</p>
                   </div>
-                  <span className="text-xs text-gray-400 ml-4 shrink-0">
+                  <span className="text-xs text-muted ml-4 shrink-0">
                     {new Date(e.createdAt).toLocaleDateString('en-KE')}
                   </span>
                 </div>
-                <span className="inline-block mt-2 text-xs font-medium text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">
+                <span className="inline-block mt-2 text-xs font-medium text-primary bg-primary/10 px-2 py-0.5 rounded">
                   {e.status}
                 </span>
               </li>

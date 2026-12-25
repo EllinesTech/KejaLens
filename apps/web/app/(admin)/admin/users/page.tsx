@@ -21,11 +21,11 @@ const ROLE_COLORS: Record<string, string> = {
   ADVERTISER: 'bg-blue-100 text-blue-700',
   AGENT: 'bg-teal-100 text-teal-700',
   DEVELOPER: 'bg-orange-100 text-orange-700',
-  USER: 'bg-gray-100 text-gray-600',
+  USER: 'bg-surface text-ink-secondary',
 };
 
 const STATUS_COLORS: Record<string, string> = {
-  ACTIVE: 'bg-emerald-100 text-emerald-700',
+  ACTIVE: 'bg-primary/10 text-primary',
   SUSPENDED: 'bg-red-100 text-red-700',
   PENDING: 'bg-amber-100 text-amber-700',
 };
@@ -90,7 +90,7 @@ export default function UserManagementPage() {
 
   return (
     <div className="p-8">
-      <h1 className="text-2xl font-bold text-gray-900 mb-6">User Management</h1>
+      <h1 className="text-2xl font-bold text-ink mb-6">User Management</h1>
 
       <div className="mb-4 flex items-center gap-3">
         <input
@@ -98,9 +98,9 @@ export default function UserManagementPage() {
           placeholder="Filter by email…"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="border border-gray-200 rounded-lg px-3 py-2 text-sm w-72 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+          className="border border-surface rounded-lg px-3 py-2 text-sm w-72 focus:outline-none focus:ring-2 focus:ring-primary"
         />
-        <span className="text-sm text-gray-400">{total.toLocaleString('en-KE')} total</span>
+        <span className="text-sm text-muted">{total.toLocaleString('en-KE')} total</span>
       </div>
 
       {error && (
@@ -115,27 +115,27 @@ export default function UserManagementPage() {
       {loading ? (
         <RowListSkeleton count={8} />
       ) : (
-        <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+        <div className="bg-white rounded-xl border border-surface overflow-hidden">
           <table className="w-full text-sm">
-            <thead className="bg-gray-50 border-b border-gray-200">
+            <thead className="bg-surface border-b border-surface">
               <tr>
-                <th className="text-left px-4 py-3 font-medium text-gray-600">Email</th>
-                <th className="text-left px-4 py-3 font-medium text-gray-600">Roles</th>
-                <th className="text-left px-4 py-3 font-medium text-gray-600">Status</th>
-                <th className="text-left px-4 py-3 font-medium text-gray-600">Joined</th>
+                <th className="text-left px-4 py-3 font-medium text-ink-secondary">Email</th>
+                <th className="text-left px-4 py-3 font-medium text-ink-secondary">Roles</th>
+                <th className="text-left px-4 py-3 font-medium text-ink-secondary">Status</th>
+                <th className="text-left px-4 py-3 font-medium text-ink-secondary">Joined</th>
                 <th className="px-4 py-3" />
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-100">
+            <tbody className="divide-y divide-surface">
               {filtered.map((u) => (
-                <tr key={u.id} className="hover:bg-gray-50">
-                  <td className="px-4 py-3 text-gray-900">{u.email}</td>
+                <tr key={u.id} className="hover:bg-surface">
+                  <td className="px-4 py-3 text-ink">{u.email}</td>
                   <td className="px-4 py-3">
                     <div className="flex flex-wrap gap-1">
                       {(u.roles ?? []).map((r) => (
                         <span
                           key={r}
-                          className={`text-xs font-medium px-2 py-0.5 rounded ${ROLE_COLORS[r] ?? 'bg-gray-100 text-gray-600'}`}
+                          className={`text-xs font-medium px-2 py-0.5 rounded ${ROLE_COLORS[r] ?? 'bg-surface text-ink-secondary'}`}
                         >
                           {r}
                         </span>
@@ -144,12 +144,12 @@ export default function UserManagementPage() {
                   </td>
                   <td className="px-4 py-3">
                     <span
-                      className={`text-xs font-medium px-2 py-0.5 rounded ${STATUS_COLORS[u.status] ?? 'bg-gray-100 text-gray-600'}`}
+                      className={`text-xs font-medium px-2 py-0.5 rounded ${STATUS_COLORS[u.status] ?? 'bg-surface text-ink-secondary'}`}
                     >
                       {u.status}
                     </span>
                   </td>
-                  <td className="px-4 py-3 text-gray-500">
+                  <td className="px-4 py-3 text-ink-secondary">
                     {new Date(u.createdAt).toLocaleDateString('en-KE')}
                   </td>
                   <td className="px-4 py-3 text-right">
@@ -174,17 +174,17 @@ export default function UserManagementPage() {
         <button
           onClick={() => setPage((p) => Math.max(1, p - 1))}
           disabled={page === 1}
-          className="px-3 py-1.5 rounded-lg border border-gray-200 disabled:opacity-40 hover:bg-gray-50"
+          className="px-3 py-1.5 rounded-lg border border-surface disabled:opacity-40 hover:bg-surface"
         >
           Previous
         </button>
-        <span className="text-gray-500">
+        <span className="text-muted">
           Page {page} of {pageCount}
         </span>
         <button
           onClick={() => setPage((p) => Math.min(pageCount, p + 1))}
           disabled={page >= pageCount}
-          className="px-3 py-1.5 rounded-lg border border-gray-200 disabled:opacity-40 hover:bg-gray-50"
+          className="px-3 py-1.5 rounded-lg border border-surface disabled:opacity-40 hover:bg-surface"
         >
           Next
         </button>

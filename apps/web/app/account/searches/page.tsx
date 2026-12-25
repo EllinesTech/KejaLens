@@ -108,15 +108,15 @@ export default function SavedSearchesPage() {
       <Navbar />
       <main className="max-w-4xl mx-auto px-4 py-10">
         <div className="flex items-center gap-4 mb-6">
-          <Link href="/account" className="text-sm text-gray-500 hover:text-gray-700">
+          <Link href="/account" className="text-sm text-muted hover:text-ink-secondary">
             ← My Account
           </Link>
         </div>
-        <h1 className="text-2xl font-bold text-gray-900 mb-2">Saved Searches</h1>
-        <p className="text-sm text-gray-500 mb-6">
+        <h1 className="text-2xl font-bold text-ink mb-2">Saved Searches</h1>
+        <p className="text-sm text-muted mb-6">
           Toggle email alerts to be notified when new listings match your saved search criteria. Email alerts are
           sent to{' '}
-          <span className="font-medium text-gray-700">{user.email ?? COMPANY_INFO.emails.support}</span>.
+          <span className="font-medium text-ink-secondary">{user.email ?? COMPANY_INFO.emails.support}</span>.
         </p>
 
         {error && (
@@ -126,11 +126,11 @@ export default function SavedSearchesPage() {
         )}
 
         {loading ? (
-          <p className="text-gray-500">Loading…</p>
+          <p className="text-muted">Loading…</p>
         ) : searches.length === 0 ? (
-          <div className="text-center py-16 border border-dashed border-gray-200 rounded-xl">
-            <p className="text-gray-500 mb-3">You have no saved searches yet.</p>
-            <Link href="/explore" className="text-sm text-[#1B5E3B] hover:underline">
+          <div className="text-center py-16 border border-dashed border-surface rounded-xl">
+            <p className="text-muted mb-3">You have no saved searches yet.</p>
+            <Link href="/explore" className="text-sm text-primary hover:underline">
               Browse listings and save a search
             </Link>
           </div>
@@ -144,11 +144,11 @@ export default function SavedSearchesPage() {
               return (
                 <li
                   key={search.id}
-                  className="flex items-center justify-between gap-4 border border-gray-200 rounded-xl px-5 py-4"
+                  className="flex items-center justify-between gap-4 border border-surface rounded-xl px-5 py-4"
                 >
                   <div className="flex-1 min-w-0">
-                    <p className="font-medium text-gray-900 truncate">{label}</p>
-                    <p className="text-xs text-gray-400 mt-0.5">
+                    <p className="font-medium text-ink truncate">{label}</p>
+                    <p className="text-xs text-muted mt-0.5">
                       Saved {new Date(search.createdAt).toLocaleDateString('en-KE')}
                     </p>
                   </div>
@@ -160,8 +160,8 @@ export default function SavedSearchesPage() {
                       title={alertEnabled ? 'Alerts on — click to disable' : 'Alerts off — click to enable'}
                       className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors disabled:opacity-50 ${
                         alertEnabled
-                          ? 'bg-[#1B5E3B] border-[#1B5E3B] text-white hover:bg-[#174d30]'
-                          : 'bg-white border-gray-200 text-gray-500 hover:border-[#1B5E3B] hover:text-[#1B5E3B]'
+                          ? 'bg-primary border-primary text-white hover:bg-primary-hover'
+                          : 'bg-white border-surface text-muted hover:border-primary hover:text-primary'
                       }`}
                     >
                       {alertEnabled ? <Bell size={13} /> : <BellOff size={13} />}
@@ -171,7 +171,7 @@ export default function SavedSearchesPage() {
                       onClick={() => deleteSearch(search.id)}
                       disabled={isUpdating}
                       aria-label={`Delete search "${label}"`}
-                      className="p-2 text-gray-400 hover:text-red-600 transition-colors disabled:opacity-50"
+                      className="p-2 text-muted hover:text-red-600 transition-colors disabled:opacity-50"
                     >
                       <Trash2 size={15} />
                     </button>

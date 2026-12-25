@@ -268,7 +268,7 @@ export default function HomePage() {
           />
 
           {/* Dark green gradient: strong on the left, fades to transparent right */}
-          <div className="absolute inset-0 bg-gradient-to-r from-[#061a0f] from-0% via-[#0a2317]/90 via-45% to-transparent to-75%" />
+          <div className="absolute inset-0 bg-gradient-to-r from-brand-charcoal/95 from-0% via-brand-charcoal/80 via-45% to-transparent to-75%" />
 
           {/* Woman cutout — anchored bottom-right, visible on lg+ */}
           <div
@@ -295,11 +295,11 @@ export default function HomePage() {
 
               {/* Eyebrow: gold lines + label */}
               <div className="flex items-center gap-3">
-                <span className="block h-px w-8 bg-[#c4913a]" aria-hidden="true" />
-                <span className="text-[#c4913a] text-xs sm:text-sm font-semibold uppercase tracking-[0.22em]">
+                <span className="block h-px w-8 bg-brand-gold" aria-hidden="true" />
+                <span className="text-brand-gold text-xs sm:text-sm font-semibold uppercase tracking-[0.22em]">
                   Kenya Property, Made Clearer
                 </span>
-                <span className="block h-px w-8 bg-[#c4913a]" aria-hidden="true" />
+                <span className="block h-px w-8 bg-brand-gold" aria-hidden="true" />
               </div>
 
               {/* Headline with gold underline on "Feels Like Yours" */}
@@ -326,7 +326,7 @@ export default function HomePage() {
                 {heroTrustItems.map(({ label, icon: Icon }, i) => (
                   <React.Fragment key={label}>
                     <li className="flex flex-col items-center gap-1 px-4 first:pl-0">
-                      <Icon size={22} className="text-[#c4913a]" aria-hidden="true" />
+                      <Icon size={22} className="text-brand-gold" aria-hidden="true" />
                       <span className="text-white text-xs font-medium">{label}</span>
                     </li>
                     {i < heroTrustItems.length - 1 && (

@@ -93,7 +93,7 @@ export default function SafetyPage() {
           </div>
 
           {/* Safe steps */}
-          <div className="bg-emerald-50 rounded-xl p-6 mb-8">
+          <div className="bg-primary/5 border border-primary/20 rounded-xl p-6 mb-8">
             <h2 className="font-semibold text-ink mb-3">Before You Pay Anything</h2>
             <ol className="list-decimal list-inside space-y-2 text-sm text-ink">
               <li>Verify the advertiser&apos;s identity and authority independently.</li>
@@ -115,7 +115,7 @@ export default function SafetyPage() {
             </p>
             <a
               href={`mailto:${COMPANY_INFO.emails.support}`}
-              className="text-emerald-700 underline text-sm"
+              className="text-primary underline text-sm"
             >
               {COMPANY_INFO.emails.support}
             </a>

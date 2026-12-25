@@ -65,20 +65,20 @@ export default function TermsAndConditionsPage() {
   return (
     <>
       <Navbar />
-      <main className="min-h-screen bg-[#faf7f2]">
+      <main className="min-h-screen bg-background">
         {/* Hero banner */}
         <div
           className="w-full py-16 px-4"
           style={{
-            background: 'linear-gradient(135deg, #0f3522 0%, #1B5E3B 60%, #2d7a56 100%)',
+            background: 'linear-gradient(135deg, var(--brand-charcoal) 0%, var(--brand-emerald) 60%, var(--color-primary-hover) 100%)',
           }}
         >
           <div className="mx-auto max-w-4xl">
-            <p className="text-emerald-300 text-sm font-medium tracking-widest uppercase mb-3">
+            <p className="text-brand-gold/70 text-sm font-medium tracking-widest uppercase mb-3">
               Legal
             </p>
             <h1 className="text-white text-4xl sm:text-5xl font-bold mb-4">Terms and Conditions</h1>
-            <div className="flex flex-wrap gap-4 text-emerald-200 text-sm">
+            <div className="flex flex-wrap gap-4 text-brand-gold/50 text-sm">
               <span>Effective: {EFFECTIVE_DATE}</span>
               <span className="hidden sm:inline">·</span>
               <span>Last updated: {LAST_UPDATED}</span>
@@ -90,11 +90,11 @@ export default function TermsAndConditionsPage() {
 
         <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 py-12">
           {/* Key Points box */}
-          <div className="mb-10 rounded-xl border border-emerald-200 bg-emerald-50 p-6">
-            <h2 className="text-[#1B5E3B] font-bold text-lg mb-3">Key Points Summary</h2>
-            <ul className="space-y-2 text-sm text-gray-700">
+          <div className="mb-10 rounded-xl border border-primary/20 bg-primary/5 p-6">
+            <h2 className="text-primary font-bold text-lg mb-3">Key Points Summary</h2>
+            <ul className="space-y-2 text-sm text-ink-secondary">
               <li className="flex gap-2">
-                <span className="text-[#1B5E3B] font-bold shrink-0">→</span>
+                <span className="text-primary font-bold shrink-0">→</span>
                 <span>
                   KejaLens is a property advertising marketplace operated by{' '}
                   <strong>KEJALENS ASSET VENTURES</strong> (BN-2OS9MPY8). We are not an estate agent
@@ -102,35 +102,35 @@ export default function TermsAndConditionsPage() {
                 </span>
               </li>
               <li className="flex gap-2">
-                <span className="text-[#1B5E3B] font-bold shrink-0">→</span>
+                <span className="text-primary font-bold shrink-0">→</span>
                 <span>
                   You must be 18 or older and legally capable of entering contracts under Kenyan
                   law.
                 </span>
               </li>
               <li className="flex gap-2">
-                <span className="text-[#1B5E3B] font-bold shrink-0">→</span>
+                <span className="text-primary font-bold shrink-0">→</span>
                 <span>
                   Advertisers must own the property or hold written authority to advertise it.
                   Listings must be accurate and updated when a property is let or sold.
                 </span>
               </li>
               <li className="flex gap-2">
-                <span className="text-[#1B5E3B] font-bold shrink-0">→</span>
+                <span className="text-primary font-bold shrink-0">→</span>
                 <span>
                   Professional estate agents are expected to hold current EARB registration, as
                   required by the Estate Agents Act Cap 533.
                 </span>
               </li>
               <li className="flex gap-2">
-                <span className="text-[#1B5E3B] font-bold shrink-0">→</span>
+                <span className="text-primary font-bold shrink-0">→</span>
                 <span>
                   Refunds are considered within 7 days of purchase if the listing has not been
                   published. See the Subscription &amp; Refund Policy for detail.
                 </span>
               </li>
               <li className="flex gap-2">
-                <span className="text-[#1B5E3B] font-bold shrink-0">→</span>
+                <span className="text-primary font-bold shrink-0">→</span>
                 <span>
                   These Terms are governed by the laws of Kenya. Courts of Kenya have jurisdiction.
                 </span>
@@ -141,8 +141,8 @@ export default function TermsAndConditionsPage() {
           <div className="lg:grid lg:grid-cols-[260px_1fr] lg:gap-12">
             {/* Sidebar TOC */}
             <aside className="hidden lg:block">
-              <div className="sticky top-24 rounded-xl border border-gray-200 bg-white p-5">
-                <p className="text-xs font-semibold uppercase tracking-widest text-[#1B5E3B] mb-4">
+              <div className="sticky top-24 rounded-xl border border-surface bg-white p-5">
+                <p className="text-xs font-semibold uppercase tracking-widest text-primary mb-4">
                   Contents
                 </p>
                 <nav>
@@ -151,7 +151,7 @@ export default function TermsAndConditionsPage() {
                       <li key={item.id}>
                         <a
                           href={`#${item.id}`}
-                          className="block text-xs text-gray-600 hover:text-[#1B5E3B] py-1 leading-snug transition-colors"
+                          className="block text-xs text-ink-secondary hover:text-primary py-1 leading-snug transition-colors"
                         >
                           {item.label}
                         </a>
@@ -163,10 +163,10 @@ export default function TermsAndConditionsPage() {
             </aside>
 
             {/* Content */}
-            <article className="space-y-10 text-gray-800 text-sm leading-relaxed">
+            <article className="space-y-10 text-ink text-sm leading-relaxed">
               {/* Mobile TOC */}
-              <div className="lg:hidden mb-8 rounded-xl border border-gray-200 bg-white p-5">
-                <p className="text-xs font-semibold uppercase tracking-widest text-[#1B5E3B] mb-3">
+              <div className="lg:hidden mb-8 rounded-xl border border-surface bg-white p-5">
+                <p className="text-xs font-semibold uppercase tracking-widest text-primary mb-3">
                   Contents
                 </p>
                 <ul className="space-y-1 columns-2 gap-4">
@@ -174,7 +174,7 @@ export default function TermsAndConditionsPage() {
                     <li key={item.id}>
                       <a
                         href={`#${item.id}`}
-                        className="block text-xs text-gray-600 hover:text-[#1B5E3B] py-0.5 leading-snug break-inside-avoid"
+                        className="block text-xs text-ink-secondary hover:text-primary py-0.5 leading-snug break-inside-avoid"
                       >
                         {item.label}
                       </a>
@@ -184,7 +184,7 @@ export default function TermsAndConditionsPage() {
               </div>
 
               <section id="operating-entity">
-                <h2 className="text-xl font-bold text-[#1B5E3B] border-l-4 border-[#1B5E3B] pl-4 mb-4">
+                <h2 className="text-xl font-bold text-primary border-l-4 border-primary pl-4 mb-4">
                   1. Operating Entity
                 </h2>
                 <p>
@@ -201,7 +201,7 @@ export default function TermsAndConditionsPage() {
                 </p>
                 <p className="mt-2">
                   By accessing or using the KejaLens platform at{' '}
-                  <a href="https://kejalens.ellines.co.ke" className="text-[#1B5E3B] underline">
+                  <a href="https://kejalens.ellines.co.ke" className="text-primary underline">
                     kejalens.ellines.co.ke
                   </a>
                   , you agree to these Terms and Conditions (&ldquo;Terms&rdquo;).
@@ -209,7 +209,7 @@ export default function TermsAndConditionsPage() {
               </section>
 
               <section id="the-marketplace">
-                <h2 className="text-xl font-bold text-[#1B5E3B] border-l-4 border-[#1B5E3B] pl-4 mb-4">
+                <h2 className="text-xl font-bold text-primary border-l-4 border-primary pl-4 mb-4">
                   2. The Marketplace
                 </h2>
                 <p>
@@ -228,7 +228,7 @@ export default function TermsAndConditionsPage() {
               </section>
 
               <section id="account-eligibility">
-                <h2 className="text-xl font-bold text-[#1B5E3B] border-l-4 border-[#1B5E3B] pl-4 mb-4">
+                <h2 className="text-xl font-bold text-primary border-l-4 border-primary pl-4 mb-4">
                   3. Account Eligibility
                 </h2>
                 <ul className="list-disc pl-5 space-y-1">
@@ -248,7 +248,7 @@ export default function TermsAndConditionsPage() {
               </section>
 
               <section id="account-security">
-                <h2 className="text-xl font-bold text-[#1B5E3B] border-l-4 border-[#1B5E3B] pl-4 mb-4">
+                <h2 className="text-xl font-bold text-primary border-l-4 border-primary pl-4 mb-4">
                   4. Account Security
                 </h2>
                 <ul className="list-disc pl-5 space-y-1">
@@ -257,7 +257,7 @@ export default function TermsAndConditionsPage() {
                     Notify us immediately at{' '}
                     <a
                       href={`mailto:${COMPANY_INFO.emails.support}`}
-                      className="text-[#1B5E3B] underline"
+                      className="text-primary underline"
                     >
                       {COMPANY_INFO.emails.support}
                     </a>{' '}
@@ -275,7 +275,7 @@ export default function TermsAndConditionsPage() {
               </section>
 
               <section id="user-responsibilities">
-                <h2 className="text-xl font-bold text-[#1B5E3B] border-l-4 border-[#1B5E3B] pl-4 mb-4">
+                <h2 className="text-xl font-bold text-primary border-l-4 border-primary pl-4 mb-4">
                   5. User Responsibilities
                 </h2>
                 <ul className="list-disc pl-5 space-y-1">
@@ -295,7 +295,7 @@ export default function TermsAndConditionsPage() {
               </section>
 
               <section id="prohibited-conduct">
-                <h2 className="text-xl font-bold text-[#1B5E3B] border-l-4 border-[#1B5E3B] pl-4 mb-4">
+                <h2 className="text-xl font-bold text-primary border-l-4 border-primary pl-4 mb-4">
                   6. Prohibited Conduct
                 </h2>
                 <p className="mb-3">The following are strictly prohibited:</p>
@@ -325,7 +325,7 @@ export default function TermsAndConditionsPage() {
               </section>
 
               <section id="property-owner-obligations">
-                <h2 className="text-xl font-bold text-[#1B5E3B] border-l-4 border-[#1B5E3B] pl-4 mb-4">
+                <h2 className="text-xl font-bold text-primary border-l-4 border-primary pl-4 mb-4">
                   7. Property Owner Obligations
                 </h2>
                 <ul className="list-disc pl-5 space-y-1">
@@ -349,7 +349,7 @@ export default function TermsAndConditionsPage() {
                   <li>
                     <strong>Verification:</strong> You may be required to submit verification
                     documents before your listing is published. See the{' '}
-                    <a href="/property-verification-policy" className="text-[#1B5E3B] underline">
+                    <a href="/property-verification-policy" className="text-primary underline">
                       Property Verification Policy
                     </a>
                     .
@@ -358,7 +358,7 @@ export default function TermsAndConditionsPage() {
               </section>
 
               <section id="estate-agent-obligations">
-                <h2 className="text-xl font-bold text-[#1B5E3B] border-l-4 border-[#1B5E3B] pl-4 mb-4">
+                <h2 className="text-xl font-bold text-primary border-l-4 border-primary pl-4 mb-4">
                   8. Estate Agent Obligations
                 </h2>
                 {/* LEGAL REVIEW NEEDED: Confirm EARB registration is mandatory for professional agents advertising on KejaLens under Cap 533. Consider whether mandatory verification vs. advisory language is appropriate pending legal advice. */}
@@ -388,7 +388,7 @@ export default function TermsAndConditionsPage() {
               </section>
 
               <section id="agency-developer-obligations">
-                <h2 className="text-xl font-bold text-[#1B5E3B] border-l-4 border-[#1B5E3B] pl-4 mb-4">
+                <h2 className="text-xl font-bold text-primary border-l-4 border-primary pl-4 mb-4">
                   9. Agency and Developer Obligations
                 </h2>
                 <ul className="list-disc pl-5 space-y-1">
@@ -411,7 +411,7 @@ export default function TermsAndConditionsPage() {
               </section>
 
               <section id="listing-standards">
-                <h2 className="text-xl font-bold text-[#1B5E3B] border-l-4 border-[#1B5E3B] pl-4 mb-4">
+                <h2 className="text-xl font-bold text-primary border-l-4 border-primary pl-4 mb-4">
                   10. Listing Standards
                 </h2>
                 <ul className="list-disc pl-5 space-y-1">
@@ -437,7 +437,7 @@ export default function TermsAndConditionsPage() {
               </section>
 
               <section id="intellectual-property">
-                <h2 className="text-xl font-bold text-[#1B5E3B] border-l-4 border-[#1B5E3B] pl-4 mb-4">
+                <h2 className="text-xl font-bold text-primary border-l-4 border-primary pl-4 mb-4">
                   11. Intellectual Property
                 </h2>
                 <p>
@@ -453,7 +453,7 @@ export default function TermsAndConditionsPage() {
               </section>
 
               <section id="ugc-licence">
-                <h2 className="text-xl font-bold text-[#1B5E3B] border-l-4 border-[#1B5E3B] pl-4 mb-4">
+                <h2 className="text-xl font-bold text-primary border-l-4 border-primary pl-4 mb-4">
                   12. User Content Licence
                 </h2>
                 <p>
@@ -474,13 +474,13 @@ export default function TermsAndConditionsPage() {
               </section>
 
               <section id="subscriptions-payments">
-                <h2 className="text-xl font-bold text-[#1B5E3B] border-l-4 border-[#1B5E3B] pl-4 mb-4">
+                <h2 className="text-xl font-bold text-primary border-l-4 border-primary pl-4 mb-4">
                   13. Subscriptions and Payments
                 </h2>
                 <p>
                   Subscription packages, pricing, listing durations, featured listing entitlements,
                   and contact entitlements are described in our{' '}
-                  <a href="/subscription-and-refund-policy" className="text-[#1B5E3B] underline">
+                  <a href="/subscription-and-refund-policy" className="text-primary underline">
                     Subscription and Refund Policy
                   </a>
                   .
@@ -496,12 +496,12 @@ export default function TermsAndConditionsPage() {
               </section>
 
               <section id="cancellation-refunds">
-                <h2 className="text-xl font-bold text-[#1B5E3B] border-l-4 border-[#1B5E3B] pl-4 mb-4">
+                <h2 className="text-xl font-bold text-primary border-l-4 border-primary pl-4 mb-4">
                   14. Cancellation and Refunds
                 </h2>
                 <p>
                   Cancellation and refund terms are set out in full in the{' '}
-                  <a href="/subscription-and-refund-policy" className="text-[#1B5E3B] underline">
+                  <a href="/subscription-and-refund-policy" className="text-primary underline">
                     Subscription and Refund Policy
                   </a>
                   . In summary: refunds are considered within 7 days of purchase where the listing
@@ -511,17 +511,17 @@ export default function TermsAndConditionsPage() {
               </section>
 
               <section id="suspension-termination">
-                <h2 className="text-xl font-bold text-[#1B5E3B] border-l-4 border-[#1B5E3B] pl-4 mb-4">
+                <h2 className="text-xl font-bold text-primary border-l-4 border-primary pl-4 mb-4">
                   15. Suspension and Termination
                 </h2>
                 <p>
                   We may suspend or terminate accounts and remove listings that breach these Terms,
                   the{' '}
-                  <a href="/property-listing-policy" className="text-[#1B5E3B] underline">
+                  <a href="/property-listing-policy" className="text-primary underline">
                     Property Listing Policy
                   </a>
                   , or the{' '}
-                  <a href="/property-verification-policy" className="text-[#1B5E3B] underline">
+                  <a href="/property-verification-policy" className="text-primary underline">
                     Property Verification Policy
                   </a>
                   .
@@ -535,7 +535,7 @@ export default function TermsAndConditionsPage() {
                   You may appeal a suspension decision by contacting{' '}
                   <a
                     href={`mailto:${COMPANY_INFO.emails.support}`}
-                    className="text-[#1B5E3B] underline"
+                    className="text-primary underline"
                   >
                     {COMPANY_INFO.emails.support}
                   </a>
@@ -549,7 +549,7 @@ export default function TermsAndConditionsPage() {
               </section>
 
               <section id="limitation-of-liability">
-                <h2 className="text-xl font-bold text-[#1B5E3B] border-l-4 border-[#1B5E3B] pl-4 mb-4">
+                <h2 className="text-xl font-bold text-primary border-l-4 border-primary pl-4 mb-4">
                   16. Limitation of Liability
                 </h2>
                 {/* LEGAL REVIEW NEEDED: Confirm that these limitation of liability clauses are enforceable under the Consumer Protection Act 2012 (Act No. 46 of 2012) and that they do not breach any mandatory consumer protections under Kenyan law. */}
@@ -584,7 +584,7 @@ export default function TermsAndConditionsPage() {
               </section>
 
               <section id="governing-law">
-                <h2 className="text-xl font-bold text-[#1B5E3B] border-l-4 border-[#1B5E3B] pl-4 mb-4">
+                <h2 className="text-xl font-bold text-primary border-l-4 border-primary pl-4 mb-4">
                   17. Governing Law
                 </h2>
                 <p>
@@ -595,7 +595,7 @@ export default function TermsAndConditionsPage() {
               </section>
 
               <section id="changes">
-                <h2 className="text-xl font-bold text-[#1B5E3B] border-l-4 border-[#1B5E3B] pl-4 mb-4">
+                <h2 className="text-xl font-bold text-primary border-l-4 border-primary pl-4 mb-4">
                   18. Changes to These Terms
                 </h2>
                 <p>
@@ -611,7 +611,7 @@ export default function TermsAndConditionsPage() {
               </section>
 
               <section id="complaints">
-                <h2 className="text-xl font-bold text-[#1B5E3B] border-l-4 border-[#1B5E3B] pl-4 mb-4">
+                <h2 className="text-xl font-bold text-primary border-l-4 border-primary pl-4 mb-4">
                   19. Complaints and Dispute Resolution
                 </h2>
                 <ol className="list-decimal pl-5 space-y-2">
@@ -619,7 +619,7 @@ export default function TermsAndConditionsPage() {
                     <strong>Step 1 — Contact KejaLens:</strong> Email{' '}
                     <a
                       href={`mailto:${COMPANY_INFO.emails.support}`}
-                      className="text-[#1B5E3B] underline"
+                      className="text-primary underline"
                     >
                       {COMPANY_INFO.emails.support}
                     </a>
@@ -633,7 +633,7 @@ export default function TermsAndConditionsPage() {
                       href="https://consumerprotection.or.ke"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-[#1B5E3B] underline"
+                      className="text-primary underline"
                     >
                       Consumer Federation of Kenya
                     </a>{' '}
@@ -645,7 +645,7 @@ export default function TermsAndConditionsPage() {
                       href="https://www.odpc.go.ke"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-[#1B5E3B] underline"
+                      className="text-primary underline"
                     >
                       Office of the Data Protection Commissioner (ODPC)
                     </a>
@@ -655,30 +655,30 @@ export default function TermsAndConditionsPage() {
               </section>
 
               <section id="contact">
-                <h2 className="text-xl font-bold text-[#1B5E3B] border-l-4 border-[#1B5E3B] pl-4 mb-4">
+                <h2 className="text-xl font-bold text-primary border-l-4 border-primary pl-4 mb-4">
                   20. Contact
                 </h2>
                 {/* Contact & Complaints card */}
                 <div className="rounded-xl border border-[#C4622D]/30 bg-orange-50 p-6 space-y-2">
-                  <p className="font-semibold text-gray-900">{BUSINESS_NAME}</p>
-                  <p className="text-gray-700">{REGISTERED_ADDRESS}</p>
-                  <p className="text-gray-700">{PO_BOX}</p>
-                  <p className="text-gray-700">
+                  <p className="font-semibold text-ink">{BUSINESS_NAME}</p>
+                  <p className="text-ink-secondary">{REGISTERED_ADDRESS}</p>
+                  <p className="text-ink-secondary">{PO_BOX}</p>
+                  <p className="text-ink-secondary">
                     Email:{' '}
                     <a
                       href={`mailto:${COMPANY_INFO.emails.support}`}
-                      className="text-[#1B5E3B] underline"
+                      className="text-primary underline"
                     >
                       {COMPANY_INFO.emails.support}
                     </a>
                   </p>
-                  <p className="text-gray-700">
+                  <p className="text-ink-secondary">
                     Phone:{' '}
-                    <a href={`tel:${COMPANY_INFO.phones[0]}`} className="text-[#1B5E3B] underline">
+                    <a href={`tel:${COMPANY_INFO.phones[0]}`} className="text-primary underline">
                       {COMPANY_INFO.phones[0]}
                     </a>{' '}
                     ·{' '}
-                    <a href={`tel:${COMPANY_INFO.phones[1]}`} className="text-[#1B5E3B] underline">
+                    <a href={`tel:${COMPANY_INFO.phones[1]}`} className="text-primary underline">
                       {COMPANY_INFO.phones[1]}
                     </a>
                   </p>
@@ -686,8 +686,8 @@ export default function TermsAndConditionsPage() {
               </section>
 
               {/* Other legal pages */}
-              <div className="border-t border-gray-200 pt-8">
-                <p className="text-xs font-semibold uppercase tracking-widest text-gray-500 mb-3">
+              <div className="border-t border-surface pt-8">
+                <p className="text-xs font-semibold uppercase tracking-widest text-muted mb-3">
                   Other Legal Pages
                 </p>
                 <div className="flex flex-wrap gap-2">
@@ -695,7 +695,7 @@ export default function TermsAndConditionsPage() {
                     <a
                       key={p.href}
                       href={p.href}
-                      className="text-xs rounded-full border border-[#1B5E3B] text-[#1B5E3B] px-3 py-1.5 hover:bg-[#1B5E3B] hover:text-white transition-colors"
+                      className="text-xs rounded-full border border-primary text-primary px-3 py-1.5 hover:bg-primary hover:text-white transition-colors"
                     >
                       {p.label}
                     </a>

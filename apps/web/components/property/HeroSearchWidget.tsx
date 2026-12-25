@@ -183,7 +183,7 @@ export function HeroSearchWidget() {
                   : 'text-ink-secondary hover:text-primary hover:bg-surface',
               ].join(' ')}
             >
-              <Icon size={15} aria-hidden="true" className={isActive ? 'text-white' : 'text-[#c4913a]'} />
+              <Icon size={15} aria-hidden="true" className={isActive ? 'text-white' : 'text-brand-gold'} />
               <span>{label}</span>
             </button>
           );
@@ -204,7 +204,7 @@ export function HeroSearchWidget() {
             <div className="flex flex-col border border-surface xl:border-r-0 xl:rounded-l-xl xl:rounded-r-none rounded-xl px-3 py-2.5 focus-within:ring-2 focus-within:ring-primary focus-within:z-10 bg-white h-full">
               <span className="text-[10px] font-semibold text-ink-secondary mb-1">Where?</span>
               <div className="flex items-center gap-2">
-                <MapPin size={16} className="text-[#c4913a] shrink-0" aria-hidden="true" />
+                <MapPin size={16} className="text-brand-gold shrink-0" aria-hidden="true" />
                 <input
                   type="text"
                   value={locationInput}

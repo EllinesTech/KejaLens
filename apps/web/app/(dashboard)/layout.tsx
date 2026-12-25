@@ -6,7 +6,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   return (
     <>
       <Navbar />
-      <div className="min-h-screen bg-gray-50">{children}</div>
+      <div className="min-h-screen bg-surface">{children}</div>
       <Footer />
     </>
   );

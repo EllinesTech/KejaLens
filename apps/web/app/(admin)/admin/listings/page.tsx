@@ -18,9 +18,9 @@ interface Listing {
 }
 
 const STATUS_COLORS: Record<string, string> = {
-  PUBLISHED: 'bg-emerald-100 text-emerald-700',
+  PUBLISHED: 'bg-primary/10 text-primary',
   SUBMITTED: 'bg-amber-100 text-amber-700',
-  DRAFT: 'bg-gray-100 text-gray-500',
+  DRAFT: 'bg-surface text-ink-secondary',
   REJECTED: 'bg-red-100 text-red-700',
   SUSPENDED: 'bg-orange-100 text-orange-700',
 };
@@ -61,13 +61,13 @@ export default function PropertyManagementPage() {
 
   return (
     <div className="p-8">
-      <h1 className="text-2xl font-bold text-gray-900 mb-6">Property Management</h1>
+      <h1 className="text-2xl font-bold text-ink mb-6">Property Management</h1>
 
       <div className="mb-4 flex items-center gap-3">
         <select
           value={status}
           onChange={(e) => { setPage(1); setStatus(e.target.value); }}
-          className="border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+          className="border border-surface rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
         >
           {STATUSES.map((s) => (
             <option key={s} value={s}>
@@ -75,7 +75,7 @@ export default function PropertyManagementPage() {
             </option>
           ))}
         </select>
-        <span className="text-sm text-gray-400">{total.toLocaleString('en-KE')} total</span>
+        <span className="text-sm text-muted">{total.toLocaleString('en-KE')} total</span>
       </div>
 
       {error && (
@@ -90,31 +90,31 @@ export default function PropertyManagementPage() {
       {loading ? (
         <RowListSkeleton count={8} />
       ) : (
-        <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+        <div className="bg-white rounded-xl border border-surface overflow-hidden">
           <table className="w-full text-sm">
-            <thead className="bg-gray-50 border-b border-gray-200">
+            <thead className="bg-surface border-b border-surface">
               <tr>
-                <th className="text-left px-4 py-3 font-medium text-gray-600">Title</th>
-                <th className="text-left px-4 py-3 font-medium text-gray-600">Category</th>
-                <th className="text-left px-4 py-3 font-medium text-gray-600">County</th>
-                <th className="text-left px-4 py-3 font-medium text-gray-600">Status</th>
-                <th className="text-left px-4 py-3 font-medium text-gray-600">Created</th>
+                <th className="text-left px-4 py-3 font-medium text-ink-secondary">Title</th>
+                <th className="text-left px-4 py-3 font-medium text-ink-secondary">Category</th>
+                <th className="text-left px-4 py-3 font-medium text-ink-secondary">County</th>
+                <th className="text-left px-4 py-3 font-medium text-ink-secondary">Status</th>
+                <th className="text-left px-4 py-3 font-medium text-ink-secondary">Created</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
               {listings.map((l) => (
-                <tr key={l.id} className="hover:bg-gray-50">
-                  <td className="px-4 py-3 text-gray-900 max-w-xs truncate">{l.title}</td>
-                  <td className="px-4 py-3 text-gray-500">{l.category}</td>
-                  <td className="px-4 py-3 text-gray-500">{l.county}</td>
+                <tr key={l.id} className="hover:bg-surface">
+                  <td className="px-4 py-3 text-ink max-w-xs truncate">{l.title}</td>
+                  <td className="px-4 py-3 text-ink-secondary">{l.category}</td>
+                  <td className="px-4 py-3 text-ink-secondary">{l.county}</td>
                   <td className="px-4 py-3">
                     <span
-                      className={`text-xs font-medium px-2 py-0.5 rounded ${STATUS_COLORS[l.status] ?? 'bg-gray-100 text-gray-600'}`}
+                      className={`text-xs font-medium px-2 py-0.5 rounded ${STATUS_COLORS[l.status] ?? 'bg-surface text-ink-secondary'}`}
                     >
                       {l.status}
                     </span>
                   </td>
-                  <td className="px-4 py-3 text-gray-500">
+                  <td className="px-4 py-3 text-ink-secondary">
                     {new Date(l.createdAt).toLocaleDateString('en-KE')}
                   </td>
                 </tr>
@@ -128,17 +128,17 @@ export default function PropertyManagementPage() {
         <button
           onClick={() => setPage((p) => Math.max(1, p - 1))}
           disabled={page === 1}
-          className="px-3 py-1.5 rounded-lg border border-gray-200 disabled:opacity-40 hover:bg-gray-50"
+          className="px-3 py-1.5 rounded-lg border border-surface disabled:opacity-40 hover:bg-surface"
         >
           Previous
         </button>
-        <span className="text-gray-500">
+        <span className="text-ink-secondary">
           Page {page} of {pageCount}
         </span>
         <button
           onClick={() => setPage((p) => Math.min(pageCount, p + 1))}
           disabled={page >= pageCount}
-          className="px-3 py-1.5 rounded-lg border border-gray-200 disabled:opacity-40 hover:bg-gray-50"
+          className="px-3 py-1.5 rounded-lg border border-surface disabled:opacity-40 hover:bg-surface"
         >
           Next
         </button>

@@ -45,8 +45,8 @@ export default function PrivacyPage() {
     <>
       <Navbar />
       <main className="max-w-2xl mx-auto px-4 py-10">
-        <h1 className="text-2xl font-bold text-gray-900 mb-2">Privacy &amp; Data Rights</h1>
-        <p className="text-gray-600 mb-8">
+        <h1 className="text-2xl font-bold text-ink mb-2">Privacy &amp; Data Rights</h1>
+        <p className="text-ink-secondary mb-8">
           Under the Kenya Data Protection Act 2019 you have rights to access, correct and delete
           your personal data. Submit a request below; we will respond within 30 days.
         </p>
@@ -78,9 +78,9 @@ export default function PrivacyPage() {
           />
         </div>
 
-        <p className="mt-8 text-sm text-gray-500">
+        <p className="mt-8 text-sm text-muted">
           You may also email{' '}
-          <a href="mailto:kejalens@ellines.co.ke" className="text-emerald-700 underline">
+          <a href="mailto:kejalens@ellines.co.ke" className="text-primary underline">
             kejalens@ellines.co.ke
           </a>{' '}
           with your request. If you believe your rights have not been respected you may complain to
@@ -89,7 +89,7 @@ export default function PrivacyPage() {
             href="https://www.odpc.go.ke"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-emerald-700 underline"
+            className="text-primary underline"
           >
             Office of the Data Protection Commissioner (ODPC)
           </a>
@@ -117,12 +117,12 @@ function DsrCard({
   onSubmit: (type: 'ACCESS' | 'CORRECTION' | 'DELETION') => void;
 }) {
   return (
-    <div className="border border-gray-200 rounded-lg p-5">
-      <h2 className="font-semibold text-gray-900">{title}</h2>
-      <p className="text-sm text-gray-600 mt-1 mb-3">{desc}</p>
+    <div className="border border-surface rounded-lg p-5">
+      <h2 className="font-semibold text-ink">{title}</h2>
+      <p className="text-sm text-ink-secondary mt-1 mb-3">{desc}</p>
       {message ? (
         <p
-          className={`text-sm ${message.includes('submitted') ? 'text-emerald-700' : 'text-red-600'}`}
+          className={`text-sm ${message.includes('submitted') ? 'text-primary' : 'text-red-600'}`}
         >
           {message}
         </p>
@@ -130,7 +130,7 @@ function DsrCard({
         <button
           onClick={() => onSubmit(type)}
           disabled={submitting !== null}
-          className="text-sm font-medium text-emerald-700 border border-emerald-700 px-4 py-1.5 rounded-lg hover:bg-emerald-50 disabled:opacity-50"
+          className="text-sm font-medium text-primary border border-primary px-4 py-1.5 rounded-lg hover:bg-primary/5 disabled:opacity-50"
         >
           {submitting === type ? 'Submitting…' : 'Submit Request'}
         </button>

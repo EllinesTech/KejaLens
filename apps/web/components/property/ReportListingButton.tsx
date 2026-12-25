@@ -89,13 +89,13 @@ export function ReportListingButton({ listingId }: ReportListingButtonProps) {
       <Modal isOpen={open} onClose={handleClose} title="Report Listing" size="sm">
         {submitted ? (
           <div className="space-y-4">
-            <p className="text-sm text-emerald-700">
+            <p className="text-sm text-primary">
               Your report has been submitted. We review all reports within 24 hours — thank you for
               helping keep KejaLens trustworthy.
             </p>
             <button
               onClick={handleClose}
-              className="w-full py-2.5 bg-emerald-700 text-white rounded-lg text-sm font-medium hover:bg-emerald-800"
+              className="w-full py-2.5 bg-primary text-white rounded-lg text-sm font-medium hover:bg-primary-hover"
             >
               Done
             </button>
@@ -116,7 +116,7 @@ export function ReportListingButton({ listingId }: ReportListingButtonProps) {
                       value={value}
                       checked={reason === value}
                       onChange={() => setReason(value)}
-                      className="accent-emerald-700"
+                      className="accent-primary"
                     />
                     {label}
                   </label>
@@ -146,7 +146,7 @@ export function ReportListingButton({ listingId }: ReportListingButtonProps) {
               <button
                 type="button"
                 onClick={handleClose}
-                className="flex-1 py-2.5 border border-surface rounded-lg text-sm text-ink hover:bg-gray-50"
+                className="flex-1 py-2.5 border border-surface rounded-lg text-sm text-ink hover:bg-surface"
               >
                 Cancel
               </button>

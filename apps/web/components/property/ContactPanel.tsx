@@ -91,9 +91,9 @@ export function ContactPanel({ listingId, listingTitle }: ContactPanelProps) {
 
       {/* Phone/contact section */}
       {!isLoading && !user && (
-        <div className="bg-gray-50 rounded-lg p-4 text-sm text-ink-secondary">
+        <div className="bg-surface rounded-lg p-4 text-sm text-ink-secondary">
           <p className="mb-2">Sign in to view contact details.</p>
-          <a href="/login" className="text-emerald-700 underline font-medium">
+          <a href="/login" className="text-primary underline font-medium">
             Sign in
           </a>
         </div>
@@ -103,7 +103,7 @@ export function ContactPanel({ listingId, listingTitle }: ContactPanelProps) {
         <button
           onClick={fetchContact}
           disabled={contactLoading}
-          className="w-full flex items-center justify-center gap-2 bg-emerald-700 text-white rounded-lg py-2.5 px-4 text-sm font-medium hover:bg-emerald-800 disabled:opacity-60"
+          className="w-full flex items-center justify-center gap-2 bg-primary text-white rounded-lg py-2.5 px-4 text-sm font-medium hover:bg-primary-hover disabled:opacity-60"
           aria-label="Show contact details"
         >
           <Phone size={16} />
@@ -119,7 +119,7 @@ export function ContactPanel({ listingId, listingTitle }: ContactPanelProps) {
           {contactData.phone && (
             <a
               href={`tel:${contactData.phone}`}
-              className="flex items-center gap-2 text-sm text-emerald-700 font-medium"
+              className="flex items-center gap-2 text-sm text-primary font-medium"
             >
               <Phone size={16} />
               {contactData.phone}
@@ -154,7 +154,7 @@ export function ContactPanel({ listingId, listingTitle }: ContactPanelProps) {
       <div className="border-t border-surface pt-4">
         <h4 className="text-sm font-medium text-ink mb-3">Send an Enquiry</h4>
         {enquirySent ? (
-          <p className="text-sm text-emerald-700">Your enquiry has been sent successfully.</p>
+          <p className="text-sm text-primary">Your enquiry has been sent successfully.</p>
         ) : (
           <form onSubmit={submitEnquiry} className="space-y-3">
             <div>
@@ -188,7 +188,7 @@ export function ContactPanel({ listingId, listingTitle }: ContactPanelProps) {
             {enquiryError && <p className="text-xs text-red-600">{enquiryError}</p>}
             <button
               type="submit"
-              className="flex items-center justify-center gap-2 w-full bg-emerald-700 text-white rounded-lg py-2.5 text-sm font-medium hover:bg-emerald-800"
+              className="flex items-center justify-center gap-2 w-full bg-primary text-white rounded-lg py-2.5 text-sm font-medium hover:bg-primary-hover"
               aria-label="Send enquiry"
             >
               <Send size={16} />

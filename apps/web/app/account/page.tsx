@@ -27,8 +27,8 @@ export default function AccountHubPage() {
     <>
       <Navbar />
       <main className="max-w-4xl mx-auto px-4 py-10">
-        <h1 className="text-3xl font-bold text-gray-900 mb-2">My Account</h1>
-        <p className="text-gray-500 mb-8">Manage your KejaLens profile and activity.</p>
+        <h1 className="text-3xl font-bold text-ink mb-2">My Account</h1>
+        <p className="text-muted mb-8">Manage your KejaLens profile and activity.</p>
 
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <AccountCard
@@ -80,7 +80,7 @@ export default function AccountHubPage() {
               href="/admin"
               title="Admin Dashboard"
               desc="Manage platform data."
-              className="border-emerald-600"
+              className="border-primary"
             />
           )}
         </div>
@@ -104,10 +104,10 @@ function AccountCard({
   return (
     <Link
       href={href}
-      className={`block rounded-lg border border-gray-200 p-5 hover:shadow-md transition-shadow ${className}`}
+      className={`block rounded-lg border border-surface p-5 hover:shadow-md transition-shadow ${className}`}
     >
-      <h2 className="font-semibold text-gray-900">{title}</h2>
-      <p className="text-sm text-gray-500 mt-1">{desc}</p>
+      <h2 className="font-semibold text-ink">{title}</h2>
+      <p className="text-sm text-muted mt-1">{desc}</p>
     </Link>
   );
 }

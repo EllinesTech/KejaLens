@@ -39,10 +39,10 @@ export default function ComparePage() {
       <>
         <Navbar />
         <main className="min-h-[60vh] flex flex-col items-center justify-center gap-4 px-4">
-          <p className="text-gray-500 text-lg">No properties selected for comparison.</p>
+          <p className="text-muted text-lg">No properties selected for comparison.</p>
           <Link
             href="/explore"
-            className="inline-flex items-center gap-2 text-sm text-[#1B5E3B] hover:underline"
+            className="inline-flex items-center gap-2 text-sm text-primary hover:underline"
           >
             <ArrowLeft size={16} />
             Browse listings
@@ -58,17 +58,17 @@ export default function ComparePage() {
       <Navbar />
       <main className="max-w-7xl mx-auto px-4 py-10">
         <div className="flex items-center justify-between mb-6">
-          <h1 className="text-2xl font-bold text-gray-900">Compare Properties</h1>
+          <h1 className="text-2xl font-bold text-ink">Compare Properties</h1>
           <div className="flex items-center gap-3">
             <button
               onClick={clear}
-              className="text-sm text-gray-500 hover:text-gray-700 underline"
+              className="text-sm text-muted hover:text-ink-secondary underline"
             >
               Clear all
             </button>
             <Link
               href="/explore"
-              className="inline-flex items-center gap-1.5 text-sm text-[#1B5E3B] hover:underline"
+              className="inline-flex items-center gap-1.5 text-sm text-primary hover:underline"
             >
               <ArrowLeft size={14} />
               Back to listings
@@ -79,13 +79,13 @@ export default function ComparePage() {
         {/* Mobile: stacked cards */}
         <div className="md:hidden space-y-6">
           {properties.map((p) => (
-            <div key={p.id} className="border border-gray-200 rounded-xl overflow-hidden">
+            <div key={p.id} className="border border-surface rounded-xl overflow-hidden">
               <div className="relative h-48 w-full">
                 <Image src={p.imageUrl} alt={p.title} fill className="object-cover" sizes="100vw" />
                 <button
                   onClick={() => remove(p.id)}
                   aria-label={`Remove ${p.title}`}
-                  className="absolute top-2 right-2 bg-white/90 rounded-full p-1 text-gray-500 hover:text-red-600"
+                  className="absolute top-2 right-2 bg-white/90 rounded-full p-1 text-muted hover:text-red-600"
                 >
                   <XCircle size={18} />
                 </button>
@@ -93,39 +93,39 @@ export default function ComparePage() {
               <div className="p-4">
                 <Link
                   href={`/properties/${p.slug}`}
-                  className="font-semibold text-gray-900 hover:text-[#1B5E3B] line-clamp-2"
+                  className="font-semibold text-ink hover:text-primary line-clamp-2"
                 >
                   {p.title}
                 </Link>
                 <dl className="mt-3 space-y-2">
                   <div className="flex justify-between text-sm">
-                    <dt className="text-gray-500">Price</dt>
-                    <dd className="font-medium text-[#1B5E3B]">
+                    <dt className="text-muted">Price</dt>
+                    <dd className="font-medium text-primary">
                       {p.currency} {formatPrice(p.priceAmount)}
                     </dd>
                   </div>
                   <div className="flex justify-between text-sm">
-                    <dt className="text-gray-500">Category</dt>
+                    <dt className="text-muted">Category</dt>
                     <dd>{categoryLabels[p.category] ?? p.category}</dd>
                   </div>
                   <div className="flex justify-between text-sm">
-                    <dt className="text-gray-500">County</dt>
+                    <dt className="text-muted">County</dt>
                     <dd>{p.county}</dd>
                   </div>
                   {p.bedrooms !== undefined && (
                     <div className="flex justify-between text-sm">
-                      <dt className="text-gray-500">Bedrooms</dt>
+                      <dt className="text-muted">Bedrooms</dt>
                       <dd>{p.bedrooms}</dd>
                     </div>
                   )}
                   {p.bathrooms !== undefined && (
                     <div className="flex justify-between text-sm">
-                      <dt className="text-gray-500">Bathrooms</dt>
+                      <dt className="text-muted">Bathrooms</dt>
                       <dd>{p.bathrooms}</dd>
                     </div>
                   )}
                   <div className="flex justify-between text-sm">
-                    <dt className="text-gray-500">Status</dt>
+                    <dt className="text-muted">Status</dt>
                     <dd>
                       {p.status === 'PUBLISHED' ? (
                         <span className="inline-flex items-center gap-1 text-green-600">
@@ -147,7 +147,7 @@ export default function ComparePage() {
           <table className="w-full border-collapse">
             <thead>
               <tr>
-                <th className="text-left text-sm font-medium text-gray-500 py-3 pr-6 w-32">
+                <th className="text-left text-sm font-medium text-muted py-3 pr-6 w-32">
                   &nbsp;
                 </th>
                 {properties.map((p) => (
@@ -165,13 +165,13 @@ export default function ComparePage() {
                       <button
                         onClick={() => remove(p.id)}
                         aria-label={`Remove ${p.title}`}
-                        className="absolute top-2 right-2 bg-white/90 rounded-full p-1 text-gray-500 hover:text-red-600"
+                        className="absolute top-2 right-2 bg-white/90 rounded-full p-1 text-muted hover:text-red-600"
                       >
                         <XCircle size={16} />
                       </button>
                       <Link
                         href={`/properties/${p.slug}`}
-                        className="mt-2 block text-sm font-semibold text-gray-900 hover:text-[#1B5E3B] line-clamp-2 text-left"
+                        className="mt-2 block text-sm font-semibold text-ink hover:text-primary line-clamp-2 text-left"
                       >
                         {p.title}
                       </Link>
@@ -182,8 +182,8 @@ export default function ComparePage() {
             </thead>
             <tbody>
               {rows.map(({ label, key }) => (
-                <tr key={key} className="border-t border-gray-100">
-                  <td className="py-3 pr-6 text-sm font-medium text-gray-500 align-top">{label}</td>
+                <tr key={key} className="border-t border-surface">
+                  <td className="py-3 pr-6 text-sm font-medium text-muted align-top">{label}</td>
                   {properties.map((p) => {
                     let value: React.ReactNode = p[key] !== undefined ? String(p[key]) : '—';
                     if (key === 'priceAmount') {
@@ -201,7 +201,7 @@ export default function ComparePage() {
                         );
                     }
                     return (
-                      <td key={p.id} className="py-3 px-4 text-sm text-gray-800 align-top">
+                      <td key={p.id} className="py-3 px-4 text-sm text-ink align-top">
                         {value}
                       </td>
                     );

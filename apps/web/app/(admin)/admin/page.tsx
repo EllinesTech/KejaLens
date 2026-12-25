@@ -26,16 +26,16 @@ function StatCard({
   loading: boolean;
 }) {
   return (
-    <div className="bg-white rounded-xl border border-gray-200 p-6 flex items-center gap-4">
-      <div className="p-3 rounded-full bg-emerald-50 text-emerald-700">
+    <div className="bg-white rounded-xl border border-surface p-6 flex items-center gap-4">
+      <div className="p-3 rounded-full bg-primary/10 text-primary">
         <Icon size={22} />
       </div>
       <div>
-        <p className="text-sm text-gray-500">{label}</p>
+        <p className="text-sm text-ink-secondary">{label}</p>
         {loading ? (
-          <div className="mt-1 h-6 w-16 rounded bg-gray-200 animate-pulse" />
+          <div className="mt-1 h-6 w-16 rounded bg-surface animate-pulse" />
         ) : (
-          <p className="text-2xl font-bold text-gray-900">
+          <p className="text-2xl font-bold text-ink">
             {value !== null ? value.toLocaleString('en-KE') : '—'}
           </p>
         )}
@@ -80,7 +80,7 @@ export default function AdminOverviewPage() {
 
   return (
     <div className="p-8">
-      <h1 className="text-2xl font-bold text-gray-900 mb-6">Overview</h1>
+      <h1 className="text-2xl font-bold text-ink mb-6">Overview</h1>
 
       {error && (
         <div className="mb-6 rounded-lg bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700 flex items-center gap-2">

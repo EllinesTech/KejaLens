@@ -63,7 +63,7 @@ export function SaveButton({ listingId, slug }: SaveButtonProps) {
       className={`flex items-center gap-1.5 px-3 py-2 rounded-lg border text-sm font-medium transition-colors disabled:opacity-50 ${
         saved
           ? 'bg-red-50 border-red-200 text-red-600 hover:bg-red-100'
-          : 'bg-white border-gray-200 text-ink-secondary hover:border-red-300 hover:text-red-500'
+          : 'bg-white border-surface text-ink-secondary hover:border-red-300 hover:text-red-500'
       }`}
     >
       <Heart size={16} className={saved ? 'fill-red-500 text-red-500' : ''} />

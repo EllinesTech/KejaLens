@@ -33,7 +33,7 @@ export function VideoPlayer({ url, title }: VideoPlayerProps) {
               href={url}
               target="_blank"
               rel="noopener noreferrer"
-              className="underline text-emerald-400"
+              className="underline text-accent-light"
             >
               Download or open it directly
             </a>

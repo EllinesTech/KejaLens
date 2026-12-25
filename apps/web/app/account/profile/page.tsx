@@ -55,41 +55,41 @@ export default function ProfilePage() {
     <>
       <Navbar />
       <main className="max-w-xl mx-auto px-4 py-10">
-        <h1 className="text-2xl font-bold text-gray-900 mb-6">Edit Profile</h1>
+        <h1 className="text-2xl font-bold text-ink mb-6">Edit Profile</h1>
         <form onSubmit={handleSubmit} className="space-y-5">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Email</label>
+            <label className="block text-sm font-medium text-ink-secondary mb-1">Email</label>
             <input
               type="email"
               value={user.email}
               disabled
-              className="w-full border border-gray-200 rounded-lg px-3 py-2 bg-gray-50 text-gray-500"
+              className="w-full border border-surface rounded-lg px-3 py-2 bg-surface text-muted"
             />
-            <p className="text-xs text-gray-400 mt-1">Email cannot be changed here.</p>
+            <p className="text-xs text-muted mt-1">Email cannot be changed here.</p>
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
+            <label className="block text-sm font-medium text-ink-secondary mb-1">Full Name</label>
             <input
               type="text"
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
-              className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              className="w-full border border-surface rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary"
               maxLength={120}
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Phone (E.164)</label>
+            <label className="block text-sm font-medium text-ink-secondary mb-1">Phone (E.164)</label>
             <input
               type="tel"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               placeholder="+254700000000"
-              className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              className="w-full border border-surface rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-primary"
             />
           </div>
           {message && (
             <p
-              className={`text-sm ${message.includes('updated') ? 'text-emerald-700' : 'text-red-600'}`}
+              className={`text-sm ${message.includes('updated') ? 'text-primary' : 'text-red-600'}`}
             >
               {message}
             </p>
@@ -97,7 +97,7 @@ export default function ProfilePage() {
           <button
             type="submit"
             disabled={saving}
-            className="w-full bg-emerald-700 text-white py-2 rounded-lg font-medium hover:bg-emerald-800 disabled:opacity-50"
+            className="w-full bg-primary text-white py-2 rounded-lg font-medium hover:bg-primary-hover disabled:opacity-50"
           >
             {saving ? 'Saving…' : 'Save Changes'}
           </button>

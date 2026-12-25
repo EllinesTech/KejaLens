@@ -74,7 +74,7 @@ export function ReportPropertyButton({ listingId }: ReportPropertyButtonProps) {
         <h2 className="font-semibold text-ink text-base mb-4">Report This Property</h2>
         {submitted ? (
           <div>
-            <p className="text-sm text-emerald-700 mb-4">
+            <p className="text-sm text-primary mb-4">
               Your report has been submitted. Thank you.
             </p>
             <button
@@ -130,7 +130,7 @@ export function ReportPropertyButton({ listingId }: ReportPropertyButtonProps) {
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                className="flex-1 py-2.5 border border-surface rounded-lg text-sm text-ink hover:bg-gray-50"
+                className="flex-1 py-2.5 border border-surface rounded-lg text-sm text-ink hover:bg-surface"
               >
                 Cancel
               </button>
