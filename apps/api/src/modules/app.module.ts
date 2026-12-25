@@ -1,5 +1,6 @@
-import { Module } from '@nestjs/common';
+import { Module, NestModule, MiddlewareConsumer } from '@nestjs/common';
 import { ScheduleModule } from '@nestjs/schedule';
+import { LoggingMiddleware } from '../common/logging.middleware';
 import { DatabaseModule } from '../database/database.module';
 import { SearchModule } from '../search/search.module';
 import { HealthModule } from '../health/health.module';
@@ -40,4 +41,8 @@ import { LocationsModule } from '../locations/locations.module';
     LocationsModule,
   ],
 })
-export class AppModule {}
+export class AppModule implements NestModule {
+  configure(consumer: MiddlewareConsumer): void {
+    consumer.apply(LoggingMiddleware).forRoutes('*');
+  }
+}
