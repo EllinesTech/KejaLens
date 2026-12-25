@@ -56,7 +56,7 @@ export function Navbar() {
             className="inline-flex items-center gap-1.5 border border-primary text-primary text-xs font-medium px-2.5 py-1 rounded-full hover:bg-primary/5 transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
           >
             <Home size={12} aria-hidden="true" />
-            List Property
+            List Your Property
           </Link>
 
           {/* Auth-conditional: Login+SignUp (logged-out) or MyAccount+Bell (logged-in) */}

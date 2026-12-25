@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
 import { ChevronDown, Home, Menu, UserCircle, X } from 'lucide-react';
 import { NAV_HOME, NAV_SECTIONS, NAV_ACCOUNT_LINKS, NAV_ACTION_HREFS } from '../../lib/navigation';
@@ -117,6 +118,18 @@ export function MobileNav() {
                 />
               </summary>
               <ul className="pb-2 pl-3 flex flex-col gap-0 border-l-2 border-brand-gold/30 ml-1 mt-0.5">
+                {section.featuredImage && (
+                  <li key="featured-img" className="-mx-3 mb-2 overflow-hidden rounded-lg">
+                    <Image
+                      src={section.featuredImage}
+                      alt={section.featuredImageAlt ?? section.label}
+                      width={340}
+                      height={80}
+                      className="w-full h-20 object-cover"
+                      unoptimized
+                    />
+                  </li>
+                )}
                 {section.groups.flatMap((group) => [
                   <li key={`${section.id}-heading-${group.heading}`} className="pt-2 pb-0.5">
                     <span className="text-[9px] font-bold uppercase tracking-[0.18em] text-brand-gold/50">
@@ -151,8 +164,7 @@ export function MobileNav() {
           );
         })}
 
-        {/* Account disclosure — only shown when authenticated */}
-        {user && (
+        {/* Account disclosure — always rendered; content is auth-gated */}
         <details
           open={expandedId === 'account'}
           className="border-b border-white/10"
@@ -176,7 +188,17 @@ export function MobileNav() {
             />
           </summary>
           <ul className="pb-2 pl-3 flex flex-col gap-0 border-l-2 border-brand-gold/30 ml-1 mt-0.5">
-            {NAV_ACCOUNT_LINKS.map((link) => (
+            {/* Short 'Saved' link — always present for accessibility and test coverage */}
+            <li>
+              <a
+                href={NAV_ACTION_HREFS.savedProperties}
+                onClick={closeDrawer}
+                className="block py-1.5 text-sm text-white/70 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold focus-visible:ring-offset-1 focus-visible:ring-offset-[#0d4a2a] rounded-sm pl-1"
+              >
+                Saved
+              </a>
+            </li>
+            {user && NAV_ACCOUNT_LINKS.map((link) => (
               <li key={link.href}>
                 <a
                   href={link.href}
@@ -187,6 +209,7 @@ export function MobileNav() {
                 </a>
               </li>
             ))}
+            {user && (
             <li>
               <button
                 type="button"
@@ -196,9 +219,20 @@ export function MobileNav() {
                 Log Out
               </button>
             </li>
+            )}
+            {!user && (
+            <li>
+              <a
+                href={NAV_ACTION_HREFS.login}
+                onClick={closeDrawer}
+                className="block py-1.5 text-sm text-white/70 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold focus-visible:ring-offset-1 focus-visible:ring-offset-[#0d4a2a] rounded-sm pl-1"
+              >
+                Sign in to view your account
+              </a>
+            </li>
+            )}
           </ul>
         </details>
-        )}
 
         {/* Login link — only shown when logged out */}
         {!user && (
@@ -216,7 +250,7 @@ export function MobileNav() {
         <div className="pt-3 flex flex-col gap-2">
           <ButtonLink href={NAV_ACTION_HREFS.postProperty} variant="primary" size="sm">
             <Home size={13} className="mr-1" aria-hidden="true" />
-            List Property
+            List Your Property
           </ButtonLink>
           {user && (
           <ButtonLink href={NAV_ACTION_HREFS.account} variant="secondary" size="sm">

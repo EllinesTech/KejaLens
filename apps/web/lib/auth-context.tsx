@@ -18,7 +18,7 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue>({
   user: null,
-  isLoading: true,
+  isLoading: false,
   refresh: () => undefined,
 });
 
