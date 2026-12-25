@@ -1,28 +1,30 @@
 import React from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { Bell, Home, UserCircle } from 'lucide-react';
+import { Bell, Home } from 'lucide-react';
 import { MegaMenu } from './MegaMenu';
 import { MobileNav } from './MobileNav';
+import { HeaderActions } from './HeaderActions';
 import { NAV_ACTION_HREFS } from '../../lib/navigation';
 
 /**
- * Server-component header shell: sticky brand bar with the logo, the desktop
- * mega-menu mount, the mobile hamburger mount and the action area.
+ * Server-component header shell.
  *
- * Design: logo | nav links | bell → Login → List Your Property → Register
+ * Three-zone layout (logo | nav | actions):
+ *   Left   — logo (shrink-0, mr-6 guarantees ≥1.5rem gap before first nav item)
+ *   Centre — MegaMenu (flex-1, min-w-0, centered; shown on lg+ only)
+ *   Right  — bell + List Property + HeaderActions (shrink-0, ml-4)
  *
- * Three balanced zones:
- *   Left   — logo (shrink-0)
- *   Centre — MegaMenu (flex-1, justify-center)
- *   Right  — action buttons (shrink-0)
+ * Auth-conditional rendering (Login + Sign Up vs. account menu) lives inside
+ * the client component HeaderActions so this shell stays a static server component.
  */
 export function Navbar() {
   return (
     <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-surface shadow-sm">
-      <nav className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 flex items-center gap-4 lg:gap-6 h-16 md:h-[104px]">
-        {/* Left — logo */}
-        <a href="/" className="shrink-0" aria-label="KejaLens home">
+      <nav className="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8 flex items-center h-16 md:h-[104px]">
+
+        {/* ── Zone 1: Logo ── shrink-0, right margin provides clearance from nav */}
+        <a href="/" className="shrink-0 mr-6" aria-label="KejaLens home">
           <Image
             src="/brand/logo.png"
             alt="KejaLens™"
@@ -33,49 +35,43 @@ export function Navbar() {
           />
         </a>
 
-        {/* Centre — desktop navigation (hidden on mobile) */}
-        <div className="hidden md:flex flex-1 justify-center min-w-0">
+        {/* ── Zone 2: Desktop nav (lg+) ── flex-1 + min-w-0 fills space without
+            pushing the logo or actions. Centered via justify-center inside. */}
+        <div className="hidden lg:flex flex-1 min-w-0 justify-center overflow-hidden">
           <MegaMenu />
         </div>
 
-        {/* Right — icon actions + CTAs (hidden on mobile) */}
-        <div className="hidden md:flex items-center gap-2 shrink-0">
-          {/* Bell / notifications */}
+        {/* Spacer on tablet (md–lg): keeps logo left and actions right when nav
+            is hidden. Collapses to zero on mobile so hamburger aligns right. */}
+        <div className="hidden md:block lg:hidden flex-1" />
+
+        {/* ── Zone 3: Right actions ── shrink-0, never compressed */}
+        <div className="hidden md:flex items-center gap-2 shrink-0 ml-4">
+
+          {/* Notification bell */}
           <Link
             href={NAV_ACTION_HREFS.account}
             aria-label="Notifications"
             className="relative w-9 h-9 flex items-center justify-center rounded-full text-ink-secondary hover:text-primary hover:bg-surface transition-colors"
           >
             <Bell size={20} />
-            {/* notification dot */}
-            <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-accent" aria-hidden="true" />
+            <span
+              className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-accent"
+              aria-hidden="true"
+            />
           </Link>
 
-          {/* Login */}
-          <Link
-            href={NAV_ACTION_HREFS.login}
-            className="inline-flex items-center gap-1.5 text-ink-secondary hover:text-primary text-xs font-medium px-3 py-1.5 rounded-full hover:bg-surface transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
-          >
-            <UserCircle size={16} aria-hidden="true" />
-            Login
-          </Link>
-
-          {/* Post Property — compact outlined emerald */}
+          {/* List Property — compact outlined emerald pill */}
           <Link
             href={NAV_ACTION_HREFS.postProperty}
-            className="inline-flex items-center gap-1.5 border border-primary text-primary text-xs font-medium px-3.5 py-1.5 rounded-full hover:bg-primary/5 transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+            className="inline-flex items-center gap-1.5 border border-emerald-600 text-emerald-700 text-sm font-medium px-3 py-1.5 rounded-full hover:bg-emerald-50 transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
           >
-            <Home size={12} aria-hidden="true" />
-            List Your Property
+            <Home size={13} aria-hidden="true" />
+            List Property
           </Link>
 
-          {/* Register — compact solid emerald */}
-          <Link
-            href={NAV_ACTION_HREFS.register}
-            className="inline-flex items-center gap-1.5 bg-primary hover:bg-primary-hover text-white text-xs font-medium px-3.5 py-1.5 rounded-full transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
-          >
-            Register
-          </Link>
+          {/* Login + Sign Up OR account menu — client component, reads auth state */}
+          <HeaderActions />
         </div>
 
         {/* Mobile hamburger + drawer */}

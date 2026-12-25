@@ -1,10 +1,12 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { usePathname } from 'next/navigation';
-import { ChevronDown, Menu, UserCircle, X } from 'lucide-react';
+import { usePathname, useRouter } from 'next/navigation';
+import { ChevronDown, Home, Menu, UserCircle, X } from 'lucide-react';
 import { NAV_HOME, NAV_SECTIONS, NAV_ACCOUNT_LINKS, NAV_ACTION_HREFS } from '../../lib/navigation';
 import { ButtonLink } from '../ui/Button';
+import { useAuth } from '../../lib/auth-context';
+import { getEnv } from '../../lib/env';
 
 /**
  * Mobile navigation drawer. Each top-level section is a native <details> /
@@ -22,6 +24,8 @@ export function MobileNav() {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const pathname = usePathname();
+  const router = useRouter();
+  const { user, refresh } = useAuth();
 
   // Close the drawer whenever the route changes.
   useEffect(() => {
@@ -34,6 +38,21 @@ export function MobileNav() {
   const closeDrawer = () => {
     setDrawerOpen(false);
     setExpandedId(null);
+  };
+
+  const handleSignOut = async () => {
+    closeDrawer();
+    try {
+      const apiUrl = getEnv().NEXT_PUBLIC_API_URL.replace(/\/$/, '');
+      await fetch(`${apiUrl}/auth/logout`, {
+        method: 'POST',
+        credentials: 'include',
+      });
+    } catch {
+      // best-effort: proceed regardless
+    }
+    refresh();
+    router.push('/');
   };
 
   return (
@@ -54,7 +73,7 @@ export function MobileNav() {
       <div
         id={DRAWER_ID}
         className={[
-          'md:hidden fixed inset-x-0 top-[64px] border-t border-surface bg-white px-4 py-4 flex-col gap-3 overflow-y-auto max-h-[calc(100vh-64px)] z-40',
+          'md:hidden fixed inset-x-0 top-[64px] md:top-[104px] border-t border-surface bg-white px-4 py-4 flex-col gap-3 overflow-y-auto max-h-[calc(100vh-64px)] md:max-h-[calc(100vh-104px)] z-40',
           drawerOpen ? 'flex' : 'hidden',
         ].join(' ')}
       >
@@ -125,7 +144,8 @@ export function MobileNav() {
           );
         })}
 
-        {/* Account disclosure — hosts dashboard and other account destinations */}
+        {/* Account disclosure — only shown when authenticated */}
+        {user && (
         <details
           open={expandedId === 'account'}
           className="border-b border-surface"
@@ -162,18 +182,20 @@ export function MobileNav() {
               </li>
             ))}
             <li>
-              <a
-                href="/logout"
-                onClick={closeDrawer}
-                className="block py-1 text-sm text-ink-secondary hover:text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 rounded-sm"
+              <button
+                type="button"
+                onClick={handleSignOut}
+                className="block w-full text-left py-1 text-sm text-ink-secondary hover:text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 rounded-sm"
               >
                 Log Out
-              </a>
+              </button>
             </li>
           </ul>
         </details>
+        )}
 
-        {/* Login link */}
+        {/* Login link — only shown when logged out */}
+        {!user && (
         <a
           href={NAV_ACTION_HREFS.login}
           onClick={closeDrawer}
@@ -182,15 +204,19 @@ export function MobileNav() {
           <UserCircle size={16} aria-hidden="true" />
           Login
         </a>
+        )}
 
-        {/* CTA buttons — mirrors the desktop action area */}
+        {/* CTA buttons */}
         <div className="pt-2 flex flex-col gap-2">
           <ButtonLink href={NAV_ACTION_HREFS.postProperty} variant="primary" size="sm">
-            List Your Property
+            <Home size={13} className="mr-1" aria-hidden="true" />
+            List Property
           </ButtonLink>
+          {!user && (
           <ButtonLink href={NAV_ACTION_HREFS.register} variant="secondary" size="sm">
             Sign Up
           </ButtonLink>
+          )}
         </div>
       </div>
     </>
