@@ -144,7 +144,9 @@ export class ListingsService {
     if (!listing || listing.status !== 'PUBLISHED') {
       throw new NotFoundException(`Listing ${id} not found`);
     }
-    return listing;
+    // Strip street-level address from the public response; only county and
+    // locality are exposed. The authenticated owner path (findOneById) keeps it.
+    return { ...listing, addressLabel: null };
   }
 
   async createEnquiry(
