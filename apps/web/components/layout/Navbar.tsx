@@ -39,7 +39,7 @@ export function Navbar() {
 
         {/* ── Zone 2: Desktop nav (lg+) ── flex-1 + min-w-0 fills space without
             pushing the logo or actions. Centered via justify-center inside. */}
-        <div className="hidden lg:flex flex-1 min-w-0 justify-center overflow-hidden">
+        <div className="hidden lg:flex flex-1 min-w-0 justify-center">
           <MegaMenu />
         </div>
 
