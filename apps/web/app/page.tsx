@@ -255,13 +255,13 @@ export default function HomePage() {
       <main>
         {/* 2. Hero — full-bleed background, text left ~55%, woman bleeds in from right */}
         <section className="relative w-full overflow-visible" style={{ minHeight: '78vh' }}>
-          {/* Background: Nairobi skyline fills the whole hero */}
+          {/* Background: Nairobi skyline fills the whole hero, slow Ken Burns zoom */}
           <Image
             src="/images/hero/nairobi-skyline.jpg"
             alt="Nairobi skyline with the KICC tower"
             fill
             priority
-            className="object-cover object-center"
+            className="object-cover object-center hero-bg-zoom"
             sizes="100vw"
             placeholder="blur"
             blurDataURL="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAYAAACNMs+9AAAAFklEQVR42mN8//8/AxAAAiABBfkG/gDQAQIDAQAD0wAAAABJRU5ErkJggg=="
@@ -294,12 +294,12 @@ export default function HomePage() {
             <div className="w-full lg:w-[54%] xl:w-[52%] flex flex-col gap-5">
 
               {/* Eyebrow: gold lines + label */}
-              <div className="flex items-center gap-3 hero-eyebrow">
-                <span className="block h-px w-8 bg-[#c4913a]" aria-hidden="true" />
-                <span className="text-[#c4913a] text-xs sm:text-sm font-semibold uppercase tracking-[0.22em]">
+              <div className="flex items-center gap-3">
+                <span className="block h-px w-8 bg-[#c4913a] hero-eyebrow-line" aria-hidden="true" />
+                <span className="text-[#c4913a] text-xs sm:text-sm font-semibold uppercase tracking-[0.22em] hero-eyebrow-label">
                   Kenya Property, Made Clearer
                 </span>
-                <span className="block h-px w-8 bg-[#c4913a]" aria-hidden="true" />
+                <span className="block h-px w-8 bg-[#c4913a] hero-eyebrow-line" style={{ transformOrigin: 'right center' }} aria-hidden="true" />
               </div>
 
               {/* Headline with gold underline on "Feels Like Yours" */}
@@ -309,8 +309,8 @@ export default function HomePage() {
                   <span className="relative inline whitespace-nowrap">
                     Feels Like Yours
                     <span
-                      className="absolute left-0 -bottom-1.5 w-full h-[3px] rounded-full"
-                      style={{ background: 'linear-gradient(90deg, #c4913a 0%, #e8b96a 100%)' }}
+                      className="absolute left-0 -bottom-1.5 w-full h-[3px] rounded-full hero-gold-underline"
+                      style={{ background: 'linear-gradient(90deg, #c4913a 0%, #e8b96a 100%)', transformOrigin: 'left center' }}
                       aria-hidden="true"
                     />
                   </span>
