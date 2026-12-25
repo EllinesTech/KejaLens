@@ -131,8 +131,121 @@
   }
 }
 
+/* ─── Hero section animation keyframes ───────────────────────────────────── */
+
+/* Girl image: float in from 30px below, then continuous levitation */
+@keyframes hero-girl-float-in {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes hero-girl-levitate {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+/* Slide up + fade in for text elements */
+@keyframes hero-slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Subtle scale-in for trust badges */
+@keyframes hero-badge-in {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(0.95);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Search widget: slide up from further below */
+@keyframes hero-widget-in {
+  from {
+    opacity: 0;
+    transform: translateY(40px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .hero-fade-up {
     animation: hero-fade-up 0.6s ease-out both;
+  }
+
+  /* Girl: float in over 0.8s, then immediately levitate continuously */
+  .hero-girl {
+    animation:
+      hero-girl-float-in 0.8s cubic-bezier(0.22, 1, 0.36, 1) both,
+      hero-girl-levitate 4s ease-in-out 0.8s infinite;
+  }
+
+  /* Eyebrow — first to appear */
+  .hero-eyebrow {
+    animation: hero-slide-up 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0ms both;
+  }
+
+  /* Heading lines — staggered */
+  .hero-heading-line-1 {
+    animation: hero-slide-up 0.65s cubic-bezier(0.22, 1, 0.36, 1) 100ms both;
+  }
+
+  .hero-heading-line-2 {
+    animation: hero-slide-up 0.65s cubic-bezier(0.22, 1, 0.36, 1) 250ms both;
+  }
+
+  /* Subtitle — after heading */
+  .hero-subtitle {
+    animation: hero-slide-up 0.6s cubic-bezier(0.22, 1, 0.36, 1) 400ms both;
+  }
+
+  /* Trust badges — staggered, 100ms apart */
+  .hero-badge-0 {
+    animation: hero-badge-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) 550ms both;
+  }
+
+  .hero-badge-1 {
+    animation: hero-badge-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) 650ms both;
+  }
+
+  .hero-badge-2 {
+    animation: hero-badge-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) 750ms both;
+  }
+
+  .hero-badge-3 {
+    animation: hero-badge-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) 850ms both;
+  }
+
+  /* Search widget — after trust badges */
+  .hero-search-widget {
+    animation: hero-widget-in 0.65s cubic-bezier(0.22, 1, 0.36, 1) 900ms both;
   }
 }
