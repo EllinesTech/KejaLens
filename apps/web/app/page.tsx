@@ -345,7 +345,7 @@ export default function HomePage() {
           {/* Content left column — pb-56 leaves room above the pinned search bar */}
           <div
             className="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 flex flex-col justify-center"
-            style={{ minHeight: '88vh', paddingTop: '32px', paddingBottom: '10rem' }}
+            style={{ minHeight: '88vh', paddingTop: '16px', paddingBottom: '10rem' }}
           >
             <div className="w-full lg:w-[54%] xl:w-[52%] flex flex-col gap-5">
 
