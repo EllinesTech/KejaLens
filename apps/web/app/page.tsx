@@ -255,13 +255,13 @@ export default function HomePage() {
       <main>
         {/* 2. Hero — full-bleed background, text left ~55%, woman bleeds in from right */}
         <section className="relative w-full overflow-visible" style={{ minHeight: '78vh' }}>
-          {/* Background: Nairobi skyline fills the whole hero */}
+          {/* Background: Nairobi skyline fills the whole hero, slow Ken Burns zoom */}
           <Image
             src="/images/hero/nairobi-skyline.jpg"
             alt="Nairobi skyline with the KICC tower"
             fill
             priority
-            className="object-cover object-center"
+            className="object-cover object-center hero-bg-zoom"
             sizes="100vw"
             placeholder="blur"
             blurDataURL="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAYAAACNMs+9AAAAFklEQVR42mN8//8/AxAAAiABBfkG/gDQAQIDAQAD0wAAAABJRU5ErkJggg=="
@@ -272,7 +272,7 @@ export default function HomePage() {
 
           {/* Woman cutout — anchored bottom-right, visible on lg+ */}
           <div
-            className="absolute bottom-0 right-0 hidden lg:block pointer-events-none select-none"
+            className="absolute bottom-0 right-0 hidden lg:block pointer-events-none select-none hero-girl"
             style={{ width: '42%', maxWidth: '580px' }}
             aria-hidden="true"
           >
@@ -288,35 +288,37 @@ export default function HomePage() {
 
           {/* Content left column — pb-56 leaves room above the pinned search bar */}
           <div
-            className="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 flex flex-col justify-center hero-fade-up"
+            className="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 flex flex-col justify-center"
             style={{ minHeight: '78vh', paddingTop: '72px', paddingBottom: '10rem' }}
           >
             <div className="w-full lg:w-[54%] xl:w-[52%] flex flex-col gap-5">
 
               {/* Eyebrow: gold lines + label */}
               <div className="flex items-center gap-3">
-                <span className="block h-px w-8 bg-brand-gold" aria-hidden="true" />
-                <span className="text-brand-gold text-xs sm:text-sm font-semibold uppercase tracking-[0.22em]">
+                <span className="block h-px w-8 bg-brand-gold hero-eyebrow-line" aria-hidden="true" />
+                <span className="text-brand-gold text-xs sm:text-sm font-semibold uppercase tracking-[0.22em] hero-eyebrow-label">
                   Kenya Property, Made Clearer
                 </span>
-                <span className="block h-px w-8 bg-brand-gold" aria-hidden="true" />
+                <span className="block h-px w-8 bg-brand-gold hero-eyebrow-line" style={{ transformOrigin: 'right center' }} aria-hidden="true" />
               </div>
 
               {/* Headline with gold underline on "Feels Like Yours" */}
               <h1 className="font-serif text-4xl sm:text-5xl lg:text-6xl text-white leading-[1.1]">
-                Find a Place That{' '}
-                <span className="relative inline whitespace-nowrap">
-                  Feels Like Yours
-                  <span
-                    className="absolute left-0 -bottom-1.5 w-full h-[3px] rounded-full"
-                    style={{ background: 'linear-gradient(90deg, #c4913a 0%, #e8b96a 100%)' }}
-                    aria-hidden="true"
-                  />
+                <span className="block hero-heading-line-1">Find a Place That{' '}</span>
+                <span className="block hero-heading-line-2 relative inline-block">
+                  <span className="relative inline whitespace-nowrap">
+                    Feels Like Yours
+                    <span
+                      className="absolute left-0 -bottom-1.5 w-full h-[3px] rounded-full hero-gold-underline"
+                      style={{ background: 'linear-gradient(90deg, #c4913a 0%, #e8b96a 100%)', transformOrigin: 'left center' }}
+                      aria-hidden="true"
+                    />
+                  </span>
                 </span>
               </h1>
 
               {/* Subtitle */}
-              <p className="text-white/85 text-base sm:text-lg max-w-lg leading-relaxed">
+              <p className="text-white/85 text-base sm:text-lg max-w-lg leading-relaxed hero-subtitle">
                 Explore verified homes, land and commercial spaces across all 47 counties — priced
                 in KES, no guesswork.
               </p>
@@ -325,7 +327,7 @@ export default function HomePage() {
               <ul className="flex flex-wrap items-center gap-y-3">
                 {heroTrustItems.map(({ label, icon: Icon }, i) => (
                   <React.Fragment key={label}>
-                    <li className="flex flex-col items-center gap-1 px-4 first:pl-0">
+                    <li className={`flex flex-col items-center gap-1 px-4 first:pl-0 hero-badge-${i}`}>
                       <Icon size={22} className="text-brand-gold" aria-hidden="true" />
                       <span className="text-white text-xs font-medium">{label}</span>
                     </li>
@@ -339,7 +341,7 @@ export default function HomePage() {
           </div>
 
           {/* Search bar — pinned to the bottom of the hero, overlaps the section below */}
-          <div className="absolute bottom-0 left-0 right-0 z-20 translate-y-1/2 px-4 sm:px-6 lg:px-8">
+          <div className="absolute bottom-0 left-0 right-0 z-20 translate-y-1/2 px-4 sm:px-6 lg:px-8 hero-search-widget">
             <div className="mx-auto max-w-7xl">
               <HeroSearchWidget />
               {/* Popular searches */}
