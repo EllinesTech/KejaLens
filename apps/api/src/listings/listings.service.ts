@@ -4,6 +4,7 @@ import { Listing, ListingStatus, Prisma, PropertyCategory } from '@prisma/client
 import { PrismaService } from '../database/prisma.service';
 import { SearchService } from '../search/search.service';
 import { AuditService } from '../common/audit.service';
+import { MailService } from '../common/mail.service';
 import { toListingDocument } from '../search/listing-document.mapper';
 import {
   CreateListingBody,
@@ -82,6 +83,7 @@ export class ListingsService {
     private readonly prisma: PrismaService,
     private readonly searchService: SearchService,
     private readonly audit: AuditService,
+    private readonly mail: MailService,
   ) {}
 
   async findAll(query: ListListingsQuery): Promise<Listing[]> {
@@ -151,16 +153,58 @@ export class ListingsService {
 
   async createEnquiry(
     listingId: string,
-    body: { message: string; senderEmail: string; senderPhone?: string },
+    body: { message: string; senderEmail: string; senderPhone?: string; seekerId?: string },
   ) {
-    return this.prisma.enquiry.create({
+    // Fetch the listing to get the advertiser info for notifications
+    const listing = await this.prisma.listing.findUnique({
+      where: { id: listingId },
+      include: { advertiser: { select: { id: true, email: true, fullName: true } } },
+    });
+    if (!listing) throw new NotFoundException(`Listing ${listingId} not found`);
+    // Task 8.4: reject enquiries on non-PUBLISHED listings with 422
+    if (listing.status !== 'PUBLISHED') {
+      throw new UnprocessableEntityException('Cannot send enquiry: listing is not active');
+    }
+
+    const enquiry = await this.prisma.enquiry.create({
       data: {
         listingId,
         senderEmail: body.senderEmail,
         senderPhone: body.senderPhone ?? null,
         message: body.message,
+        status: 'OPEN',
+        seekerId: body.seekerId ?? null,
       },
     });
+
+    // In-app notification to the advertiser
+    await this.prisma.notification.create({
+      data: {
+        userId: listing.advertiserId,
+        type: 'NEW_ENQUIRY',
+        payload: {
+          enquiryId: enquiry.id,
+          listingId,
+          message: `You have a new enquiry for ${listing.title}`,
+        },
+      },
+    });
+
+    // Email notification to the advertiser (fire-and-forget; failures are logged internally)
+    if (listing.advertiser?.email) {
+      this.mail
+        .send({
+          to: listing.advertiser.email,
+          subject: `New enquiry for your listing: ${listing.title}`,
+          text:
+            `You have received a new enquiry for "${listing.title}".\n\n` +
+            `From: ${body.senderEmail}\n` +
+            `Message: ${body.message}`,
+        })
+        .catch(() => {/* mail errors are non-fatal */});
+    }
+
+    return enquiry;
   }
 
   // Task 5.7: owner marks a PUBLISHED listing as sold.

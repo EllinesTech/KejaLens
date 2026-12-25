@@ -46,6 +46,10 @@ const auditMock = {
   log: jest.fn().mockResolvedValue(undefined),
 };
 
+const mailMock = {
+  send: jest.fn().mockResolvedValue(undefined),
+};
+
 function fakeListing(overrides: Record<string, unknown> = {}) {
   return {
     id: 'listing-1',
@@ -88,7 +92,7 @@ describe('ListingsService', () => {
   let service: ListingsService;
 
   beforeEach(() => {
-    service = new ListingsService(prismaMock as never, searchMock as never, auditMock as never);
+    service = new ListingsService(prismaMock as never, searchMock as never, auditMock as never, mailMock as never);
     jest.clearAllMocks();
     prismaMock.$executeRaw.mockResolvedValue(1);
     prismaMock.userRoleAssignment.findMany.mockResolvedValue([]);
