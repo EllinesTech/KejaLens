@@ -28,7 +28,7 @@ export function PropertyGallery({ images, title }: PropertyGalleryProps) {
       <div className="grid grid-cols-3 grid-rows-2 gap-3 h-[420px] rounded-2xl overflow-hidden">
         {/* Large main image */}
         <button
-          className="col-span-2 row-span-2 relative group cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5E3B]"
+          className="col-span-2 row-span-2 relative group cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           onClick={() => openAt(0)}
           aria-label={`View ${title} photos — open full-screen viewer`}
         >
@@ -47,7 +47,7 @@ export function PropertyGallery({ images, title }: PropertyGalleryProps) {
 
         {/* Top-right */}
         <button
-          className="relative group cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5E3B]"
+          className="relative group cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           onClick={() => openAt(1)}
           aria-label={`View photo 2 of ${images.length}`}
         >
@@ -65,7 +65,7 @@ export function PropertyGallery({ images, title }: PropertyGalleryProps) {
 
         {/* Bottom-right — shows "see all" badge when there are more images */}
         <button
-          className="relative group cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1B5E3B]"
+          className="relative group cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
           onClick={() => openAt(2)}
           aria-label={`View all ${images.length} photos`}
         >

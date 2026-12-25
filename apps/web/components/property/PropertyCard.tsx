@@ -105,7 +105,7 @@ export function PropertyCard({
           <button
             onClick={openLightbox}
             aria-label={`Quick view photos of ${title}`}
-            className="absolute bottom-3 right-3 flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-black/50 hover:bg-[#1B5E3B] text-white text-xs font-medium transition-colors opacity-0 group-hover:opacity-100 focus:opacity-100"
+            className="absolute bottom-3 right-3 flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-black/50 hover:bg-primary text-white text-xs font-medium transition-colors opacity-0 group-hover:opacity-100 focus:opacity-100"
           >
             <Eye size={13} />
             View photos
@@ -147,8 +147,8 @@ export function PropertyCard({
             aria-pressed={isCompared}
             className={`mt-3 w-full flex items-center justify-center gap-1.5 py-1.5 rounded-lg border text-xs font-medium transition-colors ${
               isCompared
-                ? 'bg-[#1B5E3B] border-[#1B5E3B] text-white'
-                : 'bg-transparent border-gray-200 text-gray-500 hover:border-[#1B5E3B] hover:text-[#1B5E3B]'
+                ? 'bg-primary border-primary text-white'
+                : 'bg-transparent border-surface text-muted hover:border-primary hover:text-primary'
             }`}
           >
             <GitCompareArrows size={13} />

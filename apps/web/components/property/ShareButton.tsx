@@ -30,12 +30,12 @@ export function ShareButton() {
     <button
       onClick={handleShare}
       aria-label="Copy link to this property"
-      className="flex items-center gap-1.5 px-3 py-2 rounded-lg border border-gray-200 bg-white text-ink-secondary text-sm font-medium hover:border-gray-300 hover:text-ink transition-colors"
+      className="flex items-center gap-1.5 px-3 py-2 rounded-lg border border-surface bg-white text-ink-secondary text-sm font-medium hover:border-surface hover:text-ink transition-colors"
     >
       {copied ? (
         <>
-          <Check size={16} className="text-emerald-600" />
-          <span className="text-emerald-600">Copied!</span>
+          <Check size={16} className="text-primary" />
+          <span className="text-primary">Copied!</span>
         </>
       ) : (
         <>
