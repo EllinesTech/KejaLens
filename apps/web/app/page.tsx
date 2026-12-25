@@ -328,7 +328,7 @@ export default function HomePage() {
 
           {/* Woman cutout — anchored top-right, head level with eyebrow, visible on lg+ */}
           <div
-            className="absolute top-0 right-0 hidden lg:block pointer-events-none select-none hero-girl"
+            className="absolute top-16 right-0 hidden lg:block pointer-events-none select-none hero-girl"
             style={{ width: '42%', maxWidth: '580px', right: '60px' }}
             aria-hidden="true"
           >
@@ -397,7 +397,7 @@ export default function HomePage() {
           </div>
 
           {/* Search bar — pinned to the bottom of the hero, overlaps the section below */}
-          <div className="absolute left-0 right-0 z-20 px-4 sm:px-6 lg:px-8 hero-search-widget" style={{ bottom: '0px' }}>
+          <div className="absolute left-0 right-0 z-20 px-4 sm:px-6 lg:px-8 hero-search-widget" style={{ bottom: '-20px' }}>
             <div className="mx-auto max-w-7xl">
               <HeroSearchWidget />
               {/* Popular searches */}
@@ -420,7 +420,7 @@ export default function HomePage() {
         </section>
 
         {/* 4. Property Categories — pt accounts for the hero search bar overlapping from above */}
-        <section className="bg-background pt-20 md:pt-24 pb-16 md:pb-20">
+        <section className="bg-background pt-28 md:pt-32 pb-16 md:pb-20">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <span className="section-kicker block text-center mb-2">Start where you are</span>
             <h2 className="font-serif text-3xl text-ink text-center mb-10">Browse by Category</h2>
