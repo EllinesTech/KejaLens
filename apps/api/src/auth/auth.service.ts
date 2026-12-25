@@ -191,6 +191,9 @@ export class AuthService {
         emailVerifyTokenHash: tokenHash,
         emailVerifyTokenExpiresAt: tokenExpiry,
         emailVerifyLastSentAt: now,
+        // Task 19.3: Record terms version and acceptance timestamp at registration.
+        termsVersion: '1.0',
+        termsAcceptedAt: now,
       },
     });
 

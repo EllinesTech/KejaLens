@@ -142,6 +142,20 @@ export class AccountsController {
       .send(JSON.stringify(data, null, 2));
   }
 
+  // Task 19.4: PATCH /account — record re-consent to updated terms
+  @Patch('account')
+  @HttpCode(200)
+  async updateTermsConsent(@Req() req: AuthedRequest, @Body() body: unknown) {
+    const input = parseOrThrow(
+      z.object({
+        termsVersion: z.string().min(1),
+        termsAcceptedAt: z.string().datetime(),
+      }),
+      body,
+    );
+    return this.accounts.updateTermsConsent(req.user.userId, input.termsVersion, new Date(input.termsAcceptedAt));
+  }
+
   // Task 18.6: DELETE /account — pseudonymise user and purge data
   @Delete('account')
   @HttpCode(204)

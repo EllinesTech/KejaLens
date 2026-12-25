@@ -166,13 +166,28 @@ export async function generateMetadata({
     return { title: 'Property Not Found | KejaLens' };
   }
   const firstImage = listing.images?.[0]?.urlOrPath ?? listing.imageUrl;
+  const canonicalUrl = `https://www.kejalens.co.ke/properties/${slug}`;
+  const isSoldOrLet = listing.status === 'SOLD' || listing.status === 'LET';
   return {
     title: `${listing.title} | KejaLens`,
     description: listing.description?.slice(0, 160),
+    alternates: {
+      canonical: canonicalUrl,
+    },
+    ...(isSoldOrLet ? { robots: { index: false, follow: true } } : {}),
     openGraph: {
       title: listing.title,
       description: listing.description?.slice(0, 160),
-      images: firstImage ? [{ url: firstImage }] : undefined,
+      url: canonicalUrl,
+      siteName: 'KejaLens',
+      type: 'website',
+      images: firstImage ? [{ url: firstImage, alt: listing.title }] : undefined,
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: listing.title,
+      description: listing.description?.slice(0, 160),
+      images: firstImage ? [firstImage] : undefined,
     },
   };
 }
@@ -207,11 +222,13 @@ export default async function PropertyDetailPage({
   const floorArea = listing.floorArea ?? listing.area ?? null;
   const amenities = listing.amenities ?? [];
 
-  // JSON-LD structured data (task 6.1 / 6.6)
+  // JSON-LD structured data — task 15.2 (Residence) + task 15.4 (BreadcrumbList)
   const canonicalUrl = `https://www.kejalens.co.ke/properties/${slug}`;
-  const jsonLd = {
+  const categoryLabel = categoryLabels[listing.category] ?? listing.category;
+
+  const residenceJsonLd = {
     '@context': 'https://schema.org',
-    '@type': 'RealEstateListing',
+    '@type': 'Residence',
     name: listing.title,
     description: listing.description,
     url: canonicalUrl,
@@ -227,6 +244,31 @@ export default async function PropertyDetailPage({
       addressRegion: listing.county,
       addressCountry: 'KE',
     },
+    ...(listing.bedrooms != null ? { numberOfRooms: listing.bedrooms } : {}),
+    ...(floorArea
+      ? {
+          floorSize: {
+            '@type': 'QuantitativeValue',
+            value: parseFloat(floorArea) || floorArea,
+            unitCode: 'MTK',
+          },
+        }
+      : {}),
+  };
+
+  const breadcrumbJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.kejalens.co.ke/' },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: categoryLabel,
+        item: `https://www.kejalens.co.ke/${listing.category === 'SALE' ? 'buy' : listing.category === 'RENTAL' ? 'rent' : listing.category === 'SHORT_STAY' ? 'short-stay' : listing.category === 'DEVELOPMENT' ? 'developments' : listing.category.toLowerCase()}`,
+      },
+      { '@type': 'ListItem', position: 3, name: listing.title, item: canonicalUrl },
+    ],
   };
 
   return (
@@ -235,7 +277,11 @@ export default async function PropertyDetailPage({
       <main className="bg-background">
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(residenceJsonLd) }}
+        />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
         />
 
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-10">

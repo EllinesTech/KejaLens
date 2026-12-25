@@ -212,6 +212,86 @@ async function ensureMeiliIndex() {
   }
 }
 
+// ---------------------------------------------------------------------------
+// 16.1 — Location seed data
+// ---------------------------------------------------------------------------
+
+/** All 47 Kenya county names, in the same order as the official gazette. */
+const KENYA_COUNTIES_SEED = [
+  'Mombasa', 'Kwale', 'Kilifi', 'Tana River', 'Lamu', 'Taita-Taveta',
+  'Garissa', 'Wajir', 'Mandera', 'Marsabit', 'Isiolo', 'Meru',
+  'Tharaka-Nithi', 'Embu', 'Kitui', 'Machakos', 'Makueni', 'Nyandarua',
+  'Nyeri', 'Kirinyaga', "Murang'a", 'Kiambu', 'Turkana', 'West Pokot',
+  'Samburu', 'Trans-Nzoia', 'Uasin Gishu', 'Elgeyo-Marakwet', 'Nandi',
+  'Baringo', 'Laikipia', 'Nakuru', 'Narok', 'Kajiado', 'Kericho', 'Bomet',
+  'Kakamega', 'Vihiga', 'Bungoma', 'Busia', 'Siaya', 'Kisumu', 'Homa Bay',
+  'Migori', 'Kisii', 'Nyamira', 'Nairobi',
+];
+
+/**
+ * Major towns per county for the seed.
+ * key = county name, value = array of towns.
+ */
+const COUNTY_TOWNS_SEED = {
+  Nairobi: ['Westlands', 'Karen', 'Kilimani', 'Kasarani', 'Eastleigh', 'Thika Road', 'Upperhill', 'Parklands', 'Lavington', 'Ruaraka'],
+  Mombasa: ['Nyali', 'Bamburi', 'Kisauni', 'Changamwe', 'Likoni', 'Old Town'],
+  Kisumu: ['Kisumu CBD', 'Kondele', 'Manyatta', 'Nyalenda', 'Ahero', 'Maseno'],
+  Nakuru: ['Nakuru Town', 'Naivasha Town', 'Gilgil', 'Molo', 'Rongai Town', 'Njoro'],
+  'Uasin Gishu': ['Eldoret', 'Eldoret CBD', 'Turbo', 'Moiben', 'Ziwa'],
+  Kiambu: ['Thika', 'Ruiru', 'Limuru', 'Kikuyu', 'Gitaru', 'Ruaka'],
+  Kilifi: ['Malindi', 'Kilifi Town', 'Watamu', 'Mtwapa', 'Mariakani'],
+  Garissa: ['Garissa Town', 'Dadaab', 'Modogashe', 'Masalani'],
+  Nyeri: ['Nyeri Town', 'Karatina', 'Othaya', 'Naro Moru', 'Mukurweini'],
+  Machakos: ['Machakos Town', 'Athi River', 'Mlolongo', 'Syokimau', 'Kangundo', 'Tala'],
+};
+
+function countySlug(name) {
+  return 'ke-' + name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+}
+function townSlug(county, town) {
+  return countySlug(county) + '-' + town.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+}
+
+async function seedLocations() {
+  // Upsert the Kenya root (COUNTRY level)
+  const kenyaRoot = await prisma.location.upsert({
+    where: { slug: 'kenya' },
+    update: { name: 'Kenya', level: 'COUNTRY' },
+    create: { slug: 'kenya', name: 'Kenya', level: 'COUNTRY' },
+  });
+  console.log(`Location root ready: ${kenyaRoot.name} (${kenyaRoot.id})`);
+
+  // Upsert all 47 counties
+  const countyMap = {};
+  for (const name of KENYA_COUNTIES_SEED) {
+    const slug = countySlug(name);
+    const county = await prisma.location.upsert({
+      where: { slug },
+      update: { name, level: 'COUNTY', parentId: kenyaRoot.id },
+      create: { slug, name, level: 'COUNTY', parentId: kenyaRoot.id },
+    });
+    countyMap[name] = county;
+  }
+  console.log(`Seeded ${KENYA_COUNTIES_SEED.length} county locations`);
+
+  // Upsert major towns
+  let townCount = 0;
+  for (const [countyName, towns] of Object.entries(COUNTY_TOWNS_SEED)) {
+    const county = countyMap[countyName];
+    if (!county) continue;
+    for (const town of towns) {
+      const slug = townSlug(countyName, town);
+      await prisma.location.upsert({
+        where: { slug },
+        update: { name: town, level: 'TOWN', parentId: county.id },
+        create: { slug, name: town, level: 'TOWN', parentId: county.id },
+      });
+      townCount++;
+    }
+  }
+  console.log(`Seeded ${townCount} town locations`);
+}
+
 async function main() {
   // Create or update the bootstrap ADMIN user.
   const adminPasswordHash = await argon2Hash(ADMIN_BOOTSTRAP_PASSWORD);
@@ -293,6 +373,9 @@ async function main() {
 
   console.log(`Meilisearch: indexed ${documents.length} documents and applied index settings`);
   console.log(`Seed complete: ${rows.length} published listings, user ${advertiser.email}`);
+
+  // 16.1 — Seed locations
+  await seedLocations();
 }
 
 main()

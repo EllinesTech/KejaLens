@@ -311,6 +311,8 @@ model User {
   emailVerifyTokenHash      String?
   emailVerifyTokenExpiresAt DateTime?
   emailVerifyLastSentAt     DateTime?
+  termsVersion              String?
+  termsAcceptedAt           DateTime?
 
   listings              Listing[]              @relation("OwnerListings")
   roleAssignments       UserRoleAssignment[]
