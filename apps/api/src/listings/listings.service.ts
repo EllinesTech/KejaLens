@@ -1,8 +1,9 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { ForbiddenException, Injectable, NotFoundException, UnprocessableEntityException } from '@nestjs/common';
 import { Cron } from '@nestjs/schedule';
 import { Listing, ListingStatus, Prisma, PropertyCategory } from '@prisma/client';
 import { PrismaService } from '../database/prisma.service';
 import { SearchService } from '../search/search.service';
+import { AuditService } from '../common/audit.service';
 import { toListingDocument } from '../search/listing-document.mapper';
 import {
   CreateListingBody,
@@ -80,6 +81,7 @@ export class ListingsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly searchService: SearchService,
+    private readonly audit: AuditService,
   ) {}
 
   async findAll(query: ListListingsQuery): Promise<Listing[]> {
@@ -159,6 +161,166 @@ export class ListingsService {
     });
   }
 
+  // Task 5.7: owner marks a PUBLISHED listing as sold.
+  async markSold(id: string, userId: string): Promise<Listing> {
+    const existing = await this.prisma.listing.findUnique({ where: { id } });
+    if (!existing) {
+      throw new NotFoundException(`Listing ${id} not found`);
+    }
+    if (existing.advertiserId !== userId) {
+      throw new ForbiddenException(`Listing ${id} not found`);
+    }
+    if (existing.status !== 'PUBLISHED') {
+      throw new UnprocessableEntityException('Only PUBLISHED listings can be marked sold');
+    }
+    const listing = await this.prisma.listing.update({
+      where: { id },
+      data: { status: 'SOLD' as ListingStatus },
+    });
+    await this.syncListingSearchDocument(listing);
+    await this.audit.log({ action: 'LISTING_SOLD', entityType: 'Listing', entityId: id, actorUserId: userId });
+    return listing;
+  }
+
+  // Task 5.8: owner marks a PUBLISHED rental listing as let.
+  async markLet(id: string, userId: string): Promise<Listing> {
+    const existing = await this.prisma.listing.findUnique({ where: { id } });
+    if (!existing) {
+      throw new NotFoundException(`Listing ${id} not found`);
+    }
+    if (existing.advertiserId !== userId) {
+      throw new ForbiddenException(`Listing ${id} not found`);
+    }
+    if (existing.status !== 'PUBLISHED') {
+      throw new UnprocessableEntityException('Only PUBLISHED listings can be marked sold');
+    }
+    const listing = await this.prisma.listing.update({
+      where: { id },
+      data: { status: 'LET' as ListingStatus },
+    });
+    await this.syncListingSearchDocument(listing);
+    await this.audit.log({ action: 'LISTING_LET', entityType: 'Listing', entityId: id, actorUserId: userId });
+    return listing;
+  }
+
+  // Task 5.8 (archive): owner archives a non-active listing.
+  async archiveListing(id: string, userId: string): Promise<Listing> {
+    const existing = await this.prisma.listing.findUnique({ where: { id } });
+    if (!existing) {
+      throw new NotFoundException(`Listing ${id} not found`);
+    }
+    if (existing.advertiserId !== userId) {
+      throw new ForbiddenException(`Listing ${id} not found`);
+    }
+    if (existing.status === 'PUBLISHED' || existing.status === 'SUBMITTED') {
+      throw new UnprocessableEntityException('Deactivate the listing before archiving');
+    }
+    const listing = await this.prisma.listing.update({
+      where: { id },
+      data: { status: 'ARCHIVED' as ListingStatus },
+    });
+    await this.audit.log({ action: 'LISTING_ARCHIVED', entityType: 'Listing', entityId: id, actorUserId: userId });
+    return listing;
+  }
+
+  // Task 5.2: advertiser submits a DRAFT or REJECTED listing for review.
+  async submitListing(id: string, userId: string): Promise<Listing> {
+    const listing = await this.prisma.listing.findUnique({ where: { id } });
+    if (!listing) throw new NotFoundException(`Listing ${id} not found`);
+    if (listing.advertiserId !== userId) throw new ForbiddenException('Not the listing owner');
+    if (!['DRAFT', 'REJECTED'].includes(listing.status)) {
+      throw new UnprocessableEntityException('Only DRAFT or REJECTED listings can be submitted');
+    }
+    const updated = await this.prisma.listing.update({ where: { id }, data: { status: 'SUBMITTED' } });
+    await this.audit.log({ action: 'listing.submitted', entityType: 'Listing', entityId: id, actorUserId: userId });
+    const admins = await this.prisma.userRoleAssignment.findMany({
+      where: { role: { in: ['ADMIN', 'MODERATOR'] as never[] } },
+      select: { userId: true },
+    });
+    for (const admin of admins) {
+      await this.prisma.notification.create({
+        data: {
+          userId: admin.userId,
+          type: 'LISTING_SUBMITTED',
+          payload: { listingId: id },
+        },
+      });
+    }
+    await this.syncListingSearchDocument(updated);
+    return updated;
+  }
+
+  // Task 5.3: admin/moderator publishes a SUBMITTED listing.
+  async publishListing(id: string, adminId?: string): Promise<Listing> {
+    const listing = await this.prisma.listing.findUnique({ where: { id } });
+    if (!listing) throw new NotFoundException(`Listing ${id} not found`);
+    if (listing.status !== 'SUBMITTED') throw new UnprocessableEntityException('Only SUBMITTED listings can be published');
+    const updated = await this.prisma.listing.update({
+      where: { id },
+      data: { status: 'PUBLISHED', publishedAt: new Date() },
+    });
+    await this.audit.log({ action: 'listing.publish', entityType: 'Listing', entityId: id, actorUserId: adminId });
+    await this.prisma.notification.create({
+      data: {
+        userId: listing.advertiserId,
+        type: 'LISTING_PUBLISHED',
+        payload: { listingId: id },
+      },
+    });
+    await this.syncListingSearchDocument(updated);
+    return updated;
+  }
+
+  // Task 5.4: admin/moderator rejects a SUBMITTED listing.
+  async rejectListing(id: string, reason: string, adminId?: string): Promise<Listing> {
+    const listing = await this.prisma.listing.findUnique({ where: { id } });
+    if (!listing) throw new NotFoundException(`Listing ${id} not found`);
+    if (listing.status !== 'SUBMITTED') throw new UnprocessableEntityException('Only SUBMITTED listings can be rejected');
+    const updated = await this.prisma.listing.update({ where: { id }, data: { status: 'REJECTED' } });
+    await this.audit.log({
+      action: 'listing.reject',
+      entityType: 'Listing',
+      entityId: id,
+      actorUserId: adminId,
+      detailJson: JSON.stringify({ reason }),
+    });
+    await this.prisma.notification.create({
+      data: {
+        userId: listing.advertiserId,
+        type: 'LISTING_REJECTED',
+        payload: { listingId: id, reason },
+      },
+    });
+    await this.syncListingSearchDocument(updated);
+    return updated;
+  }
+
+  // Task 5.5: admin/moderator suspends a PUBLISHED or SUBMITTED listing.
+  async suspendListing(id: string, reason: string, adminId?: string): Promise<Listing> {
+    const listing = await this.prisma.listing.findUnique({ where: { id } });
+    if (!listing) throw new NotFoundException(`Listing ${id} not found`);
+    if (!['PUBLISHED', 'SUBMITTED'].includes(listing.status)) {
+      throw new UnprocessableEntityException('Only PUBLISHED or SUBMITTED listings can be suspended');
+    }
+    const updated = await this.prisma.listing.update({ where: { id }, data: { status: 'SUSPENDED' } });
+    await this.audit.log({
+      action: 'listing.suspend',
+      entityType: 'Listing',
+      entityId: id,
+      actorUserId: adminId,
+      detailJson: JSON.stringify({ reason }),
+    });
+    await this.prisma.notification.create({
+      data: {
+        userId: listing.advertiserId,
+        type: 'LISTING_SUSPENDED',
+        payload: { listingId: id, reason },
+      },
+    });
+    await this.syncListingSearchDocument(updated);
+    return updated;
+  }
+
   async softDelete(id: string): Promise<Listing> {
     const listing = await this.prisma.listing.update({
       where: { id },
@@ -169,6 +331,21 @@ export class ListingsService {
   }
 
   async create(body: CreateListingBody, advertiserId: string): Promise<Listing> {
+    const sub = (this.prisma as any).subscription?.findFirst
+      ? await (this.prisma as any).subscription.findFirst({
+          where: { userId: advertiserId, status: 'ACTIVE' },
+          include: { package: true },
+        })
+      : null;
+    if (sub?.package) {
+      const count = await this.prisma.listing.count({
+        where: { advertiserId, status: { in: ['DRAFT', 'SUBMITTED', 'PUBLISHED'] } },
+      });
+      if (count >= sub.package.listingQuota) {
+        throw new ForbiddenException('Listing limit reached for your current package');
+      }
+    }
+    const condition = body.condition === 'NEEDS_RENOVATION' ? 'NEEDS_WORK' : body.condition;
     const listing = await this.prisma.listing.create({
       data: {
         title: body.title,
@@ -186,7 +363,17 @@ export class ListingsService {
         bedrooms: body.bedrooms ?? null,
         bathrooms: body.bathrooms ?? null,
         amenities: body.amenities ?? [],
+        propertyType: body.propertyType ?? null,
         transactionType: body.transactionType ?? null,
+        floorAreaValue: body.floorAreaValue ?? null,
+        floorAreaUnit: body.floorAreaUnit ?? null,
+        furnished: (body.furnishedStatus as any) ?? undefined,
+        condition: (condition as any) ?? undefined,
+        availableFrom: body.availableFrom ? new Date(body.availableFrom) : null,
+        leaseDurationMonths: body.leaseDurationMonths ?? null,
+        guestCapacity: body.guestCapacity ?? null,
+        isNewDevelopment: body.isNewDevelopment ?? false,
+        isOffPlan: body.isOffPlan ?? false,
         latitude: body.latitude ?? null,
         longitude: body.longitude ?? null,
         advertiserId,
@@ -200,22 +387,22 @@ export class ListingsService {
     return listing;
   }
 
-  async update(id: string, body: UpdateListingBody): Promise<Listing> {
+  async update(id: string, body: UpdateListingBody, actor?: { userId: string; roles: string[] }): Promise<Listing> {
     const existing = await this.prisma.listing.findUnique({ where: { id } });
     if (!existing) {
       throw new NotFoundException(`Listing ${id} not found`);
+    }
+    const isAdmin = !!actor && (actor.roles.includes('ADMIN') || actor.roles.includes('SUPER_ADMIN'));
+    if (actor && !isAdmin && existing.advertiserId !== actor.userId) {
+      throw new ForbiddenException('Not the listing owner');
     }
 
     const data: Prisma.ListingUpdateInput = {};
     if (body.title !== undefined) data.title = body.title;
     if (body.description !== undefined) data.description = body.description;
     if (body.category !== undefined) data.category = body.category as PropertyCategory;
-    if (body.status !== undefined) {
-      data.status = body.status as ListingStatus;
-      if (body.status === 'PUBLISHED' && existing.status !== 'PUBLISHED') {
-        data.publishedAt = new Date();
-      }
-    }
+    if (body.transactionType !== undefined) data.transactionType = body.transactionType;
+    if (body.propertyType !== undefined) data.propertyType = body.propertyType;
     if (body.priceAmount !== undefined) data.priceAmount = body.priceAmount;
     if (body.currency !== undefined) data.currency = body.currency;
     if (body.county !== undefined) data.county = body.county;
@@ -223,10 +410,50 @@ export class ListingsService {
     if (body.addressLabel !== undefined) data.addressLabel = body.addressLabel ?? null;
     if (body.bedrooms !== undefined) data.bedrooms = body.bedrooms ?? null;
     if (body.bathrooms !== undefined) data.bathrooms = body.bathrooms ?? null;
+    if (body.floorAreaValue !== undefined) data.floorAreaValue = body.floorAreaValue ?? null;
+    if (body.floorAreaUnit !== undefined) data.floorAreaUnit = body.floorAreaUnit ?? null;
+    if (body.furnishedStatus !== undefined) data.furnished = body.furnishedStatus as any;
+    if (body.condition !== undefined) data.condition = (body.condition === 'NEEDS_RENOVATION' ? 'NEEDS_WORK' : body.condition) as any;
+    if (body.amenities !== undefined) data.amenities = body.amenities;
+    if (body.availableFrom !== undefined) data.availableFrom = body.availableFrom ? new Date(body.availableFrom) : null;
+    if (body.leaseDurationMonths !== undefined) data.leaseDurationMonths = body.leaseDurationMonths ?? null;
+    if (body.guestCapacity !== undefined) data.guestCapacity = body.guestCapacity ?? null;
+    if (body.isNewDevelopment !== undefined) data.isNewDevelopment = body.isNewDevelopment;
+    if (body.isOffPlan !== undefined) data.isOffPlan = body.isOffPlan;
     if (body.latitude !== undefined) data.latitude = body.latitude;
     if (body.longitude !== undefined) data.longitude = body.longitude;
+    // Status changes are server-controlled; ignore client-supplied status on normal edits.
+    if (body.status !== undefined && (!actor || isAdmin)) {
+      data.status = body.status as ListingStatus;
+      if (body.status === 'PUBLISHED' && existing.status !== 'PUBLISHED') {
+        data.publishedAt = new Date();
+      }
+    }
+
+    // Task 5.9: re-submit for review when content fields change on a PUBLISHED listing.
+    const contentFields = [
+      'title', 'description', 'priceAmount', 'category', 'transactionType', 'propertyType',
+      'bedrooms', 'bathrooms', 'county', 'locality', 'addressLabel', 'floorAreaValue',
+      'furnishedStatus', 'condition', 'amenities', 'availableFrom', 'leaseDurationMonths', 'guestCapacity',
+    ] as const;
+    const hasContentChange = contentFields.some(
+      (f) => (body as Record<string, unknown>)[f] !== undefined,
+    );
+    let resubmitted = false;
+    if (existing.status === 'PUBLISHED' && hasContentChange && actor && !isAdmin) {
+      data.status = 'SUBMITTED' as ListingStatus;
+      resubmitted = true;
+    }
 
     const listing = await this.prisma.listing.update({ where: { id }, data });
+
+    if (resubmitted) {
+      await this.audit.log({
+        action: 'LISTING_RESUBMITTED_ON_EDIT',
+        entityType: 'Listing',
+        entityId: id,
+      });
+    }
 
     const latitude = listing.latitude === null ? null : Number(listing.latitude);
     const longitude = listing.longitude === null ? null : Number(listing.longitude);
@@ -342,14 +569,28 @@ export class ListingsService {
     };
     const expired = await this.prisma.listing.findMany({
       where: expiryWhere,
-      select: { id: true },
+      select: { id: true, advertiserId: true },
     });
     if (expired.length === 0) return;
     await this.prisma.listing.updateMany({
       where: expiryWhere,
-      data: { status: 'PAUSED' },
+      data: { status: 'EXPIRED' },
     });
     await this.searchService.deleteListingDocuments(expired.map((row) => row.id));
+    for (const row of expired) {
+      await this.audit.log({
+        action: 'listing.expired',
+        entityType: 'Listing',
+        entityId: row.id,
+      });
+      await this.prisma.notification.create({
+        data: {
+          userId: row.advertiserId,
+          type: 'LISTING_EXPIRED',
+          payload: { listingId: row.id },
+        },
+      });
+    }
   }
 
   private async findIdsWithinRadius(

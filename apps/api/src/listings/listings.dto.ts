@@ -119,33 +119,130 @@ export const searchListingsQuerySchema = z
     { message: 'minPrice must not exceed maxPrice' },
   );
 
+const transactionTypeValues = ['BUY', 'RENT', 'SHORT_STAY', 'COMMERCIAL', 'LAND', 'DEVELOPMENT'] as const;
+
+function categoryFromTransactionType(value: (typeof transactionTypeValues)[number]): (typeof propertyCategoryValues)[number] {
+  switch (value) {
+    case 'BUY': return 'SALE';
+    case 'RENT': return 'RENTAL';
+    case 'SHORT_STAY': return 'SHORT_STAY';
+    case 'COMMERCIAL': return 'COMMERCIAL';
+    case 'LAND': return 'LAND';
+    case 'DEVELOPMENT': return 'DEVELOPMENT';
+  }
+}
+
 export const createListingBodySchema = z.object({
-  title: z.string().trim().min(10).max(120),
-  description: z.string().trim().min(20).max(4000),
-  category: z.enum(propertyCategoryValues),
-  transactionType: z.string().trim().optional(),
-  location: z.string().trim().optional(),
-  priceAmount: z.coerce.number().positive(),
+  title: z.string().trim().min(10).max(150),
+  description: z.string().trim().min(20).max(5000),
+  category: z.enum(propertyCategoryValues).optional(),
+  transactionType: z.enum(transactionTypeValues).optional(),
+  propertyType: z.string().trim().max(80).optional(),
+  priceAmount: z.coerce.number().nonnegative(),
   currency: z.string().trim().min(3).max(3).default('KES'),
   county: z.string().trim().min(1),
   locality: z.string().trim().optional(),
   addressLabel: z.string().trim().optional(),
-  bedrooms: z.coerce.number().int().positive().optional(),
-  bathrooms: z.coerce.number().int().positive().optional(),
-  amenities: z.array(z.string()).default([]),
+  bedrooms: z.coerce.number().int().min(0).max(50).optional(),
+  bathrooms: z.coerce.number().int().min(0).max(50).optional(),
+  floorAreaValue: z.coerce.number().positive().optional(),
+  floorAreaUnit: z.enum(['SQM', 'SQFT']).optional(),
+  furnishedStatus: z.enum(furnishedStatusValues).optional(),
+  condition: z.enum(['NEW', 'EXCELLENT', 'GOOD', 'FAIR', 'NEEDS_WORK', 'NEEDS_RENOVATION']).optional(),
+  amenities: z.array(z.string().trim().min(1)).default([]),
+  availableFrom: z.string().trim().optional(),
+  leaseDurationMonths: z.coerce.number().int().positive().optional(),
+  guestCapacity: z.coerce.number().int().positive().optional(),
+  isNewDevelopment: z.boolean().optional(),
+  isOffPlan: z.boolean().optional(),
   mediaRefs: z.array(z.string()).default([]),
   latitude: z.coerce.number().min(-90).max(90).optional(),
   longitude: z.coerce.number().min(-180).max(180).optional(),
-});
+}).superRefine((data, ctx) => {
+  const category = data.category ?? (data.transactionType ? categoryFromTransactionType(data.transactionType) : undefined);
+  if (!category) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'category or transactionType is required', path: ['category'] });
+  }
+}).transform((data) => ({
+  ...data,
+  category: data.category ?? (data.transactionType ? categoryFromTransactionType(data.transactionType) : 'RENTAL'),
+}));
 
-// partial() drops the create-side defaults and makes every field optional;
-// publishedAt is never client-supplied — the service sets it on status transitions.
-// Status is handled internally by the service, not via client input.
-export const updateListingBodySchema = createListingBodySchema.extend({
+// Update schema: all fields optional. Status is admin-controlled only (handled in service).
+export const updateListingBodySchema = z.object({
+  title: z.string().trim().min(10).max(150).optional(),
+  description: z.string().trim().min(20).max(5000).optional(),
+  category: z.enum(propertyCategoryValues).optional(),
+  transactionType: z.enum(transactionTypeValues).optional(),
+  propertyType: z.string().trim().max(80).optional(),
+  priceAmount: z.coerce.number().nonnegative().optional(),
+  currency: z.string().trim().min(3).max(3).optional(),
+  county: z.string().trim().min(1).optional(),
+  locality: z.string().trim().optional(),
+  addressLabel: z.string().trim().optional(),
+  bedrooms: z.coerce.number().int().min(0).max(50).optional(),
+  bathrooms: z.coerce.number().int().min(0).max(50).optional(),
+  floorAreaValue: z.coerce.number().positive().optional(),
+  floorAreaUnit: z.enum(['SQM', 'SQFT']).optional(),
+  furnishedStatus: z.enum(furnishedStatusValues).optional(),
+  condition: z.enum(['NEW', 'EXCELLENT', 'GOOD', 'FAIR', 'NEEDS_WORK', 'NEEDS_RENOVATION']).optional(),
+  amenities: z.array(z.string().trim().min(1)).optional(),
+  availableFrom: z.string().trim().optional(),
+  leaseDurationMonths: z.coerce.number().int().positive().optional(),
+  guestCapacity: z.coerce.number().int().positive().optional(),
+  isNewDevelopment: z.boolean().optional(),
+  isOffPlan: z.boolean().optional(),
+  latitude: z.coerce.number().min(-90).max(90).optional(),
+  longitude: z.coerce.number().min(-180).max(180).optional(),
   status: z.enum(listingStatusValues).optional(),
-}).partial();
+});
 
 export type ListListingsQuery = z.output<typeof listListingsQuerySchema>;
 export type SearchListingsQuery = z.output<typeof searchListingsQuerySchema>;
 export type CreateListingBody = z.output<typeof createListingBodySchema>;
 export type UpdateListingBody = z.output<typeof updateListingBodySchema>;
+
+// ── Media upload DTOs (task 5.11) ───────────────────────────────────────────
+
+const ALLOWED_MEDIA_MIME_TYPES = [
+  'image/jpeg',
+  'image/png',
+  'image/webp',
+  'video/mp4',
+] as const;
+
+const IMAGE_MAX_BYTES = 15_728_640; // 15 MB
+const VIDEO_MAX_BYTES = 524_288_000; // 500 MB
+
+export const presignMediaBodySchema = z
+  .object({
+    listingId: z.string().min(1),
+    filename: z.string().min(1).max(255),
+    mimeType: z.enum(ALLOWED_MEDIA_MIME_TYPES),
+    sizeBytes: z.number().int().positive(),
+  })
+  .superRefine((data, ctx) => {
+    const limit = data.mimeType === 'video/mp4' ? VIDEO_MAX_BYTES : IMAGE_MAX_BYTES;
+    if (data.sizeBytes > limit) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.too_big,
+        maximum: limit,
+        type: 'number',
+        inclusive: true,
+        message: `File exceeds the ${limit / (1024 * 1024)} MB limit for ${data.mimeType}.`,
+      });
+    }
+  });
+
+export const confirmMediaBodySchema = z.object({
+  listingId: z.string().min(1),
+  storageKey: z.string().min(1),
+  mimeType: z.enum(ALLOWED_MEDIA_MIME_TYPES),
+  sizeBytes: z.number().int().positive(),
+  width: z.number().int().positive().optional(),
+  height: z.number().int().positive().optional(),
+  sortOrder: z.number().int().nonnegative().optional(),
+});
+
+export type PresignMediaBody = z.output<typeof presignMediaBodySchema>;
+export type ConfirmMediaBody = z.output<typeof confirmMediaBodySchema>;

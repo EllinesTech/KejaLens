@@ -15,6 +15,10 @@ const prismaMock = {
     update: jest.fn(),
     findUnique: jest.fn(),
     findMany: jest.fn(),
+    count: jest.fn().mockResolvedValue(0),
+  },
+  subscription: {
+    findFirst: jest.fn().mockResolvedValue(null),
   },
   user: {
     upsert: jest.fn().mockResolvedValue({ id: 'seed-user-1' }),
@@ -29,6 +33,10 @@ const searchMock = {
   deleteListingDocument: jest.fn().mockResolvedValue(undefined),
   deleteListingDocuments: jest.fn().mockResolvedValue(undefined),
   searchPublicListings: jest.fn(),
+};
+
+const auditMock = {
+  log: jest.fn().mockResolvedValue(undefined),
 };
 
 function fakeListing(overrides: Record<string, unknown> = {}) {
@@ -73,7 +81,7 @@ describe('ListingsService', () => {
   let service: ListingsService;
 
   beforeEach(() => {
-    service = new ListingsService(prismaMock as never, searchMock as never);
+    service = new ListingsService(prismaMock as never, searchMock as never, auditMock as never);
     jest.clearAllMocks();
     prismaMock.$executeRaw.mockResolvedValue(1);
   });
@@ -91,10 +99,9 @@ describe('ListingsService', () => {
         currency: 'KES',
         county: 'Nairobi',
         locality: 'Kileleshwa',
-        addressLabel: undefined,
         bedrooms: 2,
         bathrooms: 1,
-        amenities: [],
+        amenities: [] as string[],
         mediaRefs: [],
         latitude: -1.2756,
         longitude: 36.7824,
@@ -157,7 +164,7 @@ describe('ListingsService', () => {
       const updated = fakeListing({ status: 'PUBLISHED', publishedAt: new Date() });
       prismaMock.listing.update.mockResolvedValue(updated);
 
-      await service.update('listing-1', { status: 'PUBLISHED' });
+      await service.update('listing-1', { status: 'PUBLISHED' }, { userId: 'user-123', roles: ['ADMIN'] });
 
       expect(prismaMock.listing.update).toHaveBeenCalledTimes(1);
       const updateArgs = prismaMock.listing.update.mock.calls[0][0];
@@ -172,7 +179,7 @@ describe('ListingsService', () => {
 
     it('throws NotFoundException for an unknown id', async () => {
       prismaMock.listing.findUnique.mockResolvedValue(null);
-      await expect(service.update('missing', { title: 'An updated valid title' })).rejects.toThrow(
+      await expect(service.update('missing', { title: 'An updated valid title' }, { userId: 'user-123', roles: ['ADMIN'] })).rejects.toThrow(
         NotFoundException,
       );
     });

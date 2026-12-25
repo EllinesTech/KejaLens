@@ -119,7 +119,7 @@ export default function ListingEditor({ listingId }: ListingEditorProps) {
     const loadListing = async () => {
       try {
         const apiUrl = getEnv().NEXT_PUBLIC_API_URL.replace(/\/$/, '');
-        const res = await fetch(`${apiUrl}/api/v1/listings/${listingId}`, {
+        const res = await fetch(`${apiUrl}/listings/${listingId}`, {
           credentials: 'include',
         });
         if (!res.ok) {
@@ -321,8 +321,8 @@ export default function ListingEditor({ listingId }: ListingEditorProps) {
       if (longitude) body.longitude = parseFloat(longitude);
 
       const url = isEditMode
-        ? `${apiUrl}/api/v1/listings/${listingId}`
-        : `${apiUrl}/api/v1/listings`;
+        ? `${apiUrl}/listings/${listingId}`
+        : `${apiUrl}/listings`;
 
       const res = await fetch(url, {
         method: isEditMode ? 'PATCH' : 'POST',
@@ -352,7 +352,7 @@ export default function ListingEditor({ listingId }: ListingEditorProps) {
         return;
       }
 
-      router.push('/my-listings');
+      router.push('/account/listings');
     } catch {
       setServerError('Could not reach KejaLens. Check your connection and try again.');
     } finally {

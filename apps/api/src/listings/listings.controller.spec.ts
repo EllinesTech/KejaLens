@@ -140,7 +140,7 @@ describe('ListingsController', () => {
     it('updates and returns the listing for a valid body', async () => {
       const updated = { id: 'listing-1', status: 'PUBLISHED' };
       listingsServiceMock.update.mockResolvedValue(updated);
-      const result = await controller.update('listing-1', { status: 'PUBLISHED' });
+      const result = await controller.update('listing-1', { status: 'PUBLISHED' }, { user: { userId: 'admin-1', roles: ['ADMIN'] } } as any);
       expect(listingsServiceMock.update).toHaveBeenCalledWith('listing-1', { status: 'PUBLISHED' });
       expect(result).toEqual(updated);
     });

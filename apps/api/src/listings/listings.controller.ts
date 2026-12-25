@@ -26,6 +26,8 @@ import {
 import { SessionGuard } from '../common/session.guard';
 import { RateLimit } from '../common/rate-limit.decorator';
 import { RateLimitGuard } from '../common/rate-limit.guard';
+import { Roles } from '../common/roles.decorator';
+import { RolesGuard } from '../common/roles.guard';
 import { z } from 'zod';
 
 // Use three-argument ZodType so TypeScript resolves the *output* type (with defaults applied).
@@ -105,6 +107,39 @@ export class ListingsController {
     return this.listings.createEnquiry(listing.id, parsed);
   }
 
+  // Task 5.7
+  @Post(':id/sold')
+  @HttpCode(200)
+  @UseGuards(SessionGuard)
+  async markSold(
+    @Param('id') id: string,
+    @Req() req: FastifyRequest & { user?: { userId: string; roles: string[] } },
+  ) {
+    return this.listings.markSold(id, req.user!.userId);
+  }
+
+  // Task 5.8
+  @Post(':id/let')
+  @HttpCode(200)
+  @UseGuards(SessionGuard)
+  async markLet(
+    @Param('id') id: string,
+    @Req() req: FastifyRequest & { user?: { userId: string; roles: string[] } },
+  ) {
+    return this.listings.markLet(id, req.user!.userId);
+  }
+
+  // Task 5.8 (archive)
+  @Post(':id/archive')
+  @HttpCode(200)
+  @UseGuards(SessionGuard)
+  async archiveListing(
+    @Param('id') id: string,
+    @Req() req: FastifyRequest & { user?: { userId: string; roles: string[] } },
+  ) {
+    return this.listings.archiveListing(id, req.user!.userId);
+  }
+
   @Post()
   @HttpCode(201)
   @UseGuards(SessionGuard)
@@ -125,9 +160,61 @@ export class ListingsController {
   }
 
   @Patch(':id')
-  async update(@Param('id') id: string, @Body() body: unknown) {
+  @UseGuards(SessionGuard)
+  async update(
+    @Param('id') id: string,
+    @Body() body: unknown,
+    @Req() req: FastifyRequest & { user?: { userId: string; roles: string[] } },
+  ) {
     const parsed = parseOrThrow(updateListingBodySchema, body);
-    return this.listings.update(id, parsed);
+    return this.listings.update(id, parsed, req.user!);
+  }
+
+  @Post(':id/submit')
+  @HttpCode(200)
+  @UseGuards(SessionGuard)
+  async submit(
+    @Param('id') id: string,
+    @Req() req: FastifyRequest & { user?: { userId: string; roles: string[] } },
+  ) {
+    return this.listings.submitListing(id, req.user!.userId);
+  }
+
+  @Post(':id/publish')
+  @HttpCode(200)
+  @UseGuards(SessionGuard, RolesGuard)
+  @Roles('ADMIN', 'SUPER_ADMIN')
+  async publish(
+    @Param('id') id: string,
+    @Req() req: FastifyRequest & { user?: { userId: string; roles: string[] } },
+  ) {
+    return this.listings.publishListing(id, req.user!.userId);
+  }
+
+  @Post(':id/reject')
+  @HttpCode(200)
+  @UseGuards(SessionGuard, RolesGuard)
+  @Roles('ADMIN', 'SUPER_ADMIN')
+  async reject(
+    @Param('id') id: string,
+    @Body() body: unknown,
+    @Req() req: FastifyRequest & { user?: { userId: string; roles: string[] } },
+  ) {
+    const parsed = parseOrThrow(z.object({ reason: z.string().min(1).max(500) }), body);
+    return this.listings.rejectListing(id, parsed.reason, req.user!.userId);
+  }
+
+  @Post(':id/suspend')
+  @HttpCode(200)
+  @UseGuards(SessionGuard, RolesGuard)
+  @Roles('ADMIN', 'SUPER_ADMIN')
+  async suspend(
+    @Param('id') id: string,
+    @Body() body: unknown,
+    @Req() req: FastifyRequest & { user?: { userId: string; roles: string[] } },
+  ) {
+    const parsed = parseOrThrow(z.object({ reason: z.string().min(1).max(500) }), body);
+    return this.listings.suspendListing(id, parsed.reason, req.user!.userId);
   }
 
   @Delete(':id')

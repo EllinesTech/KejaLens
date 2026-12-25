@@ -31,6 +31,8 @@ export default function RegisterPage() {
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
   const [agency, setAgency] = useState('');
+  const [termsAccepted, setTermsAccepted] = useState(false);
+  const [privacyAccepted, setPrivacyAccepted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [succeeded, setSucceeded] = useState(false);
   const [errors, setErrors] = useState<string[]>([]);
@@ -38,6 +40,10 @@ export default function RegisterPage() {
   const submit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setErrors([]);
+    if (!termsAccepted || !privacyAccepted) {
+      setErrors(['You must accept the Terms and Privacy Policy to continue.']);
+      return;
+    }
     setSubmitting(true);
     try {
       const apiUrl = getEnv().NEXT_PUBLIC_API_URL.replace(/\/$/, '');
@@ -48,7 +54,10 @@ export default function RegisterPage() {
           email: email.trim(),
           password,
           fullName: fullName.trim(),
-          requestedRoles: [roles.find((r) => r.value === role)?.requestedRole ?? 'SEEKER'],
+          phone: phone.trim() || undefined,
+          role: roles.find((r) => r.value === role)?.requestedRole ?? 'SEEKER',
+          termsAccepted,
+          privacyAccepted,
         }),
       });
       const data = (await res.json().catch(() => ({}))) as RegisterResponse;
@@ -180,6 +189,16 @@ export default function RegisterPage() {
                     onChange={(e) => setAgency(e.target.value)}
                   />
                 )}
+                <div className="flex flex-col gap-2 text-sm text-ink-secondary">
+                  <label className="flex items-start gap-2">
+                    <input type="checkbox" checked={termsAccepted} onChange={(e) => setTermsAccepted(e.target.checked)} className="mt-1 h-4 w-4 rounded border-surface text-primary" required />
+                    <span>I agree to the <a href="/terms-and-conditions" className="text-primary hover:underline">Terms and Conditions</a>.</span>
+                  </label>
+                  <label className="flex items-start gap-2">
+                    <input type="checkbox" checked={privacyAccepted} onChange={(e) => setPrivacyAccepted(e.target.checked)} className="mt-1 h-4 w-4 rounded border-surface text-primary" required />
+                    <span>I agree to the <a href="/privacy-policy" className="text-primary hover:underline">Privacy Policy</a>.</span>
+                  </label>
+                </div>
                 {errors.length > 0 && (
                   <ul className="text-sm text-error" role="alert">
                     {errors.map((err) => (

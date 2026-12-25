@@ -21,6 +21,8 @@ export default function LoginPage() {
   const { refresh } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [totpCode, setTotpCode] = useState('');
+  const [needsTotp, setNeedsTotp] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [errors, setErrors] = useState<string[]>([]);
 
@@ -30,11 +32,13 @@ export default function LoginPage() {
     setSubmitting(true);
     try {
       const apiUrl = getEnv().NEXT_PUBLIC_API_URL.replace(/\/$/, '');
+      const payload: Record<string, string> = { email: email.trim(), password };
+      if (needsTotp && totpCode.trim()) payload.totpCode = totpCode.trim();
       const res = await fetch(`${apiUrl}/auth/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
-        body: JSON.stringify({ email: email.trim(), password }),
+        body: JSON.stringify(payload),
       });
       const data = (await res.json().catch(() => ({}))) as LoginResponse;
       if (!res.ok) {
@@ -44,7 +48,8 @@ export default function LoginPage() {
         return;
       }
       if (data.nextStep === 'TOTP_REQUIRED') {
-        router.replace('/login/mfa');
+        setNeedsTotp(true);
+        setErrors(['Enter your authenticator code to continue.']);
         return;
       }
       await refresh();
@@ -123,6 +128,17 @@ export default function LoginPage() {
                 </a>
               </div>
             </div>
+            {needsTotp && (
+              <Input
+                id="totpCode"
+                label="Authenticator code"
+                type="text"
+                placeholder="6-digit code"
+                required
+                value={totpCode}
+                onChange={(e) => setTotpCode(e.target.value)}
+              />
+            )}
             <Button variant="primary" size="md" type="submit" disabled={submitting}>
               {submitting ? 'Signing in…' : 'Log In'}
             </Button>
