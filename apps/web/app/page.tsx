@@ -328,8 +328,8 @@ export default function HomePage() {
 
           {/* Woman cutout — anchored bottom-right, visible on lg+ */}
           <div
-            className="absolute right-0 hidden lg:block pointer-events-none select-none hero-girl"
-            style={{ width: '42%', maxWidth: '580px', bottom: '-120px' }}
+            className="absolute bottom-0 right-0 hidden lg:block pointer-events-none select-none hero-girl"
+            style={{ width: '42%', maxWidth: '580px' }}
             aria-hidden="true"
           >
             <Image
