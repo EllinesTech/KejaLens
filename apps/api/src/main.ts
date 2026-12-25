@@ -1,5 +1,6 @@
 import 'reflect-metadata';
 import { getEnv } from './config/env';
+import { resolvePort } from './config/resolve-port';
 // Validate environment variables before anything else.
 const env = getEnv();
 
@@ -81,7 +82,8 @@ async function bootstrap() {
     SwaggerModule.setup('api/v1/docs', app, document);
   }
 
-  await app.listen(env.API_PORT, '0.0.0.0');
+  const port = resolvePort();
+  await app.listen(port, '0.0.0.0');
 }
 
 bootstrap();
