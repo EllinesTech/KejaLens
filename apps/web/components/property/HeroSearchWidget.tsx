@@ -293,11 +293,10 @@ export function HeroSearchWidget() {
           <button
             type="submit"
             aria-label="Search properties"
-            className="xl:ml-2 xl:self-center shrink-0 inline-flex items-center justify-center gap-2 bg-primary hover:bg-primary-hover text-white text-sm font-medium px-5 py-2.5 xl:rounded-xl rounded-xl transition-colors whitespace-nowrap"
+            className="xl:ml-2 xl:self-center shrink-0 inline-flex items-center justify-center gap-2 bg-primary hover:bg-primary-hover text-white text-sm font-semibold px-4 py-2.5 xl:rounded-xl rounded-xl transition-colors whitespace-nowrap"
           >
             <Search size={16} aria-hidden="true" />
-            <span className="hidden xl:inline">Search Properties</span>
-            <span className="xl:hidden">Search</span>
+            <span>Search Properties</span>
           </button>
         </div>
       </form>
