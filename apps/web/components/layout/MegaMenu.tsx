@@ -114,7 +114,7 @@ export function MegaMenu() {
   return (
     <ul
       ref={navRef}
-      className="flex flex-1 items-center gap-0.5"
+      className="flex flex-1 items-center justify-center gap-1"
       onMouseLeave={onTriggerLeave}
     >
       <li>
