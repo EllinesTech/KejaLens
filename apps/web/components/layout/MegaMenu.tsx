@@ -114,7 +114,7 @@ export function MegaMenu() {
   return (
     <ul
       ref={navRef}
-      className="hidden md:flex items-center gap-0.5"
+      className="flex flex-1 items-center gap-0.5"
       onMouseLeave={onTriggerLeave}
     >
       <li>
@@ -235,11 +235,11 @@ function AccountMenu({
         aria-labelledby={triggerId}
         className={[
           'absolute left-1/2 -translate-x-1/2 top-full z-50 w-80 max-w-[calc(100vw-2rem)]',
-          'bg-[#0E2A1E] border border-white/10 shadow-[0_20px_60px_rgba(0,0,0,0.4)] rounded-xl px-5 py-4',
+          'bg-[#111827] border border-white/10 shadow-[0_20px_60px_rgba(0,0,0,0.4)] rounded-xl px-5 py-4',
           open ? 'block' : 'hidden',
         ].join(' ')}
       >
-        <p className="text-xs uppercase tracking-wider text-white/40 mb-3">Your KejaLens account</p>
+        <p className="text-xs uppercase tracking-wider text-[#c4913a]/70 mb-3">Your KejaLens account</p>
         <ul>
           {NAV_ACCOUNT_LINKS.map((link) => (
             <li key={link.href}>
@@ -253,10 +253,10 @@ function AccountMenu({
                 className={[
                   'flex items-center gap-2 px-2 py-2 rounded-md',
                   'text-sm border-l-2 border-transparent transition-all duration-150',
-                  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 focus-visible:ring-offset-[#0E2A1E]',
+                  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c4913a] focus-visible:ring-offset-1 focus-visible:ring-offset-[#111827]',
                   link.href === NAV_ACTION_HREFS.savedProperties && savedActive
-                    ? 'text-primary font-medium'
-                    : 'text-white/80 hover:text-white hover:bg-white/[0.08] hover:border-primary',
+                    ? 'text-[#c4913a] font-medium'
+                    : 'text-white/75 hover:text-white hover:bg-white/[0.06] hover:border-[#c4913a]',
                 ].join(' ')}
               >
                 {link.label}
@@ -358,13 +358,13 @@ function NavMenuSection({
           'shadow-[0_20px_60px_rgba(0,0,0,0.4)]',
         ].join(' ')}
       >
-        {/* Accent top border */}
-        <div className="h-[3px] w-full bg-primary" />
+        {/* Accent top border — gold, echoing the hero eyebrow */}
+        <div className="h-[3px] w-full bg-[#c4913a]" />
 
-        {/* Panel body */}
-        <div className="bg-[#0E2A1E] px-6 pt-5 pb-6">
-          {/* Panel heading — Fix 1: text-white/40 instead of text-primary */}
-          <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-white/40 mb-4">
+        {/* Panel body — near-black so it reads clearly against any page bg */}
+        <div className="bg-[#111827] px-6 pt-5 pb-6">
+          {/* Panel heading — gold, dimmed */}
+          <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#c4913a]/70 mb-4">
             {section.panelHeading}
           </p>
 
@@ -381,8 +381,8 @@ function NavMenuSection({
           >
             {section.groups.map((group) => (
               <div key={group.heading}>
-                {/* Fix 2: text-white/30 text-[9px] instead of text-green-700/70 */}
-                <p className="text-[9px] font-semibold uppercase tracking-[0.16em] text-white/30 mb-2">
+                {/* Group subheading — gold, more dimmed */}
+                <p className="text-[9px] font-semibold uppercase tracking-[0.16em] text-[#c4913a]/50 mb-2">
                   {group.heading}
                 </p>
                 <ul className="flex flex-col gap-0.5">
@@ -394,18 +394,16 @@ function NavMenuSection({
                           href={link.href}
                           className={[
                             'flex items-center gap-2 px-2 py-2 rounded-md',
-                            // Fix 4: text-white/80, hover:bg-white/[0.08], border-l-2 border-transparent hover:border-primary
-                            'text-sm text-white/80 hover:text-white hover:bg-white/[0.08]',
-                            'border-l-2 border-transparent hover:border-primary',
+                            'text-sm text-white/75 hover:text-white hover:bg-white/[0.06]',
+                            'border-l-2 border-transparent hover:border-[#c4913a]',
                             'transition-all duration-150',
-                            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 focus-visible:ring-offset-[#0E2A1E]',
+                            'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c4913a] focus-visible:ring-offset-1 focus-visible:ring-offset-[#111827]',
                             'group',
                           ].join(' ')}
                         >
-                          {/* Fix 3: text-primary/60 instead of text-green-600 */}
                           <Icon
                             size={13}
-                            className="shrink-0 text-primary/60 group-hover:text-primary transition-colors duration-150"
+                            className="shrink-0 text-[#c4913a]/60 group-hover:text-[#c4913a] transition-colors duration-150"
                           />
                           <span>{link.label}</span>
                         </a>
@@ -423,9 +421,9 @@ function NavMenuSection({
               <a
                 href={section.footerLink.href}
                 className={[
-                  'inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:text-primary-hover',
+                  'inline-flex items-center gap-1.5 text-xs font-semibold text-[#c4913a] hover:text-[#d4a44a]',
                   'transition-colors duration-150',
-                  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 focus-visible:ring-offset-[#0E2A1E]',
+                  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c4913a] focus-visible:ring-offset-1 focus-visible:ring-offset-[#111827]',
                 ].join(' ')}
               >
                 {section.footerLink.label}
