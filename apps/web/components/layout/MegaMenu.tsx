@@ -24,14 +24,8 @@ import {
   Compass,
   Gem,
   ChevronDown,
-  LayoutDashboard,
-  Heart,
-  Search,
-  Settings,
-  LogOut,
-  List,
 } from 'lucide-react';
-import { NAV_HOME, NAV_SECTIONS, NAV_ACCOUNT_LINKS, NAV_ACTION_HREFS, type NavSection } from '../../lib/navigation';
+import { NAV_HOME, NAV_SECTIONS, type NavSection } from '../../lib/navigation';
 
 /**
  * Desktop navigation with one disclosure panel per top-level section.
@@ -73,17 +67,6 @@ function getLinkIcon(label: string): React.ComponentType<{ size?: number; classN
   return Home;
 }
 
-/** Map account link labels to icons. */
-function getAccountLinkIcon(label: string): React.ComponentType<{ size?: number; className?: string }> {
-  const l = label.toLowerCase();
-  if (l.includes('dashboard')) return LayoutDashboard;
-  if (l.includes('properties') && l.includes('my')) return List;
-  if (l.includes('saved') && l.includes('searches')) return Search;
-  if (l.includes('saved')) return Heart;
-  if (l.includes('settings')) return Settings;
-  if (l.includes('log out') || l.includes('logout')) return LogOut;
-  return Home;
-}
 
 export function MegaMenu() {
   const [openId, setOpenId] = useState<string | null>(null);
@@ -163,138 +146,7 @@ export function MegaMenu() {
           }}
         />
       ))}
-
-      {/* Account dropdown — authenticated user menu */}
-      <AccountMenuSection
-        open={openId === 'account'}
-        onTriggerClick={() => toggle('account')}
-        onTriggerEnter={() => onTriggerEnter('account')}
-        onTriggerEscape={() => {
-          close();
-          const el = document.getElementById('nav-trigger-account');
-          if (el) el.focus();
-        }}
-      />
     </ul>
-  );
-}
-
-interface AccountMenuSectionProps {
-  open: boolean;
-  onTriggerClick: () => void;
-  onTriggerEnter: () => void;
-  onTriggerEscape: () => void;
-}
-
-function AccountMenuSection({
-  open,
-  onTriggerClick,
-  onTriggerEnter,
-  onTriggerEscape,
-}: AccountMenuSectionProps) {
-  const triggerId = 'nav-trigger-account';
-  const panelId = 'nav-panel-account';
-
-  return (
-    <li className="relative">
-      <button
-        type="button"
-        id={triggerId}
-        aria-expanded={open}
-        aria-haspopup="true"
-        aria-controls={panelId}
-        onClick={onTriggerClick}
-        onMouseEnter={onTriggerEnter}
-        onFocus={onTriggerEnter}
-        onKeyDown={(event) => {
-          if (event.key === 'Escape') {
-            event.preventDefault();
-            onTriggerEscape();
-          }
-        }}
-        className={[
-          'px-2.5 py-2 rounded-md text-xs font-medium transition-colors whitespace-nowrap',
-          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2',
-          'flex items-center gap-1',
-          open
-            ? 'text-primary bg-primary/[0.07] rounded-md'
-            : 'text-ink-secondary hover:text-primary hover:bg-primary/[0.05] rounded-md',
-        ].join(' ')}
-      >
-        Account
-        <ChevronDown
-          size={10}
-          aria-hidden="true"
-          className={[
-            'transition-transform duration-150',
-            open ? 'rotate-180' : '',
-          ].join(' ')}
-        />
-      </button>
-
-      {/* Account panel — toggled via hidden class */}
-      <div
-        id={panelId}
-        aria-labelledby={triggerId}
-        className={[
-          'absolute right-0 top-full z-50 w-52',
-          'transition-[opacity,transform] duration-200 ease-out',
-          'rounded-xl overflow-hidden',
-          'shadow-[0_20px_60px_rgba(0,0,0,0.4)]',
-          open ? '' : 'hidden',
-        ].join(' ')}
-      >
-        <div className="h-[3px] w-full bg-[#c4913a]" />
-        <div className="bg-[#111827] py-2">
-          <ul className="flex flex-col">
-            {NAV_ACCOUNT_LINKS.map((link) => {
-              const Icon = getAccountLinkIcon(link.label);
-              return (
-                <li key={link.href}>
-                  <a
-                    href={link.href}
-                    className={[
-                      'flex items-center gap-2.5 px-4 py-2.5',
-                      'text-sm text-white/75 hover:text-white hover:bg-white/[0.06]',
-                      'border-l-2 border-transparent hover:border-[#c4913a]',
-                      'transition-all duration-150',
-                      'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c4913a] focus-visible:ring-offset-1 focus-visible:ring-offset-[#111827]',
-                      'group',
-                    ].join(' ')}
-                  >
-                    <Icon
-                      size={13}
-                      className="shrink-0 text-[#c4913a]/60 group-hover:text-[#c4913a] transition-colors duration-150"
-                    />
-                    <span>{link.label}</span>
-                  </a>
-                </li>
-              );
-            })}
-            {/* Log Out — always at the bottom */}
-            <li className="mt-1 pt-1 border-t border-white/10">
-              <a
-                href="/logout"
-                className={[
-                  'flex items-center gap-2.5 px-4 py-2.5',
-                  'text-sm text-white/75 hover:text-white hover:bg-white/[0.06]',
-                  'border-l-2 border-transparent hover:border-red-400',
-                  'transition-all duration-150',
-                  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c4913a] focus-visible:ring-offset-1 focus-visible:ring-offset-[#111827]',
-                  'group',
-                ].join(' ')}
-              >
-                <LogOut
-                  size={13}
-                  className="shrink-0 text-[#c4913a]/60 group-hover:text-red-400 transition-colors duration-150"
-                />
-                <span>Log Out</span>
-              </a>
-            </li>
-          </ul>
-        </div>
-      </div>
-    </li>
   );
 }
 

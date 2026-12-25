@@ -2,9 +2,10 @@
 
 import React, { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
-import { ChevronDown, Menu, UserCircle, X } from 'lucide-react';
+import { ChevronDown, Home, Menu, UserCircle, X } from 'lucide-react';
 import { NAV_HOME, NAV_SECTIONS, NAV_ACCOUNT_LINKS, NAV_ACTION_HREFS } from '../../lib/navigation';
 import { ButtonLink } from '../ui/Button';
+import { useAuth } from '../../lib/auth-context';
 
 /**
  * Mobile navigation drawer. Each top-level section is a native <details> /
@@ -22,6 +23,7 @@ export function MobileNav() {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const pathname = usePathname();
+  const { user } = useAuth();
 
   // Close the drawer whenever the route changes.
   useEffect(() => {
@@ -125,7 +127,8 @@ export function MobileNav() {
           );
         })}
 
-        {/* Account disclosure — hosts dashboard and other account destinations */}
+        {/* Account disclosure — only shown when authenticated */}
+        {user && (
         <details
           open={expandedId === 'account'}
           className="border-b border-surface"
@@ -172,8 +175,10 @@ export function MobileNav() {
             </li>
           </ul>
         </details>
+        )}
 
-        {/* Login link */}
+        {/* Login link — only shown when logged out */}
+        {!user && (
         <a
           href={NAV_ACTION_HREFS.login}
           onClick={closeDrawer}
@@ -182,15 +187,19 @@ export function MobileNav() {
           <UserCircle size={16} aria-hidden="true" />
           Login
         </a>
+        )}
 
-        {/* CTA buttons — mirrors the desktop action area */}
+        {/* CTA buttons */}
         <div className="pt-2 flex flex-col gap-2">
           <ButtonLink href={NAV_ACTION_HREFS.postProperty} variant="primary" size="sm">
-            List Your Property
+            <Home size={13} className="mr-1" aria-hidden="true" />
+            List Property
           </ButtonLink>
+          {!user && (
           <ButtonLink href={NAV_ACTION_HREFS.register} variant="secondary" size="sm">
             Sign Up
           </ButtonLink>
+          )}
         </div>
       </div>
     </>
