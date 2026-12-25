@@ -89,8 +89,36 @@ export class AdminService {
     });
   }
 
-  async updateUserRoles(adminId: string, userId: string, add: string[], remove: string[]) {
+  async updateUserRoles(
+    adminId: string,
+    userId: string,
+    add: string[],
+    remove: string[],
+    callerRoles: string[] = [],
+  ) {
     if (add.includes('ADMIN')) throw new ForbiddenException('Cannot add ADMIN role');
+
+    // Task 11.6: Finance Admin ↔ Security Admin mutual exclusion for non-SUPER_ADMIN callers.
+    const isSuperAdmin = callerRoles.includes('SUPER_ADMIN');
+    if (!isSuperAdmin && add.length > 0) {
+      const existing = await this.prisma.userRoleAssignment.findMany({
+        where: { userId },
+        select: { role: true },
+      });
+      const currentRoles = new Set([
+        ...existing.map((r) => String(r.role)),
+        ...add,
+      ]);
+      // Remove any that are being explicitly removed in the same call.
+      for (const r of remove) currentRoles.delete(r);
+
+      if (currentRoles.has('FINANCE_ADMIN') && currentRoles.has('SECURITY_ADMIN')) {
+        throw new ForbiddenException(
+          'A user cannot hold both Finance Administrator and Security Administrator roles',
+        );
+      }
+    }
+
     if (add.length) {
       await this.prisma.userRoleAssignment.createMany({
         data: add.map((role) => ({ userId, role: role as never })),

@@ -70,7 +70,7 @@ export class AdminController {
       z.object({ add: z.array(z.string()).default([]), remove: z.array(z.string()).default([]) }),
       body,
     );
-    await this.admin.updateUserRoles(req.user.userId, id, input.add, input.remove);
+    await this.admin.updateUserRoles(req.user.userId, id, input.add, input.remove, req.user.roles);
     return { message: 'Roles updated' };
   }
 
