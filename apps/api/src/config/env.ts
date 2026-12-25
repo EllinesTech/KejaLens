@@ -1,5 +1,8 @@
 import { z } from 'zod';
 
+/** All-zero 256-bit key used as the development placeholder. Must never be used in production. */
+const DEV_ZERO_KEY = '0'.repeat(64);
+
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
   API_PORT: z.coerce.number().int().positive().default(4000),
@@ -36,7 +39,18 @@ export function getEnv(): Env {
         .join('\n');
       throw new Error(`Environment validation failed:\n${issues}`);
     }
-    _env = result.data;
+    const data = result.data;
+
+    // Reject the all-zero development key in production. Logging the key value
+    // is intentionally avoided — only the fact that it is invalid is recorded.
+    if (data.NODE_ENV === 'production' && data.DOCUMENT_ENCRYPTION_KEY === DEV_ZERO_KEY) {
+      throw new Error(
+        'DOCUMENT_ENCRYPTION_KEY must not be the all-zero development placeholder in production. ' +
+          'Set a 64-hex-character (256-bit) random key.',
+      );
+    }
+
+    _env = data;
   }
   return _env;
 }

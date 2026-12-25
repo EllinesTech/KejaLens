@@ -16,12 +16,29 @@ export class MailService {
 
   async send(input: { to: string; subject: string; text: string }): Promise<void> {
     if (this.resend) {
-      await this.resend.emails.send({
-        from: this.fromAddress,
-        to: input.to,
-        subject: input.subject,
-        text: input.text,
-      });
+      try {
+        const result = await this.resend.emails.send({
+          from: this.fromAddress,
+          to: input.to,
+          subject: input.subject,
+          text: input.text,
+        });
+        // The Resend SDK returns `{ data, error }` — a non-null `error` means
+        // the message was rejected even though no exception was thrown.
+        if (result.error) {
+          // Log the rejection without logging the email body or token values.
+          this.logger.warn(
+            `[mail:rejected] subject="${input.subject}" error="${result.error.message}"`,
+          );
+        } else {
+          this.logger.log(`[mail:sent] subject="${input.subject}" id="${result.data?.id}"`);
+        }
+      } catch (err) {
+        // Network / SDK errors are non-fatal. The registration/reset flow must
+        // not fail because of a transient email delivery problem.
+        const message = err instanceof Error ? err.message : String(err);
+        this.logger.warn(`[mail:failed] subject="${input.subject}" reason="${message}"`);
+      }
     } else {
       this.logger.log(`[mail:stub] to=${input.to} subject="${input.subject}"`);
     }
