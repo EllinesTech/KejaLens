@@ -1,7 +1,7 @@
 import React from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { Bell, User } from 'lucide-react';
+import { Bell, Home, UserCircle } from 'lucide-react';
 import { MegaMenu } from './MegaMenu';
 import { MobileNav } from './MobileNav';
 import { NAV_ACTION_HREFS } from '../../lib/navigation';
@@ -10,14 +10,18 @@ import { NAV_ACTION_HREFS } from '../../lib/navigation';
  * Server-component header shell: sticky brand bar with the logo, the desktop
  * mega-menu mount, the mobile hamburger mount and the action area.
  *
- * Design: logo | nav links | icon actions (bell) | Sign In + Register CTAs.
+ * Design: logo | nav links | bell → Login → List Your Property → Register
+ *
+ * Three balanced zones:
+ *   Left   — logo (shrink-0)
+ *   Centre — MegaMenu (flex-1, justify-center)
+ *   Right  — action buttons (shrink-0)
  */
 export function Navbar() {
   return (
     <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-surface shadow-sm">
       <nav className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 flex items-center gap-4 lg:gap-6 h-16 md:h-[104px]">
-        {/* Logo — sized prominently (~1.5x the previous height) on desktop,
-            with a compact height below md so the sticky bar stays slim on phones */}
+        {/* Left — logo */}
         <a href="/" className="shrink-0" aria-label="KejaLens home">
           <Image
             src="/brand/logo.png"
@@ -29,12 +33,14 @@ export function Navbar() {
           />
         </a>
 
-        {/* Desktop navigation */}
-        <MegaMenu />
+        {/* Centre — desktop navigation (hidden on mobile) */}
+        <div className="hidden md:flex flex-1 justify-center min-w-0">
+          <MegaMenu />
+        </div>
 
-        {/* Desktop action area: icon buttons + Post Property + Register */}
-        <div className="hidden md:flex items-center gap-3 shrink-0">
-          {/* Notifications / account */}
+        {/* Right — icon actions + CTAs (hidden on mobile) */}
+        <div className="hidden md:flex items-center gap-2 shrink-0">
+          {/* Bell / notifications */}
           <Link
             href={NAV_ACTION_HREFS.account}
             aria-label="Notifications"
@@ -44,20 +50,30 @@ export function Navbar() {
             {/* notification dot */}
             <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-accent" aria-hidden="true" />
           </Link>
-          {/* Post Property — outline */}
+
+          {/* Login */}
+          <Link
+            href={NAV_ACTION_HREFS.login}
+            className="inline-flex items-center gap-1.5 text-ink-secondary hover:text-primary text-xs font-medium px-3 py-1.5 rounded-full hover:bg-surface transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+          >
+            <UserCircle size={16} aria-hidden="true" />
+            Login
+          </Link>
+
+          {/* Post Property — compact outlined emerald */}
           <Link
             href={NAV_ACTION_HREFS.postProperty}
-            className="inline-flex items-center gap-1.5 border border-primary text-primary text-xs font-medium px-4 py-1.5 rounded-full hover:bg-primary/5 transition-colors whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 border border-primary text-primary text-xs font-medium px-3.5 py-1.5 rounded-full hover:bg-primary/5 transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
           >
-            <User size={13} aria-hidden="true" />
-            Post Property
+            <Home size={12} aria-hidden="true" />
+            List Your Property
           </Link>
-          {/* Register — filled */}
+
+          {/* Register — compact solid emerald */}
           <Link
             href={NAV_ACTION_HREFS.register}
-            className="inline-flex items-center gap-1.5 bg-primary hover:bg-primary-hover text-white text-xs font-medium px-4 py-1.5 rounded-full transition-colors whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 bg-primary hover:bg-primary-hover text-white text-xs font-medium px-3.5 py-1.5 rounded-full transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
           >
-            <User size={13} aria-hidden="true" />
             Register
           </Link>
         </div>

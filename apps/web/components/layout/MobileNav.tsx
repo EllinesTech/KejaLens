@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
-import { ChevronDown, Menu, X } from 'lucide-react';
+import { ChevronDown, Menu, UserCircle, X } from 'lucide-react';
 import { NAV_HOME, NAV_SECTIONS, NAV_ACCOUNT_LINKS, NAV_ACTION_HREFS } from '../../lib/navigation';
 import { ButtonLink } from '../ui/Button';
 
@@ -41,7 +41,7 @@ export function MobileNav() {
       {/* Hamburger / close toggle */}
       <button
         type="button"
-        className="md:hidden p-2 rounded-lg text-ink-secondary hover:text-ink hover:bg-surface transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+        className="md:hidden ml-auto p-2 rounded-lg text-ink-secondary hover:text-ink hover:bg-surface transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
         aria-label="Toggle navigation menu"
         aria-expanded={drawerOpen}
         aria-controls={DRAWER_ID}
@@ -54,7 +54,7 @@ export function MobileNav() {
       <div
         id={DRAWER_ID}
         className={[
-          'md:hidden border-t border-surface bg-white px-4 py-4 flex-col gap-3',
+          'md:hidden fixed inset-x-0 top-[64px] border-t border-surface bg-white px-4 py-4 flex-col gap-3 overflow-y-auto max-h-[calc(100vh-64px)] z-40',
           drawerOpen ? 'flex' : 'hidden',
         ].join(' ')}
       >
@@ -125,8 +125,7 @@ export function MobileNav() {
           );
         })}
 
-        {/* Account disclosure — hosts Saved and the other account destinations,
-            mirroring the desktop Account dropdown */}
+        {/* Account disclosure — hosts dashboard and other account destinations */}
         <details
           open={expandedId === 'account'}
           className="border-b border-surface"
@@ -162,8 +161,27 @@ export function MobileNav() {
                 </a>
               </li>
             ))}
+            <li>
+              <a
+                href="/logout"
+                onClick={closeDrawer}
+                className="block py-1 text-sm text-ink-secondary hover:text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 rounded-sm"
+              >
+                Log Out
+              </a>
+            </li>
           </ul>
         </details>
+
+        {/* Login link */}
+        <a
+          href={NAV_ACTION_HREFS.login}
+          onClick={closeDrawer}
+          className="flex items-center gap-2 py-2 text-sm font-medium text-ink-secondary hover:text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 rounded-sm"
+        >
+          <UserCircle size={16} aria-hidden="true" />
+          Login
+        </a>
 
         {/* CTA buttons — mirrors the desktop action area */}
         <div className="pt-2 flex flex-col gap-2">
