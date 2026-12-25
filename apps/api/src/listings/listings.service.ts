@@ -292,6 +292,79 @@ export class ListingsService {
         },
       });
     }
+
+    // Task 10.2: duplicate listing detection
+    const priceAmount = Number(listing.priceAmount);
+    const priceLow = priceAmount * 0.9;
+    const priceHigh = priceAmount * 1.1;
+    const duplicates = await this.prisma.listing.findMany({
+      where: {
+        id: { not: id },
+        advertiserId: listing.advertiserId,
+        county: listing.county,
+        category: listing.category,
+        status: { in: ['PUBLISHED', 'SUBMITTED'] },
+        priceAmount: { gte: priceLow, lte: priceHigh },
+      },
+      select: { id: true },
+    });
+    if (duplicates.length > 0) {
+      const suspectedDuplicateIds = duplicates.map((d) => d.id);
+      await this.audit.log({
+        action: 'DUPLICATE_LISTING_SUSPECTED',
+        entityType: 'Listing',
+        entityId: id,
+        actorUserId: userId,
+        detailJson: JSON.stringify({ suspectedDuplicateIds }),
+      });
+      for (const admin of admins) {
+        await this.prisma.notification.create({
+          data: {
+            userId: admin.userId,
+            type: 'DUPLICATE_LISTING_SUSPECTED',
+            payload: { listingId: id, title: listing.title, suspectedDuplicateIds },
+          },
+        });
+      }
+    }
+
+    // Task 10.3: suspicious price detection
+    const comparableCount = await this.prisma.listing.count({
+      where: {
+        county: listing.county,
+        category: listing.category,
+        status: 'PUBLISHED',
+        id: { not: id },
+      },
+    });
+    if (comparableCount >= 5) {
+      const medianRows = await this.prisma.$queryRaw<{ median: number | null }[]>`
+        SELECT PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY "priceAmount") AS median
+        FROM "Listing"
+        WHERE county = ${listing.county}
+          AND category = ${listing.category}::\"PropertyCategory\"
+          AND status = 'PUBLISHED'`;
+      const median = medianRows[0]?.median ? Number(medianRows[0].median) : null;
+      if (median !== null && (priceAmount < median * 0.5 || priceAmount > median * 1.5)) {
+        await this.audit.log({
+          action: 'SUSPICIOUS_PRICE_DETECTED',
+          entityType: 'Listing',
+          entityId: id,
+          actorUserId: userId,
+          detailJson: JSON.stringify({ median, listingPrice: priceAmount }),
+        });
+        for (const admin of admins) {
+          await this.prisma.notification.create({
+            data: {
+              userId: admin.userId,
+              type: 'SUSPICIOUS_PRICE_DETECTED',
+              payload: { listingId: id, title: listing.title, listingPrice: priceAmount, median },
+            },
+          });
+        }
+      }
+    }
+
     await this.syncListingSearchDocument(updated);
     return updated;
   }

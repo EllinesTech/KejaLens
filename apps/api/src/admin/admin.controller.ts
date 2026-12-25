@@ -44,8 +44,9 @@ export class AdminController {
 
   @Post('users/:id/suspend')
   @HttpCode(200)
-  async suspendUser(@Param('id') id: string, @Req() req: AdminRequest) {
-    await this.admin.suspendUser(req.user.userId, id);
+  async suspendUser(@Param('id') id: string, @Body() body: unknown, @Req() req: AdminRequest) {
+    const input = parseOrThrow(z.object({ reason: z.string().min(1) }), body);
+    await this.admin.suspendUser(req.user.userId, id, input.reason);
     return { message: 'Suspended' };
   }
 

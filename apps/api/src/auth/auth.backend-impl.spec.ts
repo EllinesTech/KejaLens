@@ -487,7 +487,7 @@ describe('AccountsService — saved-search alert toggle', () => {
 
   beforeEach(() => {
     prisma = new FakePrisma();
-    accounts = new AccountsService(prisma as never);
+    accounts = new AccountsService(prisma as never, {} as never);
   });
 
   async function createSearch(userId: string) {

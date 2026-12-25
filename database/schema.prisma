@@ -71,6 +71,7 @@ enum Role {
   AGENT
   AGENCY
   ADMIN
+  VERIFICATION_OFFICER
 }
 
 enum UserRole {
@@ -451,6 +452,10 @@ model VerificationDocument {
   reviewedBy            String?
   reviewedAt            DateTime?
   reviewNote            String?
+  documentType          String?
+  documentNumber        String?
+  issuedBy              String?
+  validUntil            DateTime?
   createdAt             DateTime           @default(now())
   deletedAt             DateTime?
 

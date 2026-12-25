@@ -8,8 +8,6 @@ import {
   Calendar,
   MapPin,
   User,
-  CheckCircle2,
-  XCircle,
 } from 'lucide-react';
 import { Navbar } from '../../../components/layout/Navbar';
 import { Footer } from '../../../components/layout/Footer';
@@ -24,6 +22,7 @@ import { ShareButton } from '../../../components/property/ShareButton';
 import { ReportListingButton } from '../../../components/property/ReportListingButton';
 import { VideoPlayer } from '../../../components/property/VideoPlayer';
 import { EnquiryForm } from '../../../components/listings/EnquiryForm';
+import { VerificationBadge } from '../../../components/listings/VerificationBadge';
 import { apiClient } from '../../../lib/api';
 import { getCanonicalListings, getListingBySlug } from '../../../lib/listings';
 
@@ -88,6 +87,8 @@ type ListingData = {
   longitude?: number | null;
   isVerified?: boolean;
   verificationRecordId?: string | null;
+  verifiedAt?: string | null;
+  documentType?: string | null;
   advertiserName?: string | null;
   advertiserType?: string | null;
   imageUrl?: string;
@@ -255,24 +256,12 @@ export default async function PropertyDetailPage({
               <div>
                 <div className="flex flex-wrap items-center gap-2 mb-3">
                   <Badge variant="accent">{categoryLabels[listing.category]}</Badge>
-                  {/* Verification badge (task 6.1 section 4) */}
-                  {listing.isVerified ? (
-                    <span
-                      title="This listing has been verified by KejaLens"
-                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800 cursor-help"
-                    >
-                      <CheckCircle2 size={12} />
-                      Verified
-                    </span>
-                  ) : (
-                    <span
-                      title="This listing has not been verified by KejaLens"
-                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-500 cursor-help"
-                    >
-                      <XCircle size={12} />
-                      Unverified
-                    </span>
-                  )}
+                  {/* Verification badge (task 9.6) */}
+                  <VerificationBadge
+                    isVerified={listing.isVerified ?? false}
+                    verifiedAt={listing.verifiedAt ?? undefined}
+                    documentType={listing.documentType ?? undefined}
+                  />
                 </div>
 
                 <h1 className="font-serif text-3xl text-ink">{listing.title}</h1>

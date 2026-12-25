@@ -38,6 +38,64 @@ export class ReportsService {
       ipHash: input.ipHash,
     });
 
+    // Notify all admin users of the new fraud report
+    const listingId = input.targetListingId;
+    const admins = await this.prisma.userRoleAssignment.findMany({
+      where: { role: 'ADMIN' as never },
+      select: { userId: true },
+    });
+    for (const admin of admins) {
+      await this.prisma.notification.create({
+        data: {
+          userId: admin.userId,
+          type: 'FRAUD_REPORT_SUBMITTED',
+          payload: { reportId: report.id, listingId, reason: input.category },
+        },
+      });
+    }
+
+    return report;
+  }
+
+  // Task 10.1: POST /api/v1/fraud-reports — authenticated endpoint with richer semantics
+  async submitFraudReport(input: {
+    reporterId: string;
+    listingId: string;
+    reason: string;
+    details?: string;
+  }) {
+    const report = await this.prisma.fraudReport.create({
+      data: {
+        reporterId: input.reporterId,
+        target: 'LISTING' as never,
+        listingId: input.listingId,
+        reason: input.reason,
+        details: input.details ?? '',
+        status: 'OPEN',
+      },
+    });
+
+    await this.audit.log({
+      actorUserId: input.reporterId,
+      action: 'FRAUD_REPORT_SUBMITTED',
+      entityType: 'Listing',
+      entityId: input.listingId,
+    });
+
+    const admins = await this.prisma.userRoleAssignment.findMany({
+      where: { role: 'ADMIN' as never },
+      select: { userId: true },
+    });
+    for (const admin of admins) {
+      await this.prisma.notification.create({
+        data: {
+          userId: admin.userId,
+          type: 'FRAUD_REPORT_SUBMITTED',
+          payload: { reportId: report.id, listingId: input.listingId, reason: input.reason },
+        },
+      });
+    }
+
     return report;
   }
 
