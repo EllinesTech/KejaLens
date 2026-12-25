@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import {
   UserCircle,
   ChevronDown,
@@ -14,6 +15,7 @@ import {
 } from 'lucide-react';
 import { NAV_ACTION_HREFS, NAV_ACCOUNT_LINKS } from '../../lib/navigation';
 import { useAuth } from '../../lib/auth-context';
+import { getEnv } from '../../lib/env';
 
 /**
  * Auth-conditional right-side actions for the desktop header.
@@ -36,9 +38,25 @@ function getAccountLinkIcon(label: string): React.ComponentType<{ size?: number;
 }
 
 export function HeaderActions() {
-  const { user, isLoading } = useAuth();
+  const { user, isLoading, refresh } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
+  const router = useRouter();
+
+  const handleSignOut = async () => {
+    setMenuOpen(false);
+    try {
+      const apiUrl = getEnv().NEXT_PUBLIC_API_URL.replace(/\/$/, '');
+      await fetch(`${apiUrl}/auth/logout`, {
+        method: 'POST',
+        credentials: 'include',
+      });
+    } catch {
+      // best-effort: proceed regardless
+    }
+    refresh();
+    router.push('/');
+  };
 
   // Close on outside click
   useEffect(() => {
@@ -108,14 +126,14 @@ export function HeaderActions() {
                   );
                 })}
                 <li className="mt-1 pt-1 border-t border-white/10">
-                  <a
-                    href="/logout"
-                    onClick={() => setMenuOpen(false)}
-                    className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-white/75 hover:text-white hover:bg-white/[0.06] border-l-2 border-transparent hover:border-red-400 transition-all duration-150 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c4913a] focus-visible:ring-offset-1 focus-visible:ring-offset-[#111827]"
+                  <button
+                    type="button"
+                    onClick={handleSignOut}
+                    className="flex w-full items-center gap-2.5 px-4 py-2.5 text-sm text-white/75 hover:text-white hover:bg-white/[0.06] border-l-2 border-transparent hover:border-red-400 transition-all duration-150 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c4913a] focus-visible:ring-offset-1 focus-visible:ring-offset-[#111827]"
                   >
                     <LogOut size={13} className="shrink-0 text-[#c4913a]/60 group-hover:text-red-400 transition-colors duration-150" />
                     <span>Log Out</span>
-                  </a>
+                  </button>
                 </li>
               </ul>
             </div>

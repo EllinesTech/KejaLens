@@ -250,7 +250,7 @@ export const NAV_ACTION_HREFS = {
 export const NAV_ACCOUNT_LINKS: readonly NavLinkItem[] = [
   { label: 'My Dashboard', href: '/account' },
   { label: 'My Properties', href: '/account/listings' },
-  { label: 'Saved', href: '/account/saved' },
+  { label: 'Saved Properties', href: '/account/saved' },
   { label: 'Saved Searches', href: '/account/searches' },
   { label: 'Account Settings', href: '/account/profile' },
 ];

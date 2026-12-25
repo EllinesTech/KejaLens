@@ -211,17 +211,17 @@ function NavMenuSection({
         />
       </button>
 
-      {/* Dropdown panel — toggled via hidden class */}
+      {/* Dropdown panel — toggled via opacity/pointer-events so transition animates */}
       <div
         id={panelId}
         aria-labelledby={triggerId}
         className={[
           'absolute left-1/2 -translate-x-1/2 top-full z-50 max-w-[calc(100vw-2rem)]',
           panelWidth,
-          'transition-[opacity,transform] duration-200 ease-out',
+          'transition-opacity duration-150 ease-out',
           'rounded-xl overflow-hidden',
           'shadow-[0_20px_60px_rgba(0,0,0,0.4)]',
-          open ? '' : 'hidden',
+          open ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none',
         ].join(' ')}
       >
         {/* Accent top border — gold, echoing the hero eyebrow */}
