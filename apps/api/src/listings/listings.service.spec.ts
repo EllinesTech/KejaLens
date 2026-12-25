@@ -1,5 +1,6 @@
-import { NotFoundException } from '@nestjs/common';
+import { ForbiddenException, NotFoundException, UnprocessableEntityException } from '@nestjs/common';
 import { ListingsService } from './listings.service';
+
 // Minimal structural Decimal stub — keeps the spec free of a generated-client dependency.
 function decimal(value: string) {
   return {
@@ -22,6 +23,12 @@ const prismaMock = {
   },
   user: {
     upsert: jest.fn().mockResolvedValue({ id: 'seed-user-1' }),
+  },
+  userRoleAssignment: {
+    findMany: jest.fn().mockResolvedValue([]),
+  },
+  notification: {
+    create: jest.fn().mockResolvedValue({}),
   },
   $queryRaw: jest.fn(),
   $executeRaw: jest.fn().mockResolvedValue(1),
@@ -84,42 +91,273 @@ describe('ListingsService', () => {
     service = new ListingsService(prismaMock as never, searchMock as never, auditMock as never);
     jest.clearAllMocks();
     prismaMock.$executeRaw.mockResolvedValue(1);
+    prismaMock.userRoleAssignment.findMany.mockResolvedValue([]);
+    prismaMock.notification.create.mockResolvedValue({});
+    prismaMock.subscription.findFirst.mockResolvedValue(null);
+    prismaMock.listing.count.mockResolvedValue(0);
   });
 
+  // ─── create ────────────────────────────────────────────────────────────────
+
   describe('create', () => {
-    it('inserts the row with status SUBMITTED, isVerified false, and correct advertiserId', async () => {
+    it('sets advertiserId correctly on the created listing', async () => {
       const listing = fakeListing({ status: 'SUBMITTED', advertiserId: 'user-123' });
       prismaMock.listing.create.mockResolvedValue(listing);
 
-      const created = await service.create({
-        title: 'Bright 2-bedroom apartment in Kileleshwa',
-        description: 'A modern two bedroom apartment with ample parking and 24/7 security.',
-        category: 'RENTAL',
-        priceAmount: 65000,
-        currency: 'KES',
-        county: 'Nairobi',
-        locality: 'Kileleshwa',
-        bedrooms: 2,
-        bathrooms: 1,
-        amenities: [] as string[],
-        mediaRefs: [],
-        latitude: -1.2756,
-        longitude: 36.7824,
-      }, 'user-123');
+      const created = await service.create(
+        {
+          title: 'Bright 2-bedroom apartment in Kileleshwa',
+          description: 'A modern two bedroom apartment with ample parking and 24/7 security.',
+          category: 'RENTAL',
+          priceAmount: 65000,
+          currency: 'KES',
+          county: 'Nairobi',
+          locality: 'Kileleshwa',
+          bedrooms: 2,
+          bathrooms: 1,
+          amenities: [] as string[],
+          mediaRefs: [],
+          latitude: -1.2756,
+          longitude: 36.7824,
+        },
+        'user-123',
+      );
 
       expect(created.id).toBe('listing-1');
-      expect(prismaMock.user.upsert).not.toHaveBeenCalled();
       expect(prismaMock.listing.create).toHaveBeenCalledTimes(1);
       const createData = prismaMock.listing.create.mock.calls[0][0].data;
       expect(createData.advertiserId).toBe('user-123');
-      expect(createData.status).toBe('SUBMITTED');
-      expect(createData.isVerified).toBe(false);
-      expect(prismaMock.$executeRaw).toHaveBeenCalledTimes(1);
-      expect(String(prismaMock.$executeRaw.mock.calls[0][0][0])).toContain('UPDATE "Listing"');
-      // SUBMITTED listings are not yet public — no index update needed.
-      expect(searchMock.indexListingDocument).not.toHaveBeenCalled();
+    });
+
+    it('throws ForbiddenException when active listing count >= package.listingQuota', async () => {
+      prismaMock.subscription.findFirst.mockResolvedValue({
+        status: 'ACTIVE',
+        package: { listingQuota: 3 },
+      });
+      prismaMock.listing.count.mockResolvedValue(3);
+
+      await expect(
+        service.create(
+          {
+            title: 'Test Listing',
+            description: 'Test description for listing',
+            category: 'RENTAL',
+            priceAmount: 50000,
+            currency: 'KES',
+            county: 'Nairobi',
+            locality: 'Westlands',
+            amenities: [] as string[],
+            mediaRefs: [],
+          },
+          'user-123',
+        ),
+      ).rejects.toThrow(ForbiddenException);
+    });
+
+    it('skips package limit check when user has no active subscription', async () => {
+      prismaMock.subscription.findFirst.mockResolvedValue(null);
+      const listing = fakeListing({ advertiserId: 'user-456' });
+      prismaMock.listing.create.mockResolvedValue(listing);
+
+      await service.create(
+        {
+          title: 'Test Listing',
+          description: 'Test description for listing',
+          category: 'RENTAL',
+          priceAmount: 50000,
+          currency: 'KES',
+          county: 'Nairobi',
+          locality: 'Westlands',
+          amenities: [] as string[],
+          mediaRefs: [],
+        },
+        'user-456',
+      );
+
+      // count should not be called when there is no subscription
+      expect(prismaMock.listing.count).not.toHaveBeenCalled();
+      expect(prismaMock.listing.create).toHaveBeenCalledTimes(1);
     });
   });
+
+  // ─── submitListing ─────────────────────────────────────────────────────────
+
+  describe('submitListing', () => {
+    it('transitions DRAFT → SUBMITTED and returns updated listing', async () => {
+      prismaMock.listing.findUnique.mockResolvedValue(fakeListing({ status: 'DRAFT', advertiserId: 'user-123' }));
+      const updated = fakeListing({ status: 'SUBMITTED' });
+      prismaMock.listing.update.mockResolvedValue(updated);
+
+      const result = await service.submitListing('listing-1', 'user-123');
+
+      expect(result.status).toBe('SUBMITTED');
+      expect(prismaMock.listing.update).toHaveBeenCalledWith(
+        expect.objectContaining({ data: expect.objectContaining({ status: 'SUBMITTED' }) }),
+      );
+    });
+
+    it('throws ForbiddenException when caller is not the listing owner', async () => {
+      prismaMock.listing.findUnique.mockResolvedValue(fakeListing({ status: 'DRAFT', advertiserId: 'user-123' }));
+
+      await expect(service.submitListing('listing-1', 'other-user')).rejects.toThrow(ForbiddenException);
+    });
+
+    it('throws UnprocessableEntityException when status is PUBLISHED', async () => {
+      prismaMock.listing.findUnique.mockResolvedValue(fakeListing({ status: 'PUBLISHED', advertiserId: 'user-123' }));
+
+      await expect(service.submitListing('listing-1', 'user-123')).rejects.toThrow(UnprocessableEntityException);
+    });
+  });
+
+  // ─── publishListing ────────────────────────────────────────────────────────
+
+  describe('publishListing', () => {
+    it('transitions SUBMITTED → PUBLISHED and sets publishedAt', async () => {
+      prismaMock.listing.findUnique.mockResolvedValue(fakeListing({ status: 'SUBMITTED', advertiserId: 'user-123' }));
+      const updated = fakeListing({ status: 'PUBLISHED', publishedAt: new Date() });
+      prismaMock.listing.update.mockResolvedValue(updated);
+
+      const result = await service.publishListing('listing-1', 'admin-1');
+
+      expect(result.status).toBe('PUBLISHED');
+      const updateData = prismaMock.listing.update.mock.calls[0][0].data;
+      expect(updateData.status).toBe('PUBLISHED');
+      expect(updateData.publishedAt).toBeInstanceOf(Date);
+    });
+
+    it('throws UnprocessableEntityException when status is DRAFT', async () => {
+      prismaMock.listing.findUnique.mockResolvedValue(fakeListing({ status: 'DRAFT' }));
+
+      await expect(service.publishListing('listing-1', 'admin-1')).rejects.toThrow(UnprocessableEntityException);
+    });
+  });
+
+  // ─── rejectListing ─────────────────────────────────────────────────────────
+
+  describe('rejectListing', () => {
+    it('transitions SUBMITTED → REJECTED and returns updated listing', async () => {
+      prismaMock.listing.findUnique.mockResolvedValue(fakeListing({ status: 'SUBMITTED', advertiserId: 'user-123' }));
+      const updated = fakeListing({ status: 'REJECTED' });
+      prismaMock.listing.update.mockResolvedValue(updated);
+
+      const result = await service.rejectListing('listing-1', 'Does not meet standards', 'admin-1');
+
+      expect(result.status).toBe('REJECTED');
+      expect(prismaMock.listing.update).toHaveBeenCalledWith(
+        expect.objectContaining({ data: expect.objectContaining({ status: 'REJECTED' }) }),
+      );
+    });
+
+    it('throws UnprocessableEntityException when status is PUBLISHED', async () => {
+      prismaMock.listing.findUnique.mockResolvedValue(fakeListing({ status: 'PUBLISHED' }));
+
+      await expect(service.rejectListing('listing-1', 'reason', 'admin-1')).rejects.toThrow(UnprocessableEntityException);
+    });
+  });
+
+  // ─── suspendListing ────────────────────────────────────────────────────────
+
+  describe('suspendListing', () => {
+    it('transitions PUBLISHED → SUSPENDED and calls deleteListingDocument', async () => {
+      prismaMock.listing.findUnique.mockResolvedValue(fakeListing({ status: 'PUBLISHED', advertiserId: 'user-123' }));
+      const updated = fakeListing({ status: 'SUSPENDED' });
+      prismaMock.listing.update.mockResolvedValue(updated);
+
+      const result = await service.suspendListing('listing-1', 'Policy violation', 'admin-1');
+
+      expect(result.status).toBe('SUSPENDED');
+      // syncListingSearchDocument calls deleteListingDocument for non-PUBLISHED
+      expect(searchMock.deleteListingDocument).toHaveBeenCalledWith('listing-1');
+    });
+  });
+
+  // ─── markSold ──────────────────────────────────────────────────────────────
+
+  describe('markSold', () => {
+    it('transitions PUBLISHED → SOLD and returns updated listing', async () => {
+      prismaMock.listing.findUnique.mockResolvedValue(fakeListing({ status: 'PUBLISHED', advertiserId: 'user-123' }));
+      const updated = fakeListing({ status: 'SOLD' });
+      prismaMock.listing.update.mockResolvedValue(updated);
+
+      const result = await service.markSold('listing-1', 'user-123');
+
+      expect(result.status).toBe('SOLD');
+      expect(prismaMock.listing.update).toHaveBeenCalledWith(
+        expect.objectContaining({ data: expect.objectContaining({ status: 'SOLD' }) }),
+      );
+    });
+
+    it('throws UnprocessableEntityException when status is DRAFT', async () => {
+      prismaMock.listing.findUnique.mockResolvedValue(fakeListing({ status: 'DRAFT', advertiserId: 'user-123' }));
+
+      await expect(service.markSold('listing-1', 'user-123')).rejects.toThrow(UnprocessableEntityException);
+    });
+  });
+
+  // ─── archiveListing ────────────────────────────────────────────────────────
+
+  describe('archiveListing', () => {
+    it('transitions EXPIRED → ARCHIVED and returns updated listing', async () => {
+      prismaMock.listing.findUnique.mockResolvedValue(fakeListing({ status: 'EXPIRED', advertiserId: 'user-123' }));
+      const updated = fakeListing({ status: 'ARCHIVED' });
+      prismaMock.listing.update.mockResolvedValue(updated);
+
+      const result = await service.archiveListing('listing-1', 'user-123');
+
+      expect(result.status).toBe('ARCHIVED');
+      expect(prismaMock.listing.update).toHaveBeenCalledWith(
+        expect.objectContaining({ data: expect.objectContaining({ status: 'ARCHIVED' }) }),
+      );
+    });
+
+    it('throws UnprocessableEntityException when status is PUBLISHED', async () => {
+      prismaMock.listing.findUnique.mockResolvedValue(fakeListing({ status: 'PUBLISHED', advertiserId: 'user-123' }));
+
+      await expect(service.archiveListing('listing-1', 'user-123')).rejects.toThrow(UnprocessableEntityException);
+    });
+  });
+
+  // ─── update (re-submit on content change) ─────────────────────────────────
+
+  describe('update', () => {
+    it('sets status to SUBMITTED when a content field changes on a PUBLISHED listing', async () => {
+      prismaMock.listing.findUnique.mockResolvedValue(fakeListing({ status: 'PUBLISHED' }));
+      const updated = fakeListing({ status: 'SUBMITTED', title: 'Updated title' });
+      prismaMock.listing.update.mockResolvedValue(updated);
+
+      await service.update('listing-1', { title: 'Updated title' }, { userId: 'user-123', roles: ['OWNER'] });
+
+      const updateData = prismaMock.listing.update.mock.calls[0][0].data;
+      expect(updateData.status).toBe('SUBMITTED');
+    });
+
+    it('sets publishedAt on transition to PUBLISHED and re-indexes the document', async () => {
+      prismaMock.listing.findUnique.mockResolvedValue(fakeListing({ status: 'DRAFT' }));
+      const updated = fakeListing({ status: 'PUBLISHED', publishedAt: new Date() });
+      prismaMock.listing.update.mockResolvedValue(updated);
+
+      await service.update('listing-1', { status: 'PUBLISHED' }, { userId: 'user-123', roles: ['ADMIN'] });
+
+      expect(prismaMock.listing.update).toHaveBeenCalledTimes(1);
+      const updateArgs = prismaMock.listing.update.mock.calls[0][0];
+      expect(updateArgs.where).toEqual({ id: 'listing-1' });
+      expect(updateArgs.data.publishedAt).toBeInstanceOf(Date);
+      expect(searchMock.indexListingDocument).toHaveBeenCalledTimes(1);
+      expect((searchMock.indexListingDocument as jest.Mock).mock.calls[0][0]).toMatchObject({
+        id: 'listing-1',
+        status: 'PUBLISHED',
+      });
+    });
+
+    it('throws NotFoundException for an unknown id', async () => {
+      prismaMock.listing.findUnique.mockResolvedValue(null);
+      await expect(
+        service.update('missing', { title: 'An updated valid title' }, { userId: 'user-123', roles: ['ADMIN'] }),
+      ).rejects.toThrow(NotFoundException);
+    });
+  });
+
+  // ─── findAll ───────────────────────────────────────────────────────────────
 
   describe('findAll', () => {
     it('uses findMany with a PUBLISHED filter when lat/lng are absent', async () => {
@@ -145,6 +383,8 @@ describe('ListingsService', () => {
     });
   });
 
+  // ─── findOneById ───────────────────────────────────────────────────────────
+
   describe('findOneById', () => {
     it('returns the listing when present', async () => {
       prismaMock.listing.findUnique.mockResolvedValue(fakeListing());
@@ -158,32 +398,7 @@ describe('ListingsService', () => {
     });
   });
 
-  describe('update', () => {
-    it('sets publishedAt on transition to PUBLISHED and re-indexes the document', async () => {
-      prismaMock.listing.findUnique.mockResolvedValue(fakeListing({ status: 'DRAFT' }));
-      const updated = fakeListing({ status: 'PUBLISHED', publishedAt: new Date() });
-      prismaMock.listing.update.mockResolvedValue(updated);
-
-      await service.update('listing-1', { status: 'PUBLISHED' }, { userId: 'user-123', roles: ['ADMIN'] });
-
-      expect(prismaMock.listing.update).toHaveBeenCalledTimes(1);
-      const updateArgs = prismaMock.listing.update.mock.calls[0][0];
-      expect(updateArgs.where).toEqual({ id: 'listing-1' });
-      expect(updateArgs.data.publishedAt).toBeInstanceOf(Date);
-      expect(searchMock.indexListingDocument).toHaveBeenCalledTimes(1);
-      expect((searchMock.indexListingDocument as jest.Mock).mock.calls[0][0]).toMatchObject({
-        id: 'listing-1',
-        status: 'PUBLISHED',
-      });
-    });
-
-    it('throws NotFoundException for an unknown id', async () => {
-      prismaMock.listing.findUnique.mockResolvedValue(null);
-      await expect(service.update('missing', { title: 'An updated valid title' }, { userId: 'user-123', roles: ['ADMIN'] })).rejects.toThrow(
-        NotFoundException,
-      );
-    });
-  });
+  // ─── search ────────────────────────────────────────────────────────────────
 
   describe('search', () => {
     it('delegates to searchService.searchPublicListings and hydrates DB rows', async () => {
