@@ -14,11 +14,11 @@ import { NAV_ACTION_HREFS } from '../../lib/navigation';
  */
 export function Navbar() {
   return (
-    <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-surface shadow-sm">
-      <nav className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 flex items-center justify-between h-16 md:h-[104px]">
+    <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-surface shadow-sm overflow-x-hidden">
+      <nav className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 flex items-center gap-4 lg:gap-6 h-16 md:h-[104px]">
         {/* Logo — sized prominently (~1.5x the previous height) on desktop,
             with a compact height below md so the sticky bar stays slim on phones */}
-        <a href="/" className="shrink-0" aria-label="KejaLens home">
+        <a href="/" className="shrink-0 mr-4 lg:mr-6" aria-label="KejaLens home">
           <Image
             src="/brand/logo.png"
             alt="KejaLens™"
@@ -33,7 +33,7 @@ export function Navbar() {
         <MegaMenu />
 
         {/* Desktop action area: icon buttons + Post Property + Register */}
-        <div className="hidden md:flex items-center gap-2">
+        <div className="hidden md:flex items-center gap-3 shrink-0">
           {/* Notifications / account */}
           <Link
             href={NAV_ACTION_HREFS.account}
@@ -47,7 +47,7 @@ export function Navbar() {
           {/* Post Property — outline */}
           <Link
             href={NAV_ACTION_HREFS.postProperty}
-            className="inline-flex items-center gap-1 border border-primary text-primary text-xs font-medium px-3 py-1 rounded-full hover:bg-primary/5 transition-colors whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 border border-primary text-primary text-xs font-medium px-4 py-1.5 rounded-full hover:bg-primary/5 transition-colors whitespace-nowrap"
           >
             <User size={13} aria-hidden="true" />
             Post Property
@@ -55,7 +55,7 @@ export function Navbar() {
           {/* Register — filled */}
           <Link
             href={NAV_ACTION_HREFS.register}
-            className="inline-flex items-center gap-1 bg-primary hover:bg-primary-hover text-white text-xs font-medium px-3 py-1 rounded-full transition-colors whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 bg-primary hover:bg-primary-hover text-white text-xs font-medium px-4 py-1.5 rounded-full transition-colors whitespace-nowrap"
           >
             <User size={13} aria-hidden="true" />
             Register

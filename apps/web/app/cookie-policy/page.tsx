@@ -44,20 +44,20 @@ export default function CookiePolicyPage() {
   return (
     <>
       <Navbar />
-      <main className="min-h-screen bg-[#faf7f2]">
+      <main className="min-h-screen bg-background">
         {/* Hero banner */}
         <div
           className="w-full py-16 px-4"
           style={{
-            background: 'linear-gradient(135deg, #0f3522 0%, #1B5E3B 60%, #2d7a56 100%)',
+            background: 'linear-gradient(135deg, var(--brand-charcoal) 0%, var(--brand-emerald) 60%, var(--color-primary-hover) 100%)',
           }}
         >
           <div className="mx-auto max-w-4xl">
-            <p className="text-emerald-300 text-sm font-medium tracking-widest uppercase mb-3">
+            <p className="text-brand-gold/70 text-sm font-medium tracking-widest uppercase mb-3">
               Legal
             </p>
             <h1 className="text-white text-4xl sm:text-5xl font-bold mb-4">Cookie Policy</h1>
-            <div className="flex flex-wrap gap-4 text-emerald-200 text-sm">
+            <div className="flex flex-wrap gap-4 text-brand-gold/50 text-sm">
               <span>Effective: {EFFECTIVE_DATE}</span>
               <span className="hidden sm:inline">·</span>
               <span>Last updated: {LAST_UPDATED}</span>
@@ -69,32 +69,32 @@ export default function CookiePolicyPage() {
 
         <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 py-12">
           {/* Key Points box */}
-          <div className="mb-10 rounded-xl border border-emerald-200 bg-emerald-50 p-6">
-            <h2 className="text-[#1B5E3B] font-bold text-lg mb-3">Key Points Summary</h2>
-            <ul className="space-y-2 text-sm text-gray-700">
+          <div className="mb-10 rounded-xl border border-primary/20 bg-primary/5 p-6">
+            <h2 className="text-primary font-bold text-lg mb-3">Key Points Summary</h2>
+            <ul className="space-y-2 text-sm text-ink-secondary">
               <li className="flex gap-2">
-                <span className="text-[#1B5E3B] font-bold shrink-0">→</span>
+                <span className="text-primary font-bold shrink-0">→</span>
                 <span>
                   KejaLens currently uses <strong>only strictly necessary cookies</strong>. No
                   analytics, advertising, or third-party tracking cookies are deployed.
                 </span>
               </li>
               <li className="flex gap-2">
-                <span className="text-[#1B5E3B] font-bold shrink-0">→</span>
+                <span className="text-primary font-bold shrink-0">→</span>
                 <span>
                   Strictly necessary cookies cannot be switched off — they are required for the
                   platform to function (e.g. keeping you logged in).
                 </span>
               </li>
               <li className="flex gap-2">
-                <span className="text-[#1B5E3B] font-bold shrink-0">→</span>
+                <span className="text-primary font-bold shrink-0">→</span>
                 <span>
                   If we ever deploy analytics or advertising cookies, we will update this policy and
                   ask for your fresh consent first.
                 </span>
               </li>
               <li className="flex gap-2">
-                <span className="text-[#1B5E3B] font-bold shrink-0">→</span>
+                <span className="text-primary font-bold shrink-0">→</span>
                 <span>
                   You can manage cookie settings via the Cookie Preferences link in the site footer
                   at any time.
@@ -106,8 +106,8 @@ export default function CookiePolicyPage() {
           <div className="lg:grid lg:grid-cols-[260px_1fr] lg:gap-12">
             {/* Sidebar TOC */}
             <aside className="hidden lg:block">
-              <div className="sticky top-24 rounded-xl border border-gray-200 bg-white p-5">
-                <p className="text-xs font-semibold uppercase tracking-widest text-[#1B5E3B] mb-4">
+              <div className="sticky top-24 rounded-xl border border-surface bg-white p-5">
+                <p className="text-xs font-semibold uppercase tracking-widest text-primary mb-4">
                   Contents
                 </p>
                 <nav>
@@ -116,7 +116,7 @@ export default function CookiePolicyPage() {
                       <li key={item.id}>
                         <a
                           href={`#${item.id}`}
-                          className="block text-xs text-gray-600 hover:text-[#1B5E3B] py-1 leading-snug transition-colors"
+                          className="block text-xs text-ink-secondary hover:text-primary py-1 leading-snug transition-colors"
                         >
                           {item.label}
                         </a>
@@ -128,10 +128,10 @@ export default function CookiePolicyPage() {
             </aside>
 
             {/* Content */}
-            <article className="space-y-10 text-gray-800 text-sm leading-relaxed">
+            <article className="space-y-10 text-ink text-sm leading-relaxed">
               {/* Mobile TOC */}
-              <div className="lg:hidden mb-8 rounded-xl border border-gray-200 bg-white p-5">
-                <p className="text-xs font-semibold uppercase tracking-widest text-[#1B5E3B] mb-3">
+              <div className="lg:hidden mb-8 rounded-xl border border-surface bg-white p-5">
+                <p className="text-xs font-semibold uppercase tracking-widest text-primary mb-3">
                   Contents
                 </p>
                 <ul className="space-y-1 columns-2 gap-4">
@@ -139,7 +139,7 @@ export default function CookiePolicyPage() {
                     <li key={item.id}>
                       <a
                         href={`#${item.id}`}
-                        className="block text-xs text-gray-600 hover:text-[#1B5E3B] py-0.5 leading-snug break-inside-avoid"
+                        className="block text-xs text-ink-secondary hover:text-primary py-0.5 leading-snug break-inside-avoid"
                       >
                         {item.label}
                       </a>
@@ -149,7 +149,7 @@ export default function CookiePolicyPage() {
               </div>
 
               <section id="what-are-cookies">
-                <h2 className="text-xl font-bold text-[#1B5E3B] border-l-4 border-[#1B5E3B] pl-4 mb-4">
+                <h2 className="text-xl font-bold text-primary border-l-4 border-primary pl-4 mb-4">
                   1. What Are Cookies?
                 </h2>
                 <p>
@@ -165,7 +165,7 @@ export default function CookiePolicyPage() {
               </section>
 
               <section id="cookie-inventory">
-                <h2 className="text-xl font-bold text-[#1B5E3B] border-l-4 border-[#1B5E3B] pl-4 mb-4">
+                <h2 className="text-xl font-bold text-primary border-l-4 border-primary pl-4 mb-4">
                   2. Cookie Inventory
                 </h2>
                 <p className="mb-3">
@@ -175,18 +175,18 @@ export default function CookiePolicyPage() {
                 <div className="overflow-x-auto">
                   <table className="w-full text-sm border-collapse">
                     <thead>
-                      <tr className="border-b-2 border-[#1B5E3B] text-[#1B5E3B]">
+                      <tr className="border-b-2 border-primary text-primary">
                         <th className="text-left py-2 pr-4 font-semibold">Name</th>
                         <th className="text-left py-2 pr-4 font-semibold">Category</th>
                         <th className="text-left py-2 pr-4 font-semibold">Purpose</th>
                         <th className="text-left py-2 font-semibold">Expiry</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-gray-100">
+                    <tbody className="divide-y divide-surface">
                       <tr>
                         <td className="py-2 pr-4 font-mono text-xs align-top">kejalens_session</td>
                         <td className="py-2 pr-4 align-top">
-                          <span className="inline-block rounded-full bg-[#1B5E3B]/10 text-[#1B5E3B] text-xs px-2 py-0.5 font-medium">
+                          <span className="inline-block rounded-full bg-primary/10 text-primary text-xs px-2 py-0.5 font-medium">
                             Strictly Necessary
                           </span>
                         </td>
@@ -199,7 +199,7 @@ export default function CookiePolicyPage() {
                       <tr>
                         <td className="py-2 pr-4 font-mono text-xs align-top">kejalens_consent</td>
                         <td className="py-2 pr-4 align-top">
-                          <span className="inline-block rounded-full bg-[#1B5E3B]/10 text-[#1B5E3B] text-xs px-2 py-0.5 font-medium">
+                          <span className="inline-block rounded-full bg-primary/10 text-primary text-xs px-2 py-0.5 font-medium">
                             Strictly Necessary
                           </span>
                         </td>
@@ -215,19 +215,19 @@ export default function CookiePolicyPage() {
               </section>
 
               <section id="categories">
-                <h2 className="text-xl font-bold text-[#1B5E3B] border-l-4 border-[#1B5E3B] pl-4 mb-4">
+                <h2 className="text-xl font-bold text-primary border-l-4 border-primary pl-4 mb-4">
                   3. Cookie Categories
                 </h2>
                 <div className="overflow-x-auto">
                   <table className="w-full text-sm border-collapse">
                     <thead>
-                      <tr className="border-b-2 border-[#1B5E3B] text-[#1B5E3B]">
+                      <tr className="border-b-2 border-primary text-primary">
                         <th className="text-left py-2 pr-4 font-semibold">Category</th>
                         <th className="text-left py-2 pr-4 font-semibold">Description</th>
                         <th className="text-left py-2 font-semibold">In use?</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-gray-100">
+                    <tbody className="divide-y divide-surface">
                       <tr>
                         <td className="py-2 pr-4 font-medium align-top">Strictly Necessary</td>
                         <td className="py-2 pr-4 align-top">
@@ -279,14 +279,14 @@ export default function CookiePolicyPage() {
                   </table>
                 </div>
                 {/* LEGAL REVIEW NEEDED: Update this section and re-trigger consent when analytics or advertising cookies are added. */}
-                <p className="mt-3 text-xs text-gray-500 italic">
+                <p className="mt-3 text-xs text-muted italic">
                   We will update this policy and present a new consent prompt before deploying any
                   functional, analytics, or advertising cookies.
                 </p>
               </section>
 
               <section id="consent">
-                <h2 className="text-xl font-bold text-[#1B5E3B] border-l-4 border-[#1B5E3B] pl-4 mb-4">
+                <h2 className="text-xl font-bold text-primary border-l-4 border-primary pl-4 mb-4">
                   4. Consent Mechanism
                 </h2>
                 <p>
@@ -317,7 +317,7 @@ export default function CookiePolicyPage() {
               </section>
 
               <section id="manage-preferences">
-                <h2 className="text-xl font-bold text-[#1B5E3B] border-l-4 border-[#1B5E3B] pl-4 mb-4">
+                <h2 className="text-xl font-bold text-primary border-l-4 border-primary pl-4 mb-4">
                   5. Managing Your Preferences
                 </h2>
                 <p>
@@ -333,7 +333,7 @@ export default function CookiePolicyPage() {
               </section>
 
               <section id="browser-controls">
-                <h2 className="text-xl font-bold text-[#1B5E3B] border-l-4 border-[#1B5E3B] pl-4 mb-4">
+                <h2 className="text-xl font-bold text-primary border-l-4 border-primary pl-4 mb-4">
                   6. Browser Controls
                 </h2>
                 <p>
@@ -352,7 +352,7 @@ export default function CookiePolicyPage() {
                       href="https://support.google.com/chrome/answer/95647"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-[#1B5E3B] underline"
+                      className="text-primary underline"
                     >
                       Google Chrome
                     </a>
@@ -362,7 +362,7 @@ export default function CookiePolicyPage() {
                       href="https://support.mozilla.org/en-US/kb/clear-cookies-and-site-data-firefox"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-[#1B5E3B] underline"
+                      className="text-primary underline"
                     >
                       Mozilla Firefox
                     </a>
@@ -372,7 +372,7 @@ export default function CookiePolicyPage() {
                       href="https://support.apple.com/en-gb/guide/safari/sfri11471/mac"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-[#1B5E3B] underline"
+                      className="text-primary underline"
                     >
                       Apple Safari
                     </a>
@@ -381,7 +381,7 @@ export default function CookiePolicyPage() {
               </section>
 
               <section id="changes">
-                <h2 className="text-xl font-bold text-[#1B5E3B] border-l-4 border-[#1B5E3B] pl-4 mb-4">
+                <h2 className="text-xl font-bold text-primary border-l-4 border-primary pl-4 mb-4">
                   7. Changes to This Policy
                 </h2>
                 <p>
@@ -392,30 +392,30 @@ export default function CookiePolicyPage() {
               </section>
 
               <section id="contact">
-                <h2 className="text-xl font-bold text-[#1B5E3B] border-l-4 border-[#1B5E3B] pl-4 mb-4">
+                <h2 className="text-xl font-bold text-primary border-l-4 border-primary pl-4 mb-4">
                   8. Contact
                 </h2>
                 <div className="rounded-xl border border-[#C4622D]/30 bg-orange-50 p-6 space-y-2">
-                  <p className="font-semibold text-gray-900">Cookie and Privacy Contact</p>
-                  <p className="text-gray-700">{BUSINESS_NAME}</p>
-                  <p className="text-gray-700">{REGISTERED_ADDRESS}</p>
-                  <p className="text-gray-700">{PO_BOX}</p>
-                  <p className="text-gray-700">
+                  <p className="font-semibold text-ink">Cookie and Privacy Contact</p>
+                  <p className="text-ink-secondary">{BUSINESS_NAME}</p>
+                  <p className="text-ink-secondary">{REGISTERED_ADDRESS}</p>
+                  <p className="text-ink-secondary">{PO_BOX}</p>
+                  <p className="text-ink-secondary">
                     Email:{' '}
                     <a
                       href={`mailto:${COMPANY_INFO.emails.support}`}
-                      className="text-[#1B5E3B] underline"
+                      className="text-primary underline"
                     >
                       {COMPANY_INFO.emails.support}
                     </a>
                   </p>
-                  <p className="mt-3 text-gray-600 text-xs">
+                  <p className="mt-3 text-muted text-xs">
                     For unresolved data or cookie concerns, you may also contact the{' '}
                     <a
                       href="https://www.odpc.go.ke"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-[#1B5E3B] underline"
+                      className="text-primary underline"
                     >
                       Office of the Data Protection Commissioner (ODPC)
                     </a>
@@ -425,8 +425,8 @@ export default function CookiePolicyPage() {
               </section>
 
               {/* Other legal pages */}
-              <div className="border-t border-gray-200 pt-8">
-                <p className="text-xs font-semibold uppercase tracking-widest text-gray-500 mb-3">
+              <div className="border-t border-surface pt-8">
+                <p className="text-xs font-semibold uppercase tracking-widest text-muted mb-3">
                   Other Legal Pages
                 </p>
                 <div className="flex flex-wrap gap-2">
@@ -434,7 +434,7 @@ export default function CookiePolicyPage() {
                     <a
                       key={p.href}
                       href={p.href}
-                      className="text-xs rounded-full border border-[#1B5E3B] text-[#1B5E3B] px-3 py-1.5 hover:bg-[#1B5E3B] hover:text-white transition-colors"
+                      className="text-xs rounded-full border border-primary text-primary px-3 py-1.5 hover:bg-primary hover:text-white transition-colors"
                     >
                       {p.label}
                     </a>

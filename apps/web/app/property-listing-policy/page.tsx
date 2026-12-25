@@ -48,22 +48,22 @@ export default function PropertyListingPolicyPage() {
   return (
     <>
       <Navbar />
-      <main className="min-h-screen bg-[#faf7f2]">
+      <main className="min-h-screen bg-background">
         {/* Hero banner */}
         <div
           className="w-full py-16 px-4"
           style={{
-            background: 'linear-gradient(135deg, #0f3522 0%, #1B5E3B 60%, #2d7a56 100%)',
+            background: 'linear-gradient(135deg, var(--brand-charcoal) 0%, var(--brand-emerald) 60%, var(--color-primary-hover) 100%)',
           }}
         >
           <div className="mx-auto max-w-4xl">
-            <p className="text-emerald-300 text-sm font-medium tracking-widest uppercase mb-3">
+            <p className="text-brand-gold/70 text-sm font-medium tracking-widest uppercase mb-3">
               Legal
             </p>
             <h1 className="text-white text-4xl sm:text-5xl font-bold mb-4">
               Property Listing Policy
             </h1>
-            <div className="flex flex-wrap gap-4 text-emerald-200 text-sm">
+            <div className="flex flex-wrap gap-4 text-brand-gold/50 text-sm">
               <span>Effective: {EFFECTIVE_DATE}</span>
               <span className="hidden sm:inline">·</span>
               <span>Last updated: {LAST_UPDATED}</span>
@@ -75,39 +75,39 @@ export default function PropertyListingPolicyPage() {
 
         <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 py-12">
           {/* Key Points box */}
-          <div className="mb-10 rounded-xl border border-emerald-200 bg-emerald-50 p-6">
-            <h2 className="text-[#1B5E3B] font-bold text-lg mb-3">Key Points Summary</h2>
-            <ul className="space-y-2 text-sm text-gray-700">
+          <div className="mb-10 rounded-xl border border-primary/20 bg-primary/5 p-6">
+            <h2 className="text-primary font-bold text-lg mb-3">Key Points Summary</h2>
+            <ul className="space-y-2 text-sm text-ink-secondary">
               <li className="flex gap-2">
-                <span className="text-[#1B5E3B] font-bold shrink-0">→</span>
+                <span className="text-primary font-bold shrink-0">→</span>
                 <span>
                   Only the registered property owner or a party with written authority from the
                   owner may advertise a property on KejaLens.
                 </span>
               </li>
               <li className="flex gap-2">
-                <span className="text-[#1B5E3B] font-bold shrink-0">→</span>
+                <span className="text-primary font-bold shrink-0">→</span>
                 <span>
                   All listing information — title, price, photos, location, specifications — must
                   accurately represent the property being advertised.
                 </span>
               </li>
               <li className="flex gap-2">
-                <span className="text-[#1B5E3B] font-bold shrink-0">→</span>
+                <span className="text-primary font-bold shrink-0">→</span>
                 <span>
                   Photos must be real photos of the actual property. Stock images, AI-generated
                   imagery, and photos from other properties are prohibited.
                 </span>
               </li>
               <li className="flex gap-2">
-                <span className="text-[#1B5E3B] font-bold shrink-0">→</span>
+                <span className="text-primary font-bold shrink-0">→</span>
                 <span>
                   Update or remove your listing promptly when a property is let, sold, or no longer
                   available.
                 </span>
               </li>
               <li className="flex gap-2">
-                <span className="text-[#1B5E3B] font-bold shrink-0">→</span>
+                <span className="text-primary font-bold shrink-0">→</span>
                 <span>
                   Duplicate listings, fraudulent listings, and impersonation are prohibited and may
                   be referred to Kenyan authorities.
@@ -119,8 +119,8 @@ export default function PropertyListingPolicyPage() {
           <div className="lg:grid lg:grid-cols-[260px_1fr] lg:gap-12">
             {/* Sidebar TOC */}
             <aside className="hidden lg:block">
-              <div className="sticky top-24 rounded-xl border border-gray-200 bg-white p-5">
-                <p className="text-xs font-semibold uppercase tracking-widest text-[#1B5E3B] mb-4">
+              <div className="sticky top-24 rounded-xl border border-surface bg-white p-5">
+                <p className="text-xs font-semibold uppercase tracking-widest text-primary mb-4">
                   Contents
                 </p>
                 <nav>
@@ -129,7 +129,7 @@ export default function PropertyListingPolicyPage() {
                       <li key={item.id}>
                         <a
                           href={`#${item.id}`}
-                          className="block text-xs text-gray-600 hover:text-[#1B5E3B] py-1 leading-snug transition-colors"
+                          className="block text-xs text-ink-secondary hover:text-primary py-1 leading-snug transition-colors"
                         >
                           {item.label}
                         </a>
@@ -141,10 +141,10 @@ export default function PropertyListingPolicyPage() {
             </aside>
 
             {/* Content */}
-            <article className="space-y-10 text-gray-800 text-sm leading-relaxed">
+            <article className="space-y-10 text-ink text-sm leading-relaxed">
               {/* Mobile TOC */}
-              <div className="lg:hidden mb-8 rounded-xl border border-gray-200 bg-white p-5">
-                <p className="text-xs font-semibold uppercase tracking-widest text-[#1B5E3B] mb-3">
+              <div className="lg:hidden mb-8 rounded-xl border border-surface bg-white p-5">
+                <p className="text-xs font-semibold uppercase tracking-widest text-primary mb-3">
                   Contents
                 </p>
                 <ul className="space-y-1 columns-2 gap-4">
@@ -152,7 +152,7 @@ export default function PropertyListingPolicyPage() {
                     <li key={item.id}>
                       <a
                         href={`#${item.id}`}
-                        className="block text-xs text-gray-600 hover:text-[#1B5E3B] py-0.5 leading-snug break-inside-avoid"
+                        className="block text-xs text-ink-secondary hover:text-primary py-0.5 leading-snug break-inside-avoid"
                       >
                         {item.label}
                       </a>
@@ -162,7 +162,7 @@ export default function PropertyListingPolicyPage() {
               </div>
 
               <section id="who-may-list">
-                <h2 className="text-xl font-bold text-[#1B5E3B] border-l-4 border-[#1B5E3B] pl-4 mb-4">
+                <h2 className="text-xl font-bold text-primary border-l-4 border-primary pl-4 mb-4">
                   1. Who May Advertise
                 </h2>
                 <p>Only the following parties may advertise a property on KejaLens:</p>
@@ -189,7 +189,7 @@ export default function PropertyListingPolicyPage() {
               </section>
 
               <section id="verification">
-                <h2 className="text-xl font-bold text-[#1B5E3B] border-l-4 border-[#1B5E3B] pl-4 mb-4">
+                <h2 className="text-xl font-bold text-primary border-l-4 border-primary pl-4 mb-4">
                   2. Verification Before Publishing
                 </h2>
                 <p>
@@ -213,7 +213,7 @@ export default function PropertyListingPolicyPage() {
                 </ul>
                 <p className="mt-2">
                   See the{' '}
-                  <a href="/property-verification-policy" className="text-[#1B5E3B] underline">
+                  <a href="/property-verification-policy" className="text-primary underline">
                     Property Verification Policy
                   </a>{' '}
                   for the full verification process and document requirements.
@@ -221,7 +221,7 @@ export default function PropertyListingPolicyPage() {
               </section>
 
               <section id="accuracy">
-                <h2 className="text-xl font-bold text-[#1B5E3B] border-l-4 border-[#1B5E3B] pl-4 mb-4">
+                <h2 className="text-xl font-bold text-primary border-l-4 border-primary pl-4 mb-4">
                   3. Accuracy Requirements
                 </h2>
                 <ul className="list-disc pl-5 space-y-1">
@@ -246,7 +246,7 @@ export default function PropertyListingPolicyPage() {
               </section>
 
               <section id="photos">
-                <h2 className="text-xl font-bold text-[#1B5E3B] border-l-4 border-[#1B5E3B] pl-4 mb-4">
+                <h2 className="text-xl font-bold text-primary border-l-4 border-primary pl-4 mb-4">
                   4. Photo Requirements
                 </h2>
                 <ul className="list-disc pl-5 space-y-1">
@@ -278,7 +278,7 @@ export default function PropertyListingPolicyPage() {
               </section>
 
               <section id="price">
-                <h2 className="text-xl font-bold text-[#1B5E3B] border-l-4 border-[#1B5E3B] pl-4 mb-4">
+                <h2 className="text-xl font-bold text-primary border-l-4 border-primary pl-4 mb-4">
                   5. Price Accuracy
                 </h2>
                 <ul className="list-disc pl-5 space-y-1">
@@ -299,7 +299,7 @@ export default function PropertyListingPolicyPage() {
               </section>
 
               <section id="availability">
-                <h2 className="text-xl font-bold text-[#1B5E3B] border-l-4 border-[#1B5E3B] pl-4 mb-4">
+                <h2 className="text-xl font-bold text-primary border-l-4 border-primary pl-4 mb-4">
                   6. Availability Updates
                 </h2>
                 <p>
@@ -323,7 +323,7 @@ export default function PropertyListingPolicyPage() {
               </section>
 
               <section id="contact-details">
-                <h2 className="text-xl font-bold text-[#1B5E3B] border-l-4 border-[#1B5E3B] pl-4 mb-4">
+                <h2 className="text-xl font-bold text-primary border-l-4 border-primary pl-4 mb-4">
                   7. Contact Details
                 </h2>
                 <ul className="list-disc pl-5 space-y-1">
@@ -343,7 +343,7 @@ export default function PropertyListingPolicyPage() {
               </section>
 
               <section id="prohibited">
-                <h2 className="text-xl font-bold text-[#1B5E3B] border-l-4 border-[#1B5E3B] pl-4 mb-4">
+                <h2 className="text-xl font-bold text-primary border-l-4 border-primary pl-4 mb-4">
                   8. Prohibited Listings
                 </h2>
                 <p className="mb-3">The following are strictly prohibited:</p>
@@ -382,7 +382,7 @@ export default function PropertyListingPolicyPage() {
               </section>
 
               <section id="sanctions">
-                <h2 className="text-xl font-bold text-[#1B5E3B] border-l-4 border-[#1B5E3B] pl-4 mb-4">
+                <h2 className="text-xl font-bold text-primary border-l-4 border-primary pl-4 mb-4">
                   9. Consequences of Violations
                 </h2>
                 <p>Violation of this Policy may result in one or more of the following:</p>
@@ -400,7 +400,7 @@ export default function PropertyListingPolicyPage() {
                   account holder by email. Appeals may be submitted to{' '}
                   <a
                     href={`mailto:${COMPANY_INFO.emails.support}`}
-                    className="text-[#1B5E3B] underline"
+                    className="text-primary underline"
                   >
                     {COMPANY_INFO.emails.support}
                   </a>
@@ -409,7 +409,7 @@ export default function PropertyListingPolicyPage() {
               </section>
 
               <section id="report">
-                <h2 className="text-xl font-bold text-[#1B5E3B] border-l-4 border-[#1B5E3B] pl-4 mb-4">
+                <h2 className="text-xl font-bold text-primary border-l-4 border-primary pl-4 mb-4">
                   10. How to Report a Listing
                 </h2>
                 <p>If you believe a listing violates this Policy, you can report it in two ways:</p>
@@ -422,7 +422,7 @@ export default function PropertyListingPolicyPage() {
                     Email{' '}
                     <a
                       href={`mailto:${COMPANY_INFO.emails.support}`}
-                      className="text-[#1B5E3B] underline"
+                      className="text-primary underline"
                     >
                       {COMPANY_INFO.emails.support}
                     </a>{' '}
@@ -436,7 +436,7 @@ export default function PropertyListingPolicyPage() {
               </section>
 
               <section id="complaints">
-                <h2 className="text-xl font-bold text-[#1B5E3B] border-l-4 border-[#1B5E3B] pl-4 mb-4">
+                <h2 className="text-xl font-bold text-primary border-l-4 border-primary pl-4 mb-4">
                   11. Complaints and Escalation
                 </h2>
                 <ol className="list-decimal pl-5 space-y-2">
@@ -444,7 +444,7 @@ export default function PropertyListingPolicyPage() {
                     <strong>Contact KejaLens:</strong> Email{' '}
                     <a
                       href={`mailto:${COMPANY_INFO.emails.support}`}
-                      className="text-[#1B5E3B] underline"
+                      className="text-primary underline"
                     >
                       {COMPANY_INFO.emails.support}
                     </a>
@@ -457,7 +457,7 @@ export default function PropertyListingPolicyPage() {
                       href="https://consumerprotection.or.ke"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-[#1B5E3B] underline"
+                      className="text-primary underline"
                     >
                       Consumer Federation of Kenya
                     </a>{' '}
@@ -467,30 +467,30 @@ export default function PropertyListingPolicyPage() {
               </section>
 
               <section id="contact">
-                <h2 className="text-xl font-bold text-[#1B5E3B] border-l-4 border-[#1B5E3B] pl-4 mb-4">
+                <h2 className="text-xl font-bold text-primary border-l-4 border-primary pl-4 mb-4">
                   12. Contact
                 </h2>
                 <div className="rounded-xl border border-[#C4622D]/30 bg-orange-50 p-6 space-y-2">
-                  <p className="font-semibold text-gray-900">Listings Policy Contact</p>
-                  <p className="text-gray-700">{BUSINESS_NAME}</p>
-                  <p className="text-gray-700">{REGISTERED_ADDRESS}</p>
-                  <p className="text-gray-700">{PO_BOX}</p>
-                  <p className="text-gray-700">
+                  <p className="font-semibold text-ink">Listings Policy Contact</p>
+                  <p className="text-ink-secondary">{BUSINESS_NAME}</p>
+                  <p className="text-ink-secondary">{REGISTERED_ADDRESS}</p>
+                  <p className="text-ink-secondary">{PO_BOX}</p>
+                  <p className="text-ink-secondary">
                     Email:{' '}
                     <a
                       href={`mailto:${COMPANY_INFO.emails.support}`}
-                      className="text-[#1B5E3B] underline"
+                      className="text-primary underline"
                     >
                       {COMPANY_INFO.emails.support}
                     </a>
                   </p>
-                  <p className="text-gray-700">
+                  <p className="text-ink-secondary">
                     Phone:{' '}
-                    <a href={`tel:${COMPANY_INFO.phones[0]}`} className="text-[#1B5E3B] underline">
+                    <a href={`tel:${COMPANY_INFO.phones[0]}`} className="text-primary underline">
                       {COMPANY_INFO.phones[0]}
                     </a>{' '}
                     ·{' '}
-                    <a href={`tel:${COMPANY_INFO.phones[1]}`} className="text-[#1B5E3B] underline">
+                    <a href={`tel:${COMPANY_INFO.phones[1]}`} className="text-primary underline">
                       {COMPANY_INFO.phones[1]}
                     </a>
                   </p>
@@ -498,8 +498,8 @@ export default function PropertyListingPolicyPage() {
               </section>
 
               {/* Other legal pages */}
-              <div className="border-t border-gray-200 pt-8">
-                <p className="text-xs font-semibold uppercase tracking-widest text-gray-500 mb-3">
+              <div className="border-t border-surface pt-8">
+                <p className="text-xs font-semibold uppercase tracking-widest text-muted mb-3">
                   Other Legal Pages
                 </p>
                 <div className="flex flex-wrap gap-2">
@@ -507,7 +507,7 @@ export default function PropertyListingPolicyPage() {
                     <a
                       key={p.href}
                       href={p.href}
-                      className="text-xs rounded-full border border-[#1B5E3B] text-[#1B5E3B] px-3 py-1.5 hover:bg-[#1B5E3B] hover:text-white transition-colors"
+                      className="text-xs rounded-full border border-primary text-primary px-3 py-1.5 hover:bg-primary hover:text-white transition-colors"
                     >
                       {p.label}
                     </a>

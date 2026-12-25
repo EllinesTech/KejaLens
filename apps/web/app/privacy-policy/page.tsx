@@ -61,20 +61,20 @@ export default function PrivacyPolicyPage() {
   return (
     <>
       <Navbar />
-      <main className="min-h-screen bg-[#faf7f2]">
+      <main className="min-h-screen bg-background">
         {/* Hero banner */}
         <div
           className="w-full py-16 px-4"
           style={{
-            background: 'linear-gradient(135deg, #0f3522 0%, #1B5E3B 60%, #2d7a56 100%)',
+            background: 'linear-gradient(135deg, var(--brand-charcoal) 0%, var(--brand-emerald) 60%, var(--color-primary-hover) 100%)',
           }}
         >
           <div className="mx-auto max-w-4xl">
-            <p className="text-emerald-300 text-sm font-medium tracking-widest uppercase mb-3">
+            <p className="text-brand-gold/70 text-sm font-medium tracking-widest uppercase mb-3">
               Legal
             </p>
             <h1 className="text-white text-4xl sm:text-5xl font-bold mb-4">Privacy Policy</h1>
-            <div className="flex flex-wrap gap-4 text-emerald-200 text-sm">
+            <div className="flex flex-wrap gap-4 text-brand-gold/50 text-sm">
               <span>Effective: {EFFECTIVE_DATE}</span>
               <span className="hidden sm:inline">·</span>
               <span>Last updated: {LAST_UPDATED}</span>
@@ -86,36 +86,36 @@ export default function PrivacyPolicyPage() {
 
         <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 py-12">
           {/* Key Points box */}
-          <div className="mb-10 rounded-xl border border-emerald-200 bg-emerald-50 p-6">
-            <h2 className="text-[#1B5E3B] font-bold text-lg mb-3">Key Points Summary</h2>
-            <ul className="space-y-2 text-sm text-gray-700">
+          <div className="mb-10 rounded-xl border border-primary/20 bg-primary/5 p-6">
+            <h2 className="text-primary font-bold text-lg mb-3">Key Points Summary</h2>
+            <ul className="space-y-2 text-sm text-ink-secondary">
               <li className="flex gap-2">
-                <span className="text-[#1B5E3B] font-bold shrink-0">→</span>
+                <span className="text-primary font-bold shrink-0">→</span>
                 <span>
                   Your property-hunter profile — name, phone, email, saved searches, budget,
                   preferences, enquiry history — is <strong>never publicly visible</strong>.
                 </span>
               </li>
               <li className="flex gap-2">
-                <span className="text-[#1B5E3B] font-bold shrink-0">→</span>
+                <span className="text-primary font-bold shrink-0">→</span>
                 <span>
                   Advertisers only receive your contact details when you explicitly submit an
                   enquiry.
                 </span>
               </li>
               <li className="flex gap-2">
-                <span className="text-[#1B5E3B] font-bold shrink-0">→</span>
+                <span className="text-primary font-bold shrink-0">→</span>
                 <span>
                   Verification documents are stored encrypted and are never publicly accessible.
                   Only authorised administrators can access them.
                 </span>
               </li>
               <li className="flex gap-2">
-                <span className="text-[#1B5E3B] font-bold shrink-0">→</span>
+                <span className="text-primary font-bold shrink-0">→</span>
                 <span>We do not use advertising trackers or sell your data to third parties.</span>
               </li>
               <li className="flex gap-2">
-                <span className="text-[#1B5E3B] font-bold shrink-0">→</span>
+                <span className="text-primary font-bold shrink-0">→</span>
                 <span>
                   You have full rights under the <em>Data Protection Act 2019</em> — access,
                   rectification, erasure, restriction, portability, objection, and withdrawal of
@@ -123,7 +123,7 @@ export default function PrivacyPolicyPage() {
                 </span>
               </li>
               <li className="flex gap-2">
-                <span className="text-[#1B5E3B] font-bold shrink-0">→</span>
+                <span className="text-primary font-bold shrink-0">→</span>
                 <span>
                   If we experience a breach affecting your data, we notify you and the ODPC within
                   72 hours of becoming aware.
@@ -135,8 +135,8 @@ export default function PrivacyPolicyPage() {
           <div className="lg:grid lg:grid-cols-[260px_1fr] lg:gap-12">
             {/* Sidebar TOC */}
             <aside className="hidden lg:block">
-              <div className="sticky top-24 rounded-xl border border-gray-200 bg-white p-5">
-                <p className="text-xs font-semibold uppercase tracking-widest text-[#1B5E3B] mb-4">
+              <div className="sticky top-24 rounded-xl border border-surface bg-white p-5">
+                <p className="text-xs font-semibold uppercase tracking-widest text-primary mb-4">
                   Contents
                 </p>
                 <nav>
@@ -145,7 +145,7 @@ export default function PrivacyPolicyPage() {
                       <li key={item.id}>
                         <a
                           href={`#${item.id}`}
-                          className="block text-xs text-gray-600 hover:text-[#1B5E3B] py-1 leading-snug transition-colors"
+                          className="block text-xs text-ink-secondary hover:text-primary py-1 leading-snug transition-colors"
                         >
                           {item.label}
                         </a>
@@ -157,10 +157,10 @@ export default function PrivacyPolicyPage() {
             </aside>
 
             {/* Content */}
-            <article className="space-y-10 text-gray-800 text-sm leading-relaxed">
+            <article className="space-y-10 text-ink text-sm leading-relaxed">
               {/* Mobile TOC */}
-              <div className="lg:hidden mb-8 rounded-xl border border-gray-200 bg-white p-5">
-                <p className="text-xs font-semibold uppercase tracking-widest text-[#1B5E3B] mb-3">
+              <div className="lg:hidden mb-8 rounded-xl border border-surface bg-white p-5">
+                <p className="text-xs font-semibold uppercase tracking-widest text-primary mb-3">
                   Contents
                 </p>
                 <ul className="space-y-1 columns-2 gap-4">
@@ -168,7 +168,7 @@ export default function PrivacyPolicyPage() {
                     <li key={item.id}>
                       <a
                         href={`#${item.id}`}
-                        className="block text-xs text-gray-600 hover:text-[#1B5E3B] py-0.5 leading-snug break-inside-avoid"
+                        className="block text-xs text-ink-secondary hover:text-primary py-0.5 leading-snug break-inside-avoid"
                       >
                         {item.label}
                       </a>
@@ -178,7 +178,7 @@ export default function PrivacyPolicyPage() {
               </div>
 
               <section id="data-controller">
-                <h2 className="text-xl font-bold text-[#1B5E3B] border-l-4 border-[#1B5E3B] pl-4 mb-4">
+                <h2 className="text-xl font-bold text-primary border-l-4 border-primary pl-4 mb-4">
                   1. Data Controller
                 </h2>
                 {/* LEGAL REVIEW NEEDED: Confirm ODPC data controller registration number and disclose it here once obtained. Required under DPA 2019 s.19. */}
@@ -192,21 +192,21 @@ export default function PrivacyPolicyPage() {
                 <p className="mt-2">
                   Registered address: {REGISTERED_ADDRESS}; {PO_BOX}.
                 </p>
-                <p className="mt-2 text-xs text-gray-500 italic">
+                <p className="mt-2 text-xs text-muted italic">
                   Note: ODPC Data Controller registration is in progress. This policy will be
                   updated with the registration number once confirmed.
                 </p>
               </section>
 
               <section id="data-collected">
-                <h2 className="text-xl font-bold text-[#1B5E3B] border-l-4 border-[#1B5E3B] pl-4 mb-4">
+                <h2 className="text-xl font-bold text-primary border-l-4 border-primary pl-4 mb-4">
                   2. Data We Collect and Why
                 </h2>
                 {/* LEGAL REVIEW NEEDED: Confirm each lawful basis under DPA 2019 s.30 with a Kenyan data protection advocate. */}
                 <div className="overflow-x-auto">
                   <table className="w-full text-sm border-collapse">
                     <thead>
-                      <tr className="border-b-2 border-[#1B5E3B] text-[#1B5E3B]">
+                      <tr className="border-b-2 border-primary text-primary">
                         <th className="text-left py-2 pr-4 font-semibold">Category</th>
                         <th className="text-left py-2 pr-4 font-semibold">Data</th>
                         <th className="text-left py-2 font-semibold">
@@ -214,7 +214,7 @@ export default function PrivacyPolicyPage() {
                         </th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-gray-100">
+                    <tbody className="divide-y divide-surface">
                       <tr>
                         <td className="py-2 pr-4 font-medium align-top">Account registration</td>
                         <td className="py-2 pr-4 align-top">
@@ -290,7 +290,7 @@ export default function PrivacyPolicyPage() {
               </section>
 
               <section id="hunter-privacy">
-                <h2 className="text-xl font-bold text-[#1B5E3B] border-l-4 border-[#1B5E3B] pl-4 mb-4">
+                <h2 className="text-xl font-bold text-primary border-l-4 border-primary pl-4 mb-4">
                   3. Property-Hunter Privacy Defaults
                 </h2>
                 <p>
@@ -313,7 +313,7 @@ export default function PrivacyPolicyPage() {
               </section>
 
               <section id="enquiry-sharing">
-                <h2 className="text-xl font-bold text-[#1B5E3B] border-l-4 border-[#1B5E3B] pl-4 mb-4">
+                <h2 className="text-xl font-bold text-primary border-l-4 border-primary pl-4 mb-4">
                   4. Enquiry Information Sharing
                 </h2>
                 <p>
@@ -336,7 +336,7 @@ export default function PrivacyPolicyPage() {
               </section>
 
               <section id="contact-details">
-                <h2 className="text-xl font-bold text-[#1B5E3B] border-l-4 border-[#1B5E3B] pl-4 mb-4">
+                <h2 className="text-xl font-bold text-primary border-l-4 border-primary pl-4 mb-4">
                   5. Contact Details Handling
                 </h2>
                 <p>
@@ -357,7 +357,7 @@ export default function PrivacyPolicyPage() {
               </section>
 
               <section id="verification-docs">
-                <h2 className="text-xl font-bold text-[#1B5E3B] border-l-4 border-[#1B5E3B] pl-4 mb-4">
+                <h2 className="text-xl font-bold text-primary border-l-4 border-primary pl-4 mb-4">
                   6. Verification Documents
                 </h2>
                 <ul className="list-disc pl-5 space-y-1">
@@ -381,7 +381,7 @@ export default function PrivacyPolicyPage() {
               </section>
 
               <section id="third-party">
-                <h2 className="text-xl font-bold text-[#1B5E3B] border-l-4 border-[#1B5E3B] pl-4 mb-4">
+                <h2 className="text-xl font-bold text-primary border-l-4 border-primary pl-4 mb-4">
                   7. Third-Party Service Providers
                 </h2>
                 <p>
@@ -391,13 +391,13 @@ export default function PrivacyPolicyPage() {
                 <div className="mt-3 overflow-x-auto">
                   <table className="w-full text-sm border-collapse">
                     <thead>
-                      <tr className="border-b-2 border-[#1B5E3B] text-[#1B5E3B]">
+                      <tr className="border-b-2 border-primary text-primary">
                         <th className="text-left py-2 pr-4 font-semibold">Provider</th>
                         <th className="text-left py-2 pr-4 font-semibold">Purpose</th>
                         <th className="text-left py-2 font-semibold">Data shared</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-gray-100">
+                    <tbody className="divide-y divide-surface">
                       <tr>
                         <td className="py-2 pr-4 font-medium align-top">Cloudflare</td>
                         <td className="py-2 pr-4 align-top">Hosting, CDN, DDoS protection</td>
@@ -427,7 +427,7 @@ export default function PrivacyPolicyPage() {
               </section>
 
               <section id="international-transfers">
-                <h2 className="text-xl font-bold text-[#1B5E3B] border-l-4 border-[#1B5E3B] pl-4 mb-4">
+                <h2 className="text-xl font-bold text-primary border-l-4 border-primary pl-4 mb-4">
                   8. International Transfers
                 </h2>
                 <p>
@@ -440,18 +440,18 @@ export default function PrivacyPolicyPage() {
               </section>
 
               <section id="retention">
-                <h2 className="text-xl font-bold text-[#1B5E3B] border-l-4 border-[#1B5E3B] pl-4 mb-4">
+                <h2 className="text-xl font-bold text-primary border-l-4 border-primary pl-4 mb-4">
                   9. Data Retention
                 </h2>
                 <div className="overflow-x-auto">
                   <table className="w-full text-sm border-collapse">
                     <thead>
-                      <tr className="border-b-2 border-[#1B5E3B] text-[#1B5E3B]">
+                      <tr className="border-b-2 border-primary text-primary">
                         <th className="text-left py-2 pr-4 font-semibold">Data category</th>
                         <th className="text-left py-2 font-semibold">Retention period</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-gray-100">
+                    <tbody className="divide-y divide-surface">
                       <tr>
                         <td className="py-2 pr-4">Account data</td>
                         <td className="py-2">
@@ -490,7 +490,7 @@ export default function PrivacyPolicyPage() {
               </section>
 
               <section id="your-rights">
-                <h2 className="text-xl font-bold text-[#1B5E3B] border-l-4 border-[#1B5E3B] pl-4 mb-4">
+                <h2 className="text-xl font-bold text-primary border-l-4 border-primary pl-4 mb-4">
                   10. Your Rights Under DPA 2019
                 </h2>
                 <p className="mb-3">
@@ -530,14 +530,14 @@ export default function PrivacyPolicyPage() {
               </section>
 
               <section id="exercise-rights">
-                <h2 className="text-xl font-bold text-[#1B5E3B] border-l-4 border-[#1B5E3B] pl-4 mb-4">
+                <h2 className="text-xl font-bold text-primary border-l-4 border-primary pl-4 mb-4">
                   11. How to Exercise Your Rights
                 </h2>
                 <p>You can submit a data subject request (DSR) by:</p>
                 <ul className="list-disc pl-5 space-y-1 mt-2">
                   <li>
                     Using the DSR form in your account settings at{' '}
-                    <a href="/account/privacy" className="text-[#1B5E3B] underline">
+                    <a href="/account/privacy" className="text-primary underline">
                       Account &rsaquo; Privacy
                     </a>
                     .
@@ -546,7 +546,7 @@ export default function PrivacyPolicyPage() {
                     Emailing{' '}
                     <a
                       href={`mailto:${COMPANY_INFO.emails.support}`}
-                      className="text-[#1B5E3B] underline"
+                      className="text-primary underline"
                     >
                       {COMPANY_INFO.emails.support}
                     </a>{' '}
@@ -560,7 +560,7 @@ export default function PrivacyPolicyPage() {
               </section>
 
               <section id="marketing">
-                <h2 className="text-xl font-bold text-[#1B5E3B] border-l-4 border-[#1B5E3B] pl-4 mb-4">
+                <h2 className="text-xl font-bold text-primary border-l-4 border-primary pl-4 mb-4">
                   12. Marketing Communications
                 </h2>
                 <p>
@@ -574,7 +574,7 @@ export default function PrivacyPolicyPage() {
                   <li>Clicking the unsubscribe link in any marketing email.</li>
                   <li>
                     Updating your preferences at{' '}
-                    <a href="/account/notifications" className="text-[#1B5E3B] underline">
+                    <a href="/account/notifications" className="text-primary underline">
                       Account &rsaquo; Notifications
                     </a>
                     .
@@ -583,7 +583,7 @@ export default function PrivacyPolicyPage() {
               </section>
 
               <section id="no-data-sale">
-                <h2 className="text-xl font-bold text-[#1B5E3B] border-l-4 border-[#1B5E3B] pl-4 mb-4">
+                <h2 className="text-xl font-bold text-primary border-l-4 border-primary pl-4 mb-4">
                   13. No Sale of Personal Data
                 </h2>
                 <p>
@@ -596,7 +596,7 @@ export default function PrivacyPolicyPage() {
               </section>
 
               <section id="security">
-                <h2 className="text-xl font-bold text-[#1B5E3B] border-l-4 border-[#1B5E3B] pl-4 mb-4">
+                <h2 className="text-xl font-bold text-primary border-l-4 border-primary pl-4 mb-4">
                   14. Security Measures
                 </h2>
                 <ul className="list-disc pl-5 space-y-1">
@@ -616,7 +616,7 @@ export default function PrivacyPolicyPage() {
               </section>
 
               <section id="breach">
-                <h2 className="text-xl font-bold text-[#1B5E3B] border-l-4 border-[#1B5E3B] pl-4 mb-4">
+                <h2 className="text-xl font-bold text-primary border-l-4 border-primary pl-4 mb-4">
                   15. Breach Notification
                 </h2>
                 <p>
@@ -630,7 +630,7 @@ export default function PrivacyPolicyPage() {
                       href="https://www.odpc.go.ke"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-[#1B5E3B] underline"
+                      className="text-primary underline"
                     >
                       Office of the Data Protection Commissioner (ODPC)
                     </a>{' '}
@@ -645,7 +645,7 @@ export default function PrivacyPolicyPage() {
               </section>
 
               <section id="complaints">
-                <h2 className="text-xl font-bold text-[#1B5E3B] border-l-4 border-[#1B5E3B] pl-4 mb-4">
+                <h2 className="text-xl font-bold text-primary border-l-4 border-primary pl-4 mb-4">
                   16. Complaints
                 </h2>
                 <ol className="list-decimal pl-5 space-y-2">
@@ -653,7 +653,7 @@ export default function PrivacyPolicyPage() {
                     <strong>Contact KejaLens first:</strong> Email{' '}
                     <a
                       href={`mailto:${COMPANY_INFO.emails.support}`}
-                      className="text-[#1B5E3B] underline"
+                      className="text-primary underline"
                     >
                       {COMPANY_INFO.emails.support}
                     </a>
@@ -666,7 +666,7 @@ export default function PrivacyPolicyPage() {
                       href="https://www.odpc.go.ke"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-[#1B5E3B] underline"
+                      className="text-primary underline"
                     >
                       Office of the Data Protection Commissioner (odpc.go.ke)
                     </a>
@@ -676,30 +676,30 @@ export default function PrivacyPolicyPage() {
               </section>
 
               <section id="contact">
-                <h2 className="text-xl font-bold text-[#1B5E3B] border-l-4 border-[#1B5E3B] pl-4 mb-4">
+                <h2 className="text-xl font-bold text-primary border-l-4 border-primary pl-4 mb-4">
                   17. Contact
                 </h2>
                 <div className="rounded-xl border border-[#C4622D]/30 bg-orange-50 p-6 space-y-2">
-                  <p className="font-semibold text-gray-900">Data Protection Contact</p>
-                  <p className="text-gray-700">{BUSINESS_NAME}</p>
-                  <p className="text-gray-700">{REGISTERED_ADDRESS}</p>
-                  <p className="text-gray-700">{PO_BOX}</p>
-                  <p className="text-gray-700">
+                  <p className="font-semibold text-ink">Data Protection Contact</p>
+                  <p className="text-ink-secondary">{BUSINESS_NAME}</p>
+                  <p className="text-ink-secondary">{REGISTERED_ADDRESS}</p>
+                  <p className="text-ink-secondary">{PO_BOX}</p>
+                  <p className="text-ink-secondary">
                     Email:{' '}
                     <a
                       href={`mailto:${COMPANY_INFO.emails.support}`}
-                      className="text-[#1B5E3B] underline"
+                      className="text-primary underline"
                     >
                       {COMPANY_INFO.emails.support}
                     </a>
                   </p>
-                  <p className="text-gray-700">
+                  <p className="text-ink-secondary">
                     Phone:{' '}
-                    <a href={`tel:${COMPANY_INFO.phones[0]}`} className="text-[#1B5E3B] underline">
+                    <a href={`tel:${COMPANY_INFO.phones[0]}`} className="text-primary underline">
                       {COMPANY_INFO.phones[0]}
                     </a>{' '}
                     ·{' '}
-                    <a href={`tel:${COMPANY_INFO.phones[1]}`} className="text-[#1B5E3B] underline">
+                    <a href={`tel:${COMPANY_INFO.phones[1]}`} className="text-primary underline">
                       {COMPANY_INFO.phones[1]}
                     </a>
                   </p>
@@ -707,8 +707,8 @@ export default function PrivacyPolicyPage() {
               </section>
 
               {/* Other legal pages */}
-              <div className="border-t border-gray-200 pt-8">
-                <p className="text-xs font-semibold uppercase tracking-widest text-gray-500 mb-3">
+              <div className="border-t border-surface pt-8">
+                <p className="text-xs font-semibold uppercase tracking-widest text-muted mb-3">
                   Other Legal Pages
                 </p>
                 <div className="flex flex-wrap gap-2">
@@ -716,7 +716,7 @@ export default function PrivacyPolicyPage() {
                     <a
                       key={p.href}
                       href={p.href}
-                      className="text-xs rounded-full border border-[#1B5E3B] text-[#1B5E3B] px-3 py-1.5 hover:bg-[#1B5E3B] hover:text-white transition-colors"
+                      className="text-xs rounded-full border border-primary text-primary px-3 py-1.5 hover:bg-primary hover:text-white transition-colors"
                     >
                       {p.label}
                     </a>
