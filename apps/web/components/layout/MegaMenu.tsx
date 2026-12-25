@@ -25,7 +25,7 @@ import {
   Gem,
   ChevronDown,
 } from 'lucide-react';
-import { NAV_HOME, NAV_SECTIONS, NAV_ACCOUNT_LINKS, NAV_ACTION_HREFS, type NavSection } from '../../lib/navigation';
+import { NAV_HOME, NAV_SECTIONS, type NavSection } from '../../lib/navigation';
 
 /**
  * Desktop navigation with one disclosure panel per top-level section.
@@ -66,6 +66,7 @@ function getLinkIcon(label: string): React.ComponentType<{ size?: number; classN
   if (l.includes('explore') || l.includes('discover')) return Compass;
   return Home;
 }
+
 
 export function MegaMenu() {
   const [openId, setOpenId] = useState<string | null>(null);
@@ -108,13 +109,10 @@ export function MegaMenu() {
   const isActive = (href: string) =>
     href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(href + '/');
 
-  const savedActive = isActive(NAV_ACTION_HREFS.savedProperties);
-  const accountActive = isActive(NAV_ACTION_HREFS.account);
-
   return (
     <ul
       ref={navRef}
-      className="flex flex-1 items-center gap-0.5"
+      className="flex flex-1 items-center justify-center gap-1"
       onMouseLeave={onTriggerLeave}
     >
       <li>
@@ -148,124 +146,7 @@ export function MegaMenu() {
           }}
         />
       ))}
-
-      {/* Account hosts Saved (and other account destinations) in a dropdown so
-          the top-level nav stays compact and the logo gets room to breathe */}
-      <AccountMenu
-        open={openId === 'account'}
-        active={accountActive}
-        savedActive={savedActive}
-        onTriggerClick={() => toggle('account')}
-        onTriggerEnter={() => onTriggerEnter('account')}
-        onTriggerEscape={() => {
-          close();
-          const el = document.getElementById('nav-trigger-account');
-          if (el) el.focus();
-        }}
-      />
     </ul>
-  );
-}
-
-interface AccountMenuProps {
-  open: boolean;
-  active: boolean;
-  savedActive: boolean;
-  onTriggerClick: () => void;
-  onTriggerEnter: () => void;
-  onTriggerEscape: () => void;
-}
-
-/**
- * Account disclosure. Mirrors NavMenuSection's hover/focus/Escape/outside-tap
- * behaviour but lists account destinations (including Saved) instead of
- * property sub-categories.
- */
-function AccountMenu({
-  open,
-  active,
-  savedActive,
-  onTriggerClick,
-  onTriggerEnter,
-  onTriggerEscape,
-}: AccountMenuProps) {
-  const triggerId = 'nav-trigger-account';
-  const panelId = 'nav-panel-account';
-
-  return (
-    <li className="relative">
-      <button
-        type="button"
-        id={triggerId}
-        aria-expanded={open}
-        aria-haspopup="true"
-        aria-controls={panelId}
-        onClick={onTriggerClick}
-        onMouseEnter={onTriggerEnter}
-        onFocus={onTriggerEnter}
-        onKeyDown={(event) => {
-          if (event.key === 'Escape') {
-            event.preventDefault();
-            onTriggerEscape();
-          }
-        }}
-        className={[
-          'px-2.5 py-2 rounded-md text-xs font-medium transition-colors whitespace-nowrap',
-          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2',
-          'flex items-center gap-1',
-          active || open
-            ? 'text-primary bg-primary/[0.07] rounded-md'
-            : 'text-ink-secondary hover:text-primary hover:bg-primary/[0.05] rounded-md',
-        ].join(' ')}
-      >
-        Account
-        <ChevronDown
-          size={10}
-          aria-hidden="true"
-          className={[
-            'transition-transform duration-150',
-            open ? 'rotate-180' : '',
-          ].join(' ')}
-        />
-      </button>
-
-      <div
-        id={panelId}
-        role="region"
-        aria-labelledby={triggerId}
-        className={[
-          'absolute left-1/2 -translate-x-1/2 top-full z-50 w-80 max-w-[calc(100vw-2rem)]',
-          'bg-primary border border-white/20 shadow-[0_20px_60px_rgba(0,0,0,0.4)] rounded-xl px-5 py-4',
-          open ? 'block' : 'hidden',
-        ].join(' ')}
-      >
-        <p className="text-xs uppercase tracking-wider text-brand-gold/80 mb-3">Your KejaLens account</p>
-        <ul>
-          {NAV_ACCOUNT_LINKS.map((link) => (
-            <li key={link.href}>
-              <a
-                href={link.href}
-                aria-current={
-                  link.href === NAV_ACTION_HREFS.savedProperties && savedActive
-                    ? 'page'
-                    : undefined
-                }
-                className={[
-                  'flex items-center gap-2 px-2 py-2 rounded-md',
-                  'text-sm border-l-2 border-transparent transition-all duration-150',
-                  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold focus-visible:ring-offset-1 focus-visible:ring-offset-primary',
-                  link.href === NAV_ACTION_HREFS.savedProperties && savedActive
-                    ? 'text-brand-gold font-medium'
-                    : 'text-brand-ivory/80 hover:text-brand-ivory hover:bg-white/[0.08] hover:border-brand-gold',
-                ].join(' ')}
-              >
-                {link.label}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </li>
   );
 }
 
@@ -330,32 +211,17 @@ function NavMenuSection({
         />
       </button>
 
-      {/* Dropdown panel — always in DOM for crawlers, visually toggled */}
+      {/* Dropdown panel — toggled via opacity/pointer-events so transition animates */}
       <div
         id={panelId}
         aria-labelledby={triggerId}
-        style={
-          open
-            ? {
-                opacity: 1,
-                transform: 'translateY(0)',
-                pointerEvents: 'auto',
-                visibility: 'visible',
-              }
-            : {
-                opacity: 0,
-                transform: 'translateY(-8px)',
-                pointerEvents: 'none',
-                visibility: 'hidden',
-              }
-        }
         className={[
           'absolute left-1/2 -translate-x-1/2 top-full z-50 max-w-[calc(100vw-2rem)]',
           panelWidth,
-          'transition-[opacity,transform] duration-200 ease-out',
-          // Dark panel
+          'transition-opacity duration-150 ease-out',
           'rounded-xl overflow-hidden',
           'shadow-[0_20px_60px_rgba(0,0,0,0.4)]',
+          open ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none',
         ].join(' ')}
       >
         {/* Accent top border — gold, echoing the hero eyebrow */}

@@ -248,10 +248,11 @@ export const NAV_ACTION_HREFS = {
  * because collectNavLinks feeds the route-resolution test.
  */
 export const NAV_ACCOUNT_LINKS: readonly NavLinkItem[] = [
-  { label: 'Account Overview', href: '/account' },
-  { label: 'Profile', href: '/account/profile' },
-  { label: 'Saved', href: '/account/saved' },
-  { label: 'Notifications', href: '/account/notifications' },
+  { label: 'My Dashboard', href: '/account' },
+  { label: 'My Properties', href: '/account/listings' },
+  { label: 'Saved Properties', href: '/account/saved' },
+  { label: 'Saved Searches', href: '/account/searches' },
+  { label: 'Account Settings', href: '/account/profile' },
 ];
 
 const capitalizeWord = (word: string) =>

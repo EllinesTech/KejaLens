@@ -1,9 +1,13 @@
 import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../database/prisma.service';
+import { AuditService } from '../common/audit.service';
 
 @Injectable()
 export class AccountsService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly audit: AuditService,
+  ) {}
 
   async getMe(userId: string) {
     const user = await this.prisma.user.findUniqueOrThrow({
@@ -195,5 +199,47 @@ export class AccountsService {
     });
     if (!listing) throw new NotFoundException('Listing not found');
     return this.prisma.listingStat.findUnique({ where: { listingId } });
+  }
+
+  // Task 10.5: POST /account/appeal — submit a suspension appeal
+  async submitAppeal(userId: string, message: string) {
+    const ticket = await this.prisma.supportTicket.create({
+      data: {
+        userId,
+        subject: 'Account suspension appeal',
+        status: 'OPEN',
+        priority: 'HIGH',
+        messages: {
+          create: {
+            senderId: userId,
+            body: message,
+          },
+        },
+      },
+      include: { messages: true },
+    });
+
+    await this.audit.log({
+      actorUserId: userId,
+      action: 'SUSPENSION_APPEAL_SUBMITTED',
+      entityType: 'SupportTicket',
+      entityId: ticket.id,
+    });
+
+    const admins = await this.prisma.userRoleAssignment.findMany({
+      where: { role: 'ADMIN' as never },
+      select: { userId: true },
+    });
+    for (const admin of admins) {
+      await this.prisma.notification.create({
+        data: {
+          userId: admin.userId,
+          type: 'SUSPENSION_APPEAL_SUBMITTED',
+          payload: { ticketId: ticket.id, appealerId: userId },
+        },
+      });
+    }
+
+    return ticket;
   }
 }

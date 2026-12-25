@@ -20,6 +20,7 @@ import { Roles } from '../common/roles.decorator';
 import { RolesGuard } from '../common/roles.guard';
 
 type MaybeAuthedRequest = FastifyRequest & { user?: { userId: string; roles: string[] } };
+type AuthedRequest = FastifyRequest & { user: { userId: string; roles: string[] } };
 
 function parseOrThrow<O, I>(schema: z.ZodType<O, z.ZodTypeDef, I>, input: unknown): O {
   const result = schema.safeParse(input);
@@ -35,6 +36,13 @@ const createReportSchema = z.object({
   targetUserId: z.string().optional(),
   category: z.string().min(1).max(100),
   details: z.string().min(10).max(4000),
+});
+
+// Task 10.1: authenticated fraud report schema
+const fraudReportSchema = z.object({
+  listingId: z.string().min(1),
+  reason: z.string().min(1).max(200),
+  details: z.string().max(4000).optional(),
 });
 
 const actionReportSchema = z.object({
@@ -57,6 +65,18 @@ export class ReportsController {
       ...input,
       reporterId: req.user?.userId,
       ipHash,
+    });
+  }
+
+  // Task 10.1: POST /fraud-reports — requires authentication
+  @Post('fraud-reports')
+  @HttpCode(201)
+  @UseGuards(SessionGuard)
+  async submitFraudReport(@Body() body: unknown, @Req() req: AuthedRequest) {
+    const input = parseOrThrow(fraudReportSchema, body);
+    return this.reports.submitFraudReport({
+      reporterId: req.user.userId,
+      ...input,
     });
   }
 

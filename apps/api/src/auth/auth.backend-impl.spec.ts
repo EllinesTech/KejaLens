@@ -487,7 +487,7 @@ describe('AccountsService — saved-search alert toggle', () => {
 
   beforeEach(() => {
     prisma = new FakePrisma();
-    accounts = new AccountsService(prisma as never);
+    accounts = new AccountsService(prisma as never, {} as never);
   });
 
   async function createSearch(userId: string) {
@@ -529,7 +529,7 @@ describe('ListingsService — property creation', () => {
 
   beforeEach(() => {
     prisma = new FakePrisma();
-    listingsService = new ListingsService(prisma as never, searchMock as never, { log: async () => undefined } as never);
+    listingsService = new ListingsService(prisma as never, searchMock as never, { log: async () => undefined } as never, { send: async () => undefined } as never);
     jest.clearAllMocks();
     prisma.$executeRaw.mockResolvedValue(1);
   });

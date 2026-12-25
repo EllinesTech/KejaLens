@@ -1,6 +1,8 @@
-import { BadRequestException, ForbiddenException, Injectable } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, Injectable, Logger } from '@nestjs/common';
+import { Cron, CronExpression } from '@nestjs/schedule';
 import { createHash, randomBytes } from 'crypto';
 import { PrismaService } from '../database/prisma.service';
+import { AuditService } from '../common/audit.service';
 import { writeDocument } from '../storage/document-store';
 import { scanBuffer } from '../storage/clamav-client';
 
@@ -20,9 +22,331 @@ function sniffMime(buf: Buffer): string | null {
   return null;
 }
 
+/** Task 9.5 — EARB number format validation */
+function validateEarb(documentType: string, documentNumber: string): void {
+  if (documentType === 'EARB') {
+    if (!/^EARB\/\d{4}\/\d{3,6}$/.test(documentNumber)) {
+      throw new BadRequestException(
+        'Invalid EARB number format. Expected: EARB/YYYY/NNNNN',
+      );
+    }
+  }
+}
+
 @Injectable()
 export class VerificationService {
-  constructor(private readonly prisma: PrismaService) {}
+  private readonly logger = new Logger(VerificationService.name);
+
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly audit: AuditService,
+  ) {}
+
+  // ── Task 9.1 ─────────────────────────────────────────────────────────────
+
+  /**
+   * POST /api/v1/verification/submit
+   * Accepts either a presigned-URL storageKey or multipart file.
+   */
+  async submitVerificationDocument(
+    userId: string,
+    input: {
+      documentType: string;
+      documentNumber: string;
+      issuedBy: string;
+      validUntil?: string;
+      storageKey?: string;
+    },
+    file?: {
+      buffer: Buffer;
+      originalname: string;
+      mimetype: string;
+      size: number;
+    },
+  ) {
+    // Task 9.5 — validate EARB number format
+    validateEarb(input.documentType, input.documentNumber);
+
+    let storageKey: string;
+    let mimeType: string;
+    let sizeBytes: number;
+    let sha256: string;
+    let originalFilenameTrunc: string;
+
+    if (input.storageKey) {
+      // Presigned-URL flow: document already uploaded to R2
+      storageKey = input.storageKey;
+      mimeType = 'application/octet-stream';
+      sizeBytes = 0;
+      sha256 = '';
+      originalFilenameTrunc = input.storageKey.slice(0, 64);
+    } else if (file) {
+      // Multipart upload flow
+      if (file.size > 10 * 1024 * 1024) {
+        throw new BadRequestException('File exceeds 10 MB limit');
+      }
+      if (!ALLOWED_MIMES.has(file.mimetype)) {
+        throw new BadRequestException(`MIME type ${file.mimetype} not allowed`);
+      }
+      const sniffed = sniffMime(file.buffer);
+      if (!sniffed || !ALLOWED_MIMES.has(sniffed)) {
+        throw new BadRequestException('File failed magic-byte validation');
+      }
+
+      storageKey = randomBytes(16).toString('hex');
+      sha256 = createHash('sha256').update(file.buffer).digest('hex');
+      mimeType = file.mimetype;
+      sizeBytes = file.size;
+      originalFilenameTrunc = file.originalname.slice(0, 64);
+
+      await writeDocument(file.buffer, storageKey);
+    } else {
+      throw new BadRequestException('Provide either a file upload or storageKey');
+    }
+
+    const validUntil = input.validUntil ? new Date(input.validUntil) : undefined;
+
+    const doc = await this.prisma.verificationDocument.create({
+      data: {
+        userId,
+        kind: 'OTHER',
+        originalFilenameTrunc,
+        storageKey,
+        mimeType,
+        sizeBytes,
+        sha256,
+        status: 'SUBMITTED',
+        scanStatus: 'PENDING',
+        documentType: input.documentType,
+        documentNumber: input.documentNumber,
+        issuedBy: input.issuedBy,
+        validUntil,
+      },
+    });
+
+    // Transition user verificationStatus to SUBMITTED
+    await this.prisma.user.update({
+      where: { id: userId },
+      data: { verificationStatus: 'SUBMITTED' },
+    });
+
+    // Audit
+    await this.audit.log({
+      actorUserId: userId,
+      action: 'VERIFICATION_SUBMITTED',
+      entityType: 'VerificationDocument',
+      entityId: doc.id,
+    });
+
+    // Notify all Verification Officers
+    const officers = await this.prisma.userRoleAssignment.findMany({
+      where: { role: 'VERIFICATION_OFFICER' as never },
+      select: { userId: true },
+    });
+    for (const officer of officers) {
+      await this.prisma.notification.create({
+        data: {
+          userId: officer.userId,
+          type: 'VERIFICATION_SUBMITTED',
+          payload: { documentId: doc.id, submittedBy: userId },
+        },
+      });
+    }
+
+    // Fire ClamAV scan asynchronously (only for direct uploads)
+    if (file) {
+      const docId = doc.id;
+      const fileBuffer = file.buffer;
+      setImmediate(async () => {
+        try {
+          const result = await scanBuffer(fileBuffer);
+          await this.prisma.verificationDocument.update({
+            where: { id: docId },
+            data: {
+              scanStatus:
+                result === 'CLEAN' ? 'CLEAN' : result === 'INFECTED' ? 'INFECTED' : 'FAILED',
+            },
+          });
+        } catch {
+          await this.prisma.verificationDocument.update({
+            where: { id: docId },
+            data: { scanStatus: 'FAILED' },
+          });
+        }
+      });
+    }
+
+    return doc;
+  }
+
+  // ── Task 9.2 ─────────────────────────────────────────────────────────────
+
+  async approveDocument(officerId: string, documentId: string) {
+    const doc = await this.prisma.verificationDocument.findUniqueOrThrow({
+      where: { id: documentId },
+    });
+
+    await this.prisma.verificationDocument.update({
+      where: { id: documentId },
+      data: { status: 'VERIFIED', reviewedBy: officerId, reviewedAt: new Date() },
+    });
+
+    await this.prisma.user.update({
+      where: { id: doc.userId },
+      data: { verificationStatus: 'VERIFIED' },
+    });
+
+    // Set isVerified = true for all PUBLISHED listings owned by the user
+    await this.prisma.listing.updateMany({
+      where: { advertiserId: doc.userId, status: 'PUBLISHED' },
+      data: { isVerified: true, verifiedAt: new Date(), verifiedBy: officerId },
+    });
+
+    await this.audit.log({
+      actorUserId: officerId,
+      action: 'VERIFICATION_APPROVED',
+      entityType: 'VerificationDocument',
+      entityId: documentId,
+    });
+
+    await this.prisma.notification.create({
+      data: {
+        userId: doc.userId,
+        type: 'VERIFICATION_APPROVED',
+        payload: { documentId },
+      },
+    });
+
+    return this.prisma.verificationDocument.findUniqueOrThrow({ where: { id: documentId } });
+  }
+
+  // ── Task 9.3 ─────────────────────────────────────────────────────────────
+
+  async rejectDocument(officerId: string, documentId: string, reason: string) {
+    const doc = await this.prisma.verificationDocument.findUniqueOrThrow({
+      where: { id: documentId },
+    });
+
+    await this.prisma.verificationDocument.update({
+      where: { id: documentId },
+      data: { status: 'REJECTED', reviewedBy: officerId, reviewedAt: new Date(), reviewNote: reason },
+    });
+
+    await this.prisma.user.update({
+      where: { id: doc.userId },
+      data: { verificationStatus: 'REJECTED' },
+    });
+
+    await this.audit.log({
+      actorUserId: officerId,
+      action: 'VERIFICATION_REJECTED',
+      entityType: 'VerificationDocument',
+      entityId: documentId,
+      detailJson: JSON.stringify({ reason }),
+    });
+
+    await this.prisma.notification.create({
+      data: {
+        userId: doc.userId,
+        type: 'VERIFICATION_REJECTED',
+        payload: { documentId, reason },
+      },
+    });
+
+    return this.prisma.verificationDocument.findUniqueOrThrow({ where: { id: documentId } });
+  }
+
+  // ── Task 9.4 ─────────────────────────────────────────────────────────────
+
+  async requestMoreInfo(officerId: string, documentId: string, message: string) {
+    const doc = await this.prisma.verificationDocument.findUniqueOrThrow({
+      where: { id: documentId },
+    });
+
+    await this.prisma.verificationDocument.update({
+      where: { id: documentId },
+      data: {
+        status: 'ADDITIONAL_INFO_REQUIRED',
+        reviewedBy: officerId,
+        reviewedAt: new Date(),
+        reviewNote: message,
+      },
+    });
+
+    await this.prisma.user.update({
+      where: { id: doc.userId },
+      data: { verificationStatus: 'ADDITIONAL_INFO_REQUIRED' },
+    });
+
+    await this.audit.log({
+      actorUserId: officerId,
+      action: 'VERIFICATION_INFO_REQUESTED',
+      entityType: 'VerificationDocument',
+      entityId: documentId,
+      detailJson: JSON.stringify({ message }),
+    });
+
+    await this.prisma.notification.create({
+      data: {
+        userId: doc.userId,
+        type: 'VERIFICATION_INFO_REQUESTED',
+        payload: { documentId, message },
+      },
+    });
+
+    return this.prisma.verificationDocument.findUniqueOrThrow({ where: { id: documentId } });
+  }
+
+  // ── Task 9.7 — Scheduled expiry check (daily at 01:00 UTC) ───────────────
+
+  @Cron('0 1 * * *')
+  async checkExpiredDocuments() {
+    this.logger.log('Running verification expiry check');
+
+    const now = new Date();
+    const expired = await this.prisma.verificationDocument.findMany({
+      where: {
+        status: 'VERIFIED',
+        validUntil: { lt: now },
+      },
+    });
+
+    for (const doc of expired) {
+      await this.prisma.verificationDocument.update({
+        where: { id: doc.id },
+        data: { status: 'EXPIRED' },
+      });
+
+      await this.prisma.user.update({
+        where: { id: doc.userId },
+        data: { verificationStatus: 'EXPIRED' },
+      });
+
+      // Set isVerified = false for all PUBLISHED listings
+      await this.prisma.listing.updateMany({
+        where: { advertiserId: doc.userId, status: 'PUBLISHED' },
+        data: { isVerified: false },
+      });
+
+      await this.audit.log({
+        action: 'VERIFICATION_EXPIRED',
+        entityType: 'VerificationDocument',
+        entityId: doc.id,
+      });
+
+      await this.prisma.notification.create({
+        data: {
+          userId: doc.userId,
+          type: 'VERIFICATION_EXPIRED',
+          payload: { documentId: doc.id },
+        },
+      });
+    }
+
+    this.logger.log(`Marked ${expired.length} verification document(s) as expired`);
+  }
+
+  // ── Legacy methods kept for backwards compatibility ───────────────────────
 
   async uploadDocuments(
     userId: string,
@@ -71,7 +395,6 @@ export class VerificationService {
         },
       });
 
-      // Fire ClamAV scan asynchronously
       const docId = doc.id;
       const fileBuffer = file.buffer;
       setImmediate(async () => {
@@ -99,7 +422,6 @@ export class VerificationService {
   }
 
   async submitVerification(userId: string, input: { level: string; documentIds: string[] }) {
-    // Verify all documents belong to the user
     const docs = await this.prisma.verificationDocument.findMany({
       where: { id: { in: input.documentIds }, userId, deletedAt: null },
     });
@@ -130,7 +452,6 @@ export class VerificationService {
       },
     });
 
-    // Link documents to record
     await this.prisma.verificationDocument.updateMany({
       where: { id: { in: input.documentIds } },
       data: { recordId: record.id },

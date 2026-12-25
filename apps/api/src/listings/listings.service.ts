@@ -4,6 +4,7 @@ import { Listing, ListingStatus, Prisma, PropertyCategory } from '@prisma/client
 import { PrismaService } from '../database/prisma.service';
 import { SearchService } from '../search/search.service';
 import { AuditService } from '../common/audit.service';
+import { MailService } from '../common/mail.service';
 import { toListingDocument } from '../search/listing-document.mapper';
 import {
   CreateListingBody,
@@ -82,6 +83,7 @@ export class ListingsService {
     private readonly prisma: PrismaService,
     private readonly searchService: SearchService,
     private readonly audit: AuditService,
+    private readonly mail: MailService,
   ) {}
 
   async findAll(query: ListListingsQuery): Promise<Listing[]> {
@@ -151,16 +153,58 @@ export class ListingsService {
 
   async createEnquiry(
     listingId: string,
-    body: { message: string; senderEmail: string; senderPhone?: string },
+    body: { message: string; senderEmail: string; senderPhone?: string; seekerId?: string },
   ) {
-    return this.prisma.enquiry.create({
+    // Fetch the listing to get the advertiser info for notifications
+    const listing = await this.prisma.listing.findUnique({
+      where: { id: listingId },
+      include: { advertiser: { select: { id: true, email: true, fullName: true } } },
+    });
+    if (!listing) throw new NotFoundException(`Listing ${listingId} not found`);
+    // Task 8.4: reject enquiries on non-PUBLISHED listings with 422
+    if (listing.status !== 'PUBLISHED') {
+      throw new UnprocessableEntityException('Cannot send enquiry: listing is not active');
+    }
+
+    const enquiry = await this.prisma.enquiry.create({
       data: {
         listingId,
         senderEmail: body.senderEmail,
         senderPhone: body.senderPhone ?? null,
         message: body.message,
+        status: 'OPEN',
+        seekerId: body.seekerId ?? null,
       },
     });
+
+    // In-app notification to the advertiser
+    await this.prisma.notification.create({
+      data: {
+        userId: listing.advertiserId,
+        type: 'NEW_ENQUIRY',
+        payload: {
+          enquiryId: enquiry.id,
+          listingId,
+          message: `You have a new enquiry for ${listing.title}`,
+        },
+      },
+    });
+
+    // Email notification to the advertiser (fire-and-forget; failures are logged internally)
+    if (listing.advertiser?.email) {
+      this.mail
+        .send({
+          to: listing.advertiser.email,
+          subject: `New enquiry for your listing: ${listing.title}`,
+          text:
+            `You have received a new enquiry for "${listing.title}".\n\n` +
+            `From: ${body.senderEmail}\n` +
+            `Message: ${body.message}`,
+        })
+        .catch(() => {/* mail errors are non-fatal */});
+    }
+
+    return enquiry;
   }
 
   // Task 5.7: owner marks a PUBLISHED listing as sold.
@@ -248,6 +292,79 @@ export class ListingsService {
         },
       });
     }
+
+    // Task 10.2: duplicate listing detection
+    const priceAmount = Number(listing.priceAmount);
+    const priceLow = priceAmount * 0.9;
+    const priceHigh = priceAmount * 1.1;
+    const duplicates = await this.prisma.listing.findMany({
+      where: {
+        id: { not: id },
+        advertiserId: listing.advertiserId,
+        county: listing.county,
+        category: listing.category,
+        status: { in: ['PUBLISHED', 'SUBMITTED'] },
+        priceAmount: { gte: priceLow, lte: priceHigh },
+      },
+      select: { id: true },
+    });
+    if (duplicates.length > 0) {
+      const suspectedDuplicateIds = duplicates.map((d) => d.id);
+      await this.audit.log({
+        action: 'DUPLICATE_LISTING_SUSPECTED',
+        entityType: 'Listing',
+        entityId: id,
+        actorUserId: userId,
+        detailJson: JSON.stringify({ suspectedDuplicateIds }),
+      });
+      for (const admin of admins) {
+        await this.prisma.notification.create({
+          data: {
+            userId: admin.userId,
+            type: 'DUPLICATE_LISTING_SUSPECTED',
+            payload: { listingId: id, title: listing.title, suspectedDuplicateIds },
+          },
+        });
+      }
+    }
+
+    // Task 10.3: suspicious price detection
+    const comparableCount = await this.prisma.listing.count({
+      where: {
+        county: listing.county,
+        category: listing.category,
+        status: 'PUBLISHED',
+        id: { not: id },
+      },
+    });
+    if (comparableCount >= 5) {
+      const medianRows = await this.prisma.$queryRaw<{ median: number | null }[]>`
+        SELECT PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY "priceAmount") AS median
+        FROM "Listing"
+        WHERE county = ${listing.county}
+          AND category = ${listing.category}::\"PropertyCategory\"
+          AND status = 'PUBLISHED'`;
+      const median = medianRows[0]?.median ? Number(medianRows[0].median) : null;
+      if (median !== null && (priceAmount < median * 0.5 || priceAmount > median * 1.5)) {
+        await this.audit.log({
+          action: 'SUSPICIOUS_PRICE_DETECTED',
+          entityType: 'Listing',
+          entityId: id,
+          actorUserId: userId,
+          detailJson: JSON.stringify({ median, listingPrice: priceAmount }),
+        });
+        for (const admin of admins) {
+          await this.prisma.notification.create({
+            data: {
+              userId: admin.userId,
+              type: 'SUSPICIOUS_PRICE_DETECTED',
+              payload: { listingId: id, title: listing.title, listingPrice: priceAmount, median },
+            },
+          });
+        }
+      }
+    }
+
     await this.syncListingSearchDocument(updated);
     return updated;
   }

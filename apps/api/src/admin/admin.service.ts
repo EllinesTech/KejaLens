@@ -6,6 +6,7 @@ import {
 import { PrismaService } from '../database/prisma.service';
 import { AuditService } from '../common/audit.service';
 import { MailService } from '../common/mail.service';
+import { SearchService } from '../search/search.service';
 import { readDocument } from '../storage/document-store';
 
 function readPreferences(raw: string | null | undefined): Record<string, unknown> {
@@ -23,6 +24,7 @@ export class AdminService {
     private readonly prisma: PrismaService,
     private readonly audit: AuditService,
     private readonly mail: MailService,
+    private readonly search: SearchService,
   ) {}
 
   // --- Users ---
@@ -36,18 +38,43 @@ export class AdminService {
     return { items, total, page, pageSize };
   }
 
-  async suspendUser(adminId: string, userId: string) {
+  async suspendUser(adminId: string, userId: string, reason?: string) {
     await this.prisma.user.update({ where: { id: userId }, data: { status: 'SUSPENDED' } });
     await this.prisma.session.updateMany({
       where: { userId, revokedAt: null },
       data: { revokedAt: new Date() },
     });
+
+    // Suspend all PUBLISHED and SUBMITTED listings for this user
+    const affectedListings = await this.prisma.listing.findMany({
+      where: { advertiserId: userId, status: { in: ['PUBLISHED', 'SUBMITTED'] } },
+      select: { id: true },
+    });
+    if (affectedListings.length > 0) {
+      const affectedIds = affectedListings.map((l) => l.id);
+      await this.prisma.listing.updateMany({
+        where: { id: { in: affectedIds } },
+        data: { status: 'SUSPENDED' },
+      });
+      await this.search.deleteListingDocuments(affectedIds);
+    }
+
     await this.audit.log({
       actorUserId: adminId,
       actorRole: 'ADMIN',
-      action: 'user.suspend',
+      action: 'ACCOUNT_SUSPENDED',
       entityType: 'User',
       entityId: userId,
+      detailJson: JSON.stringify({ reason }),
+    });
+
+    // In-app notification to the suspended user
+    await this.prisma.notification.create({
+      data: {
+        userId,
+        type: 'ACCOUNT_SUSPENDED',
+        payload: { reason: reason ?? 'Policy violation' },
+      },
     });
   }
 
@@ -62,8 +89,36 @@ export class AdminService {
     });
   }
 
-  async updateUserRoles(adminId: string, userId: string, add: string[], remove: string[]) {
+  async updateUserRoles(
+    adminId: string,
+    userId: string,
+    add: string[],
+    remove: string[],
+    callerRoles: string[] = [],
+  ) {
     if (add.includes('ADMIN')) throw new ForbiddenException('Cannot add ADMIN role');
+
+    // Task 11.6: Finance Admin ↔ Security Admin mutual exclusion for non-SUPER_ADMIN callers.
+    const isSuperAdmin = callerRoles.includes('SUPER_ADMIN');
+    if (!isSuperAdmin && add.length > 0) {
+      const existing = await this.prisma.userRoleAssignment.findMany({
+        where: { userId },
+        select: { role: true },
+      });
+      const currentRoles = new Set([
+        ...existing.map((r) => String(r.role)),
+        ...add,
+      ]);
+      // Remove any that are being explicitly removed in the same call.
+      for (const r of remove) currentRoles.delete(r);
+
+      if (currentRoles.has('FINANCE_ADMIN') && currentRoles.has('SECURITY_ADMIN')) {
+        throw new ForbiddenException(
+          'A user cannot hold both Finance Administrator and Security Administrator roles',
+        );
+      }
+    }
+
     if (add.length) {
       await this.prisma.userRoleAssignment.createMany({
         data: add.map((role) => ({ userId, role: role as never })),

@@ -1,10 +1,12 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { usePathname } from 'next/navigation';
-import { ChevronDown, Menu, X } from 'lucide-react';
+import { usePathname, useRouter } from 'next/navigation';
+import { ChevronDown, Home, Menu, UserCircle, X } from 'lucide-react';
 import { NAV_HOME, NAV_SECTIONS, NAV_ACCOUNT_LINKS, NAV_ACTION_HREFS } from '../../lib/navigation';
 import { ButtonLink } from '../ui/Button';
+import { useAuth } from '../../lib/auth-context';
+import { getEnv } from '../../lib/env';
 
 /**
  * Mobile navigation drawer. Each top-level section is a native <details> /
@@ -22,6 +24,8 @@ export function MobileNav() {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const pathname = usePathname();
+  const router = useRouter();
+  const { user, refresh } = useAuth();
 
   // Close the drawer whenever the route changes.
   useEffect(() => {
@@ -36,12 +40,27 @@ export function MobileNav() {
     setExpandedId(null);
   };
 
+  const handleSignOut = async () => {
+    closeDrawer();
+    try {
+      const apiUrl = getEnv().NEXT_PUBLIC_API_URL.replace(/\/$/, '');
+      await fetch(`${apiUrl}/auth/logout`, {
+        method: 'POST',
+        credentials: 'include',
+      });
+    } catch {
+      // best-effort: proceed regardless
+    }
+    refresh();
+    router.push('/');
+  };
+
   return (
     <>
       {/* Hamburger / close toggle */}
       <button
         type="button"
-        className="md:hidden p-2 rounded-lg text-ink-secondary hover:text-ink hover:bg-surface transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+        className="md:hidden ml-auto p-2 rounded-lg text-ink-secondary hover:text-ink hover:bg-surface transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
         aria-label="Toggle navigation menu"
         aria-expanded={drawerOpen}
         aria-controls={DRAWER_ID}
@@ -54,7 +73,7 @@ export function MobileNav() {
       <div
         id={DRAWER_ID}
         className={[
-          'md:hidden border-t border-surface bg-white px-4 py-4 flex-col gap-3',
+          'md:hidden fixed inset-x-0 top-[64px] md:top-[104px] border-t border-surface bg-white px-4 py-4 flex-col gap-3 overflow-y-auto max-h-[calc(100vh-64px)] md:max-h-[calc(100vh-104px)] z-40',
           drawerOpen ? 'flex' : 'hidden',
         ].join(' ')}
       >
@@ -125,8 +144,8 @@ export function MobileNav() {
           );
         })}
 
-        {/* Account disclosure — hosts Saved and the other account destinations,
-            mirroring the desktop Account dropdown */}
+        {/* Account disclosure — only shown when authenticated */}
+        {user && (
         <details
           open={expandedId === 'account'}
           className="border-b border-surface"
@@ -139,7 +158,7 @@ export function MobileNav() {
               toggleSection('account');
             }}
           >
-            Account
+            My Account
             <ChevronDown
               size={16}
               aria-hidden="true"
@@ -162,17 +181,47 @@ export function MobileNav() {
                 </a>
               </li>
             ))}
+            <li>
+              <button
+                type="button"
+                onClick={handleSignOut}
+                className="block w-full text-left py-1 text-sm text-ink-secondary hover:text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 rounded-sm"
+              >
+                Log Out
+              </button>
+            </li>
           </ul>
         </details>
+        )}
 
-        {/* CTA buttons — mirrors the desktop action area */}
+        {/* Login link — only shown when logged out */}
+        {!user && (
+        <a
+          href={NAV_ACTION_HREFS.login}
+          onClick={closeDrawer}
+          className="flex items-center gap-2 py-2 text-sm font-medium text-ink-secondary hover:text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 rounded-sm"
+        >
+          <UserCircle size={16} aria-hidden="true" />
+          Login
+        </a>
+        )}
+
+        {/* CTA buttons */}
         <div className="pt-2 flex flex-col gap-2">
           <ButtonLink href={NAV_ACTION_HREFS.postProperty} variant="primary" size="sm">
-            List Your Property
+            <Home size={13} className="mr-1" aria-hidden="true" />
+            List Property
           </ButtonLink>
+          {user && (
+          <ButtonLink href={NAV_ACTION_HREFS.account} variant="secondary" size="sm">
+            Notifications
+          </ButtonLink>
+          )}
+          {!user && (
           <ButtonLink href={NAV_ACTION_HREFS.register} variant="secondary" size="sm">
             Sign Up
           </ButtonLink>
+          )}
         </div>
       </div>
     </>
