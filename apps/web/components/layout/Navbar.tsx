@@ -1,7 +1,7 @@
 import React from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { Bell, Home } from 'lucide-react';
+import { Home } from 'lucide-react';
 import { MegaMenu } from './MegaMenu';
 import { MobileNav } from './MobileNav';
 import { HeaderActions } from './HeaderActions';
@@ -13,10 +13,12 @@ import { NAV_ACTION_HREFS } from '../../lib/navigation';
  * Three-zone layout (logo | nav | actions):
  *   Left   — logo (shrink-0, mr-6 guarantees ≥1.5rem gap before first nav item)
  *   Centre — MegaMenu (flex-1, min-w-0, centered; shown on lg+ only)
- *   Right  — bell + List Property + HeaderActions (shrink-0, ml-4)
+ *   Right  — List Property + HeaderActions (shrink-0, ml-4)
  *
- * Auth-conditional rendering (Login + Sign Up vs. account menu) lives inside
- * the client component HeaderActions so this shell stays a static server component.
+ * Auth-conditional rendering lives inside the client component HeaderActions:
+ *   Logged-out : Login + Sign Up
+ *   Logged-in  : My Account dropdown + notification bell (far right)
+ * The bell is NOT rendered here — it is auth-gated inside HeaderActions.
  */
 export function Navbar() {
   return (
@@ -48,29 +50,16 @@ export function Navbar() {
         {/* ── Zone 3: Right actions ── shrink-0, never compressed */}
         <div className="hidden md:flex items-center gap-2 shrink-0 ml-4">
 
-          {/* List Property — gold outlined pill, before the bell */}
+          {/* List Property — always visible, emerald outlined pill */}
           <Link
             href={NAV_ACTION_HREFS.postProperty}
-            className="inline-flex items-center gap-1.5 border border-[#c4913a] text-[#c4913a] text-xs font-medium px-2.5 py-1 rounded-full hover:bg-[#c4913a]/10 transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c4913a] focus-visible:ring-offset-2"
+            className="inline-flex items-center gap-1.5 border border-emerald-600 text-emerald-700 text-xs font-medium px-2.5 py-1 rounded-full hover:bg-emerald-50 transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
           >
-            <Home size={13} aria-hidden="true" />
+            <Home size={12} aria-hidden="true" />
             List Property
           </Link>
 
-          {/* Notification bell */}
-          <Link
-            href={NAV_ACTION_HREFS.account}
-            aria-label="Notifications"
-            className="relative w-9 h-9 flex items-center justify-center rounded-full text-ink-secondary hover:text-primary hover:bg-surface transition-colors"
-          >
-            <Bell size={20} />
-            <span
-              className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-accent"
-              aria-hidden="true"
-            />
-          </Link>
-
-          {/* Login + Sign Up OR account menu — client component, reads auth state */}
+          {/* Auth-conditional: Login+SignUp (logged-out) or MyAccount+Bell (logged-in) */}
           <HeaderActions />
         </div>
 

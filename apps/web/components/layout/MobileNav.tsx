@@ -158,7 +158,7 @@ export function MobileNav() {
               toggleSection('account');
             }}
           >
-            Account
+            My Account
             <ChevronDown
               size={16}
               aria-hidden="true"
@@ -212,6 +212,11 @@ export function MobileNav() {
             <Home size={13} className="mr-1" aria-hidden="true" />
             List Property
           </ButtonLink>
+          {user && (
+          <ButtonLink href={NAV_ACTION_HREFS.account} variant="secondary" size="sm">
+            Notifications
+          </ButtonLink>
+          )}
           {!user && (
           <ButtonLink href={NAV_ACTION_HREFS.register} variant="secondary" size="sm">
             Sign Up
