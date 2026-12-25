@@ -397,7 +397,7 @@ export default function HomePage() {
           </div>
 
           {/* Search bar — pinned to the bottom of the hero, overlaps the section below */}
-          <div className="absolute bottom-0 left-0 right-0 z-20 translate-y-[75%] px-4 sm:px-6 lg:px-8 hero-search-widget">
+          <div className="absolute left-0 right-0 z-20 px-4 sm:px-6 lg:px-8 hero-search-widget" style={{ bottom: '-120px' }}>
             <div className="mx-auto max-w-7xl">
               <HeroSearchWidget />
               {/* Popular searches */}
