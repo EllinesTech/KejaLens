@@ -81,6 +81,7 @@ export const registerBodySchema = z.object({
   termsAccepted: z.boolean().refine((v) => v === true, 'Terms must be accepted'),
   privacyAccepted: z.boolean().refine((v) => v === true, 'Privacy policy must be accepted'),
   marketingConsent: z.boolean().optional(),
+  aiConsent: z.boolean().optional(),
   // Legacy: requestedRoles kept for backward-compat; role takes precedence
   requestedRoles: z
     .array(z.string())
@@ -206,6 +207,10 @@ export class RegisterDto {
   @IsBoolean()
   @IsOptional()
   marketingConsent?: boolean;
+
+  @IsBoolean()
+  @IsOptional()
+  aiConsent?: boolean;
 }
 
 /**

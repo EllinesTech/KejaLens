@@ -51,6 +51,7 @@ async function bootstrap() {
     },
   });
 
+  // All routes versioned under /api/v1 via global prefix.
   app.setGlobalPrefix('api/v1');
   app.useGlobalFilters(new ThrottlerExceptionFilter());
 

@@ -33,6 +33,7 @@ export default function RegisterPage() {
   const [agency, setAgency] = useState('');
   const [termsAccepted, setTermsAccepted] = useState(false);
   const [privacyAccepted, setPrivacyAccepted] = useState(false);
+  const [aiConsent, setAiConsent] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [succeeded, setSucceeded] = useState(false);
   const [errors, setErrors] = useState<string[]>([]);
@@ -58,6 +59,7 @@ export default function RegisterPage() {
           role: roles.find((r) => r.value === role)?.requestedRole ?? 'SEEKER',
           termsAccepted,
           privacyAccepted,
+          aiConsent,
         }),
       });
       const data = (await res.json().catch(() => ({}))) as RegisterResponse;
@@ -197,6 +199,10 @@ export default function RegisterPage() {
                   <label className="flex items-start gap-2">
                     <input type="checkbox" checked={privacyAccepted} onChange={(e) => setPrivacyAccepted(e.target.checked)} className="mt-1 h-4 w-4 rounded border-surface text-primary" required />
                     <span>I agree to the <a href="/privacy-policy" className="text-primary hover:underline">Privacy Policy</a>.</span>
+                  </label>
+                  <label className="flex items-start gap-2">
+                    <input type="checkbox" checked={aiConsent} onChange={(e) => setAiConsent(e.target.checked)} className="mt-1 h-4 w-4 rounded border-surface text-primary" />
+                    <span>I consent to my anonymised property search data being used to improve KejaLens AI recommendations (optional).</span>
                   </label>
                 </div>
                 {errors.length > 0 && (

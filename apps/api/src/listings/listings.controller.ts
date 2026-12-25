@@ -228,6 +228,7 @@ export class ListingsController {
   }
 
   @Patch(':id')
+  @UseGuards(SessionGuard)
   async update(
     @Param('id') id: string,
     @Body() body: unknown,

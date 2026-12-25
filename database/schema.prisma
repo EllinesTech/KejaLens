@@ -217,6 +217,7 @@ enum PaymentProvider {
   MPESA
   PAYSTACK
   MANUAL
+  STRIPE
 }
 
 enum PaymentStatus {
@@ -313,6 +314,7 @@ model User {
   emailVerifyLastSentAt     DateTime?
   termsVersion              String?
   termsAcceptedAt           DateTime?
+  aiConsent                 Boolean            @default(false)
 
   listings              Listing[]              @relation("OwnerListings")
   roleAssignments       UserRoleAssignment[]
@@ -541,18 +543,22 @@ model Subscription {
 
 model Payment {
   id             String          @id @default(cuid())
-  subscriptionId String
+  subscriptionId String?
+  userId         String?
+  packageId      String?
   provider       PaymentProvider
   providerRef    String          @unique
   amountKes      Decimal         @db.Decimal(12, 2)
+  currency       String          @default("KES")
   status         PaymentStatus   @default(PENDING)
   webhookPayload Json?
   confirmedAt    DateTime?
   createdAt      DateTime        @default(now())
 
-  subscription Subscription @relation(fields: [subscriptionId], references: [id])
+  subscription Subscription? @relation(fields: [subscriptionId], references: [id])
 
   @@index([subscriptionId])
+  @@index([userId])
 }
 
 model Enquiry {
