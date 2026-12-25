@@ -48,6 +48,15 @@ export function Navbar() {
         {/* ── Zone 3: Right actions ── shrink-0, never compressed */}
         <div className="hidden md:flex items-center gap-2 shrink-0 ml-4">
 
+          {/* List Property — gold outlined pill, before the bell */}
+          <Link
+            href={NAV_ACTION_HREFS.postProperty}
+            className="inline-flex items-center gap-1.5 border border-[#c4913a] text-[#c4913a] text-sm font-medium px-3 py-1.5 rounded-full hover:bg-[#c4913a]/10 transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c4913a] focus-visible:ring-offset-2"
+          >
+            <Home size={13} aria-hidden="true" />
+            List Property
+          </Link>
+
           {/* Notification bell */}
           <Link
             href={NAV_ACTION_HREFS.account}
@@ -59,15 +68,6 @@ export function Navbar() {
               className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-accent"
               aria-hidden="true"
             />
-          </Link>
-
-          {/* List Property — compact outlined emerald pill */}
-          <Link
-            href={NAV_ACTION_HREFS.postProperty}
-            className="inline-flex items-center gap-1.5 border border-emerald-600 text-emerald-700 text-sm font-medium px-3 py-1.5 rounded-full hover:bg-emerald-50 transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
-          >
-            <Home size={13} aria-hidden="true" />
-            List Property
           </Link>
 
           {/* Login + Sign Up OR account menu — client component, reads auth state */}
