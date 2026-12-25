@@ -102,12 +102,15 @@ export class AccountsService {
     await this.prisma.savedSearch.delete({ where: { id } });
   }
 
-  async updateSavedSearch(userId: string, id: string, alertEnabled: boolean) {
+  async updateSavedSearch(userId: string, id: string, alertEnabled?: boolean, name?: string) {
     const existing = await this.prisma.savedSearch.findFirst({ where: { id, userId } });
     if (!existing) throw new NotFoundException('Saved search not found');
     return this.prisma.savedSearch.update({
       where: { id },
-      data: { alertEnabled },
+      data: {
+        ...(alertEnabled !== undefined ? { alertEnabled } : {}),
+        ...(name !== undefined ? { name } : {}),
+      },
     });
   }
 
@@ -302,5 +305,13 @@ export class AccountsService {
     }
 
     return ticket;
+  }
+
+  async updateTermsConsent(userId: string, termsVersion: string, termsAcceptedAt: Date) {
+    return this.prisma.user.update({
+      where: { id: userId },
+      data: { termsVersion, termsAcceptedAt },
+      select: { id: true, termsVersion: true, termsAcceptedAt: true },
+    });
   }
 }

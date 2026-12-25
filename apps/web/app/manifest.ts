@@ -2,7 +2,7 @@ import type { MetadataRoute } from 'next';
 export const dynamic = 'force-static';
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'KejaLens™',
+    name: 'KejaLens',
     short_name: 'KejaLens',
     description:
       'Discover rentals, homes, land and commercial property across Kenya. Kenya property, made clearer.',
@@ -11,9 +11,20 @@ export default function manifest(): MetadataRoute.Manifest {
     scope: '/',
     display: 'standalone',
     orientation: 'portrait',
-    background_color: '#FAF7F2',
-    theme_color: '#087653',
+    background_color: '#ffffff',
+    theme_color: '#16a34a',
     icons: [
+      {
+        src: '/icon-192.png',
+        sizes: '192x192',
+        type: 'image/png',
+      },
+      {
+        src: '/icon-512.png',
+        sizes: '512x512',
+        type: 'image/png',
+      },
+      // Legacy brand paths kept for existing installs
       {
         src: '/brand/app-icon-192.png',
         sizes: '192x192',

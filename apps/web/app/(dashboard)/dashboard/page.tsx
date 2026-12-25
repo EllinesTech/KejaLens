@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Bell, BellOff, Settings } from 'lucide-react';
+import { Bell, BellOff, BellRing, Settings } from 'lucide-react';
 import { useAuth } from '../../../lib/auth-context';
 import { useAuthGuard } from '../../../lib/auth-guard';
 import { getEnv } from '../../../lib/env';
@@ -302,12 +302,131 @@ function EnquiriesSentSection() {
   );
 }
 
-// ─── Sidebar Nav ──────────────────────────────────────────────────────────────
+// ─── Web Push Notifications Section ─────────────────────────────────────────
+
+function WebPushSection() {
+  const [status, setStatus] = useState<'idle' | 'subscribed' | 'unsupported' | 'denied'>('idle');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    if (!('Notification' in window) || !('serviceWorker' in navigator)) {
+      setStatus('unsupported');
+      return;
+    }
+    if (Notification.permission === 'denied') {
+      setStatus('denied');
+      return;
+    }
+    navigator.serviceWorker.ready.then((reg) =>
+      reg.pushManager.getSubscription().then((sub) => {
+        setStatus(sub ? 'subscribed' : 'idle');
+      }),
+    );
+  }, []);
+
+  async function subscribe() {
+    if (busy) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const permission = await Notification.requestPermission();
+      if (permission !== 'granted') {
+        setStatus('denied');
+        setBusy(false);
+        return;
+      }
+      const reg = await navigator.serviceWorker.ready;
+      const vapidKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
+      const sub = await reg.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: vapidKey,
+      });
+      await fetch(`${apiBase()}/notifications/preferences`, {
+        method: 'PATCH',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ webPush: true, pushSubscription: sub.toJSON() }),
+      });
+      setStatus('subscribed');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Subscription failed');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function unsubscribe() {
+    if (busy) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const reg = await navigator.serviceWorker.ready;
+      const sub = await reg.pushManager.getSubscription();
+      if (sub) await sub.unsubscribe();
+      await fetch(`${apiBase()}/notifications/preferences`, {
+        method: 'PATCH',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ webPush: false }),
+      });
+      setStatus('idle');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to unsubscribe');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (status === 'unsupported') return null;
+
+  return (
+    <section>
+      <h2 className="text-lg font-semibold text-ink mb-4">Push Notifications</h2>
+      <div className="border border-surface rounded-xl bg-white px-5 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <p className="font-medium text-ink text-sm">
+            {status === 'subscribed' ? 'Push notifications are enabled' : 'Get instant property alerts'}
+          </p>
+          <p className="text-xs text-muted mt-0.5">
+            {status === 'subscribed'
+              ? 'You will be notified when new matches or price changes occur.'
+              : 'Allow browser notifications to get alerts for saved searches and price drops.'}
+          </p>
+          {status === 'denied' && (
+            <p className="text-xs text-red-600 mt-1">
+              Notifications are blocked. Update your browser settings to enable them.
+            </p>
+          )}
+          {error && <p className="text-xs text-red-600 mt-1">{error}</p>}
+        </div>
+        {status !== 'denied' && (
+          <button
+            onClick={status === 'subscribed' ? unsubscribe : subscribe}
+            disabled={busy}
+            className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-sm font-medium border transition-colors disabled:opacity-50 shrink-0 ${
+              status === 'subscribed'
+                ? 'bg-white border-surface text-ink-secondary hover:border-red-300 hover:text-red-600'
+                : 'bg-primary border-primary text-white hover:bg-primary/90'
+            }`}
+          >
+            <BellRing size={14} />
+            {busy ? 'Please wait…' : status === 'subscribed' ? 'Disable alerts' : 'Enable alerts'}
+          </button>
+        )}
+      </div>
+    </section>
+  );
+}
+
+
 
 const NAV_ITEMS = [
   { label: 'Saved Properties', href: '#saved-properties' },
   { label: 'Saved Searches', href: '#saved-searches' },
   { label: 'Enquiries Sent', href: '#enquiries-sent' },
+  { label: 'Notifications', href: '#push-notifications' },
   { label: 'Account Settings', href: '/account/profile' },
 ];
 
@@ -386,6 +505,9 @@ export default function SeekerDashboardPage() {
           </div>
           <div id="enquiries-sent">
             <EnquiriesSentSection />
+          </div>
+          <div id="push-notifications">
+            <WebPushSection />
           </div>
         </div>
       </div>

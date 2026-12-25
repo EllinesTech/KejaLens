@@ -556,6 +556,23 @@ export class ListingsService {
         body: `The price for your listing "${existing.title}" has been updated to ${body.priceAmount} ${existing.currency}.`,
         data: { listingId: id, oldPrice: existing.priceAmount, newPrice: body.priceAmount },
       });
+
+      // Task 21.6 — notify users who saved this property about the price change
+      const savedRows = await this.prisma.savedProperty.findMany({
+        where: { listingId: id },
+        select: { userId: true },
+      });
+      for (const row of savedRows) {
+        // Skip the advertiser — they already got the PRICE_CHANGE notification above
+        if (row.userId === existing.advertiserId) continue;
+        await this.notifications.dispatch({
+          userId: row.userId,
+          event: 'PRICE_CHANGE',
+          subject: 'Price changed on a saved property',
+          body: `The price for "${existing.title}" has changed to ${body.priceAmount} ${existing.currency}.`,
+          data: { listingId: id, oldPrice: existing.priceAmount, newPrice: body.priceAmount },
+        });
+      }
     }
 
     const latitude = listing.latitude === null ? null : Number(listing.latitude);
@@ -693,6 +710,77 @@ export class ListingsService {
         subject: 'Your listing has expired',
         body: `Your listing has expired and is no longer visible. Renew your subscription to re-publish it.`,
         data: { listingId: row.id },
+      });
+    }
+  }
+
+  /**
+   * Task 21.5 — Hourly saved-search alert job.
+   * Every hour: for each SavedSearch with alertEnabled=true, find listings
+   * published in the last hour that match the saved criteria, and dispatch
+   * a SAVED_SEARCH_MATCH notification to the owner.
+   */
+  @Cron('0 * * * *')
+  async hourlySavedSearchAlerts(): Promise<void> {
+    const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000);
+    const alertSearches = await this.prisma.savedSearch.findMany({
+      where: { alertEnabled: true },
+      select: { id: true, userId: true, criteria: true },
+    });
+    if (alertSearches.length === 0) return;
+
+    // Fetch listings published in the last hour
+    const recentListings = await this.prisma.listing.findMany({
+      where: {
+        status: 'PUBLISHED',
+        publishedAt: { gte: oneHourAgo },
+      },
+      select: {
+        id: true,
+        title: true,
+        category: true,
+        transactionType: true,
+        county: true,
+        priceAmount: true,
+      },
+    });
+    if (recentListings.length === 0) return;
+
+    for (const ss of alertSearches) {
+      const criteria = ss.criteria as Record<string, unknown> | null;
+      if (!criteria) continue;
+
+      const matches = recentListings.filter((listing) => {
+        const categoryMatch = !criteria['category'] || criteria['category'] === listing.category;
+        const transactionTypeMatch =
+          !criteria['transactionType'] ||
+          criteria['transactionType'] === listing.transactionType;
+        const countyMatch = !criteria['county'] || criteria['county'] === listing.county;
+        const minPrice =
+          criteria['minPrice'] != null ? Number(criteria['minPrice']) : undefined;
+        const maxPrice =
+          criteria['maxPrice'] != null ? Number(criteria['maxPrice']) : undefined;
+        const price = Number(listing.priceAmount);
+        const priceMatch =
+          (minPrice === undefined || price >= minPrice) &&
+          (maxPrice === undefined || price <= maxPrice);
+        return categoryMatch && transactionTypeMatch && countyMatch && priceMatch;
+      });
+
+      if (matches.length === 0) continue;
+
+      await this.notifications.dispatch({
+        userId: ss.userId,
+        event: 'SAVED_SEARCH_MATCH',
+        subject: `${matches.length} new listing${matches.length > 1 ? 's' : ''} match your saved search`,
+        body: `${matches.length} new listing${matches.length > 1 ? 's' : ''} published in the last hour match your saved search criteria.`,
+        data: { count: matches.length, listingIds: matches.map((m) => m.id) },
+      });
+
+      // Update lastAlertAt so we can track when each search last fired
+      await this.prisma.savedSearch.update({
+        where: { id: ss.id },
+        data: { lastAlertAt: new Date() },
       });
     }
   }

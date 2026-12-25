@@ -38,6 +38,8 @@ const envSchema = z.object({
   /** Stripe — leave empty to disable Stripe checkout (dev default). */
   STRIPE_SECRET_KEY: z.string().default(''),
   STRIPE_WEBHOOK_SECRET: z.string().default(''),
+  /** API base URL — used for payment callback URLs. Leave empty in dev (callbacks use ngrok etc). */
+  API_BASE_URL: z.string().default(''),
 });
 
 export type Env = z.infer<typeof envSchema>;

@@ -105,7 +105,35 @@ export class AccountsController {
     @Body() body: unknown,
   ) {
     const input = parseOrThrow(updateSavedSearchBodySchema, body);
-    return this.accounts.updateSavedSearch(req.user.userId, id, input.alertEnabled);
+    return this.accounts.updateSavedSearch(req.user.userId, id, input.alertEnabled, input.name);
+  }
+
+  // Task 21.7 — top-level /saved-searches routes (alias for me/* routes)
+  @Get('saved-searches')
+  async listSavedSearches(@Req() req: AuthedRequest) {
+    return this.accounts.getSavedSearches(req.user.userId);
+  }
+
+  @Post('saved-searches')
+  async createSavedSearchAlias(@Req() req: AuthedRequest, @Body() body: unknown) {
+    const input = parseOrThrow(savedSearchBodySchema, body);
+    return this.accounts.createSavedSearch(req.user.userId, input.criteriaJson);
+  }
+
+  @Patch('saved-searches/:id')
+  async updateSavedSearchAlias(
+    @Req() req: AuthedRequest,
+    @Param('id') id: string,
+    @Body() body: unknown,
+  ) {
+    const input = parseOrThrow(updateSavedSearchBodySchema, body);
+    return this.accounts.updateSavedSearch(req.user.userId, id, input.alertEnabled, input.name);
+  }
+
+  @Delete('saved-searches/:id')
+  async deleteSavedSearchAlias(@Req() req: AuthedRequest, @Param('id') id: string) {
+    await this.accounts.deleteSavedSearch(req.user.userId, id);
+    return { message: 'Deleted' };
   }
 
   @Get('me/enquiries')

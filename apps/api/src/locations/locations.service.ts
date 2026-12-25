@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { DatabaseService } from '../database/database.service';
+import { PrismaService } from '../database/prisma.service';
 import { LocationLevel } from '@prisma/client';
 
 export interface LocationNode {
@@ -15,7 +15,7 @@ export interface LocationNode {
 
 @Injectable()
 export class LocationsService {
-  constructor(private readonly db: DatabaseService) {}
+  constructor(private readonly db: PrismaService) {}
 
   /**
    * Return all locations for a given country slug, optionally filtered by level.

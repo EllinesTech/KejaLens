@@ -63,8 +63,9 @@ export function PropertyCard({
   status,
 }: PropertyCardProps) {
   const [lightboxOpen, setLightboxOpen] = useState(false);
-  const { toggle, has } = useCompareStore();
+  const { toggle, has, properties } = useCompareStore();
   const isCompared = has(id);
+  const compareCount = properties.length;
 
   // Merge imageUrl into images array, deduplicating
   const allImages = images && images.length > 0 ? images : [imageUrl];
@@ -154,6 +155,16 @@ export function PropertyCard({
             <GitCompareArrows size={13} />
             {isCompared ? 'Added to compare' : 'Compare'}
           </button>
+          {/* Show link to /compare when basket has ≥2 items */}
+          {compareCount >= 2 && (
+            <a
+              href="/compare"
+              className="mt-1.5 w-full flex items-center justify-center gap-1 py-1 rounded-lg text-xs text-primary hover:underline"
+              onClick={(e) => e.stopPropagation()}
+            >
+              View comparison ({compareCount})
+            </a>
+          )}
         </div>
       </a>
 

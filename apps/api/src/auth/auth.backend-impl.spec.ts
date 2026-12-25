@@ -306,6 +306,14 @@ class FakePrisma {
     },
   };
 
+  subscription = {
+    findFirst: async (_args: AnyRecord) => null,
+  };
+
+  notification = {
+    create: async ({ data }: AnyRecord) => ({ ...data, id: this.nextId('notif-') }),
+  };
+
   $executeRaw = jest.fn().mockResolvedValue(1);
   $transaction = async (operations: Promise<any>[]) => Promise.all(operations);
 }
@@ -350,7 +358,7 @@ describe('Auth — login', () => {
   beforeEach(async () => {
     prisma = new FakePrisma();
     const auditService = new AuditService(prisma as never);
-    auth = new AuthService(prisma as never, auditService, mailMock as never);
+    auth = new AuthService(prisma as never, auditService, mailMock as never, { dispatch: async () => undefined } as never);
     jest.clearAllMocks();
   });
 
@@ -399,7 +407,7 @@ describe('Auth — register', () => {
   beforeEach(() => {
     prisma = new FakePrisma();
     const auditService = new AuditService(prisma as never);
-    auth = new AuthService(prisma as never, auditService, mailMock as never);
+    auth = new AuthService(prisma as never, auditService, mailMock as never, { dispatch: async () => undefined } as never);
     jest.clearAllMocks();
   });
 
@@ -430,7 +438,7 @@ describe('Auth — forgot-password', () => {
   beforeEach(async () => {
     prisma = new FakePrisma();
     const auditService = new AuditService(prisma as never);
-    auth = new AuthService(prisma as never, auditService, mailMock as never);
+    auth = new AuthService(prisma as never, auditService, mailMock as never, { dispatch: async () => undefined } as never);
     jest.clearAllMocks();
     // Set up a verified user
     const { devVerificationToken } = await auth.register({
@@ -487,7 +495,7 @@ describe('AccountsService — saved-search alert toggle', () => {
 
   beforeEach(() => {
     prisma = new FakePrisma();
-    accounts = new AccountsService(prisma as never, {} as never);
+    accounts = new AccountsService(prisma as never, {} as never, {} as never, {} as never);
   });
 
   async function createSearch(userId: string) {
@@ -529,7 +537,7 @@ describe('ListingsService — property creation', () => {
 
   beforeEach(() => {
     prisma = new FakePrisma();
-    listingsService = new ListingsService(prisma as never, searchMock as never, { log: async () => undefined } as never, { send: async () => undefined } as never);
+    listingsService = new ListingsService(prisma as never, searchMock as never, { log: async () => undefined } as never, { send: async () => undefined } as never, { dispatch: async () => undefined } as never);
     jest.clearAllMocks();
     prisma.$executeRaw.mockResolvedValue(1);
   });

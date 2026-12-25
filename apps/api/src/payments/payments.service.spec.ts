@@ -141,7 +141,7 @@ describe('PaymentsService', () => {
   let service: PaymentsService;
 
   beforeEach(() => {
-    service = new PaymentsService(prismaMock as never);
+    service = new PaymentsService(prismaMock as never, { dispatch: async () => undefined } as never);
     jest.clearAllMocks();
   });
 
@@ -179,10 +179,10 @@ describe('PaymentsService', () => {
   // ─── mpesaCallback ─────────────────────────────────────────────────────────
 
   describe('mpesaCallback', () => {
-    it('on ResultCode=0, sets Payment status=COMPLETED and creates active Subscription', async () => {
+    it('on ResultCode=0, sets Payment status=CONFIRMED and creates active Subscription', async () => {
       const payment = fakePayment();
       prismaMock.payment.findUnique.mockResolvedValue(payment);
-      prismaMock.payment.update.mockResolvedValue({ ...payment, status: 'COMPLETED' });
+      prismaMock.payment.update.mockResolvedValue({ ...payment, status: 'CONFIRMED' });
 
       // createOrRenewSubscription path
       prismaMock.subscriptionPackage.findUnique.mockResolvedValue(fakePackage());
@@ -203,12 +203,12 @@ describe('PaymentsService', () => {
 
       expect(result).toEqual({ ResultCode: 0, ResultDesc: 'Accepted' });
 
-      // Payment marked COMPLETED
+      // Payment marked CONFIRMED
       const updateCalls = prismaMock.payment.update.mock.calls;
-      const completedCall = updateCalls.find(
-        (call) => call[0].data?.status === 'COMPLETED',
+      const confirmedCall = updateCalls.find(
+        (call) => call[0].data?.status === 'CONFIRMED',
       );
-      expect(completedCall).toBeDefined();
+      expect(confirmedCall).toBeDefined();
 
       // Subscription created
       expect(prismaMock.subscription.create).toHaveBeenCalledTimes(1);
@@ -261,7 +261,7 @@ describe('PaymentsService', () => {
   // ─── stripeWebhook ─────────────────────────────────────────────────────────
 
   describe('stripeWebhook', () => {
-    it('on checkout.session.completed, sets Payment COMPLETED and activates Subscription', async () => {
+    it('on checkout.session.completed, sets Payment CONFIRMED and activates Subscription', async () => {
       const fakeEvent = {
         type: 'checkout.session.completed',
         data: {
@@ -275,7 +275,7 @@ describe('PaymentsService', () => {
 
       const payment = fakePayment({ provider: 'STRIPE', providerRef: 'cs_test_1' });
       prismaMock.payment.findUnique.mockResolvedValue(payment);
-      prismaMock.payment.update.mockResolvedValue({ ...payment, status: 'COMPLETED' });
+      prismaMock.payment.update.mockResolvedValue({ ...payment, status: 'CONFIRMED' });
 
       // createOrRenewSubscription path
       prismaMock.subscriptionPackage.findUnique.mockResolvedValue(fakePackage());
@@ -290,10 +290,10 @@ describe('PaymentsService', () => {
       expect(result).toEqual({ received: true });
 
       const updateCalls = prismaMock.payment.update.mock.calls;
-      const completedCall = updateCalls.find(
-        (call) => call[0].data?.status === 'COMPLETED',
+      const confirmedCall = updateCalls.find(
+        (call) => call[0].data?.status === 'CONFIRMED',
       );
-      expect(completedCall).toBeDefined();
+      expect(confirmedCall).toBeDefined();
 
       expect(prismaMock.subscription.create).toHaveBeenCalledTimes(1);
       const subData = prismaMock.subscription.create.mock.calls[0][0].data;

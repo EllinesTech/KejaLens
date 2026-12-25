@@ -2,7 +2,8 @@
 import React from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowLeft, CheckCircle, XCircle } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { ArrowLeft, CheckCircle, XCircle, RefreshCw } from 'lucide-react';
 import { Navbar } from '../../components/layout/Navbar';
 import { Footer } from '../../components/layout/Footer';
 import { useCompareStore } from '../../lib/compare-store';
@@ -32,7 +33,12 @@ const rows: { label: string; key: keyof import('../../lib/compare-store').Compar
 ];
 
 export default function ComparePage() {
+  const router = useRouter();
   const { properties, remove, clear } = useCompareStore();
+
+  function handleReplace(id: string) {
+    router.push(`/search?replacing=${id}`);
+  }
 
   if (properties.length === 0) {
     return (
@@ -137,6 +143,23 @@ export default function ComparePage() {
                     </dd>
                   </div>
                 </dl>
+                {/* Mobile: Remove + Replace actions */}
+                <div className="mt-4 flex gap-2">
+                  <button
+                    onClick={() => remove(p.id)}
+                    className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 rounded-lg border border-surface text-xs font-medium text-muted hover:border-red-300 hover:text-red-600 transition-colors"
+                  >
+                    <XCircle size={13} />
+                    Remove
+                  </button>
+                  <button
+                    onClick={() => handleReplace(p.id)}
+                    className="flex-1 inline-flex items-center justify-center gap-1.5 py-2 rounded-lg border border-surface text-xs font-medium text-ink-secondary hover:border-primary hover:text-primary transition-colors"
+                  >
+                    <RefreshCw size={13} />
+                    Replace
+                  </button>
+                </div>
               </div>
             </div>
           ))}
@@ -162,19 +185,31 @@ export default function ComparePage() {
                           sizes="220px"
                         />
                       </div>
-                      <button
-                        onClick={() => remove(p.id)}
-                        aria-label={`Remove ${p.title}`}
-                        className="absolute top-2 right-2 bg-white/90 rounded-full p-1 text-muted hover:text-red-600"
-                      >
-                        <XCircle size={16} />
-                      </button>
                       <Link
                         href={`/properties/${p.slug}`}
                         className="mt-2 block text-sm font-semibold text-ink hover:text-primary line-clamp-2 text-left"
                       >
                         {p.title}
                       </Link>
+                      {/* Desktop: Remove + Replace buttons per column */}
+                      <div className="mt-2 flex gap-1.5">
+                        <button
+                          onClick={() => remove(p.id)}
+                          aria-label={`Remove ${p.title}`}
+                          className="flex-1 inline-flex items-center justify-center gap-1 py-1.5 rounded-lg border border-surface text-xs text-muted hover:border-red-300 hover:text-red-600 transition-colors"
+                        >
+                          <XCircle size={12} />
+                          Remove
+                        </button>
+                        <button
+                          onClick={() => handleReplace(p.id)}
+                          aria-label={`Replace ${p.title}`}
+                          className="flex-1 inline-flex items-center justify-center gap-1 py-1.5 rounded-lg border border-surface text-xs text-ink-secondary hover:border-primary hover:text-primary transition-colors"
+                        >
+                          <RefreshCw size={12} />
+                          Replace
+                        </button>
+                      </div>
                     </div>
                   </th>
                 ))}

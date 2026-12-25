@@ -27,7 +27,7 @@ export class PaymentsService {
     if (!STRIPE_SECRET_KEY) {
       throw new BadRequestException('Stripe is not configured');
     }
-    return new Stripe(STRIPE_SECRET_KEY, { apiVersion: '2025-05-28.basil' });
+    return new Stripe(STRIPE_SECRET_KEY, { apiVersion: '2025-02-24.acacia' });
   }
 
   private async getMpesaToken(): Promise<string> {
@@ -123,7 +123,7 @@ export class PaymentsService {
         userId,
         packageId,
         provider: 'MPESA',
-        amount: pkg.priceKes,
+        amountKes: pkg.priceKes,
         currency: 'KES',
         status: 'PENDING',
         providerRef: stkData.CheckoutRequestID,
@@ -171,7 +171,7 @@ export class PaymentsService {
       await this.prisma.payment.update({
         where: { id: payment.id },
         data: {
-          status: 'COMPLETED',
+          status: 'CONFIRMED',
           webhookPayload: body as never,
           confirmedAt: new Date(),
         },
@@ -208,10 +208,9 @@ export class PaymentsService {
     const user = await this.prisma.user.findUniqueOrThrow({ where: { id: userId } });
     const stripe = this.getStripe();
 
-    // Use priceUsd if set, otherwise fall back to priceKes (treat as USD cents for sandbox)
-    const priceAmount = pkg.priceUsd ?? pkg.priceKes;
-    const currency = pkg.priceUsd ? 'usd' : 'kes';
-    const unitAmount = Math.round(Number(priceAmount) * 100);
+    // All pricing is in KES; Stripe uses the smallest currency unit (cents / fils).
+    // For KES, Stripe expects the amount in the minor unit (1 KES = 100 cents).
+    const unitAmount = Math.round(Number(pkg.priceKes) * 100);
 
     const session = await stripe.checkout.sessions.create({
       mode: 'payment',
@@ -219,7 +218,7 @@ export class PaymentsService {
       line_items: [
         {
           price_data: {
-            currency,
+            currency: 'kes',
             product_data: { name: pkg.name },
             unit_amount: unitAmount,
           },
@@ -236,8 +235,8 @@ export class PaymentsService {
         userId,
         packageId,
         provider: 'STRIPE',
-        amount: priceAmount,
-        currency: currency.toUpperCase(),
+        amountKes: pkg.priceKes,
+        currency: 'KES',
         status: 'PENDING',
         providerRef: session.id,
       },
@@ -279,7 +278,7 @@ export class PaymentsService {
       if (payment) {
         await this.prisma.payment.update({
           where: { id: payment.id },
-          data: { status: 'COMPLETED', confirmedAt: new Date() },
+          data: { status: 'CONFIRMED', confirmedAt: new Date() },
         });
 
         if (userId && packageId) {
@@ -324,11 +323,10 @@ export class PaymentsService {
         select: {
           id: true,
           provider: true,
-          amount: true,
+          amountKes: true,
           currency: true,
           status: true,
           createdAt: true,
-          package: { select: { name: true } },
         },
       }),
     ]);

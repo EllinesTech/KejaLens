@@ -12,7 +12,10 @@ export const savedSearchBodySchema = z.object({
 });
 
 export const updateSavedSearchBodySchema = z.object({
-  alertEnabled: z.boolean(),
+  alertEnabled: z.boolean().optional(),
+  name: z.string().max(120).optional(),
+}).refine((d) => d.alertEnabled !== undefined || d.name !== undefined, {
+  message: 'At least one of alertEnabled or name must be provided',
 });
 
 export const availabilityBodySchema = z.object({
