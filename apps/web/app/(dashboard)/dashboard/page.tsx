@@ -81,15 +81,15 @@ function SavedPropertiesSection() {
 
   return (
     <section>
-      <h2 className="text-lg font-semibold text-gray-900 mb-4">Saved Properties</h2>
+      <h2 className="text-lg font-semibold text-ink mb-4">Saved Properties</h2>
       {loading ? (
         <CardGridSkeleton count={3} />
       ) : error ? (
         <ErrorState section="Saved Properties" onRetry={load} />
       ) : !data || data.length === 0 ? (
-        <p className="text-gray-500 text-sm">
+        <p className="text-ink-secondary text-sm">
           No saved properties.{' '}
-          <Link href="/explore" className="text-emerald-700 underline">
+          <Link href="/explore" className="text-primary underline">
             Browse listings
           </Link>
           .
@@ -99,27 +99,27 @@ function SavedPropertiesSection() {
           {data.map((s) => (
             <div
               key={s.listingId}
-              className="border border-gray-200 rounded-xl bg-white p-4 hover:shadow-sm transition-shadow"
+              className="border border-surface rounded-xl bg-white p-4 hover:shadow-sm transition-shadow"
             >
               {s.listing ? (
                 <>
                   <Link
                     href={`/properties/${s.listing.slug}`}
-                    className="font-medium text-gray-900 hover:text-emerald-700 line-clamp-2 block"
+                    className="font-medium text-ink hover:text-primary line-clamp-2 block"
                   >
                     {s.listing.title}
                   </Link>
-                  <p className="text-sm text-gray-500 mt-1">
+                  <p className="text-sm text-ink-secondary mt-1">
                     {s.listing.locality ? `${s.listing.locality}, ` : ''}
                     {s.listing.county}
                   </p>
-                  <p className="text-sm font-semibold text-emerald-700 mt-1">
+                  <p className="text-sm font-semibold text-primary mt-1">
                     {s.listing.currency}{' '}
                     {parseFloat(s.listing.priceAmount).toLocaleString('en-KE')}
                   </p>
                 </>
               ) : (
-                <span className="text-gray-500 text-sm">Listing #{s.listingId}</span>
+                <span className="text-ink-secondary text-sm">Listing #{s.listingId}</span>
               )}
             </div>
           ))}
@@ -188,15 +188,15 @@ function SavedSearchesSection() {
 
   return (
     <section>
-      <h2 className="text-lg font-semibold text-gray-900 mb-4">Saved Searches</h2>
+      <h2 className="text-lg font-semibold text-ink mb-4">Saved Searches</h2>
       {loading ? (
         <RowListSkeleton count={3} />
       ) : error ? (
         <ErrorState section="Saved Searches" onRetry={load} />
       ) : !data || data.length === 0 ? (
-        <p className="text-gray-500 text-sm">
+        <p className="text-ink-secondary text-sm">
           No saved searches.{' '}
-          <Link href="/explore" className="text-emerald-700 underline">
+          <Link href="/explore" className="text-primary underline">
             Search listings
           </Link>
           .
@@ -206,11 +206,11 @@ function SavedSearchesSection() {
           {data.map((s) => (
             <li
               key={s.id}
-              className="flex items-center justify-between gap-4 border border-gray-200 rounded-xl bg-white px-5 py-4"
+              className="flex items-center justify-between gap-4 border border-surface rounded-xl bg-white px-5 py-4"
             >
               <div className="flex-1 min-w-0">
-                <p className="font-medium text-gray-900 truncate">{formatSearchLabel(s)}</p>
-                <p className="text-xs text-gray-400 mt-0.5">
+                <p className="font-medium text-ink truncate">{formatSearchLabel(s)}</p>
+                <p className="text-xs text-muted mt-0.5">
                   Saved {new Date(s.createdAt).toLocaleDateString('en-KE')}
                 </p>
               </div>
@@ -220,8 +220,8 @@ function SavedSearchesSection() {
                 aria-label={s.alertEnabled ? 'Disable alert' : 'Enable alert'}
                 className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors disabled:opacity-50 ${
                   s.alertEnabled
-                    ? 'bg-emerald-700 border-emerald-700 text-white hover:bg-emerald-800'
-                    : 'bg-white border-gray-200 text-gray-500 hover:border-emerald-700 hover:text-emerald-700'
+                    ? 'bg-primary border-primary text-white hover:bg-primary-hover'
+                    : 'bg-white border-surface text-ink-secondary hover:border-primary hover:text-primary'
                 }`}
               >
                 {s.alertEnabled ? <Bell size={12} /> : <BellOff size={12} />}
@@ -261,36 +261,36 @@ function EnquiriesSentSection() {
 
   const statusColors: Record<string, string> = {
     PENDING: 'bg-amber-100 text-amber-700',
-    RESPONDED: 'bg-emerald-100 text-emerald-700',
-    CLOSED: 'bg-gray-100 text-gray-500',
+    RESPONDED: 'bg-primary/10 text-primary',
+    CLOSED: 'bg-surface text-muted',
   };
 
   return (
     <section>
-      <h2 className="text-lg font-semibold text-gray-900 mb-4">Enquiries Sent</h2>
+      <h2 className="text-lg font-semibold text-ink mb-4">Enquiries Sent</h2>
       {loading ? (
         <RowListSkeleton count={3} />
       ) : error ? (
         <ErrorState section="Enquiries Sent" onRetry={load} />
       ) : !data || data.length === 0 ? (
-        <p className="text-gray-500 text-sm">No enquiries sent yet.</p>
+        <p className="text-ink-secondary text-sm">No enquiries sent yet.</p>
       ) : (
         <ul className="flex flex-col gap-3">
           {data.map((e) => (
             <li
               key={e.id}
-              className="flex items-center justify-between gap-4 border border-gray-200 rounded-xl bg-white px-5 py-4"
+              className="flex items-center justify-between gap-4 border border-surface rounded-xl bg-white px-5 py-4"
             >
               <div className="flex-1 min-w-0">
-                <p className="font-medium text-gray-900 truncate">
+                <p className="font-medium text-ink truncate">
                   {e.listing?.title ?? `Listing #${e.listingId}`}
                 </p>
-                <p className="text-xs text-gray-400 mt-0.5">
+                <p className="text-xs text-muted mt-0.5">
                   {new Date(e.createdAt).toLocaleDateString('en-KE')}
                 </p>
               </div>
               <span
-                className={`text-xs font-medium px-2 py-0.5 rounded shrink-0 ${statusColors[e.status] ?? 'bg-gray-100 text-gray-600'}`}
+                className={`text-xs font-medium px-2 py-0.5 rounded shrink-0 ${statusColors[e.status] ?? 'bg-surface text-ink-secondary'}`}
               >
                 {e.status}
               </span>
@@ -318,7 +318,7 @@ function SidebarNav() {
         <a
           key={item.href}
           href={item.href}
-          className="flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-100 hover:text-gray-900 transition-colors"
+          className="flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium text-ink-secondary hover:bg-surface hover:text-ink transition-colors"
         >
           {item.label}
         </a>
@@ -344,7 +344,7 @@ export default function SeekerDashboardPage() {
   if (!ready) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-pulse text-gray-400 text-sm">Loading dashboard…</div>
+        <div className="animate-pulse text-muted text-sm">Loading dashboard…</div>
       </div>
     );
   }
@@ -355,20 +355,20 @@ export default function SeekerDashboardPage() {
   return (
     <main className="max-w-6xl mx-auto px-4 py-10">
       <div className="mb-8">
-        <h1 className="text-2xl font-bold text-gray-900">
+        <h1 className="text-2xl font-bold text-ink">
           Welcome back{user?.email ? `, ${user.email.split('@')[0]}` : ''}
         </h1>
-        <p className="text-sm text-gray-500 mt-1">Your property activity at a glance.</p>
+        <p className="text-sm text-ink-secondary mt-1">Your property activity at a glance.</p>
       </div>
 
       <div className="flex flex-col lg:flex-row gap-8">
         {/* Sidebar */}
         <aside className="lg:w-52 shrink-0">
           <SidebarNav />
-          <div className="mt-6 pt-6 border-t border-gray-200">
+          <div className="mt-6 pt-6 border-t border-surface">
             <Link
               href="/account/profile"
-              className="flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-100 hover:text-gray-900 transition-colors"
+              className="flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium text-ink-secondary hover:bg-surface hover:text-ink transition-colors"
             >
               <Settings size={15} />
               Account Settings

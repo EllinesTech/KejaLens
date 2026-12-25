@@ -31,7 +31,7 @@ export function VerificationBadge({ isVerified, verifiedAt, documentType }: Veri
     return (
       <span
         title={tooltip}
-        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800 cursor-help"
+        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-primary/10 text-primary cursor-help"
       >
         <ShieldCheck size={12} />
         Verified
@@ -42,7 +42,7 @@ export function VerificationBadge({ isVerified, verifiedAt, documentType }: Veri
   return (
     <span
       title="This listing has not been verified"
-      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-500 cursor-help"
+      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-surface text-muted cursor-help"
     >
       <ShieldOff size={12} />
       Unverified

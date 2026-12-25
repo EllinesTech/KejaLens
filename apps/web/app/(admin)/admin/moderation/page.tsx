@@ -86,8 +86,8 @@ export default function ListingModerationPage() {
 
   return (
     <div className="p-8">
-      <h1 className="text-2xl font-bold text-gray-900 mb-2">Listing Moderation</h1>
-      <p className="text-sm text-gray-500 mb-6">
+      <h1 className="text-2xl font-bold text-ink mb-2">Listing Moderation</h1>
+      <p className="text-sm text-ink-secondary mb-6">
         Review submitted listings and approve or reject them.
       </p>
 
@@ -103,28 +103,28 @@ export default function ListingModerationPage() {
       {loading ? (
         <RowListSkeleton count={6} />
       ) : listings.length === 0 ? (
-        <div className="bg-white rounded-xl border border-gray-200 px-6 py-10 text-center text-gray-500 text-sm">
+        <div className="bg-white rounded-xl border border-surface px-6 py-10 text-center text-muted text-sm">
           No listings pending moderation.
         </div>
       ) : (
-        <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+        <div className="bg-white rounded-xl border border-surface overflow-hidden">
           <table className="w-full text-sm">
-            <thead className="bg-gray-50 border-b border-gray-200">
+            <thead className="bg-surface border-b border-surface">
               <tr>
-                <th className="text-left px-4 py-3 font-medium text-gray-600">Title</th>
-                <th className="text-left px-4 py-3 font-medium text-gray-600">Category</th>
-                <th className="text-left px-4 py-3 font-medium text-gray-600">County</th>
-                <th className="text-left px-4 py-3 font-medium text-gray-600">Submitted</th>
+                <th className="text-left px-4 py-3 font-medium text-ink-secondary">Title</th>
+                <th className="text-left px-4 py-3 font-medium text-ink-secondary">Category</th>
+                <th className="text-left px-4 py-3 font-medium text-ink-secondary">County</th>
+                <th className="text-left px-4 py-3 font-medium text-ink-secondary">Submitted</th>
                 <th className="px-4 py-3" />
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-100">
+            <tbody className="divide-y divide-surface">
               {listings.map((l) => (
-                <tr key={l.id} className="hover:bg-gray-50">
-                  <td className="px-4 py-3 text-gray-900 max-w-xs truncate">{l.title}</td>
-                  <td className="px-4 py-3 text-gray-500">{l.category}</td>
-                  <td className="px-4 py-3 text-gray-500">{l.county}</td>
-                  <td className="px-4 py-3 text-gray-500">
+                <tr key={l.id} className="hover:bg-surface">
+                  <td className="px-4 py-3 text-ink max-w-xs truncate">{l.title}</td>
+                  <td className="px-4 py-3 text-ink-secondary">{l.category}</td>
+                  <td className="px-4 py-3 text-ink-secondary">{l.county}</td>
+                  <td className="px-4 py-3 text-ink-secondary">
                     {new Date(l.createdAt).toLocaleDateString('en-KE')}
                   </td>
                   <td className="px-4 py-3">
@@ -132,7 +132,7 @@ export default function ListingModerationPage() {
                       <button
                         onClick={() => approve(l.id)}
                         disabled={acting === l.id}
-                        className="text-xs font-medium px-3 py-1.5 rounded-lg bg-emerald-700 text-white hover:bg-emerald-800 disabled:opacity-50"
+                        className="text-xs font-medium px-3 py-1.5 rounded-lg bg-primary text-white hover:bg-primary-hover disabled:opacity-50"
                       >
                         Approve
                       </button>
@@ -156,17 +156,17 @@ export default function ListingModerationPage() {
         <button
           onClick={() => setPage((p) => Math.max(1, p - 1))}
           disabled={page === 1}
-          className="px-3 py-1.5 rounded-lg border border-gray-200 disabled:opacity-40 hover:bg-gray-50"
+          className="px-3 py-1.5 rounded-lg border border-surface disabled:opacity-40 hover:bg-surface"
         >
           Previous
         </button>
-        <span className="text-gray-500">
+        <span className="text-muted">
           Page {page} of {pageCount}
         </span>
         <button
           onClick={() => setPage((p) => Math.min(pageCount, p + 1))}
           disabled={page >= pageCount}
-          className="px-3 py-1.5 rounded-lg border border-gray-200 disabled:opacity-40 hover:bg-gray-50"
+          className="px-3 py-1.5 rounded-lg border border-surface disabled:opacity-40 hover:bg-surface"
         >
           Next
         </button>

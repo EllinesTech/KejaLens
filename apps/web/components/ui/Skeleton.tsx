@@ -21,7 +21,7 @@ export function Skeleton({ className = '', variant = 'rect' }: SkeletonProps) {
   return (
     <div
       aria-hidden="true"
-      className={['animate-pulse bg-gray-200 rounded', variantClasses[variant], className].join(
+      className={['animate-pulse bg-surface rounded', variantClasses[variant], className].join(
         ' ',
       )}
     />

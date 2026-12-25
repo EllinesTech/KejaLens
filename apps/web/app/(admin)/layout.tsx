@@ -64,9 +64,9 @@ function AdminSidebar() {
   const pathname = usePathname();
 
   return (
-    <aside className="w-60 shrink-0 bg-gray-900 text-gray-100 min-h-screen flex flex-col">
-      <div className="px-5 py-5 border-b border-gray-700">
-        <span className="text-sm font-bold tracking-widest uppercase text-emerald-400">
+    <aside className="w-60 shrink-0 bg-brand-charcoal text-brand-ivory min-h-screen flex flex-col">
+      <div className="px-5 py-5 border-b border-white/10">
+        <span className="text-sm font-bold tracking-widest uppercase text-brand-gold">
           KejaLens Admin
         </span>
       </div>
@@ -84,8 +84,8 @@ function AdminSidebar() {
               className={[
                 'flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors mb-0.5',
                 active
-                  ? 'bg-emerald-700 text-white'
-                  : 'text-gray-300 hover:bg-gray-800 hover:text-white',
+                  ? 'bg-primary text-white'
+                  : 'text-brand-ivory/70 hover:bg-white/[0.08] hover:text-brand-ivory',
               ].join(' ')}
             >
               <Icon size={15} className="shrink-0" />
@@ -103,14 +103,14 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
   if (!ready) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
-        <div className="animate-pulse text-gray-400 text-sm">Loading admin…</div>
+      <div className="min-h-screen flex items-center justify-center bg-surface">
+        <div className="animate-pulse text-muted text-sm">Loading admin…</div>
       </div>
     );
   }
 
   return (
-    <div className="flex min-h-screen bg-gray-50">
+    <div className="flex min-h-screen bg-surface">
       <AdminSidebar />
       <main className="flex-1 overflow-auto">{children}</main>
     </div>

@@ -45,8 +45,8 @@ export default function FraudInvestigationsPage() {
 
   return (
     <div className="p-8">
-      <h1 className="text-2xl font-bold text-gray-900 mb-2">Fraud Investigations</h1>
-      <p className="text-sm text-gray-500 mb-6">Review flagged listings and user reports.</p>
+      <h1 className="text-2xl font-bold text-ink mb-2">Fraud Investigations</h1>
+      <p className="text-sm text-ink-secondary mb-6">Review flagged listings and user reports.</p>
 
       {error && (
         <div className="mb-4 rounded-lg bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700">
@@ -60,35 +60,35 @@ export default function FraudInvestigationsPage() {
       {loading ? (
         <RowListSkeleton count={6} />
       ) : items.length === 0 ? (
-        <div className="bg-white rounded-xl border border-gray-200 px-6 py-10 text-center text-gray-500 text-sm">
+        <div className="bg-white rounded-xl border border-surface px-6 py-10 text-center text-ink-secondary text-sm">
           No fraud reports pending.
         </div>
       ) : (
-        <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+        <div className="bg-white rounded-xl border border-surface overflow-hidden">
           <table className="w-full text-sm">
-            <thead className="bg-gray-50 border-b border-gray-200">
+            <thead className="bg-surface border-b border-surface">
               <tr>
-                <th className="text-left px-4 py-3 font-medium text-gray-600">Entity Type</th>
-                <th className="text-left px-4 py-3 font-medium text-gray-600">Entity ID</th>
-                <th className="text-left px-4 py-3 font-medium text-gray-600">Reason</th>
-                <th className="text-left px-4 py-3 font-medium text-gray-600">Status</th>
-                <th className="text-left px-4 py-3 font-medium text-gray-600">Reported</th>
+                <th className="text-left px-4 py-3 font-medium text-ink-secondary">Entity Type</th>
+                <th className="text-left px-4 py-3 font-medium text-ink-secondary">Entity ID</th>
+                <th className="text-left px-4 py-3 font-medium text-ink-secondary">Reason</th>
+                <th className="text-left px-4 py-3 font-medium text-ink-secondary">Status</th>
+                <th className="text-left px-4 py-3 font-medium text-ink-secondary">Reported</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
               {items.map((f) => (
-                <tr key={f.id} className="hover:bg-gray-50">
-                  <td className="px-4 py-3 text-gray-500">{f.entityType}</td>
-                  <td className="px-4 py-3 text-gray-500 font-mono text-xs truncate max-w-[120px]">
+                <tr key={f.id} className="hover:bg-surface">
+                  <td className="px-4 py-3 text-ink-secondary">{f.entityType}</td>
+                  <td className="px-4 py-3 text-ink-secondary font-mono text-xs truncate max-w-[120px]">
                     {f.entityId}
                   </td>
-                  <td className="px-4 py-3 text-gray-900 max-w-xs truncate">{f.reason}</td>
+                  <td className="px-4 py-3 text-ink max-w-xs truncate">{f.reason}</td>
                   <td className="px-4 py-3">
                     <span className="text-xs font-medium px-2 py-0.5 rounded bg-amber-100 text-amber-700">
                       {f.status}
                     </span>
                   </td>
-                  <td className="px-4 py-3 text-gray-500">
+                  <td className="px-4 py-3 text-ink-secondary">
                     {new Date(f.createdAt).toLocaleDateString('en-KE')}
                   </td>
                 </tr>
@@ -102,17 +102,17 @@ export default function FraudInvestigationsPage() {
         <button
           onClick={() => setPage((p) => Math.max(1, p - 1))}
           disabled={page === 1}
-          className="px-3 py-1.5 rounded-lg border border-gray-200 disabled:opacity-40 hover:bg-gray-50"
+          className="px-3 py-1.5 rounded-lg border border-surface disabled:opacity-40 hover:bg-surface"
         >
           Previous
         </button>
-        <span className="text-gray-500">
+        <span className="text-ink-secondary">
           Page {page} of {pageCount}
         </span>
         <button
           onClick={() => setPage((p) => Math.min(pageCount, p + 1))}
           disabled={page >= pageCount}
-          className="px-3 py-1.5 rounded-lg border border-gray-200 disabled:opacity-40 hover:bg-gray-50"
+          className="px-3 py-1.5 rounded-lg border border-surface disabled:opacity-40 hover:bg-surface"
         >
           Next
         </button>
