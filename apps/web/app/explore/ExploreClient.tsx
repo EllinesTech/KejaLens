@@ -10,6 +10,7 @@ import { PropertyGrid } from '../../components/property/PropertyGrid';
 import { Button } from '../../components/ui/Button';
 import { filterListings } from '../../lib/filter';
 import { getCanonicalListings } from '../../lib/listings';
+import { SITE_URL } from '../../lib/site';
 import { SlidersHorizontal, X } from 'lucide-react';
 
 function ExploreContent() {
@@ -59,8 +60,8 @@ function ExploreContent() {
               '@context': 'https://schema.org',
               '@type': 'BreadcrumbList',
               itemListElement: [
-                { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.kejalens.co.ke/' },
-                { '@type': 'ListItem', position: 2, name: 'Explore Properties', item: 'https://www.kejalens.co.ke/explore' },
+                { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
+                { '@type': 'ListItem', position: 2, name: 'Explore Properties', item: `${SITE_URL}/explore` },
               ],
             }),
           }}

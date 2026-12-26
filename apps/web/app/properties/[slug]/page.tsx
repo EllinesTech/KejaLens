@@ -25,6 +25,7 @@ import { EnquiryForm } from '../../../components/listings/EnquiryForm';
 import { VerificationBadge } from '../../../components/listings/VerificationBadge';
 import { apiClient } from '../../../lib/api';
 import { getCanonicalListings, getListingBySlug } from '../../../lib/listings';
+import { SITE_URL } from '../../../lib/site';
 
 export const revalidate = 300;
 
@@ -166,7 +167,7 @@ export async function generateMetadata({
     return { title: 'Property Not Found | KejaLens' };
   }
   const firstImage = listing.images?.[0]?.urlOrPath ?? listing.imageUrl;
-  const canonicalUrl = `https://www.kejalens.co.ke/properties/${slug}`;
+  const canonicalUrl = `${SITE_URL}/properties/${slug}`;
   const isSoldOrLet = listing.status === 'SOLD' || listing.status === 'LET';
   return {
     title: `${listing.title} | KejaLens`,
@@ -223,7 +224,7 @@ export default async function PropertyDetailPage({
   const amenities = listing.amenities ?? [];
 
   // JSON-LD structured data — task 15.2 (Residence) + task 15.4 (BreadcrumbList)
-  const canonicalUrl = `https://www.kejalens.co.ke/properties/${slug}`;
+  const canonicalUrl = `${SITE_URL}/properties/${slug}`;
   const categoryLabel = categoryLabels[listing.category] ?? listing.category;
 
   const residenceJsonLd = {
@@ -260,12 +261,12 @@ export default async function PropertyDetailPage({
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
     itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.kejalens.co.ke/' },
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
       {
         '@type': 'ListItem',
         position: 2,
         name: categoryLabel,
-        item: `https://www.kejalens.co.ke/${listing.category === 'SALE' ? 'buy' : listing.category === 'RENTAL' ? 'rent' : listing.category === 'SHORT_STAY' ? 'short-stay' : listing.category === 'DEVELOPMENT' ? 'developments' : listing.category.toLowerCase()}`,
+        item: `${SITE_URL}/${listing.category === 'SALE' ? 'buy' : listing.category === 'RENTAL' ? 'rent' : listing.category === 'SHORT_STAY' ? 'short-stay' : listing.category === 'DEVELOPMENT' ? 'developments' : listing.category.toLowerCase()}`,
       },
       { '@type': 'ListItem', position: 3, name: listing.title, item: canonicalUrl },
     ],

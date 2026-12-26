@@ -5,13 +5,13 @@ export const metadata: Metadata = {
   description:
     'Discover agricultural, residential and commercial land parcels across Kenya\'s 47 counties. Find plots, farms and parcels on KejaLens.',
   alternates: {
-    canonical: 'https://www.kejalens.co.ke/land',
+    canonical: 'https://kejalens.ellines.co.ke/land',
   },
   openGraph: {
     title: 'Land for Sale in Kenya | KejaLens',
     description:
       'Discover agricultural, residential and commercial land parcels across Kenya\'s 47 counties.',
-    url: 'https://www.kejalens.co.ke/land',
+    url: 'https://kejalens.ellines.co.ke/land',
     siteName: 'KejaLens',
     type: 'website',
   },

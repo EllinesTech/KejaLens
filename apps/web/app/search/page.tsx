@@ -9,13 +9,13 @@ export const metadata: Metadata = {
   description:
     'Search for houses, apartments, land and commercial properties across all 47 counties in Kenya.',
   alternates: {
-    canonical: 'https://www.kejalens.co.ke/search',
+    canonical: 'https://kejalens.ellines.co.ke/search',
   },
   openGraph: {
     title: 'Search Properties — KejaLens',
     description:
       'Search for houses, apartments, land and commercial properties across all 47 counties in Kenya.',
-    url: 'https://www.kejalens.co.ke/search',
+    url: 'https://kejalens.ellines.co.ke/search',
     siteName: 'KejaLens',
     type: 'website',
   },

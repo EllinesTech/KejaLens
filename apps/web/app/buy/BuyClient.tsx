@@ -56,8 +56,8 @@ function BuyContent() {
               '@context': 'https://schema.org',
               '@type': 'BreadcrumbList',
               itemListElement: [
-                { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.kejalens.co.ke/' },
-                { '@type': 'ListItem', position: 2, name: 'Properties for Sale', item: 'https://www.kejalens.co.ke/buy' },
+                { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://kejalens.ellines.co.ke/' },
+                { '@type': 'ListItem', position: 2, name: 'Properties for Sale', item: 'https://kejalens.ellines.co.ke/buy' },
               ],
             }),
           }}

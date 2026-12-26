@@ -7,8 +7,8 @@ export const COMPANY_INFO = {
   tradingName: 'KejaLens™',
   domain: 'kejalens.ellines.co.ke',
   emails: {
-    support: 'kejalens@ellines.co.ke',
-    info: 'info@ellines.co.ke',
+    support: 'support@kejalens.co.ke',
+    info: 'info@kejalens.co.ke',
   },
   phones: ['+254748255466', '+254715660702', '+254728807213'],
   whatsapp: ['+254748255466', '+254715660702'],

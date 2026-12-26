@@ -5,13 +5,13 @@ export const metadata: Metadata = {
   description:
     'Find furnished apartments, cottages and serviced units for nightly and weekly stays across Kenya. Book short-term accommodation on KejaLens.',
   alternates: {
-    canonical: 'https://www.kejalens.co.ke/short-stay',
+    canonical: 'https://kejalens.ellines.co.ke/short-stay',
   },
   openGraph: {
     title: 'Short Stay Accommodation in Kenya | KejaLens',
     description:
       'Find furnished apartments, cottages and serviced units for nightly and weekly stays across Kenya.',
-    url: 'https://www.kejalens.co.ke/short-stay',
+    url: 'https://kejalens.ellines.co.ke/short-stay',
     siteName: 'KejaLens',
     type: 'website',
   },

@@ -6,6 +6,7 @@ import { Footer } from '../../../../components/layout/Footer';
 import { PropertyGrid } from '../../../../components/property/PropertyGrid';
 import { COUNTY_NAMES } from '../../../../lib/counties';
 import { getCanonicalListings } from '../../../../lib/listings';
+import { SITE_URL } from '../../../../lib/site';
 
 export const revalidate = 3600;
 
@@ -51,7 +52,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (!txInfo) {
     return { title: 'Properties | KejaLens' };
   }
-  const canonicalUrl = `https://www.kejalens.co.ke/explore/${county}/${transactionType}`;
+  const canonicalUrl = `${SITE_URL}/explore/${county}/${transactionType}`;
   return {
     title: `${txInfo.label} Properties in ${countyName} | KejaLens`,
     description: `Browse ${txInfo.label.toLowerCase()} properties in ${countyName} County — search by price, bedrooms and location on KejaLens.`,
@@ -111,18 +112,18 @@ export default async function CountyTransactionPage({ params }: PageProps) {
     return `KES ${n.toLocaleString('en-KE', { maximumFractionDigits: 0 })}`;
   }
 
-  const canonicalUrl = `https://www.kejalens.co.ke/explore/${countySlug}/${transactionType}`;
+  const canonicalUrl = `${SITE_URL}/explore/${countySlug}/${transactionType}`;
 
   const breadcrumbJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
     itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.kejalens.co.ke/' },
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
       {
         '@type': 'ListItem',
         position: 2,
         name: matchedCounty,
-        item: `https://www.kejalens.co.ke/explore/${countySlug}`,
+        item: `${SITE_URL}/explore/${countySlug}`,
       },
       {
         '@type': 'ListItem',

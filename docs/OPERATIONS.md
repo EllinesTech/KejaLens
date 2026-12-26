@@ -138,3 +138,32 @@ Do not push to `origin/main` without user (business owner) authorisation.
 | `ADMIN_BOOTSTRAP_EMAIL` | No | Admin seed email (used only by `db:seed`) |
 | `ADMIN_BOOTSTRAP_PASSWORD` | No | Admin seed password (used only by `db:seed`) |
 | `NEXT_PUBLIC_API_URL` | Yes | API base URL for the frontend |
+---
+## 8. Canonical Domain, www Redirect (Not Enabled), and API Host Status
+### 8.1 Canonical public site domain
+`https://kejalens.ellines.co.ke` is the sole canonical public site domain. Canonical URLs,
+`sitemap.xml`, `robots.txt`, Open Graph URLs and JSON-LD structured data all derive from
+`apps/web/lib/site.ts` (`SITE_URL`). Do not reintroduce `www.kejalens.ellines.co.ke`,
+`kejalens.com` or `www.kejalens.co.ke` references; `apps/web/__tests__/seo-domain.test.ts`
+guards this.
+### 8.2 www → canonical redirect (documentation only — NOT enabled)
+A redirect from `www.kejalens.ellines.co.ke` to the canonical domain is **not enabled**, and
+its feasibility is **unverified**. If it is ever required, enable it as follows — none of
+these steps have been performed:
+1. **Cloudflare DNS prerequisite:** confirm the `www` subdomain exists as a DNS record in
+   the KejaLens Cloudflare zone (e.g. a `CNAME` for `www.kejalens.ellines.co.ke` pointing
+   at the Pages deployment), otherwise Cloudflare Redirect Rules cannot match requests to
+   that hostname.
+2. **Cloudflare Redirect Rule:** add a rule matching hostname
+   `www.kejalens.ellines.co.ke` with a dynamic 301 redirect to
+   `https://kejalens.ellines.co.ke` plus the preserved path and query string.
+3. **Optional static-export fallback:** the Cloudflare Pages static export can also serve a
+   redirect from a `public/_redirects` file with the line
+   `https://www.kejalens.ellines.co.ke/* https://kejalens.ellines.co.ke/:splat 301`.
+   Only add this after the DNS record exists; a `_redirects` rule without DNS for the www
+   host has no effect.
+### 8.3 API host status — UNVERIFIED
+The API target is `https://api.kejalens.ellines.co.ke/api/v1`. This host's runtime
+availability is **UNVERIFIED**: no request against it has been confirmed in this work. Do
+not treat the API as operational until it has been independently verified (DNS record,
+routing to the API deployment, and a successful authenticated request from the web origin).

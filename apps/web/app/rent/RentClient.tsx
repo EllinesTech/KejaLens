@@ -57,8 +57,8 @@ function RentContent() {
               '@context': 'https://schema.org',
               '@type': 'BreadcrumbList',
               itemListElement: [
-                { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.kejalens.co.ke/' },
-                { '@type': 'ListItem', position: 2, name: 'Houses for Rent', item: 'https://www.kejalens.co.ke/rent' },
+                { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://kejalens.ellines.co.ke/' },
+                { '@type': 'ListItem', position: 2, name: 'Houses for Rent', item: 'https://kejalens.ellines.co.ke/rent' },
               ],
             }),
           }}

@@ -5,13 +5,13 @@ export const metadata: Metadata = {
   description:
     'Browse houses, apartments, townhouses and villas for sale across all 47 counties in Kenya. Find your dream home on KejaLens.',
   alternates: {
-    canonical: 'https://www.kejalens.co.ke/buy',
+    canonical: 'https://kejalens.ellines.co.ke/buy',
   },
   openGraph: {
     title: 'Properties for Sale in Kenya | KejaLens',
     description:
       'Browse houses, apartments, townhouses and villas for sale across all 47 counties in Kenya.',
-    url: 'https://www.kejalens.co.ke/buy',
+    url: 'https://kejalens.ellines.co.ke/buy',
     siteName: 'KejaLens',
     type: 'website',
   },

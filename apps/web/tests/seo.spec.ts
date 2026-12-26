@@ -29,7 +29,7 @@ test('canonical link tag present on homepage', async ({ page }) => {
   expect(canonical).not.toBeNull();
   expect(canonical).toBeTruthy();
   // The canonical URL should point to the homepage
-  expect(canonical).toMatch(/kejalens\.co\.ke\/?$/);
+  expect(canonical).toMatch(/kejalens\.ellines\.co\.ke\/?$/);
 });
 
 // 3. GET /sitemap.xml returns 200

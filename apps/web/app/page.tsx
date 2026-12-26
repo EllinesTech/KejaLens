@@ -24,6 +24,7 @@ import { ButtonLink } from '../components/ui/Button';
 import type { PropertyCardProps } from '../components/property/PropertyCard';
 import { COUNTY_NAMES } from '../lib/counties';
 import { getCanonicalListings, type ListingDetail } from '../lib/listings';
+import { SITE_URL } from '../lib/site';
 
 // ─── Data ────────────────────────────────────────────────────────────────────
 
@@ -252,13 +253,13 @@ export const metadata: Metadata = {
   description:
     'Find verified homes, land and commercial spaces across all 47 counties in Kenya. Search properties for sale, rent and short stay, priced in KES on KejaLens.',
   alternates: {
-    canonical: 'https://www.kejalens.co.ke/',
+    canonical: `${SITE_URL}/`,
   },
   openGraph: {
     title: 'KejaLens — Kenya Property, Made Clearer',
     description:
       'Find verified homes, land and commercial spaces across all 47 counties in Kenya.',
-    url: 'https://www.kejalens.co.ke/',
+    url: `${SITE_URL}/`,
     siteName: 'KejaLens',
     type: 'website',
   },
@@ -274,8 +275,8 @@ const organizationJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'Organization',
   name: 'KejaLens',
-  url: 'https://www.kejalens.co.ke',
-  logo: 'https://www.kejalens.co.ke/images/logo.png',
+  url: `${SITE_URL}`,
+  logo: `${SITE_URL}/images/logo.png`,
   sameAs: [],
 };
 
@@ -283,12 +284,12 @@ const websiteJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'WebSite',
   name: 'KejaLens',
-  url: 'https://www.kejalens.co.ke',
+  url: `${SITE_URL}`,
   potentialAction: {
     '@type': 'SearchAction',
     target: {
       '@type': 'EntryPoint',
-      urlTemplate: 'https://www.kejalens.co.ke/search?q={search_term_string}',
+      urlTemplate: `${SITE_URL}/search?q={search_term_string}`,
     },
     'query-input': 'required name=search_term_string',
   },

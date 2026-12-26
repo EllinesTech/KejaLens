@@ -29,7 +29,7 @@ export default function PrivacyPage() {
         ...prev,
         [type]: res.ok
           ? 'Request submitted. We will respond within 30 days.'
-          : 'Request failed — please try again or email kejalens@ellines.co.ke.',
+          : 'Request failed — please try again or email support@kejalens.co.ke.',
       }));
     } catch {
       setMessages((prev) => ({ ...prev, [type]: 'Network error — please try again.' }));
@@ -80,8 +80,8 @@ export default function PrivacyPage() {
 
         <p className="mt-8 text-sm text-muted">
           You may also email{' '}
-          <a href="mailto:kejalens@ellines.co.ke" className="text-primary underline">
-            kejalens@ellines.co.ke
+          <a href="mailto:support@kejalens.co.ke" className="text-primary underline">
+            support@kejalens.co.ke
           </a>{' '}
           with your request. If you believe your rights have not been respected you may complain to
           the{' '}

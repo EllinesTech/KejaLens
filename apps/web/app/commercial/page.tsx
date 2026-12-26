@@ -5,13 +5,13 @@ export const metadata: Metadata = {
   description:
     'Office spaces, retail units, warehouses and industrial properties for rent and sale across Kenya. Find commercial real estate on KejaLens.',
   alternates: {
-    canonical: 'https://www.kejalens.co.ke/commercial',
+    canonical: 'https://kejalens.ellines.co.ke/commercial',
   },
   openGraph: {
     title: 'Commercial Properties in Kenya | KejaLens',
     description:
       'Office spaces, retail units, warehouses and industrial properties for rent and sale across Kenya.',
-    url: 'https://www.kejalens.co.ke/commercial',
+    url: 'https://kejalens.ellines.co.ke/commercial',
     siteName: 'KejaLens',
     type: 'website',
   },

@@ -1,9 +1,8 @@
 import type { MetadataRoute } from 'next';
 import { getCanonicalListings } from '../lib/listings';
+import { SITE_URL } from '../lib/site';
 
 export const dynamic = 'force-static';
-
-const BASE_URL = 'https://www.kejalens.co.ke';
 
 const STATIC_ROUTES = [
   { path: '/', priority: 1.0, changeFrequency: 'daily' as const },
@@ -37,14 +36,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
   );
 
   const listingEntries: MetadataRoute.Sitemap = publishedListings.map((l) => ({
-    url: `${BASE_URL}/properties/${l.slug}`,
+    url: `${SITE_URL}/properties/${l.slug}`,
     lastModified: new Date(),
     changeFrequency: 'weekly' as const,
     priority: 0.8,
   }));
 
   const staticEntries: MetadataRoute.Sitemap = STATIC_ROUTES.map(({ path, priority, changeFrequency }) => ({
-    url: `${BASE_URL}${path}`,
+    url: `${SITE_URL}${path}`,
     lastModified: new Date(),
     changeFrequency,
     priority,

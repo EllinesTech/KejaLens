@@ -5,13 +5,13 @@ export const metadata: Metadata = {
   description:
     'Find rental homes — apartments, houses, studios and townhouses for rent across all 47 counties in Kenya. Search in KES on KejaLens.',
   alternates: {
-    canonical: 'https://www.kejalens.co.ke/rent',
+    canonical: 'https://kejalens.ellines.co.ke/rent',
   },
   openGraph: {
     title: 'Houses & Apartments for Rent in Kenya | KejaLens',
     description:
       'Find rental homes — apartments, houses, studios and townhouses for rent across all 47 counties in Kenya.',
-    url: 'https://www.kejalens.co.ke/rent',
+    url: 'https://kejalens.ellines.co.ke/rent',
     siteName: 'KejaLens',
     type: 'website',
   },

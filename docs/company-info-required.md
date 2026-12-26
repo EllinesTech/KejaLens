@@ -66,7 +66,7 @@
 
 | Item | Status | Confirmed Value |
 |---|---|---|
-| Support email | **CONFIRMED** | kejalens@ellines.co.ke |
+| Support email | **CONFIRMED** | support@kejalens.co.ke (email domain kejalens.co.ke; corrected from kejalens@ellines.co.ke) |
 | Registered address for correspondence | **CONFIRMED** | P.O. Box 777, 00603 Lavington, Nairobi |
 | Formal complaints channel | **OUTSTANDING** | Confirm whether a dedicated complaints email (e.g. complaints@) is needed in addition to the support email |
 

@@ -5,13 +5,13 @@ export const metadata: Metadata = {
   description:
     'Explore off-plan and newly completed residential developments from Kenya\'s leading developers. Find new builds across all 47 counties on KejaLens.',
   alternates: {
-    canonical: 'https://www.kejalens.co.ke/developments',
+    canonical: 'https://kejalens.ellines.co.ke/developments',
   },
   openGraph: {
     title: 'New Developments & Off-Plan Properties in Kenya | KejaLens',
     description:
       'Explore off-plan and newly completed residential developments from Kenya\'s leading developers.',
-    url: 'https://www.kejalens.co.ke/developments',
+    url: 'https://kejalens.ellines.co.ke/developments',
     siteName: 'KejaLens',
     type: 'website',
   },
