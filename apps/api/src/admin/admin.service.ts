@@ -452,7 +452,7 @@ export class AdminService {
     await this.mail.send({
       to: input.email,
       subject: 'You have been invited to join KejaLens',
-      text: `Hi ${input.fullName},\n\nYou have been invited to join the KejaLens team.\n\nAccept your invitation and set your password using this link:\nhttps://kejalens.ellines.co.ke/accept-invite?token=${rawToken}\n\nThis link expires in 7 days.\n\n— KejaLens`,
+      text: `Hi ${input.fullName},\n\nYou have been invited to join the KejaLens team.\n\nAccept your invitation and set your password using this link:\n${process.env.WEB_ORIGIN ?? 'https://www.kejalens.co.ke'}/accept-invite?token=${rawToken}\n\nThis link expires in 7 days.\n\n— KejaLens`,
     });
 
     await this.audit.log({

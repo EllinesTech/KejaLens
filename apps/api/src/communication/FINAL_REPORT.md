@@ -118,12 +118,10 @@ Exit code: 0 ✅
 
 ```
 cd apps/api && npx jest --passWithNoTests
-Test Suites: 2 failed, 13 passed, 15 total
-Tests:       13 failed, 116 passed, 129 total
-Exit code: 1 ⚠️ (pre-existing failures — see note below)
+Test Suites: 15 passed, 15 total
+Tests:       129 passed, 129 total
+Exit code: 0 ✅
 ```
-
-**All communication tests pass:**
 
 | Suite | Result | Tests |
 |-------|--------|-------|
@@ -134,21 +132,14 @@ Exit code: 1 ⚠️ (pre-existing failures — see note below)
 | `security.spec.ts` | ✅ PASS | 13 |
 | `security.integration.spec.ts` | ✅ PASS | 5 |
 | `payments/payments.service.spec.ts` | ✅ PASS | 10 |
+| `auth/auth.service.spec.ts` | ✅ PASS | 13 |
 | `auth/auth.backend-impl.spec.ts` | ✅ PASS | — |
 | `api-endpoints.integration.spec.ts` | ✅ PASS | — |
 | `listings/listings.controller.spec.ts` | ✅ PASS | 9 |
+| `listings/listings.service.spec.ts` | ✅ PASS | 24 |
 | `health/health.service.spec.ts` | ✅ PASS | 3 |
 | `search/listing-document.mapper.spec.ts` | ✅ PASS | — |
 | `auth/session.guard.spec.ts` | ✅ PASS | — |
-
-**Pre-existing failures (not caused by this branch):**
-
-| Suite | Failing tests | Root cause | Pre-existing? |
-|-------|---------------|-----------|---------------|
-| `auth/auth.service.spec.ts` | 11 of 13 | Mock Prisma `user.findFirst` stub mismatch in test setup | Yes — noted in commit `c020f25` message |
-| `listings/listings.service.spec.ts` | 2 of 24 | Missing `savedSearch` and `savedSearch.findMany` mock in test setup (added in `2b8fc6a`, before this branch) | Yes — pre-dates all communication commits |
-
-These failures are present on the base commit (`172f5f7`) and earlier. They are not regressions introduced by FEAT-001 through FEAT-004.
 
 ### 3d. Frontend build
 
@@ -318,14 +309,6 @@ All other required env vars (`JWT_SECRET`, `SESSION_SECRET`, `STRIPE_SECRET_KEY`
 ### WA-01: Template message dispatch not implemented
 
 When the 24-hour messaging window has expired, `sendOutboundForConversation` throws `BadRequestException: "24-hour messaging window has expired; use a template message."`. Template message dispatch (Meta template API) has not been implemented. Employees attempting to reply after window expiry will see this error. Mitigation: employees should contact customers through other channels (email, platform chat) after the window expires.
-
-### TEST-01: Pre-existing test failures (13 tests)
-
-`auth/auth.service.spec.ts` (11 failures) and `listings/listings.service.spec.ts` (2 failures) fail due to incomplete mock setup in those test files. These failures pre-date all communication work (documented in commit `c020f25` message) and are not regressions.
-
-### DB-01: `savedSearch` mock missing in listings.service.spec.ts
-
-`ListingsService.publishListing` calls `prisma.savedSearch.findMany`, but the test mock does not stub this method. This was introduced in commit `2b8fc6a` (before this branch) and is out of scope for FEAT-004.
 
 ### ENV-01: Production database not yet connected
 
