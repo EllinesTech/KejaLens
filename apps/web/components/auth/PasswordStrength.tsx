@@ -7,21 +7,22 @@ export interface PasswordCheck {
   passed: boolean;
 }
 
-const COMMON_PASSWORDS = new Set([
+const COMMON_PASSWORD_BASES = [
   'password',
-  'password1',
-  'password123',
   '123456',
-  '123456789',
-  '1234567890',
+  '12345678',
   'qwerty',
-  'qwerty123',
   'letmein',
   'iloveyou',
-  'welcome123',
+  'welcome',
   'admin123',
   'kenya2024',
-]);
+];
+
+function isCommonPassword(password: string): boolean {
+  const lower = password.toLowerCase();
+  return COMMON_PASSWORD_BASES.some((base) => lower.includes(base));
+}
 
 export function evaluatePassword(password: string): PasswordCheck[] {
   return [
@@ -32,7 +33,7 @@ export function evaluatePassword(password: string): PasswordCheck[] {
     { label: 'A special character', passed: /[^A-Za-z0-9]/.test(password) },
     {
       label: 'Not a common password',
-      passed: password.length > 0 && !COMMON_PASSWORDS.has(password.toLowerCase()),
+      passed: password.length > 0 && !isCommonPassword(password),
     },
   ];
 }

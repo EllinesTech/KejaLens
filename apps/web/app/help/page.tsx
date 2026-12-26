@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useState } from 'react';
-import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ChevronDown, ChevronUp, BookOpen, MessageSquare, Shield, List } from 'lucide-react';
 import { Navbar } from '../../components/layout/Navbar';

@@ -5,12 +5,8 @@ import { Navbar } from '../../../components/layout/Navbar';
 import { Footer } from '../../../components/layout/Footer';
 import {
   COMPANY_INFO,
-  BUSINESS_NAME,
   TRADING_NAME,
   BUSINESS_REG_NUMBER,
-  DIRECTOR_NAME,
-  REGISTERED_ADDRESS,
-  PO_BOX,
 } from '../../../lib/company-info';
 
 // ─── Constants ───────────────────────────────────────────────────────────────

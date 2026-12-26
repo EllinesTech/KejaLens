@@ -282,7 +282,7 @@ test('listings endpoint is called with credentials (mine=true), not publicly', a
   // The request to /listings must include mine=true so only the owner's
   // listings are returned — it must not fetch all listings publicly.
   expect(capturedRequest).not.toBeNull();
-  expect((capturedRequest as import('@playwright/test').Request).url()).toContain('mine=true');
+  expect((capturedRequest as unknown as import('@playwright/test').Request).url()).toContain('mine=true');
 });
 
 // ─── Test 7: Error state shows retry button ───────────────────────────────────

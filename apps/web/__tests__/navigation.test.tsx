@@ -20,6 +20,13 @@ vi.mock('next/navigation', () => ({
   useSearchParams: () => new URLSearchParams(),
 }));
 
+// HeaderActions renders the Account dropdown only for authenticated users.
+// Stub the auth context with a mutable user so one test can cover both states.
+const authState = vi.hoisted(() => ({ user: null as null | { email: string } }));
+vi.mock('../lib/auth-context', () => ({
+  useAuth: () => ({ user: authState.user, isLoading: false, refresh: vi.fn() }),
+}));
+
 /** Sub-category labels required by Requirements 1.3–1.9, per top-level item. */
 const EXPECTED_SECTION_LINKS: Record<string, string[]> = {
   Rent: [
@@ -158,12 +165,17 @@ describe('Navbar mega-menu', () => {
   });
 
   it('exposes the action-area links and nests Saved inside the Account dropdown', () => {
+    authState.user = null;
     render(<Navbar />);
     for (const label of ['List Your Property', 'Register']) {
       expect(
         screen.getAllByRole('link', { name: (n: string) => n === label }).length,
       ).toBeGreaterThan(0);
     }
+
+    // Authenticated header: the Account trigger appears and its panel nests Saved.
+    authState.user = { email: 'agent@example.com' };
+    render(<Navbar />);
     expect(
       screen.getAllByRole('button', { name: (n: string) => n === 'Account' }).length,
     ).toBeGreaterThan(0);
@@ -175,6 +187,7 @@ describe('Navbar mega-menu', () => {
       name: (n: string) => n === 'Saved',
     });
     expect(savedLink.getAttribute('href')).toBe(NAV_ACTION_HREFS.savedProperties);
+    authState.user = null;
   });
 });
 

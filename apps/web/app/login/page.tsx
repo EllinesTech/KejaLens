@@ -154,7 +154,9 @@ export default function LoginPage() {
           {/* Google placeholder */}
           <button
             type="button"
-            className="w-full flex items-center justify-center gap-3 rounded-lg border border-surface px-4 py-2.5 text-sm font-medium text-ink hover:bg-surface transition-colors"
+            disabled
+            title="Google sign-in coming soon"
+            className="w-full flex items-center justify-center gap-3 rounded-lg border border-surface px-4 py-2.5 text-sm font-medium text-ink hover:bg-surface transition-colors opacity-50 cursor-not-allowed"
           >
             <svg
               width="18"

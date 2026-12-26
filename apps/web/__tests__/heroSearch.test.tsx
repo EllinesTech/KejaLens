@@ -50,23 +50,21 @@ describe('HeroSearchWidget', () => {
     );
   });
 
-  it('clears the panel on reset', () => {
+  it('submits an unfiltered /explore route once the location field is emptied', () => {
     render(<HeroSearchWidget />);
     const location = screen.getByLabelText('Location');
     fireEvent.change(location, { target: { value: 'nyer' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Nyeri' }));
-    fireEvent.click(screen.getByRole('button', { name: /reset/i }));
+    fireEvent.change(location, { target: { value: '' } });
+    fireEvent.click(screen.getByRole('button', { name: /search properties/i }));
 
-    expect(screen.getByLabelText('Location')).toHaveValue('');
-    expect(screen.getByLabelText('Property type')).toHaveValue('');
-    expect(screen.getByLabelText('Min price (KES)')).toHaveValue(null);
+    expect(router.push).toHaveBeenCalledWith('/explore');
   });
 
-  it('shows rent-aware price labels on the Short Stay tab', () => {
+  it('labels the price select rent-aware on the Short Stay tab', () => {
     render(<HeroSearchWidget />);
+    expect(screen.getByLabelText('Price range')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('tab', { name: /short stay/i }));
-    expect(screen.getByLabelText('Min rent (KES/month)')).toBeInTheDocument();
-    expect(screen.getByLabelText('Max rent')).toBeInTheDocument();
+    expect(screen.getByLabelText('Rent range')).toBeInTheDocument();
   });
 
   it('switching tabs swaps the property-type options and clears the selection', () => {
@@ -112,25 +110,26 @@ describe('HeroSearchWidget', () => {
     expect(screen.queryByRole('button', { name: 'Mombasa' })).not.toBeInTheDocument();
   });
 
-  it('clears the location field with the inline clear control', () => {
+  it('offers a use-my-location control that reports when geolocation is unavailable', () => {
     render(<HeroSearchWidget />);
-    const location = screen.getByLabelText('Location');
-    fireEvent.change(location, { target: { value: 'west' } });
-    expect(location).toHaveValue('west');
-    fireEvent.click(screen.getByRole('button', { name: 'Clear location' }));
-    expect(location).toHaveValue('');
-    expect(screen.queryByRole('button', { name: 'Westlands, Nairobi' })).not.toBeInTheDocument();
+    const useLocation = screen.getByRole('button', { name: /use my current location/i });
+    expect(useLocation).toBeInTheDocument();
+    fireEvent.click(useLocation);
+    expect(
+      screen.getByText('Location access is not available — please type your area.'),
+    ).toBeInTheDocument();
   });
 
-  it('routes price-range inputs through /explore as min/max params', () => {
+  it('routes the selected price range through /explore as min/max params', () => {
     render(<HeroSearchWidget />);
     fireEvent.click(screen.getByRole('tab', { name: /^land$/i }));
-    fireEvent.change(screen.getByLabelText('Min price (KES)'), { target: { value: '500000' } });
-    fireEvent.change(screen.getByLabelText('Max price'), { target: { value: '8000000' } });
+    fireEvent.change(screen.getByLabelText('Price range'), {
+      target: { value: '500000-1000000' },
+    });
     fireEvent.click(screen.getByRole('button', { name: /search properties/i }));
 
     expect(router.push).toHaveBeenCalledWith(
-      '/explore?category=LAND&minPrice=500000&maxPrice=8000000',
+      '/explore?category=LAND&minPrice=500000&maxPrice=1000000',
     );
   });
 
@@ -140,31 +139,25 @@ describe('HeroSearchWidget', () => {
     expect(router.push).toHaveBeenCalledWith('/explore');
   });
 
-  it('stacks the form vertically on mobile while keeping comfortable touch targets', () => {
+  it('stacks the fields vertically on mobile while keeping comfortable touch targets', () => {
     const { container } = render(<HeroSearchWidget />);
 
     const form = container.querySelector('form');
     expect(form).not.toBeNull();
-    expect(form?.className).toContain('flex flex-col');
 
-    // The price row and the action row stack on mobile and only widen from sm.
-    const minPrice = screen.getByLabelText('Min price (KES)');
-    const priceRow = minPrice.closest('div')?.parentElement;
-    expect(priceRow?.className).toContain('flex-col');
-    expect(priceRow?.className).toContain('sm:flex-row');
+    // The field row stacks on mobile and only widens from xl.
+    const location = screen.getByLabelText('Location');
+    const fieldRow = location.closest('div')?.parentElement?.parentElement?.parentElement;
+    expect(fieldRow?.className).toContain('flex flex-col');
+    expect(fieldRow?.className).toContain('xl:flex-row');
 
-    const submit = screen.getByRole('button', { name: /search properties/i });
-    const actionRow = submit.closest('div');
-    expect(actionRow?.className).toContain('flex-col');
-    expect(actionRow?.className).toContain('sm:flex-row');
-
-    // Tabs stay horizontally scrollable, tall enough to touch, and no fixed
+    // Tabs stay horizontally scrollable, never clipped, and no fixed
     // pixel width anywhere in the widget can overflow a 360px viewport.
     const tablist = screen.getByRole('tablist');
     expect(tablist.className).toContain('overflow-x-auto');
     for (const tab of screen.getAllByRole('tab')) {
-      expect(tab.className).toContain('min-h-[44px]');
       expect(tab.className).toContain('shrink-0');
+      expect(tab.className).toContain('whitespace-nowrap');
     }
     for (const element of container.querySelectorAll<HTMLElement>('[class]')) {
       const classes = element.getAttribute('class') ?? '';

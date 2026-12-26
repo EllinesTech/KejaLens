@@ -7,5 +7,8 @@ export default defineConfig({
     environment: 'jsdom',
     globals: true,
     setupFiles: ['./vitest.setup.ts'],
+    // tests/ holds Playwright browser specs (run via `playwright test`);
+    // exclude them so `vitest run` only executes the unit/component suites.
+    exclude: ['**/node_modules/**', '**/dist/**', 'tests/**'],
   },
 });

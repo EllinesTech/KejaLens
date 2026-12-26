@@ -216,6 +216,15 @@ export function HeroSearchWidget() {
                   aria-label="Location"
                   className="bg-transparent text-sm text-ink placeholder:text-muted focus:outline-none w-full min-w-0"
                 />
+                <button
+                  type="button"
+                  onClick={handleUseLocation}
+                  aria-label="Use my current location"
+                  title="Use my current location"
+                  className="shrink-0 text-muted hover:text-brand-gold transition-colors"
+                >
+                  <MapPin size={15} aria-hidden="true" />
+                </button>
               </div>
             </div>
             {suggestionsOpen && suggestions.length > 0 && (
@@ -224,7 +233,7 @@ export function HeroSearchWidget() {
                   <li key={suggestion.display}>
                     <button
                       type="button"
-                      onMouseDown={() => handleSuggestionClick(suggestion)}
+                      onClick={() => handleSuggestionClick(suggestion)}
                       className="w-full text-left px-4 py-2.5 text-sm text-ink hover:bg-surface"
                     >
                       {suggestion.display}

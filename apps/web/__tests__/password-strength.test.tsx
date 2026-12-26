@@ -1,5 +1,4 @@
 import { render, screen } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import {
   PasswordStrength,
@@ -43,13 +42,12 @@ describe('evaluatePassword', () => {
 });
 
 describe('PasswordStrength', () => {
-  it('renders guidance rows that update as the user types', async () => {
-    render(<PasswordStrength password="" />);
+  it('renders guidance rows that update as the user types', () => {
+    const { rerender } = render(<PasswordStrength password="" />);
     expect(screen.getByText(/At least 10 characters/i)).toBeInTheDocument();
 
-    await userEvent.type(screen.getByRole('progressbar').parentElement!.parentElement!, '');
-    render(<PasswordStrength password="Correct-Horse9!" />);
-    const rows = await screen.findAllByText(/✓/);
+    rerender(<PasswordStrength password="Correct-Horse9!" />);
+    const rows = screen.getAllByText(/✓/);
     expect(rows.length).toBeGreaterThanOrEqual(6);
     expect(screen.getByText('Very strong')).toBeInTheDocument();
   });
@@ -57,6 +55,6 @@ describe('PasswordStrength', () => {
   it('marks a weak password as Weak', () => {
     render(<PasswordStrength password="abc" />);
     expect(screen.getByText('Weak')).toBeInTheDocument();
-    expect(screen.getByText(/✗/)).toBeInTheDocument();
+    expect(screen.getAllByText(/✗/).length).toBeGreaterThan(0);
   });
 });

@@ -40,11 +40,11 @@ const heroTrustItems = [
 // filter params the results grid consumes (category/county/subArea/type).
 const popularSearches = [
   { label: 'Houses in Nairobi', href: '/explore?category=RENTAL&county=Nairobi&type=houses' },
-  { label: 'Apartments to Rent', href: '/explore?category=RENTAL&type=apartments' },
+  { label: 'Apartments in Westlands', href: '/explore?category=RENTAL&county=Nairobi&subArea=Westlands&type=apartments' },
   { label: 'Land in Kiambu', href: '/explore?category=LAND&county=Kiambu' },
-  { label: 'Mansions', href: '/explore?type=mansions' },
-  { label: 'Commercial Spaces', href: '/explore?category=COMMERCIAL' },
-  { label: 'Holiday Homes', href: '/explore?category=SHORT_STAY&type=holiday-homes' },
+  { label: 'Mansions in Karen', href: '/explore?category=RENTAL&county=Nairobi&subArea=Karen&type=mansions' },
+  { label: 'Houses in Nyeri', href: '/explore?category=RENTAL&county=Nyeri&type=houses' },
+  { label: 'Holiday Homes in Mombasa', href: '/explore?category=SHORT_STAY&county=Mombasa&type=holiday-homes' },
 ];
 
 const propertyCategories = [

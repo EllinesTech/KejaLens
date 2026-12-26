@@ -68,9 +68,7 @@ export function rentalYield(
 const ACRES_TO_HA = 0.404686;
 const ACRES_TO_SQM = 4046.86;
 const HA_TO_ACRES = 1 / ACRES_TO_HA;
-const HA_TO_SQM = ACRES_TO_SQM / ACRES_TO_HA;
 const SQM_TO_ACRES = 1 / ACRES_TO_SQM;
-const SQM_TO_HA = 1 / HA_TO_SQM;
 
 export type LandUnit = 'acres' | 'hectares' | 'sqm';
 
