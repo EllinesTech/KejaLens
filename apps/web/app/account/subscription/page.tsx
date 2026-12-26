@@ -6,6 +6,7 @@ import { useAuth } from '../../../lib/auth-context';
 import { getEnv } from '../../../lib/env';
 import { Navbar } from '../../../components/layout/Navbar';
 import { Footer } from '../../../components/layout/Footer';
+import { PaymentFlow } from './PaymentFlow';
 
 interface Subscription {
   id: string;
@@ -54,12 +55,15 @@ export default function SubscriptionPage() {
         ) : !sub ? (
           <div>
             <p className="text-ink-secondary mb-4">You do not have an active subscription.</p>
-            <Link
-              href="/subscription-and-refund-policy"
-              className="text-primary underline text-sm"
-            >
-              View available packages
-            </Link>
+            <PaymentFlow onDone={() => {
+              // Reload subscription after payment confirmed
+              if (user) {
+                fetch(`${getEnv().NEXT_PUBLIC_API_URL}/me/subscription`, { credentials: 'include' })
+                  .then((r) => (r.ok ? r.json() : null))
+                  .then(setSub)
+                  .catch(() => setSub(null));
+              }
+            }} />
           </div>
         ) : (
           <div className="border border-surface rounded-xl p-6">
