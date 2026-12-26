@@ -55,6 +55,16 @@ function ConversationThread() {
     } catch { /* silent */ }
   }, [conversationId, user, apiBase]);
 
+  const markRead = useCallback(async () => {
+    if (!conversationId || !user) return;
+    try {
+      await fetch(`${apiBase}/conversations/${conversationId}/read`, {
+        method: 'POST',
+        credentials: 'include',
+      });
+    } catch { /* silent */ }
+  }, [conversationId, user, apiBase]);
+
   const fetchMessages = useCallback(async () => {
     if (!conversationId || !user) return;
     try {
@@ -83,6 +93,13 @@ function ConversationThread() {
     const interval = setInterval(fetchMessages, 5000);
     return () => clearInterval(interval);
   }, [fetchConversation, fetchMessages, user]);
+
+  // Mark the conversation as read once messages have loaded
+  useEffect(() => {
+    if (messages.length > 0) {
+      markRead();
+    }
+  }, [messages.length, markRead]);
 
   async function sendReply() {
     if (!replyText.trim() || sending || !conversationId) return;

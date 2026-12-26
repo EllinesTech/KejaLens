@@ -76,4 +76,16 @@ export class EnquiriesController {
     const parsed = parseOrThrow(requestViewingBodySchema, body);
     return this.enquiries.requestViewing(id, req.user!.userId, new Date(parsed.viewingDate));
   }
+
+  /**
+   * FEAT-002 step 2 — GET /api/v1/enquiries/:id/conversation
+   * Returns (or creates) the conversation linked to the enquiry.
+   */
+  @Get(':id/conversation')
+  async getConversation(
+    @Param('id') id: string,
+    @Req() req: FastifyRequest & { user?: { userId: string; roles: string[] } },
+  ) {
+    return this.enquiries.getEnquiryConversation(id, req.user!.userId);
+  }
 }

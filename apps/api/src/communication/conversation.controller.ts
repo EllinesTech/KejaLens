@@ -157,4 +157,11 @@ export class ConversationController {
   async closeConversation(@Param('id') id: string, @Req() req: AuthRequest) {
     return this.conversationService.closeConversation(id, req.user.userId);
   }
+
+  @Post(':id/read')
+  @HttpCode(200)
+  async markRead(@Param('id') id: string, @Req() req: AuthRequest) {
+    await this.conversationService.markRead(id, req.user.userId);
+    return { ok: true };
+  }
 }

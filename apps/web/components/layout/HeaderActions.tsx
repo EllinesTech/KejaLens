@@ -17,6 +17,7 @@ import {
 import { NAV_ACTION_HREFS, NAV_ACCOUNT_LINKS } from '../../lib/navigation';
 import { useAuth } from '../../lib/auth-context';
 import { getEnv } from '../../lib/env';
+import { useUnreadCount } from '../../lib/use-unread-count';
 
 /**
  * Auth-conditional right-side actions for the desktop header.
@@ -47,6 +48,7 @@ export function HeaderActions() {
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
+  const { count: unreadCount } = useUnreadCount();
 
   const handleSignOut = async () => {
     setMenuOpen(false);
@@ -192,10 +194,19 @@ export function HeaderActions() {
           className="relative w-8 h-8 flex items-center justify-center rounded-full text-ink-secondary hover:text-primary hover:bg-surface transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
         >
           <Bell size={18} />
-          <span
-            className="absolute top-1 right-1 w-2 h-2 rounded-full bg-accent"
-            aria-hidden="true"
-          />
+          {unreadCount > 0 ? (
+            <span
+              className="absolute -top-1 -right-1 min-w-[1rem] h-4 px-0.5 rounded-full bg-brand-gold text-white text-[9px] font-bold flex items-center justify-center"
+              aria-label={`${unreadCount} unread`}
+            >
+              {unreadCount > 99 ? '99+' : unreadCount}
+            </span>
+          ) : (
+            <span
+              className="absolute top-1 right-1 w-2 h-2 rounded-full bg-accent"
+              aria-hidden="true"
+            />
+          )}
         </Link>
       )}
 
