@@ -90,19 +90,14 @@ export class RestoreService {
       restoredAt: new Date().toISOString(),
       nextSteps: [
         '1. SSH to the STAGING server.',
-        `2. Run: psql $STAGING_DATABASE_URL < ${tempFile}`,
-        '3. Verify staging data: check user count, listing count, payment records.',
-        '4. If satisfied, return to the dashboard and use "Approve Production Restore" with a second SUPER_ADMIN.',
-        '5. The temp file will be deleted once you read these instructions.',
+        `2. The decrypted dump is at: ${tempFile} (on the API server's filesystem).`,
+        `   Copy it to staging: scp api-server:${tempFile} /tmp/restore.sql`,
+        '3. Run: psql $STAGING_DATABASE_URL < /tmp/restore.sql',
+        '4. Verify staging data: check user count, listing count, payment records.',
+        '5. If satisfied, return to the dashboard and use "Approve Production Restore" with a second SUPER_ADMIN.',
+        `6. Delete the temp file when done: rm ${tempFile}`,
       ].join('\n'),
     };
-
-    // Delete temp file after preparing report (operator uses nextSteps)
-    try {
-      fs.unlinkSync(tempFile);
-    } catch {
-      this.logger.warn(`Could not delete temp file: ${tempFile}`);
-    }
 
     return report;
   }
