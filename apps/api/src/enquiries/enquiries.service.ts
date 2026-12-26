@@ -9,6 +9,7 @@ import { PrismaService } from '../database/prisma.service';
 import { MailService } from '../common/mail.service';
 import { AuditService } from '../common/audit.service';
 import { NotificationService } from '../notifications/notification.service';
+import { ConversationService } from '../communication/conversation.service';
 
 @Injectable()
 export class EnquiriesService {
@@ -17,6 +18,7 @@ export class EnquiriesService {
     private readonly mail: MailService,
     private readonly audit: AuditService,
     private readonly notifications: NotificationService,
+    private readonly conversationService: ConversationService,
   ) {}
 
   /**
@@ -215,5 +217,60 @@ export class EnquiriesService {
     });
 
     return updated;
+  }
+
+  /**
+   * FEAT-002 step 1 — return (or create) the conversation linked to an enquiry.
+   * Only the seeker and the listing advertiser are permitted.
+   */
+  async getEnquiryConversation(enquiryId: string, callerId: string) {
+    const enquiry = await this.prisma.enquiry.findUnique({
+      where: { id: enquiryId },
+      include: {
+        listing: { select: { id: true, advertiserId: true } },
+        seeker: { select: { id: true } },
+      },
+    });
+    if (!enquiry) throw new NotFoundException(`Enquiry ${enquiryId} not found`);
+
+    const isSeeker = enquiry.seekerId === callerId;
+    const isAdvertiser = enquiry.listing.advertiserId === callerId;
+    if (!isSeeker && !isAdvertiser) {
+      throw new ForbiddenException('Not authorised to access this enquiry');
+    }
+
+    let conversation = await this.prisma.conversation.findFirst({
+      where: { enquiryId },
+    });
+
+    if (!conversation) {
+      conversation = await this.conversationService.createConversation({
+        channel: 'PROPERTY_ENQUIRY',
+        userId: callerId,
+        listingId: enquiry.listing.id,
+        enquiryId: enquiry.id,
+      });
+
+      // Add the other party as a participant if they have a userId
+      const otherUserId = isAdvertiser ? enquiry.seekerId : enquiry.listing.advertiserId;
+      if (otherUserId) {
+        const existing = await this.prisma.conversationParticipant.findUnique({
+          where: {
+            conversationId_userId: { conversationId: conversation.id, userId: otherUserId },
+          },
+        });
+        if (!existing) {
+          await this.prisma.conversationParticipant.create({
+            data: {
+              conversationId: conversation.id,
+              userId: otherUserId,
+              role: 'CUSTOMER',
+            },
+          });
+        }
+      }
+    }
+
+    return { conversationId: conversation.id };
   }
 }

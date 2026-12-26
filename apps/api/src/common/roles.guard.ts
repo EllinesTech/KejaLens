@@ -22,6 +22,7 @@ export class RolesGuard implements CanActivate {
       .getRequest<FastifyRequest & { user?: { userId: string; roles: string[] } }>();
 
     const userRoles = req.user?.roles ?? [];
+    if (userRoles.includes('SUPER_ADMIN') && requiredRoles.length > 0) return true;
     const hasRole = requiredRoles.some((role) => userRoles.includes(role));
 
     if (!hasRole) {

@@ -8,6 +8,7 @@ import { NAV_HOME, NAV_SECTIONS, NAV_ACCOUNT_LINKS, NAV_ACTION_HREFS } from '../
 import { ButtonLink } from '../ui/Button';
 import { useAuth } from '../../lib/auth-context';
 import { getEnv } from '../../lib/env';
+import { useUnreadCount } from '../../lib/use-unread-count';
 
 /**
  * Mobile navigation drawer. Each top-level section is a native <details> /
@@ -27,6 +28,7 @@ export function MobileNav() {
   const pathname = usePathname();
   const router = useRouter();
   const { user, refresh } = useAuth();
+  const { count: unreadCount } = useUnreadCount();
 
   // Close the drawer whenever the route changes.
   useEffect(() => {
@@ -178,6 +180,11 @@ export function MobileNav() {
             }}
           >
             My Account
+            {user && unreadCount > 0 && (
+              <span className="ml-auto min-w-[1.25rem] h-5 px-1 rounded-full bg-brand-gold text-white text-xs font-bold flex items-center justify-center">
+                {unreadCount > 99 ? '99+' : unreadCount}
+              </span>
+            )}
             <ChevronDown
               size={15}
               aria-hidden="true"

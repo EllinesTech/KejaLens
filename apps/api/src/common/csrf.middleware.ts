@@ -6,6 +6,7 @@ import { randomBytes } from 'crypto';
 const CSRF_EXEMPT = new Set([
   '/api/v1/payments/paystack/webhook',
   '/api/v1/payments/paypal/webhook',
+  '/api/v1/whatsapp/webhook',
 ]);
 
 const STATE_MUTATING_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);

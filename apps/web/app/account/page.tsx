@@ -47,6 +47,11 @@ export default function AccountHubPage() {
             desc="Your sent enquiries and their status."
           />
           <AccountCard
+            href="/account/messages"
+            title="Messages"
+            desc="Your conversations with KejaLens."
+          />
+          <AccountCard
             href="/account/notifications"
             title="Notifications"
             desc="Alerts about your activity."

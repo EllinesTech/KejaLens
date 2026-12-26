@@ -15,11 +15,14 @@ const prismaMock = {
     create: jest.fn(),
     update: jest.fn(),
     findUnique: jest.fn(),
-    findMany: jest.fn(),
+    findMany: jest.fn().mockResolvedValue([]),
     count: jest.fn().mockResolvedValue(0),
   },
   subscription: {
     findFirst: jest.fn().mockResolvedValue(null),
+  },
+  savedSearch: {
+    findMany: jest.fn().mockResolvedValue([]),
   },
   user: {
     upsert: jest.fn().mockResolvedValue({ id: 'seed-user-1' }),

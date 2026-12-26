@@ -980,4 +980,50 @@ export class AuthService {
       entityId: userId,
     });
   }
+
+  async acceptEmployeeInvite(token: string, password: string): Promise<{ userId: string }> {
+    const { createHash } = await import('crypto');
+    const { hash: argon2HashFn } = await import('@node-rs/argon2');
+
+    const codeHash = createHash('sha256').update(token).digest('hex');
+    const otp = await this.prisma.otpCode.findFirst({
+      where: {
+        codeHash,
+        purpose: 'EMPLOYEE_INVITE',
+        consumedAt: null,
+        expiresAt: { gt: new Date() },
+      },
+      include: { user: true },
+    });
+
+    if (!otp) {
+      throw new UnauthorizedException('Invalid or expired invitation token');
+    }
+
+    const passwordHash = await argon2HashFn(password, ARGON2_OPTIONS);
+
+    await this.prisma.$transaction([
+      this.prisma.user.update({
+        where: { id: otp.userId },
+        data: {
+          passwordHash,
+          status: 'ACTIVE',
+          emailVerifiedAt: new Date(),
+        },
+      }),
+      this.prisma.otpCode.update({
+        where: { id: otp.id },
+        data: { consumedAt: new Date() },
+      }),
+    ]);
+
+    await this.audit.log({
+      actorUserId: otp.userId,
+      action: 'employee.invite_accepted',
+      entityType: 'User',
+      entityId: otp.userId,
+    });
+
+    return { userId: otp.userId };
+  }
 }

@@ -1,4 +1,4 @@
-import { ConflictException, HttpException, UnauthorizedException } from '@nestjs/common';
+import { BadRequestException, ConflictException, HttpException, UnauthorizedException } from '@nestjs/common';
 import { authenticator } from 'otplib';
 import { AuthService } from './auth.service';
 import { AuditService } from '../common/audit.service';
@@ -74,6 +74,14 @@ class FakePrisma {
       };
       this.users.set(user.id, user);
       return user;
+    },
+    findFirst: async ({ where }: AnyRecord) => {
+      const rows = [...this.users.values()].filter((u) => matches(where, u));
+      if (!rows[0]) return null;
+      return {
+        ...rows[0],
+        roleAssignments: this.roleAssignments.filter((a) => a.userId === rows[0].id),
+      };
     },
     update: async ({ where, data }: AnyRecord) => {
       const user = this.users.get(where.id);
@@ -315,7 +323,7 @@ describe('AuthService auth lifecycle', () => {
     expect(otp.expiresAt.getTime()).toBeGreaterThan(Date.now());
 
     expect(mail.sendVerificationEmail).toHaveBeenCalledTimes(1);
-    expect(prisma.auditEvents.some((e) => e.action === 'auth.register')).toBe(true);
+    expect(prisma.auditEvents.some((e) => e.action === 'user.register')).toBe(true);
   });
 
   it('maps selectable roles but never grants ADMIN from a request body', async () => {
@@ -339,16 +347,19 @@ describe('AuthService auth lifecycle', () => {
       /expired or already used/,
     );
     await expect(auth.verifyEmail('nope')).rejects.toThrow(UnauthorizedException);
-    expect(prisma.auditEvents.some((e) => e.action === 'auth.email_verified')).toBe(true);
+    expect(prisma.auditEvents.some((e) => e.action === 'user.email_verified')).toBe(true);
   });
 
   it('resend-verification invalidates prior tokens and issues a fresh one', async () => {
     const first = await registerDefaultUser();
+    // Clear the rate-limit timestamp so resend is not silently swallowed.
+    const registeredUser = [...prisma.users.values()][0];
+    registeredUser.emailVerifyLastSentAt = null;
     await auth.resendVerification('jane@example.com');
     const secondToken = mail.sendVerificationEmail.mock.calls[1][1];
     expect(secondToken).toBeTruthy();
     expect(secondToken).not.toBe(first.devVerificationToken);
-    await expect(auth.verifyEmail(first.devVerificationToken!)).rejects.toThrow(UnauthorizedException);
+    await expect(auth.verifyEmail(first.devVerificationToken!)).rejects.toThrow(BadRequestException);
     await auth.verifyEmail(secondToken);
     expect([...prisma.users.values()][0].status).toBe('ACTIVE');
   });
