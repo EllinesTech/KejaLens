@@ -145,6 +145,7 @@ enum OtpPurpose {
   PHONE_VERIFY
   PASSWORD_RESET
   MFA_ENROLL
+  EMPLOYEE_INVITE
 }
 
 enum OtpKind {
@@ -332,6 +333,10 @@ model User {
   subscriptions         Subscription[]
   supportTickets        SupportTicket[]
   auditEvents           AuditEvent[]
+  sentMessages          Message[]
+  conversationParticipants ConversationParticipant[]
+  conversationAssignmentsTo ConversationAssignment[] @relation("AssignedTo")
+  conversationAssignmentsBy ConversationAssignment[] @relation("AssignedBy")
 
   package SubscriptionPackage? @relation(fields: [packageId], references: [id])
 }
@@ -576,6 +581,7 @@ model Enquiry {
   listing  Listing          @relation(fields: [listingId], references: [id])
   seeker   User?            @relation("SeekerEnquiries", fields: [seekerId], references: [id])
   messages EnquiryMessage[]
+  conversations Conversation[]
 
   @@index([listingId])
   @@index([seekerId])
@@ -711,6 +717,7 @@ model SupportTicket {
 
   user     User            @relation(fields: [userId], references: [id])
   messages TicketMessage[]
+  conversations Conversation[]
 
   @@index([userId])
   @@index([status])
@@ -860,7 +867,128 @@ model Listing {
   viewingRequests ViewingRequest[]
   flags           ListingFlag[]
   fraudReports    FraudReport[]
+  conversations   Conversation[]
 
   @@index([status, category, county])
   @@index([advertiserId])
+}
+
+// ---------------------------------------------------------------------------
+// Communication System — FEAT-001
+// ---------------------------------------------------------------------------
+
+enum ConversationChannel {
+  PLATFORM_CHAT
+  WEB_CHAT
+  WHATSAPP
+  PROPERTY_ENQUIRY
+  SUPPORT
+}
+
+enum ConversationStatus {
+  OPEN
+  ACTIVE
+  NEEDS_HUMAN
+  RESOLVED
+  CLOSED
+}
+
+enum MessageType {
+  TEXT
+  INTERNAL_NOTE
+  AI_RESPONSE
+  SYSTEM
+  WHATSAPP_INBOUND
+  WHATSAPP_OUTBOUND
+}
+
+enum MessageStatus {
+  SENT
+  DELIVERED
+  READ
+  FAILED
+}
+
+enum ParticipantRole {
+  CUSTOMER
+  EMPLOYEE
+  AI
+  SYSTEM
+}
+
+model Conversation {
+  id        String             @id @default(cuid())
+  channel   ConversationChannel
+  status    ConversationStatus  @default(OPEN)
+  subject   String?
+  visitorId String?
+  enquiryId String?
+  ticketId  String?
+  listingId String?
+  createdAt DateTime           @default(now())
+  updatedAt DateTime           @updatedAt
+  closedAt  DateTime?
+
+  enquiry      Enquiry?                @relation(fields: [enquiryId], references: [id])
+  ticket       SupportTicket?          @relation(fields: [ticketId], references: [id])
+  listing      Listing?                @relation(fields: [listingId], references: [id])
+  participants ConversationParticipant[]
+  messages     Message[]
+  assignments  ConversationAssignment[]
+
+  @@index([channel, status])
+  @@index([visitorId])
+}
+
+model ConversationParticipant {
+  id             String          @id @default(cuid())
+  conversationId String
+  userId         String?
+  visitorId      String?
+  role           ParticipantRole
+  joinedAt       DateTime        @default(now())
+  leftAt         DateTime?
+  unreadCount    Int             @default(0)
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  user         User?        @relation(fields: [userId], references: [id])
+
+  @@unique([conversationId, userId])
+  @@index([conversationId])
+  @@index([userId])
+}
+
+model Message {
+  id               String        @id @default(cuid())
+  conversationId   String
+  senderId         String?
+  senderVisitorId  String?
+  type             MessageType   @default(TEXT)
+  status           MessageStatus @default(SENT)
+  body             String
+  metadata         Json?
+  whatsappMessageId String?       @unique
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+  deletedAt        DateTime?
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  sender       User?        @relation(fields: [senderId], references: [id])
+
+  @@index([conversationId])
+}
+
+model ConversationAssignment {
+  id             String    @id @default(cuid())
+  conversationId String
+  assignedToId   String
+  assignedById   String
+  assignedAt     DateTime  @default(now())
+  unassignedAt   DateTime?
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  assignedTo   User         @relation("AssignedTo", fields: [assignedToId], references: [id])
+  assignedBy   User         @relation("AssignedBy", fields: [assignedById], references: [id])
+
+  @@index([conversationId])
 }

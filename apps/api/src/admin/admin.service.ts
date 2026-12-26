@@ -418,4 +418,67 @@ export class AdminService {
       data: { ...data, updatedBy: adminId },
     });
   }
+
+  // --- Employee management ---
+  async inviteEmployee(actorId: string, input: { email: string; fullName: string }) {
+    const { createHash, randomBytes } = await import('crypto');
+
+    // Create user account with ADMIN role and PENDING status
+    const user = await this.prisma.user.create({
+      data: {
+        email: input.email,
+        fullName: input.fullName,
+        passwordHash: '',
+        role: 'ADMIN',
+        status: 'PENDING',
+      },
+    });
+
+    // Create OTP invite token
+    const rawToken = randomBytes(32).toString('hex');
+    const codeHash = createHash('sha256').update(rawToken).digest('hex');
+    const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+
+    await this.prisma.otpCode.create({
+      data: {
+        userId: user.id,
+        purpose: 'EMPLOYEE_INVITE',
+        kind: 'TOKEN',
+        codeHash,
+        expiresAt,
+      },
+    });
+
+    await this.mail.send({
+      to: input.email,
+      subject: 'You have been invited to join KejaLens',
+      text: `Hi ${input.fullName},\n\nYou have been invited to join the KejaLens team.\n\nAccept your invitation and set your password using this link:\nhttps://kejalens.ellines.co.ke/accept-invite?token=${rawToken}\n\nThis link expires in 7 days.\n\n— KejaLens`,
+    });
+
+    await this.audit.log({
+      actorUserId: actorId,
+      actorRole: 'ADMIN',
+      action: 'employee.invite',
+      entityType: 'User',
+      entityId: user.id,
+      detailJson: JSON.stringify({ email: input.email }),
+    });
+
+    return { userId: user.id, email: user.email };
+  }
+
+  async listEmployees() {
+    return this.prisma.user.findMany({
+      where: { role: { in: ['ADMIN', 'SUPER_ADMIN'] } },
+      select: {
+        id: true,
+        email: true,
+        fullName: true,
+        role: true,
+        status: true,
+        createdAt: true,
+      },
+      orderBy: { createdAt: 'desc' },
+    });
+  }
 }

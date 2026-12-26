@@ -40,6 +40,12 @@ const envSchema = z.object({
   STRIPE_WEBHOOK_SECRET: z.string().default(''),
   /** API base URL — used for payment callback URLs. Leave empty in dev (callbacks use ngrok etc). */
   API_BASE_URL: z.string().default(''),
+  /** WhatsApp Business API credentials — leave empty to use stub mode. */
+  WHATSAPP_TOKEN: z.string().default(''),
+  WHATSAPP_PHONE_NUMBER_ID: z.string().default(''),
+  WHATSAPP_VERIFY_TOKEN: z.string().default(''),
+  /** OpenAI API key for Ellinea AI — leave empty to use unavailable mode. */
+  OPENAI_API_KEY: z.string().default(''),
 });
 
 export type Env = z.infer<typeof envSchema>;

@@ -269,4 +269,17 @@ export class AuthController {
     await this.auth.verifyMfa(req.user!.userId, input.totpCode);
     return { message: 'MFA verified' };
   }
+
+  @Post('employee/accept-invite')
+  @HttpCode(200)
+  async acceptEmployeeInvite(@Body() body: unknown) {
+    const input = parseOrThrow(
+      z.object({
+        token: z.string().min(1, 'Token is required'),
+        password: z.string().min(8, 'Password must be at least 8 characters'),
+      }),
+      body,
+    );
+    return this.auth.acceptEmployeeInvite(input.token, input.password);
+  }
 }

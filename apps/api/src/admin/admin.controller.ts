@@ -204,4 +204,23 @@ export class AdminController {
     );
     return this.admin.updatePhoneDenyRule(id, input, req.user.userId);
   }
+
+  // --- Employees ---
+  @Get('employees')
+  async listEmployees() {
+    return this.admin.listEmployees();
+  }
+
+  @Post('employees/invite')
+  @HttpCode(201)
+  async inviteEmployee(@Body() body: unknown, @Req() req: AdminRequest) {
+    const input = parseOrThrow(
+      z.object({
+        email: z.string().email('Valid email required'),
+        fullName: z.string().min(2, 'Full name required'),
+      }),
+      body,
+    );
+    return this.admin.inviteEmployee(req.user.userId, input);
+  }
 }
