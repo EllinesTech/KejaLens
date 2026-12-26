@@ -30,6 +30,8 @@ import {
   Lock,
   Activity,
   Mail,
+  MessagesSquare,
+  UserCog,
 } from 'lucide-react';
 
 const NAV_ITEMS = [
@@ -48,6 +50,8 @@ const NAV_ITEMS = [
   { label: 'Refunds', href: '/admin/refunds', icon: Receipt },
   { label: 'Invoices', href: '/admin/invoices', icon: FileText },
   { label: 'Enquiries', href: '/admin/enquiries', icon: Mail },
+  { label: 'Communications', href: '/admin/communications', icon: MessagesSquare },
+  { label: 'Employees', href: '/admin/employees', icon: UserCog },
   { label: 'Notifications', href: '/admin/notifications', icon: Bell },
   { label: 'Content Management', href: '/admin/content', icon: FileEdit },
   { label: 'SEO Management', href: '/admin/seo', icon: Search },

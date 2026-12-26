@@ -3,6 +3,7 @@ import { Inter, Playfair_Display } from 'next/font/google';
 import ServiceWorkerRegister from '../components/layout/ServiceWorkerRegister';
 import { AuthProvider } from '../lib/auth-context';
 import { CookieConsentBanner } from '../components/consent/CookieConsentBanner';
+import { FloatingCommLoader } from '../components/communication/FloatingCommLoader';
 import './globals.css';
 
 const inter = Inter({
@@ -125,6 +126,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           ))}
           {children}
           <CookieConsentBanner />
+          <FloatingCommLoader />
           <ServiceWorkerRegister />
         </AuthProvider>
       </body>
