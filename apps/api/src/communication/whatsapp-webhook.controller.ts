@@ -1,6 +1,8 @@
-import { Controller, Get, HttpCode, Logger, Post, Query, Req, Res } from '@nestjs/common';
+import { Controller, Get, HttpCode, Logger, Post, Query, Req, Res, UseGuards } from '@nestjs/common';
 import type { FastifyRequest, FastifyReply } from 'fastify';
 import { WhatsappService } from './whatsapp.service';
+import { RateLimit } from '../common/rate-limit.decorator';
+import { RateLimitGuard } from '../common/rate-limit.guard';
 
 @Controller('whatsapp/webhook')
 export class WhatsappWebhookController {
@@ -19,6 +21,8 @@ export class WhatsappWebhookController {
 
   @Post()
   @HttpCode(200)
+  @UseGuards(RateLimitGuard)
+  @RateLimit({ max: 60, window: 60 })
   async handleWebhook(
     @Req() req: FastifyRequest,
     @Res({ passthrough: false }) reply: FastifyReply,

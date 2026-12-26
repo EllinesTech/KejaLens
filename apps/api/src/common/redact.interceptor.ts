@@ -2,7 +2,7 @@ import { CallHandler, ExecutionContext, Injectable, NestInterceptor } from '@nes
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
 
-const REDACTED_KEYS = new Set(['passwordHash', 'tokenHash', 'codeHash', 'totpSecretEncrypted']);
+const REDACTED_KEYS = new Set(['passwordHash', 'tokenHash', 'codeHash', 'totpSecretEncrypted', 'openaiApiKey', 'accessToken', 'whatsappToken', 'token']);
 
 function redact(value: unknown): unknown {
   if (Array.isArray(value)) {

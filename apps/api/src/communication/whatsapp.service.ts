@@ -1,10 +1,11 @@
-import { Injectable, Logger, UnauthorizedException } from '@nestjs/common';
+import { BadRequestException, Injectable, Logger, UnauthorizedException } from '@nestjs/common';
 import { createHmac } from 'crypto';
 import { PrismaService } from '../database/prisma.service';
 import { ConversationService } from './conversation.service';
 import { MessageService } from './message.service';
 import { MailService } from '../common/mail.service';
 import { normalizePhone } from '../common/phone.util';
+import { getEnv } from '../config/env';
 
 @Injectable()
 export class WhatsappService {
@@ -18,7 +19,7 @@ export class WhatsappService {
   ) {}
 
   verifyWebhook(mode: string, token: string, challenge: string): string {
-    const verifyToken = process.env.WHATSAPP_VERIFY_TOKEN ?? '';
+    const verifyToken = getEnv().WHATSAPP_VERIFY_TOKEN ?? '';
     if (mode === 'subscribe' && token === verifyToken) {
       return challenge;
     }
@@ -88,39 +89,12 @@ export class WhatsappService {
     }
   }
 
-  async sendOutbound(to: string, text: string): Promise<void> {
-    const phoneNumberId = process.env.WHATSAPP_PHONE_NUMBER_ID;
-    const token = process.env.WHATSAPP_TOKEN;
+  async sendOutbound(to: string, text: string, messageDbId?: string): Promise<void> {
+    const { WHATSAPP_PHONE_NUMBER_ID: phoneNumberId, WHATSAPP_TOKEN: token } = getEnv();
 
     if (!phoneNumberId || !token) {
       this.logger.log(`[whatsapp:stub] to=${to} text=${text}`);
       return;
-    }
-
-    // 24-hour window check
-    const conversation = await this.prisma.conversation.findFirst({
-      where: {
-        channel: 'WHATSAPP',
-        participants: { some: { visitorId: to } },
-      },
-      include: {
-        messages: {
-          where: { type: 'WHATSAPP_INBOUND' },
-          orderBy: { createdAt: 'desc' },
-          take: 1,
-        },
-      },
-    });
-
-    if (conversation?.messages?.[0]) {
-      const lastInbound = conversation.messages[0].createdAt;
-      const hoursSince = (Date.now() - lastInbound.getTime()) / (1000 * 60 * 60);
-      if (hoursSince > 24) {
-        this.logger.warn(
-          `[whatsapp] Skipping outbound to ${to}: last inbound was ${hoursSince.toFixed(1)}h ago (>24h window)`,
-        );
-        return;
-      }
     }
 
     const url = `https://graph.facebook.com/v18.0/${phoneNumberId}/messages`;
@@ -141,12 +115,111 @@ export class WhatsappService {
     if (!response.ok) {
       const body = await response.text();
       this.logger.error(`[whatsapp] Send failed: ${response.status} ${body}`);
+      if (messageDbId) {
+        try {
+          await this.prisma.message.update({
+            where: { id: messageDbId },
+            data: { status: 'FAILED' },
+          });
+        } catch (dbErr) {
+          this.logger.error('[whatsapp] Failed to update message status to FAILED', dbErr);
+        }
+      }
+      return;
+    }
+
+    if (messageDbId) {
+      try {
+        await this.prisma.message.update({
+          where: { id: messageDbId },
+          data: { status: 'SENT' },
+        });
+      } catch (dbErr) {
+        this.logger.error('[whatsapp] Failed to update message status to SENT', dbErr);
+      }
     }
   }
 
+  /**
+   * Check idempotency and 24-h window, then send an outbound message for a conversation.
+   * Looks up the WhatsApp visitor phone from the conversation's participants.
+   */
+  async sendOutboundForConversation(
+    conversationId: string,
+    text: string,
+    senderId: string,
+  ): Promise<void> {
+    // Idempotency: if same body was already sent in the last 60 s, skip
+    const sixtySecondsAgo = new Date(Date.now() - 60_000);
+    const recentDuplicate = await this.prisma.message.findFirst({
+      where: {
+        conversationId,
+        type: 'WHATSAPP_OUTBOUND',
+        status: 'SENT',
+        body: text,
+        createdAt: { gte: sixtySecondsAgo },
+      },
+      orderBy: { createdAt: 'desc' },
+    });
+    if (recentDuplicate) {
+      this.logger.log(
+        `[whatsapp] Duplicate outbound skipped for conversation=${conversationId}`,
+      );
+      return;
+    }
+
+    // 24-hour window enforcement: find most recent inbound message
+    const lastInbound = await this.prisma.message.findFirst({
+      where: { conversationId, type: 'WHATSAPP_INBOUND' },
+      orderBy: { createdAt: 'desc' },
+    });
+
+    if (!lastInbound) {
+      throw new BadRequestException(
+        '24-hour messaging window has expired; use a template message.',
+      );
+    }
+
+    const hoursSince = (Date.now() - lastInbound.createdAt.getTime()) / (1000 * 60 * 60);
+    if (hoursSince > 24) {
+      throw new BadRequestException(
+        '24-hour messaging window has expired; use a template message.',
+      );
+    }
+
+    // Get visitor phone number from conversation participants
+    const participant = await this.prisma.conversationParticipant.findFirst({
+      where: { conversationId, visitorId: { not: null } },
+    });
+
+    if (!participant?.visitorId) {
+      this.logger.warn(
+        `[whatsapp] No visitor participant found for conversation=${conversationId}`,
+      );
+      return;
+    }
+
+    // Create the outbound message record first (defaults to SENT; updated to FAILED if send fails)
+    const message = await this.prisma.message.create({
+      data: {
+        conversationId,
+        senderId,
+        type: 'WHATSAPP_OUTBOUND',
+        body: text,
+      },
+    });
+
+    await this.sendOutbound(participant.visitorId, text, message.id);
+  }
+
   validateHmac(rawBody: string, signature: string): boolean {
-    const token = process.env.WHATSAPP_TOKEN ?? '';
-    if (!token) return true; // Skip validation when token not configured
+    const token = getEnv().WHATSAPP_TOKEN ?? '';
+    if (!token) {
+      if (process.env.NODE_ENV === 'production') {
+        throw new UnauthorizedException('WhatsApp HMAC token not configured');
+      }
+      return true; // Skip validation in non-production when token not configured
+    }
     const expected = createHmac('sha256', token).update(rawBody).digest('hex');
     return `sha256=${expected}` === signature;
   }

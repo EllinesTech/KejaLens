@@ -70,6 +70,8 @@ describe('ConversationService', () => {
       prismaMock.message.create.mockResolvedValue(fakeMsg);
       prismaMock.conversationParticipant.updateMany.mockResolvedValue({ count: 1 });
       prismaMock.conversation.update.mockResolvedValue({});
+      // No other userId participants to notify
+      prismaMock.conversationParticipant.findMany.mockResolvedValue([]);
 
       const result = await service.addMessage('convo-1', {
         senderId: 'user-1',

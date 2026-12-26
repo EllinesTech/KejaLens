@@ -148,6 +148,32 @@ export class ConversationService {
       data: { updatedAt: new Date() },
     });
 
+    // Notify all OTHER participants who have a userId (non-visitor)
+    const otherParticipants = await this.prisma.conversationParticipant.findMany({
+      where: {
+        conversationId,
+        userId: { not: null },
+        ...(input.senderId ? { NOT: { userId: input.senderId } } : {}),
+      },
+      select: { userId: true },
+    });
+
+    for (const participant of otherParticipants) {
+      if (participant.userId) {
+        try {
+          await this.notifications.dispatch({
+            userId: participant.userId,
+            event: 'NEW_MESSAGE',
+            subject: 'New message',
+            body: 'You have a new message in a conversation.',
+            data: { conversationId },
+          });
+        } catch {
+          // Notification dispatch failure must not break message delivery
+        }
+      }
+    }
+
     return message;
   }
 
