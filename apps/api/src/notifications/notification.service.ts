@@ -173,12 +173,14 @@ export class NotificationService {
     let rowId: string | null = null;
 
     if (adapter.channel !== 'IN_APP') {
+      // Store only subject and structured data — never the message body — to prevent
+      // message content from being persisted in notification rows.
       const row = await this.prisma.notification.create({
         data: {
           userId: payload.to,
           type: (payload.data?.['eventType'] as string) ?? 'GENERIC',
           channel: adapter.channel as 'EMAIL' | 'SMS' | 'PUSH',
-          payload: { subject: payload.subject, body: payload.body, ...payload.data },
+          payload: { subject: payload.subject, ...payload.data },
         },
       });
       rowId = row.id;
