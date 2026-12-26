@@ -59,7 +59,7 @@ export class EllineaController {
   @Post('chat')
   @HttpCode(200)
   @UseGuards(RateLimitGuard)
-  @RateLimit({ max: 10, window: 60000 })
+  @RateLimit({ max: 10, window: 60 })
   async chat(@Body() body: unknown, @Req() req: FastifyRequest) {
     const input = parseOrThrow(ellineaChatSchema, body);
     const userId = extractUserId(req);
