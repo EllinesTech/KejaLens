@@ -213,9 +213,14 @@ enum SubscriptionStatus {
   SUSPENDED
 }
 
+// PaymentProvider — legacy labels (MPESA/MANUAL/STRIPE) are retained so
+// historical Payment rows keep validating; new labels are additive only.
 enum PaymentProvider {
   MPESA
   PAYSTACK
+  PAYPAL
+  POCHI
+  EQUITY
   MANUAL
   STRIPE
 }
@@ -224,6 +229,7 @@ enum PaymentStatus {
   PENDING
   CONFIRMED
   FAILED
+  EXPIRED
   REFUNDED
 }
 
@@ -542,23 +548,64 @@ model Subscription {
 }
 
 model Payment {
-  id             String          @id @default(cuid())
-  subscriptionId String?
-  userId         String?
-  packageId      String?
-  provider       PaymentProvider
-  providerRef    String          @unique
-  amountKes      Decimal         @db.Decimal(12, 2)
-  currency       String          @default("KES")
-  status         PaymentStatus   @default(PENDING)
-  webhookPayload Json?
-  confirmedAt    DateTime?
-  createdAt      DateTime        @default(now())
+  id                  String          @id @default(cuid())
+  subscriptionId      String?
+  userId              String?
+  packageId           String?
+  provider            PaymentProvider
+  providerRef         String          @unique
+  reference           String          @unique
+  mode                String?
+  amountKes           Decimal         @db.Decimal(12, 2)
+  currency            String          @default("KES")
+  status              PaymentStatus   @default(PENDING)
+  verifiedAmountKes   Decimal?        @db.Decimal(12, 2)
+  verifiedCurrency    String?
+  customerSubmittedRef String?
+  screenshotKey       String?
+  receiptUrl          String?
+  refundStatus        String?
+  refundedAt          DateTime?
+  reviewedBy          String?
+  reviewedAt          DateTime?
+  reviewNote          String?
+  processedAt         DateTime?
+  failureReason       String?
+  webhookPayload      Json?
+  confirmedAt         DateTime?
+  createdAt           DateTime        @default(now())
 
   subscription Subscription? @relation(fields: [subscriptionId], references: [id])
 
   @@index([subscriptionId])
   @@index([userId])
+  @@index([provider, status])
+  @@index([createdAt])
+}
+
+// PaymentSettings — singleton row (singleton = "default") holding the global
+// payment configuration controlled from the Super Admin dashboard.
+model PaymentSettings {
+  singleton         String   @unique @default("default")
+  primaryProvider   String   @default("PAYSTACK")
+  testMode          Boolean  @default(true)
+  pochiInstructions String?
+  equityPaybill     String?
+  updatedAt          DateTime @updatedAt
+}
+
+// PaymentProviderConfig — per-provider enable/mode state plus AES-256-GCM
+// encrypted credentials (credentialsEncrypted). Secrets are decrypted in-server
+// only for provider calls and are never returned by any API response.
+model PaymentProviderConfig {
+  id                   String    @id @default(cuid())
+  provider             String    @unique
+  enabled              Boolean   @default(false)
+  mode                 String    @default("TEST")
+  credentialsEncrypted String?
+  liveConfiguredAt     DateTime?
+  updatedBy            String?
+  updatedAt            DateTime  @updatedAt
 }
 
 model Enquiry {

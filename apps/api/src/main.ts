@@ -9,6 +9,7 @@ import { FastifyAdapter, NestFastifyApplication } from '@nestjs/platform-fastify
 import fastifyCookie from '@fastify/cookie';
 import fastifyHelmet from '@fastify/helmet';
 import fastifyMultipart from '@fastify/multipart';
+import type { FastifyRequest } from 'fastify';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 import { AppModule } from './modules/app.module';
 import { ThrottlerExceptionFilter } from './common/throttler-exception.filter';
@@ -18,6 +19,28 @@ async function bootstrap() {
   const app = await NestFactory.create<NestFastifyApplication>(
     AppModule,
     new FastifyAdapter({ logger: true, bodyLimit: 1_048_576, trustProxy: true }),
+  );
+
+  // Keep the raw request body available for provider webhook signature checks
+  // (Paystack HMAC-SHA512, PayPal verify-webhook-signature) while still handing
+  // NestJS the parsed JSON body.
+  const fastifyInstance = app.getHttpAdapter().getInstance();
+  fastifyInstance.addContentTypeParser(
+    'application/json',
+    { parseAs: 'buffer' },
+    (req, body, done) => {
+      const buffer = body as Buffer;
+      (req as FastifyRequest & { rawBody?: Buffer }).rawBody = buffer;
+      if (buffer.length === 0) {
+        done(null, {});
+        return;
+      }
+      try {
+        done(null, JSON.parse(buffer.toString('utf8')));
+      } catch (err) {
+        done(err as Error, undefined);
+      }
+    },
   );
 
   // Global validation: strip unknown fields (whitelist) and reject requests

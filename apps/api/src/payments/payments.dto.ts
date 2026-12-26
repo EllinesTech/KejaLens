@@ -1,21 +1,29 @@
-import { IsString, Matches, IsUrl } from 'class-validator';
+import { IsString, MinLength } from 'class-validator';
 
-export class MpesaInitiateDto {
+/** POST /payments/orders */
+export class CreateOrderDto {
   @IsString()
   packageId!: string;
-
-  @IsString()
-  @Matches(/^2547\d{8}$/, { message: 'phoneNumber must be in format 2547XXXXXXXX' })
-  phoneNumber!: string;
 }
 
-export class StripeCreateCheckoutDto {
+/** POST /payments/paystack/initiate and /payments/paypal/create-order */
+export class ProviderPaymentDto {
   @IsString()
-  packageId!: string;
+  paymentId!: string;
+}
 
-  @IsUrl()
-  successUrl!: string;
+/** POST /payments/paypal/capture */
+export class PayPalCaptureDto {
+  @IsString()
+  paymentId!: string;
+}
 
-  @IsUrl()
-  cancelUrl!: string;
+/** POST /payments/pochi/submit (JSON path) */
+export class PochiSubmitDto {
+  @IsString()
+  paymentId!: string;
+
+  @IsString()
+  @MinLength(4)
+  customerSubmittedRef!: string;
 }

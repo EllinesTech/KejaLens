@@ -4,8 +4,8 @@ import { randomBytes } from 'crypto';
 
 /** Routes exempt from CSRF validation (webhook callbacks). */
 const CSRF_EXEMPT = new Set([
-  '/api/v1/payments/mpesa/callback',
-  '/api/v1/payments/stripe/webhook',
+  '/api/v1/payments/paystack/webhook',
+  '/api/v1/payments/paypal/webhook',
 ]);
 
 const STATE_MUTATING_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);

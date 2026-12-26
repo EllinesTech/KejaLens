@@ -103,6 +103,65 @@ PostGIS geography columns and spatial indexes are not expressible in Prisma's sc
 
 ---
 
+## Payments architecture (Phase 1B)
+Provider-agnostic payment layer under `apps/api/src/payments/`:
+
+- **Providers** (`payments/providers/`) implement a shared `PaymentProviderContract`
+  (`isConfigured`, `createPayment`, `verifyPayment`, optional `refund`) using plain `fetch`
+  (no provider SDK dependency). Paystack is primary (test mode first; live mode only once
+  stored live credentials exist); PayPal is prepared but disabled until credentials exist;
+  Pochi la Biashara returns manual M-Pesa instructions for business number +254748255466
+  (no provider verification; Super Admin approval only); Equity PayBill is a disabled slot
+  that reports unconfigured until its PayBill number is configured (no number is invented).
+  IntaSend and Daraja-as-primary are excluded.
+- **Activation** (`payments/activation.service.ts`) is the only path that activates a package.
+  It claims the `Payment` row idempotently via the `processedAt` stamp, requires a verified
+  success, re-checks verified amount/currency against the order, then confirms the payment,
+  creates/renews the Subscription with expiry from `package.listingDurationDays`, dispatches the
+  `PAYMENT_CONFIRMED` notification and writes audit entries (`payments.activated`,
+  `payments.rejected_amount_mismatch`, `payments.rejected_currency_mismatch`).
+  Duplicate webhook deliveries and repeated verification calls cannot double-activate.
+- **Orchestration** (`payments/payments.service.ts`) resolves settings/config rows (defaults:
+  primary PAYSTACK, test mode, all providers disabled until credentials exist), exposes masked
+  method listings (no secrets), creates pending orders with a unique `KLX-` reference, dispatches
+  to the chosen provider, applies verified outcomes, records pending/failed/expired/refunded
+  transitions, handles Pochi submissions (screenshots stored through the existing encrypted
+  document store) and serves Super Admin settings/credential/transaction/report queries.
+  Webhooks (`payments/paystack/webhook`, `payments/paypal/webhook`) are CSRF-exempt, read the raw
+  request body captured in `main.ts`, verify provider authenticity (HMAC-SHA512 and the PayPal
+  verify-webhook-signature API) and re-verify the transaction server-side before activation.
+- **Super Admin API** (`payments/payments-admin.controller.ts`, `admin/payments/*`) is guarded by
+  `SessionGuard` + `RolesGuard` with `@Roles('SUPER_ADMIN')`. It enforces the exactly-one-primary
+  invariant, keeps credentials write-only (AES-256-GCM blobs in
+  `PaymentProviderConfig.credentialsEncrypted`, decryptable only in-server), never deletes
+  historical transactions when providers are toggled, and exposes filtered transactions,
+  failures, reports, manual approve/reject and refunds.
+
+### Schema changes (additive only)
+`database/schema.prisma`:
+- `PaymentProvider` gains `PAYPAL`, `POCHI`, `EQUITY` (legacy `MPESA`/`MANUAL`/`STRIPE` labels retained).
+- `PaymentStatus` gains `EXPIRED`.
+- `Payment` gains `reference` (unique customer-facing reference), `mode`, `verifiedAmountKes`,
+  `verifiedCurrency`, `customerSubmittedRef`, `screenshotKey`, `receiptUrl`, `refundStatus`,
+  `refundedAt`, `reviewedBy`, `reviewedAt`, `reviewNote`, `processedAt` (idempotency claim),
+  `failureReason`, plus `@@index([provider, status])` and `@@index([createdAt])`.
+  Existing columns (including `providerRef` unique and `webhookPayload`) are unchanged; history
+  is never dropped or mutated destructively.
+- New `PaymentSettings` singleton (primary provider, test mode, Pochi instructions, Equity paybill).
+- New `PaymentProviderConfig` (per-provider enabled/mode, encrypted credentials blob,
+  `liveConfiguredAt`, `updatedBy`).
+
+Handwritten migrations (generated locally, never applied to any production database):
+- `database/migrations/20270202000000_payments_provider_enum/` — enum `ADD VALUE` statements only,
+  kept in their own migration because PostgreSQL cannot use new enum values in the same transaction.
+- `database/migrations/20270202000001_payments_provider_architecture/` — additive `ADD COLUMN`
+  statements (with a backfill for the `reference` column), the two new tables and their indexes.
+
+Provider secrets live only in server-side environment variables or the encrypted
+`PaymentProviderConfig.credentialsEncrypted` blob; `.env.example` carries empty placeholders only
+(both possible Paystack merchant accounts, the recovered Ellines Group account or a new KejaLens
+account, are supported purely through configuration).
+
 ## CI pipeline
 
 `.github/workflows/ci.yml` runs on every push and PR to `main` and `milestone/*`:

@@ -29,15 +29,20 @@ const envSchema = z.object({
   VAPID_PUBLIC_KEY: z.string().default(''),
   VAPID_PRIVATE_KEY: z.string().default(''),
   VAPID_SUBJECT: z.string().default('mailto:support@kejalens.co.ke'),
-  /** M-Pesa / Daraja — leave empty to disable STK Push (dev default). */
-  MPESA_CONSUMER_KEY: z.string().default(''),
-  MPESA_CONSUMER_SECRET: z.string().default(''),
-  MPESA_SHORTCODE: z.string().default(''),
-  MPESA_PASSKEY: z.string().default(''),
-  MPESA_CALLBACK_URL: z.string().default(''),
-  /** Stripe — leave empty to disable Stripe checkout (dev default). */
-  STRIPE_SECRET_KEY: z.string().default(''),
-  STRIPE_WEBHOOK_SECRET: z.string().default(''),
+  /** Paystack — primary provider; leave empty until merchant-account credentials exist. */
+  PAYSTACK_SECRET_KEY: z.string().default(''),
+  PAYSTACK_PUBLIC_KEY: z.string().default(''),
+  PAYSTACK_BASE_URL: z.string().default('https://api.paystack.co'),
+  PAYSTACK_WEBHOOK_SECRET: z.string().default(''),
+  PAYSTACK_LIVE_SECRET_KEY: z.string().default(''),
+  /** PayPal — international payments; disabled until credentials exist. */
+  PAYPAL_CLIENT_ID: z.string().default(''),
+  PAYPAL_CLIENT_SECRET: z.string().default(''),
+  PAYPAL_MODE: z.string().default('sandbox'),
+  PAYPAL_BASE_URL: z.string().default('https://api-m.sandbox.paypal.com'),
+  PAYPAL_WEBHOOK_ID: z.string().default(''),
+  /** Default primary payment provider (Paystack-first decision). */
+  PAYMENTS_DEFAULT_PRIMARY: z.string().default('PAYSTACK'),
   /** API base URL — used for payment callback URLs. Leave empty in dev (callbacks use ngrok etc). */
   API_BASE_URL: z.string().default(''),
 });
