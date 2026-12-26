@@ -51,6 +51,15 @@ const envSchema = z.object({
   WHATSAPP_VERIFY_TOKEN: z.string().default(''),
   /** OpenAI API key for Ellinea AI — leave empty to use unavailable mode. */
   OPENAI_API_KEY: z.string().default(''),
+  /** Google Drive backup service account key — full JSON blob. Leave empty in dev (backup jobs fail gracefully). */
+  GOOGLE_SERVICE_ACCOUNT_KEY: z.string().default(''),
+  /** AES-256 key for encrypting DB dumps and private docs — 64-char hex. Leave empty in dev. */
+  BACKUP_ENCRYPTION_KEY: z
+    .string()
+    .length(64)
+    .default('0000000000000000000000000000000000000000000000000000000000000000'),
+  /** Google Drive folder ID of KejaLens_Backups/ root folder. Leave empty in dev. */
+  BACKUP_DRIVE_FOLDER_ID: z.string().default(''),
 });
 
 export type Env = z.infer<typeof envSchema>;

@@ -257,6 +257,24 @@ enum MediaType {
   DOCUMENT
 }
 
+enum BackupCategory {
+  DATABASE
+  MEDIA
+  PRIVATE_DOCS
+  CONFIG
+}
+
+enum BackupStatus {
+  RUNNING
+  SUCCESS
+  FAILED
+}
+
+enum BackupTrigger {
+  SCHEDULER
+  ADMIN
+}
+
 enum TicketStatus {
   OPEN
   ASSIGNED
@@ -923,6 +941,8 @@ model Listing {
 // ---------------------------------------------------------------------------
 // Communication System — FEAT-001
 // ---------------------------------------------------------------------------
+// Communication System — FEAT-001
+// ---------------------------------------------------------------------------
 
 enum ConversationChannel {
   PLATFORM_CHAT
@@ -1038,4 +1058,81 @@ model ConversationAssignment {
   assignedBy   User         @relation("AssignedBy", fields: [assignedById], references: [id])
 
   @@index([conversationId])
+}
+// ---------------------------------------------------------------------------
+// Backup & Disaster Recovery Models
+// ---------------------------------------------------------------------------
+// Backup & Disaster Recovery Models
+// ---------------------------------------------------------------------------
+
+model BackupConfig {
+  id             String         @id @default(cuid())
+  category       BackupCategory @unique
+  enabled        Boolean        @default(true)
+  cronExpression String         @default("0 2 * * *")
+  retentionDays  Int            @default(30)
+  updatedAt      DateTime       @updatedAt
+}
+
+model BackupRun {
+  id              String         @id @default(cuid())
+  category        BackupCategory
+  status          BackupStatus   @default(RUNNING)
+  triggeredBy     BackupTrigger
+  triggeredByUserId String?
+  startedAt       DateTime       @default(now())
+  finishedAt      DateTime?
+  sizeBytes       BigInt?
+  fileCount       Int?
+  checksumSha256  String?
+  driveFileId     String?
+  driveManifestId String?
+  errorMessage    String?
+  createdAt       DateTime       @default(now())
+
+  manifest BackupManifest?
+
+  @@index([category, status])
+  @@index([startedAt])
+}
+
+model BackupFileRecord {
+  id              String   @id @default(cuid())
+  storageKey      String   @unique
+  checksumSha256  String
+  lastBackedUpAt  DateTime @default(now())
+  driveFileId     String
+
+  @@index([storageKey])
+}
+
+model BackupManifest {
+  id           String    @id @default(cuid())
+  runId        String    @unique
+  manifestJson String
+  driveFileId  String?
+  createdAt    DateTime  @default(now())
+
+  run BackupRun @relation(fields: [runId], references: [id], onDelete: Cascade)
+}
+
+model BackupNotificationSettings {
+  id              String   @id @default(cuid())
+  emailEnabled    Boolean  @default(false)
+  emailAddress    String   @default("")
+  notifyOnFailure Boolean  @default(true)
+  notifyOnSuccess Boolean  @default(false)
+  updatedAt       DateTime @updatedAt
+}
+
+model RestoreConfirmation {
+  id         String    @id @default(cuid())
+  runId      String
+  adminId    String
+  tokenHash  String
+  expiresAt  DateTime
+  usedAt     DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([runId, adminId])
 }

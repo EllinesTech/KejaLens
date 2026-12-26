@@ -32,6 +32,7 @@ import {
   Mail,
   MessagesSquare,
   UserCog,
+  DatabaseBackup,
 } from 'lucide-react';
 
 const NAV_ITEMS = [
@@ -62,6 +63,7 @@ const NAV_ITEMS = [
   { label: 'Audit Logs', href: '/admin/audit-logs', icon: BookOpen },
   { label: 'Security Monitoring', href: '/admin/security', icon: Lock },
   { label: 'DB & Service Health', href: '/admin/health', icon: Activity },
+  { label: 'Backup & Recovery', href: '/admin/system/backup', icon: DatabaseBackup },
 ];
 
 function AdminSidebar() {

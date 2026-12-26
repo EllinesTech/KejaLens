@@ -38,7 +38,8 @@ export type NotificationEvent =
   // convenience alias used by existing code (enquiry replies, viewing, appeals)
   | 'ENQUIRY_REPLY'
   | 'VIEWING_ARRANGED'
-  | 'SUSPENSION_APPEAL_SUBMITTED';
+  | 'SUSPENSION_APPEAL_SUBMITTED'
+  | 'BACKUP_FAILURE';
 
 /** Whether an event is considered marketing (requires opt-in consent). */
 const MARKETING_EVENTS = new Set<NotificationEvent>([
