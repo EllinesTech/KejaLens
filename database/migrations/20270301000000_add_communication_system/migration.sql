@@ -1,3 +1,89 @@
+/*
+ * MIGRATION SAFETY ASSESSMENT — 20270301000000_add_communication_system
+ * Assessed: 2026-12-26  Assessor: automated FEAT-004 regression step
+ * =========================================================================
+ *
+ * 1. ADDITIVE-ONLY CHECK
+ *    All statements in this migration are purely additive:
+ *    - 5 × CREATE TYPE (new enums; no existing enum is modified except OtpPurpose)
+ *    - 1 × ALTER TYPE … ADD VALUE (OtpPurpose; additive only — existing values unchanged)
+ *    - 4 × CREATE TABLE (new tables; no existing table is altered or dropped)
+ *    - 9 × CREATE INDEX / UNIQUE INDEX (new indexes only)
+ *    - 10 × ALTER TABLE … ADD CONSTRAINT … ADD FOREIGN KEY (new FK constraints only)
+ *    There are ZERO DROP TABLE, DROP COLUMN, ALTER COLUMN, or destructive statements.
+ *    Assessment: SAFE — no risk of data loss on the existing database.
+ *
+ * 2. ALTER TYPE "OtpPurpose" ADD VALUE 'EMPLOYEE_INVITE'
+ *    PostgreSQL allows ADD VALUE on an existing enum without a table rewrite.
+ *    The existing OtpPurpose values (EMAIL_VERIFY, PASSWORD_RESET, MFA_CHALLENGE,
+ *    PHONE_VERIFY, etc.) are untouched.
+ *    Prerequisite: the "OtpPurpose" type must already exist — it is created in
+ *    migration 20261223140000_platform_schema_enums, which runs before this one.
+ *    Idempotency note: if 'EMPLOYEE_INVITE' already exists the statement fails;
+ *    Prisma shadow-DB tracking prevents double application, but on a fresh DB it
+ *    is safe to apply exactly once.
+ *    Assessment: SAFE.
+ *
+ * 3. FOREIGN KEY TARGETS
+ *    All FK targets are tables created in earlier migrations:
+ *    - "Enquiry"         → created in 20261223140001_platform_schema_tables_and_renames
+ *    - "SupportTicket"   → created in 20261223140001_platform_schema_tables_and_renames
+ *    - "Listing"         → created in 20261217104343_listings_init
+ *    - "User"            → created in 20261223140000_platform_schema_enums (or earlier)
+ *    All referenced tables predate this migration's timestamp (20270301).
+ *    Assessment: SAFE — no dangling FK references.
+ *
+ * 4. MIGRATION ORDERING
+ *    Timestamps in the migrations directory (sorted):
+ *      20261217 → 20261218 → 20261223 (×4) → 20261224 → 20270101 →
+ *      20270115 → 20270201 (×2) → 20270301 (this file)
+ *    This migration is the last in sequence; all prerequisite tables and enums
+ *    exist by the time Prisma applies it.
+ *    Assessment: CORRECT ordering.
+ *
+ * 5. CASCADE / RESTRICT BEHAVIOUR
+ *    - ConversationParticipant.conversationId → ON DELETE CASCADE: deleting a
+ *      Conversation removes its participants. Intentional; safe.
+ *    - Message.conversationId → ON DELETE CASCADE: deleting a Conversation
+ *      removes all its messages. Intentional; safe.
+ *    - ConversationAssignment.conversationId → ON DELETE CASCADE: intentional.
+ *    - Conversation.enquiryId / ticketId / listingId → ON DELETE SET NULL:
+ *      deleting the linked entity orphans the conversation gracefully (no data loss).
+ *    - ConversationAssignment.assignedToId / assignedById → ON DELETE RESTRICT:
+ *      prevents accidental User deletion while assignments exist (conservative; safe).
+ *    Assessment: SAFE — cascade choices are appropriate and consistent with the
+ *    rest of the schema.
+ *
+ * 6. UNIQUE CONSTRAINTS
+ *    - ConversationParticipant(conversationId, userId): prevents double-joining.
+ *    - Message(whatsappMessageId): prevents duplicate inbound webhook delivery.
+ *    Both are intentional and consistent with the application-level idempotency logic.
+ *    Assessment: SAFE.
+ *
+ * 7. PRODUCTION ENVIRONMENT VARIABLES REQUIRED BEFORE DEPLOY
+ *    The following must be set in the Cloudflare / hosting environment before
+ *    running `prisma migrate deploy` on production:
+ *      DATABASE_URL             — PostgreSQL connection string (Frankfurt Supabase project)
+ *      WHATSAPP_TOKEN           — Meta Cloud API bearer token
+ *      WHATSAPP_PHONE_NUMBER_ID — WhatsApp Business phone number ID
+ *      WHATSAPP_VERIFY_TOKEN    — Arbitrary secret for webhook verification
+ *      OPENAI_API_KEY           — OpenAI key for Ellinea AI chat (optional; feature
+ *                                  degrades gracefully if absent)
+ *    Do NOT hard-code these values. Provide them via the approved secure
+ *    configuration process (Supabase dashboard / Cloudflare environment settings).
+ *
+ * 8. NO PRODUCTION-ONLY SCHEMA ASSUMPTIONS
+ *    This migration does not reference any extension (e.g. pg_trgm, postgis) that
+ *    is not already required by earlier migrations. It uses only standard Prisma-
+ *    generated SQL compatible with PostgreSQL 15+.
+ *    Assessment: SAFE for the Frankfurt Supabase project.
+ *
+ * OVERALL VERDICT: This migration is safe to apply to the KejaLens production
+ * database once production credentials are provided and the standard Prisma
+ * migration deploy process is followed.
+ * =========================================================================
+ */
+
 -- CreateEnum
 CREATE TYPE "ConversationChannel" AS ENUM ('PLATFORM_CHAT', 'WEB_CHAT', 'WHATSAPP', 'PROPERTY_ENQUIRY', 'SUPPORT');
 
