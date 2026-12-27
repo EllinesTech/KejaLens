@@ -139,7 +139,7 @@ export function EllineaChatWindow({ isOpen, onMinimise, onClose, apiBase }: Prop
   );
 
   async function handleHandoff() {
-    if (handoffState !== 'idle' || !conversationId) {
+    if ((handoffState !== 'idle' && handoffState !== 'failed') || !conversationId) {
       if (!conversationId) {
         // No conversation started yet — add a system message
         const msg: ChatMessage = {
