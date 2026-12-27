@@ -230,15 +230,41 @@ export class ConversationService {
     assignedToId: string,
     assignedById: string,
   ) {
-    const assignment = await this.prisma.conversationAssignment.create({
-      data: { conversationId, assignedToId, assignedById },
-    });
+    let assignment: { id: string; conversationId: string; assignedToId: string; assignedById: string };
+
+    // Check for an existing active assignment first (inside a transaction so the
+    // read and write are atomic).  When one exists, return it without creating a
+    // duplicate.  If a concurrent request races past the read and the unique index
+    // rejects the create with P2002, we fall back to re-reading the existing row.
+    try {
+      assignment = await this.prisma.$transaction(async (tx) => {
+        const active = await tx.conversationAssignment.findFirst({
+          where: { conversationId, unassignedAt: null },
+        });
+        if (active) return active as typeof assignment;
+        return tx.conversationAssignment.create({
+          data: { conversationId, assignedToId, assignedById },
+        }) as Promise<typeof assignment>;
+      });
+    } catch (err: unknown) {
+      // P2002 = unique constraint violation from the partial unique index
+      // (concurrent retry won the race).  Re-read and return the winner.
+      if ((err as { code?: string }).code === 'P2002') {
+        const existing = await this.prisma.conversationAssignment.findFirst({
+          where: { conversationId, unassignedAt: null },
+        });
+        if (!existing) throw err;
+        assignment = existing as typeof assignment;
+      } else {
+        throw err;
+      }
+    }
 
     // Add assignee as EMPLOYEE participant if not already
-    const existing = await this.prisma.conversationParticipant.findUnique({
+    const existingParticipant = await this.prisma.conversationParticipant.findUnique({
       where: { conversationId_userId: { conversationId, userId: assignedToId } },
     });
-    if (!existing) {
+    if (!existingParticipant) {
       await this.prisma.conversationParticipant.create({
         data: { conversationId, userId: assignedToId, role: 'EMPLOYEE' },
       });

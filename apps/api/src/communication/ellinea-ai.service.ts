@@ -238,6 +238,17 @@ export class EllineaAiService {
       };
     }
 
+    // Idempotency guard: if an active assignment already exists, skip all
+    // side-effects (summary note, re-assignment, notifications, audit row) and
+    // return success immediately so retries are confirmed no-ops.
+    const existingAssignment = await this.prisma.conversationAssignment.findFirst({
+      where: { conversationId, unassignedAt: null },
+    });
+    if (existingAssignment) {
+      const availability = await this.checkAgentAvailability();
+      return { success: true, assigned: true, availability };
+    }
+
     const availability = await this.checkAgentAvailability();
 
     // Generate summary

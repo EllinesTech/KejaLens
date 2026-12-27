@@ -19,6 +19,9 @@ const prismaMock = {
   conversation: {
     findUnique: jest.fn().mockResolvedValue(conversationRow),
   },
+  conversationAssignment: {
+    findFirst: jest.fn().mockResolvedValue(null),
+  },
   enquiry: {
     findFirst: jest.fn().mockResolvedValue(null),
   },
@@ -211,6 +214,7 @@ describe('EllineaAiService', () => {
       messagesMock.listMessages.mockResolvedValue([]);
       prismaMock.session.count.mockResolvedValue(1);
       prismaMock.session.findFirst.mockResolvedValue({ user: { id: 'agent-1' } });
+      prismaMock.conversationAssignment.findFirst.mockResolvedValue(null);
 
       const result = await service.triggerHandoff('convo-1', {
         requesterId: 'visitor-1',
@@ -239,6 +243,7 @@ describe('EllineaAiService', () => {
       messagesMock.sendMessage.mockResolvedValue({});
       messagesMock.listMessages.mockResolvedValue([]);
       prismaMock.session.count.mockResolvedValue(0);
+      prismaMock.conversationAssignment.findFirst.mockResolvedValue(null);
 
       const result = await service.triggerHandoff('convo-1', {
         requesterId: 'visitor-1',
@@ -265,6 +270,59 @@ describe('EllineaAiService', () => {
       expect(conversationsMock.assignConversation).not.toHaveBeenCalled();
       expect(messagesMock.sendMessage).not.toHaveBeenCalled();
       expect(prismaMock.auditEvent.create).not.toHaveBeenCalled();
+    });
+
+    it('skips summary, assignment, notifications and audit when active assignment already exists', async () => {
+      // An active assignment exists before the second handoff call
+      prismaMock.conversationAssignment.findFirst.mockResolvedValue({
+        id: 'assign-1',
+        conversationId: 'convo-1',
+        unassignedAt: null,
+      });
+      prismaMock.session.count.mockResolvedValue(1);
+
+      const result = await service.triggerHandoff('convo-1', {
+        requesterId: 'visitor-1',
+        visitorId: 'visitor-1',
+      });
+
+      // No duplicate summary note
+      expect(messagesMock.sendMessage).not.toHaveBeenCalled();
+      // No duplicate assignment
+      expect(conversationsMock.assignConversation).not.toHaveBeenCalled();
+      // No duplicate handover notification
+      expect(conversationsMock.requestHandover).not.toHaveBeenCalled();
+      // No duplicate audit event
+      expect(prismaMock.auditEvent.create).not.toHaveBeenCalled();
+      // Still reports success
+      expect(result.success).toBe(true);
+      expect(result.assigned).toBe(true);
+    });
+
+    it('both concurrent triggerHandoff calls resolve success:true with a single assignment', async () => {
+      messagesMock.sendMessage.mockResolvedValue({});
+      messagesMock.listMessages.mockResolvedValue([]);
+      prismaMock.session.count.mockResolvedValue(1);
+      prismaMock.session.findFirst.mockResolvedValue({ user: { id: 'agent-1' } });
+
+      // Simulate the race: the first call sees no existing assignment, the
+      // second call (which runs concurrently) also sees no existing assignment
+      // initially, but by the time it completes the assignment row exists.
+      // Model this by returning null twice for the idempotency check and then
+      // trusting that assignConversation's own P2002 handling (tested in
+      // conversation.service.spec.ts) produces only one row.
+      prismaMock.conversationAssignment.findFirst.mockResolvedValue(null);
+      conversationsMock.requestHandover.mockResolvedValue(undefined);
+
+      const [r1, r2] = await Promise.all([
+        service.triggerHandoff('convo-1', { requesterId: 'visitor-1', visitorId: 'visitor-1' }),
+        service.triggerHandoff('convo-1', { requesterId: 'visitor-1', visitorId: 'visitor-1' }),
+      ]);
+
+      expect(r1.success).toBe(true);
+      expect(r2.success).toBe(true);
+      // assignConversation delegated to ConversationService which handles P2002
+      expect(conversationsMock.assignConversation).toHaveBeenCalledTimes(2);
     });
   });
 

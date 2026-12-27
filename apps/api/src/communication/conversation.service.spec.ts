@@ -17,10 +17,12 @@ const prismaMock = {
   },
   conversationAssignment: {
     create: jest.fn(),
+    findFirst: jest.fn(),
   },
   message: {
     create: jest.fn(),
   },
+  $transaction: jest.fn(),
 };
 
 const notificationsMock = {
@@ -139,6 +141,69 @@ describe('ConversationService', () => {
       expect(prismaMock.conversation.update).toHaveBeenCalledWith({
         where: { id: 'convo-1' },
         data: { status: 'NEEDS_HUMAN' },
+      });
+    });
+  });
+
+  describe('assignConversation', () => {
+    it('creates a new assignment when none is active', async () => {
+      const fakeAssignment = { id: 'assign-1', conversationId: 'convo-1', assignedToId: 'emp-1' };
+      // $transaction executes the callback with a tx proxy
+      prismaMock.$transaction.mockImplementation(async (fn: (tx: typeof prismaMock) => Promise<unknown>) => {
+        const txMock = {
+          conversationAssignment: {
+            findFirst: jest.fn().mockResolvedValue(null),
+            create: jest.fn().mockResolvedValue(fakeAssignment),
+          },
+        };
+        return fn(txMock as never);
+      });
+      prismaMock.conversationParticipant.findUnique.mockResolvedValue(null);
+      prismaMock.conversationParticipant.create.mockResolvedValue({});
+
+      const result = await service.assignConversation('convo-1', 'emp-1', 'admin-1');
+
+      expect(result).toEqual(fakeAssignment);
+      expect(prismaMock.conversationParticipant.create).toHaveBeenCalledWith({
+        data: { conversationId: 'convo-1', userId: 'emp-1', role: 'EMPLOYEE' },
+      });
+    });
+
+    it('returns the pre-existing active row without calling create again', async () => {
+      const existingAssignment = { id: 'assign-1', conversationId: 'convo-1', unassignedAt: null };
+      prismaMock.$transaction.mockImplementation(async (fn: (tx: typeof prismaMock) => Promise<unknown>) => {
+        const txMock = {
+          conversationAssignment: {
+            findFirst: jest.fn().mockResolvedValue(existingAssignment),
+            create: jest.fn(),
+          },
+        };
+        const result = await fn(txMock as never);
+        // create must NOT have been called
+        expect(txMock.conversationAssignment.create).not.toHaveBeenCalled();
+        return result;
+      });
+      prismaMock.conversationParticipant.findUnique.mockResolvedValue({ id: 'p-1' }); // already a participant
+
+      const result = await service.assignConversation('convo-1', 'emp-1', 'admin-1');
+
+      expect(result).toEqual(existingAssignment);
+    });
+
+    it('converts a P2002 unique violation into returning the existing active row', async () => {
+      const existingAssignment = { id: 'assign-1', conversationId: 'convo-1', unassignedAt: null };
+      const p2002Error = Object.assign(new Error('Unique constraint failed'), { code: 'P2002' });
+      prismaMock.$transaction.mockRejectedValue(p2002Error);
+      // After the race the winning row is now readable
+      prismaMock.conversationAssignment.findFirst.mockResolvedValue(existingAssignment);
+      prismaMock.conversationParticipant.findUnique.mockResolvedValue(null);
+      prismaMock.conversationParticipant.create.mockResolvedValue({});
+
+      const result = await service.assignConversation('convo-1', 'emp-1', 'admin-1');
+
+      expect(result).toEqual(existingAssignment);
+      expect(prismaMock.conversationAssignment.findFirst).toHaveBeenCalledWith({
+        where: { conversationId: 'convo-1', unassignedAt: null },
       });
     });
   });
