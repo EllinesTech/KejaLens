@@ -23,6 +23,7 @@ import { PrismaService } from '../database/prisma.service';
 import {
   createListingBodySchema,
   confirmMediaBodySchema,
+  enquiryBodySchema,
   listListingsQuerySchema,
   presignMediaBodySchema,
   searchListingsQuerySchema,
@@ -44,11 +45,6 @@ function parseOrThrow<O, I>(schema: z.ZodType<O, z.ZodTypeDef, I>, input: unknow
   return result.data;
 }
 
-const enquiryBodySchema = z.object({
-  message: z.string().min(1).max(2000),
-  senderEmail: z.string().email(),
-  senderPhone: z.string().optional(),
-});
 
 @Controller('listings')
 export class ListingsController {

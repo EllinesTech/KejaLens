@@ -19,6 +19,11 @@ export default function FloatingComm() {
   const apiBase = resolveApiBase();
 
   function open() {
+    // Mark the welcome invitation as seen the moment the chat opens, so a
+    // later remount of the bubble cannot re-trigger its delayed timer.
+    if (typeof window !== 'undefined') {
+      sessionStorage.setItem('ellinea_welcome_seen', '1');
+    }
     setIsOpen(true);
   }
 
@@ -27,7 +32,16 @@ export default function FloatingComm() {
   }
 
   function toggle() {
-    setIsOpen((prev) => !prev);
+    // Opening through the launcher must also mark the welcome invitation as
+    // seen, so a later remount of the bubble cannot re-show it.
+    setIsOpen((prev) => {
+      if (!prev) {
+        if (typeof window !== 'undefined') {
+          sessionStorage.setItem('ellinea_welcome_seen', '1');
+        }
+      }
+      return !prev;
+    });
   }
 
   return (

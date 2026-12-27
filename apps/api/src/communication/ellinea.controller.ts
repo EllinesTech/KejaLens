@@ -4,6 +4,7 @@ import {
   Controller,
   Get,
   HttpCode,
+  NotFoundException,
   Post,
   Req,
   UseGuards,
@@ -79,6 +80,14 @@ export class EllineaController {
         visitorId: input.visitorId,
       });
       conversationId = conversation.id;
+    } else {
+      // Public endpoint: verify the caller owns this conversation before
+      // writing anything into it. Mismatched ids get a 404 with no side effects.
+      const allowed = await this.ellinea.assertConversationAccess(conversationId, {
+        userId,
+        visitorId: input.visitorId,
+      });
+      if (!allowed) throw new NotFoundException();
     }
 
     const result = await this.ellinea.chat(
@@ -86,6 +95,7 @@ export class EllineaController {
       input.message,
       userId,
       input.visitorId,
+      req.ip,
     );
 
     return {
@@ -93,6 +103,7 @@ export class EllineaController {
       conversationId,
       ...(result.unavailable ? { unavailable: true } : {}),
       ...(result.handoffTriggered ? { handoffTriggered: true } : {}),
+      ...(result.handoffAssigned ? { handoffAssigned: true } : {}),
     };
   }
 
@@ -108,17 +119,24 @@ export class EllineaController {
   async handoff(@Body() body: unknown, @Req() req: FastifyRequest) {
     const input = parseOrThrow(ellineaHandoffSchema, body);
     const userId = extractUserId(req);
-    const requesterId = userId ?? input.visitorId ?? 'visitor';
     const apiKey = process.env.OPENAI_API_KEY;
+
+    // Public endpoint: only the conversation's owner may request a handoff.
+    const allowed = await this.ellinea.assertConversationAccess(input.conversationId, {
+      userId,
+      visitorId: input.visitorId,
+    });
+    if (!allowed) throw new NotFoundException();
 
     const result = await this.ellinea.triggerHandoff(
       input.conversationId,
-      requesterId,
+      { requesterId: userId ?? input.visitorId ?? 'visitor', userId, visitorId: input.visitorId },
       apiKey,
     );
 
     return {
       success: result.success,
+      assigned: result.assigned,
       agentsAvailable: result.availability.available,
     };
   }

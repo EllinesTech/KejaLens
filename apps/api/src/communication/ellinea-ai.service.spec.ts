@@ -1,8 +1,30 @@
-import { EllineaAiService } from './ellinea-ai.service';
+import {
+  EllineaAiService,
+  SYSTEM_PROMPT,
+  buildListingUrl,
+  ellineaEnquiryArgsSchema,
+} from './ellinea-ai.service';
+
+const conversationRow = {
+  channel: 'WEB_CHAT',
+  visitorId: 'visitor-1',
+  participants: [{ userId: null }],
+};
 
 const prismaMock = {
   session: {
     count: jest.fn().mockResolvedValue(0),
+    findFirst: jest.fn().mockResolvedValue(null),
+  },
+  conversation: {
+    findUnique: jest.fn().mockResolvedValue(conversationRow),
+  },
+  enquiry: {
+    findFirst: jest.fn().mockResolvedValue(null),
+  },
+  rateLimitCounter: {
+    findUnique: jest.fn().mockResolvedValue(null),
+    upsert: jest.fn().mockResolvedValue({}),
   },
   auditEvent: {
     create: jest.fn().mockResolvedValue({}),
@@ -12,6 +34,7 @@ const prismaMock = {
 const conversationsMock = {
   addMessage: jest.fn(),
   requestHandover: jest.fn().mockResolvedValue(undefined),
+  assignConversation: jest.fn().mockResolvedValue({}),
 };
 
 const messagesMock = {
@@ -40,6 +63,8 @@ describe('EllineaAiService', () => {
     service = makeService();
     jest.clearAllMocks();
     delete process.env.OPENAI_API_KEY;
+    // Default: ownership check passes for visitor-1
+    prismaMock.conversation.findUnique.mockResolvedValue(conversationRow);
   });
 
   describe('chat', () => {
@@ -47,7 +72,7 @@ describe('EllineaAiService', () => {
       messagesMock.sendMessage.mockResolvedValue({});
       messagesMock.listMessages.mockResolvedValue([]);
 
-      const result = await service.chat('convo-1', 'What properties do you have?');
+      const result = await service.chat('convo-1', 'What properties do you have?', undefined, 'visitor-1');
 
       expect(result.unavailable).toBe(true);
       expect(result.text).toContain('Ellinea is currently unavailable');
@@ -57,14 +82,14 @@ describe('EllineaAiService', () => {
       messagesMock.sendMessage.mockResolvedValue({});
       messagesMock.listMessages.mockResolvedValue([]);
 
-      await service.chat('convo-1', 'Hello Ellinea', 'user-1');
+      await service.chat('convo-1', 'Hello Ellinea', 'user-1', 'visitor-1');
 
       // First call: user message (TEXT)
       expect(messagesMock.sendMessage).toHaveBeenNthCalledWith(
         1,
         'convo-1',
         'user-1',
-        null,
+        'visitor-1',
         'Hello Ellinea',
         'TEXT',
       );
@@ -83,7 +108,7 @@ describe('EllineaAiService', () => {
       messagesMock.sendMessage.mockResolvedValue({});
       messagesMock.listMessages.mockResolvedValue([]);
 
-      await service.chat('convo-1', 'Hello');
+      await service.chat('convo-1', 'Hello', undefined, 'visitor-1');
 
       // Audit event should be created with ELLINEA_CHAT_MESSAGE action
       expect(prismaMock.auditEvent.create).toHaveBeenCalledWith(
@@ -95,6 +120,29 @@ describe('EllineaAiService', () => {
           }),
         }),
       );
+    });
+
+    it('writes nothing into a conversation the requester does not own', async () => {
+      prismaMock.conversation.findUnique.mockResolvedValue(null);
+
+      const result = await service.chat('convo-1', 'Hello', undefined, 'visitor-1');
+
+      expect(result.handoffTriggered).toBeUndefined();
+      expect(messagesMock.sendMessage).not.toHaveBeenCalled();
+      expect(prismaMock.auditEvent.create).not.toHaveBeenCalled();
+      expect(result.text).toContain("couldn't find that conversation");
+    });
+
+    it('rejects a non-WEB_CHAT conversation even when the visitor id matches', async () => {
+      prismaMock.conversation.findUnique.mockResolvedValue({
+        channel: 'PROPERTY_ENQUIRY',
+        visitorId: 'visitor-1',
+        participants: [],
+      });
+
+      await service.chat('convo-1', 'Hello', undefined, 'visitor-1');
+
+      expect(messagesMock.sendMessage).not.toHaveBeenCalled();
     });
   });
 
@@ -117,20 +165,158 @@ describe('EllineaAiService', () => {
   });
 
   describe('triggerHandoff', () => {
-    it('calls requestHandover and records an audit event', async () => {
+    it('assigns an available agent, requests handover and records an audit event', async () => {
       messagesMock.sendMessage.mockResolvedValue({});
       messagesMock.listMessages.mockResolvedValue([]);
       prismaMock.session.count.mockResolvedValue(1);
+      prismaMock.session.findFirst.mockResolvedValue({ user: { id: 'agent-1' } });
 
-      const result = await service.triggerHandoff('convo-1', 'visitor-1');
+      const result = await service.triggerHandoff('convo-1', {
+        requesterId: 'visitor-1',
+        visitorId: 'visitor-1',
+      });
 
+      expect(conversationsMock.assignConversation).toHaveBeenCalledWith(
+        'convo-1',
+        'agent-1',
+        'visitor-1',
+      );
       expect(conversationsMock.requestHandover).toHaveBeenCalledWith('convo-1', 'visitor-1');
       expect(prismaMock.auditEvent.create).toHaveBeenCalledWith(
         expect.objectContaining({
-          data: expect.objectContaining({ action: 'ELLINEA_HANDOFF_REQUESTED' }),
+          data: expect.objectContaining({
+            action: 'ELLINEA_HANDOFF_REQUESTED',
+            meta: expect.objectContaining({ assigned: true, assigneeId: 'agent-1' }),
+          }),
         }),
       );
       expect(result.success).toBe(true);
+      expect(result.assigned).toBe(true);
+    });
+
+    it('does not claim assignment when no agent session exists', async () => {
+      messagesMock.sendMessage.mockResolvedValue({});
+      messagesMock.listMessages.mockResolvedValue([]);
+      prismaMock.session.count.mockResolvedValue(0);
+
+      const result = await service.triggerHandoff('convo-1', {
+        requesterId: 'visitor-1',
+        visitorId: 'visitor-1',
+      });
+
+      expect(conversationsMock.assignConversation).not.toHaveBeenCalled();
+      expect(conversationsMock.requestHandover).toHaveBeenCalledWith('convo-1', 'visitor-1');
+      expect(result.success).toBe(true);
+      expect(result.assigned).toBe(false);
+    });
+
+    it('applies no side effects when the requester does not own the conversation', async () => {
+      prismaMock.conversation.findUnique.mockResolvedValue(null);
+
+      const result = await service.triggerHandoff('convo-1', {
+        requesterId: 'visitor-1',
+        visitorId: 'visitor-1',
+      });
+
+      expect(result.success).toBe(false);
+      expect(result.assigned).toBe(false);
+      expect(conversationsMock.requestHandover).not.toHaveBeenCalled();
+      expect(conversationsMock.assignConversation).not.toHaveBeenCalled();
+      expect(messagesMock.sendMessage).not.toHaveBeenCalled();
+      expect(prismaMock.auditEvent.create).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('create_enquiry tool argument validation', () => {
+    it('accepts a well-formed enquiry payload', () => {
+      const parsed = ellineaEnquiryArgsSchema.safeParse({
+        listingId: 'listing-1',
+        senderEmail: 'visitor@example.com',
+        message: 'I would like to view this property.',
+        senderPhone: '+254700000000',
+      });
+      expect(parsed.success).toBe(true);
+    });
+
+    it('rejects an invalid sender email', () => {
+      const parsed = ellineaEnquiryArgsSchema.safeParse({
+        listingId: 'listing-1',
+        senderEmail: 'not-an-email',
+        message: 'Hello',
+      });
+      expect(parsed.success).toBe(false);
+    });
+
+    it('rejects an over-long message', () => {
+      const parsed = ellineaEnquiryArgsSchema.safeParse({
+        listingId: 'listing-1',
+        senderEmail: 'visitor@example.com',
+        message: 'x'.repeat(2001),
+      });
+      expect(parsed.success).toBe(false);
+    });
+
+    it('rejects a missing listingId', () => {
+      const parsed = ellineaEnquiryArgsSchema.safeParse({
+        senderEmail: 'visitor@example.com',
+        message: 'Hello',
+      });
+      expect(parsed.success).toBe(false);
+    });
+  });
+
+  describe('enquiry rate limit (3/hour/IP)', () => {
+    it('rejects further enquiries once the hourly budget is exhausted', async () => {
+      prismaMock.rateLimitCounter.findUnique.mockResolvedValue({ count: 3 });
+
+      const allowed = await service.enforceEnquiryBudget('203.0.113.9');
+
+      expect(allowed).toBe(false);
+      expect(prismaMock.rateLimitCounter.upsert).not.toHaveBeenCalled();
+    });
+
+    it('counts a permitted enquiry against the caller IP budget', async () => {
+      prismaMock.rateLimitCounter.findUnique.mockResolvedValue(null);
+
+      const allowed = await service.enforceEnquiryBudget('203.0.113.9');
+
+      expect(allowed).toBe(true);
+      expect(prismaMock.rateLimitCounter.findUnique).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: {
+            key_windowStart: expect.objectContaining({ key: 'ellinea_create_enquiry:203.0.113.9' }),
+          },
+        }),
+      );
+      expect(prismaMock.rateLimitCounter.upsert).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: {
+            key_windowStart: expect.objectContaining({ key: 'ellinea_create_enquiry:203.0.113.9' }),
+          },
+        }),
+      );
+    });
+  });
+
+  describe('property link resolution', () => {
+    it('builds listing URLs on the public /properties/[slug] detail route', () => {
+      const url = buildListingUrl('two-bed-westlands-a1b2c3');
+      expect(url).toBe('https://kejalens.ellines.co.ke/properties/two-bed-westlands-a1b2c3');
+      expect(url).not.toContain('/listings/');
+    });
+
+    it('keeps every slug segment on the /properties route prefix', () => {
+      for (const slug of ['kiambu-plot-42', 'nyali-villa-zz9']) {
+        expect(buildListingUrl(slug)).toMatch(
+          /^https:\/\/kejalens\.ellines\.co\.ke\/properties\/[^/]+$/,
+        );
+      }
+    });
+
+    it('directs the model to /properties/<slug> links and never /listings/', () => {
+      expect(SYSTEM_PROMPT).toContain('/properties/<slug>');
+      expect(SYSTEM_PROMPT).toContain('/explore');
+      expect(SYSTEM_PROMPT).not.toContain('/listings/');
     });
   });
 });
