@@ -1,6 +1,6 @@
 'use client';
 
-import { Mail, Phone, MessageCircle } from 'lucide-react';
+import { Mail, Phone } from 'lucide-react';
 import { COMPANY_INFO } from '../../lib/company-info';
 
 function formatPhone(raw: string): string {
