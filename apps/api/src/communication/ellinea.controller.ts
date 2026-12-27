@@ -15,6 +15,7 @@ import { EllineaAiService } from './ellinea-ai.service';
 import { ConversationService } from './conversation.service';
 import { RateLimitGuard } from '../common/rate-limit.guard';
 import { RateLimit } from '../common/rate-limit.decorator';
+import { OptionalSessionGuard } from '../common/session.guard';
 
 function parseOrThrow<O, I>(schema: z.ZodType<O, z.ZodTypeDef, I>, input: unknown): O {
   const result = schema.safeParse(input);
@@ -35,25 +36,15 @@ const ellineaHandoffSchema = z.object({
   visitorId: z.string().optional(),
 });
 
+/**
+ * Participant identity comes exclusively from OptionalSessionGuard, which
+ * verifies the bearer token (signature, expiry, live session, token binding)
+ * before exposing req.user. Unverified JWT payloads are never decoded here,
+ * so a forged or expired token cannot impersonate a participant; requests
+ * without a bearer token keep their anonymous visitor identity.
+ */
 function extractUserId(req: FastifyRequest): string | undefined {
-  const user = (req as FastifyRequest & { user?: { userId: string } }).user;
-  if (user?.userId) return user.userId;
-  const authHeader = req.headers['authorization'];
-  if (typeof authHeader === 'string' && authHeader.startsWith('Bearer ')) {
-    // Soft check: attempt to decode userId from JWT payload without verifying
-    // (actual verification happens in SessionGuard for protected routes)
-    try {
-      const token = authHeader.slice('Bearer '.length);
-      const [, payloadB64] = token.split('.');
-      if (payloadB64) {
-        const payload = JSON.parse(Buffer.from(payloadB64, 'base64url').toString());
-        return typeof payload?.sub === 'string' ? payload.sub : undefined;
-      }
-    } catch {
-      // Invalid token; treat as anonymous
-    }
-  }
-  return undefined;
+  return (req as FastifyRequest & { user?: { userId: string } }).user?.userId;
 }
 
 @Controller('ellinea')
@@ -65,7 +56,7 @@ export class EllineaController {
 
   @Post('chat')
   @HttpCode(200)
-  @UseGuards(RateLimitGuard)
+  @UseGuards(OptionalSessionGuard, RateLimitGuard)
   @RateLimit({ max: 10, window: 60 })
   async chat(@Body() body: unknown, @Req() req: FastifyRequest) {
     const input = parseOrThrow(ellineaChatSchema, body);
@@ -114,7 +105,7 @@ export class EllineaController {
    */
   @Post('handoff')
   @HttpCode(200)
-  @UseGuards(RateLimitGuard)
+  @UseGuards(OptionalSessionGuard, RateLimitGuard)
   @RateLimit({ max: 5, window: 60 })
   async handoff(@Body() body: unknown, @Req() req: FastifyRequest) {
     const input = parseOrThrow(ellineaHandoffSchema, body);

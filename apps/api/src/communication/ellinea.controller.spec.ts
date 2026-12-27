@@ -16,8 +16,8 @@ function makeController() {
   return new EllineaController(ellineaMock as never, conversationsMock as never);
 }
 
-function fakeReq(ip = '203.0.113.9') {
-  return { ip, headers: {} } as never;
+function fakeReq(ip = '203.0.113.9', user?: { userId: string }) {
+  return { ip, headers: {}, ...(user ? { user } : {}) } as never;
 }
 
 describe('EllineaController', () => {
@@ -93,6 +93,45 @@ describe('EllineaController', () => {
       expect(conversationsMock.createConversation).not.toHaveBeenCalled();
       expect(result.conversationId).toBe('convo-1');
     });
+
+    it('threads a verified authenticated participant identity into ownership and chat', async () => {
+      // req.user is only ever populated by OptionalSessionGuard after the
+      // bearer token passes signature, expiry and session checks.
+      ellineaMock.assertConversationAccess.mockResolvedValue(true);
+      ellineaMock.chat.mockResolvedValue({ text: 'Sure' });
+
+      const result = await controller.chat(
+        { conversationId: 'convo-1', message: 'hi' },
+        fakeReq('203.0.113.9', { userId: 'user-1' }),
+      );
+
+      expect(ellineaMock.assertConversationAccess).toHaveBeenCalledWith('convo-1', {
+        userId: 'user-1',
+        visitorId: undefined,
+      });
+      expect(ellineaMock.chat).toHaveBeenCalledWith(
+        'convo-1',
+        'hi',
+        'user-1',
+        undefined,
+        '203.0.113.9',
+      );
+      expect(result.conversationId).toBe('convo-1');
+    });
+
+    it('returns 404 with no side effects for a conversation an authenticated non-participant targets', async () => {
+      ellineaMock.assertConversationAccess.mockResolvedValue(false);
+
+      await expect(
+        controller.chat(
+          { conversationId: 'convo-other-user', message: 'hi' },
+          fakeReq('203.0.113.9', { userId: 'user-1' }),
+        ),
+      ).rejects.toThrow(NotFoundException);
+
+      expect(ellineaMock.chat).not.toHaveBeenCalled();
+      expect(conversationsMock.createConversation).not.toHaveBeenCalled();
+    });
   });
 
   describe('POST /ellinea/handoff', () => {
@@ -149,6 +188,35 @@ describe('EllineaController', () => {
 
       expect(result.assigned).toBe(false);
       expect(result.agentsAvailable).toBe(false);
+    });
+
+    it('lets a verified authenticated participant trigger handoff after the ownership check passes', async () => {
+      ellineaMock.assertConversationAccess.mockResolvedValue(true);
+      ellineaMock.triggerHandoff.mockResolvedValue({
+        success: true,
+        assigned: true,
+        availability: { available: true, agentCount: 1 },
+      });
+
+      const result = await controller.handoff(
+        { conversationId: 'convo-1' },
+        fakeReq('203.0.113.9', { userId: 'user-1' }),
+      );
+
+      expect(ellineaMock.assertConversationAccess).toHaveBeenCalledWith('convo-1', {
+        userId: 'user-1',
+        visitorId: undefined,
+      });
+      expect(ellineaMock.triggerHandoff).toHaveBeenCalledWith(
+        'convo-1',
+        { requesterId: 'user-1', userId: 'user-1', visitorId: undefined },
+        undefined,
+      );
+      expect(result).toEqual({
+        success: true,
+        assigned: true,
+        agentsAvailable: true,
+      });
     });
   });
 

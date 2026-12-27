@@ -1,5 +1,6 @@
 import { UnauthorizedException } from '@nestjs/common';
-import { SessionGuard, RequestUser } from '../common/session.guard';
+import { createHash } from 'crypto';
+import { SessionGuard, OptionalSessionGuard, RequestUser } from '../common/session.guard';
 import { signAccessToken } from '../common/jwt.util';
 import { getEnv } from '../config/env';
 
@@ -83,7 +84,7 @@ describe('SessionGuard', () => {
     prisma.session.findUnique.mockResolvedValue(session);
     const token = tokenFor(session);
     // The service stores sha256(accessToken) in the refreshToken column.
-    session.refreshToken = require('crypto').createHash('sha256').update(token).digest('hex');
+    session.refreshToken = createHash('sha256').update(token).digest('hex');
 
     const req: AnyRecord = {
       headers: { authorization: `Bearer ${token}` },
@@ -130,7 +131,7 @@ describe('SessionGuard', () => {
     session.revokedAt = new Date();
     prisma.session.findUnique.mockResolvedValue(session);
     const token = tokenFor(session);
-    session.refreshToken = require('crypto').createHash('sha256').update(token).digest('hex');
+    session.refreshToken = createHash('sha256').update(token).digest('hex');
     const req: AnyRecord = { headers: { authorization: `Bearer ${token}` }, cookies: {} };
     await expect(guard.canActivate(executionContext(req))).rejects.toThrow(UnauthorizedException);
   });
@@ -140,5 +141,95 @@ describe('SessionGuard', () => {
     await expect(guard.canActivate(executionContext(req))).rejects.toThrow(
       'Authentication required',
     );
+  });
+});
+
+describe('OptionalSessionGuard (Ellinea public endpoints)', () => {
+  let prisma: FakePrisma;
+  let guard: OptionalSessionGuard;
+
+  beforeAll(() => {
+    process.env.DATABASE_URL =
+      process.env.DATABASE_URL ??
+      'postgresql://kejalens:kejalens_dev_only@localhost:5432/kejalens';
+    process.env.MEILISEARCH_HOST = process.env.MEILISEARCH_HOST ?? 'http://localhost:9700';
+    process.env.MEILISEARCH_MASTER_KEY = process.env.MEILISEARCH_MASTER_KEY ?? 'test_master_key';
+    process.env.SESSION_SECRET = process.env.SESSION_SECRET ?? 'test_session_secret_32_chars_min!!';
+    getEnv();
+  });
+
+  beforeEach(() => {
+    prisma = new FakePrisma();
+    guard = new OptionalSessionGuard(prisma as never);
+  });
+
+  const tokenFor = (sessionRow: AnyRecord, secret = getEnv().SESSION_SECRET) =>
+    signAccessToken({ sub: sessionRow.userId, sid: sessionRow.id, roles: [] }, secret, 900);
+
+  it('passes through anonymously with no bearer token and leaves req.user unset', async () => {
+    const req: AnyRecord = { headers: {}, cookies: {} };
+    await expect(guard.canActivate(executionContext(req))).resolves.toBe(true);
+    expect(req.user).toBeUndefined();
+    expect(prisma.session.findUnique).not.toHaveBeenCalled();
+  });
+
+  it('authenticates a valid access token and attaches the verified user', async () => {
+    const user = makeUserRow();
+    const session = makeSessionRow(user);
+    prisma.session.findUnique.mockResolvedValue(session);
+    const token = tokenFor(session);
+    session.refreshToken = createHash('sha256').update(token).digest('hex');
+    const req: AnyRecord = { headers: { authorization: `Bearer ${token}` }, cookies: {} };
+
+    await expect(guard.canActivate(executionContext(req))).resolves.toBe(true);
+    expect(req.user).toEqual({
+      userId: 'user-1',
+      sessionId: 'sess-1',
+      roles: ['SEEKER', 'HUNTER', 'AGENT'],
+    } as RequestUser);
+  });
+
+  it('rejects a forged token whose signature was tampered with', async () => {
+    const session = makeSessionRow(makeUserRow());
+    const token = tokenFor(session);
+    const [header, body] = token.split('.');
+    const forged = `${header}.${body}.b2dGAmwdSignatureTamperedSig`;
+    const req: AnyRecord = { headers: { authorization: `Bearer ${forged}` }, cookies: {} };
+
+    await expect(guard.canActivate(executionContext(req))).rejects.toThrow(UnauthorizedException);
+    expect(req.user).toBeUndefined();
+    expect(prisma.session.findUnique).not.toHaveBeenCalled();
+  });
+
+  it('rejects a token signed with the wrong secret', async () => {
+    const session = makeSessionRow(makeUserRow());
+    const badSignature = tokenFor(session, 'wrong_secret_' + 'x'.repeat(24));
+    const req: AnyRecord = { headers: { authorization: `Bearer ${badSignature}` }, cookies: {} };
+
+    await expect(guard.canActivate(executionContext(req))).rejects.toThrow(UnauthorizedException);
+    expect(prisma.session.findUnique).not.toHaveBeenCalled();
+  });
+
+  it('rejects an expired token', async () => {
+    const session = makeSessionRow(makeUserRow());
+    const expired = signAccessToken(
+      { sub: session.userId, sid: session.id, roles: [] },
+      getEnv().SESSION_SECRET,
+      -60,
+    );
+    const req: AnyRecord = { headers: { authorization: `Bearer ${expired}` }, cookies: {} };
+
+    await expect(guard.canActivate(executionContext(req))).rejects.toThrow(UnauthorizedException);
+    expect(prisma.session.findUnique).not.toHaveBeenCalled();
+  });
+
+  it('rejects a valid-signature token whose session no longer exists', async () => {
+    const session = makeSessionRow(makeUserRow());
+    prisma.session.findUnique.mockResolvedValue(null);
+    const token = tokenFor(session);
+    const req: AnyRecord = { headers: { authorization: `Bearer ${token}` }, cookies: {} };
+
+    await expect(guard.canActivate(executionContext(req))).rejects.toThrow(UnauthorizedException);
+    expect(req.user).toBeUndefined();
   });
 });

@@ -22,7 +22,6 @@ export type EllineaEnquiryArgs = z.infer<typeof ellineaEnquiryArgsSchema>;
 
 const ENQUIRY_RATE_WINDOW_S = 3600;
 const ENQUIRY_RATE_MAX = 3;
-const ENQUIRY_RATE_KEY_PREFIX = 'ellinea_create_enquiry';
 
 const UNAVAILABLE_REPLY =
   'Ellinea is currently unavailable. Please try again shortly, or reach our team through the contact options below this chat.';
@@ -188,9 +187,14 @@ export class EllineaAiService {
     }
   }
 
-  /** Enforce the same per-IP enquiry budget as the public enquiry endpoint (3/hour). */
+  /**
+   * Enforce the per-IP enquiry budget shared with the public enquiry endpoint
+   * (3/hour). The counter key is the raw request IP — exactly the key the
+   * listings enquiry RateLimitGuard uses — so AI-generated enquiries and
+   * public-form enquiries draw from one budget per IP instead of two.
+   */
   async enforceEnquiryBudget(ip?: string): Promise<boolean> {
-    const key = `${ENQUIRY_RATE_KEY_PREFIX}:${ip ?? 'unknown'}`;
+    const key = ip ?? 'unknown';
     const now = new Date();
     const windowStart = new Date(
       Math.floor(now.getTime() / (ENQUIRY_RATE_WINDOW_S * 1000)) * ENQUIRY_RATE_WINDOW_S * 1000,
