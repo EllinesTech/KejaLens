@@ -213,6 +213,45 @@ export class BackupService {
         }
       }
 
+      // Also back up payment screenshots stored under private/payments/... keys.
+      // Legacy `payments/...` keys (pre-Phase-2 filesystem keys) are skipped when
+      // the filesystem read fails; a warning is logged and the loop continues.
+      const payments = await this.prisma.payment.findMany({
+        where: { screenshotKey: { not: null } },
+        select: { id: true, screenshotKey: true },
+      });
+
+      for (const payment of payments) {
+        const key = payment.screenshotKey;
+        if (!key) continue;
+
+        const existing = await this.prisma.backupFileRecord.findUnique({
+          where: { storageKey: key },
+        });
+        if (existing) continue; // already backed up
+
+        try {
+          const plaintext = await readDocument(key);
+          const encrypted = encryptBuffer(plaintext, env.BACKUP_ENCRYPTION_KEY);
+          const driveName = `${uuidv4()}.enc`;
+          const driveFileId = await this.drive.uploadFile({
+            name: driveName,
+            content: encrypted,
+            mimeType: 'application/octet-stream',
+            parentId: folderIds.privateDocs,
+          });
+          await this.prisma.backupFileRecord.upsert({
+            where: { storageKey: key },
+            create: { storageKey: key, checksumSha256: '', driveFileId },
+            update: { driveFileId, lastBackedUpAt: new Date() },
+          });
+          uploadedCount++;
+          totalBytes += encrypted.byteLength;
+        } catch (fileErr) {
+          this.logger.warn(`Skipping payment screenshot ${key}: ${fileErr}`);
+        }
+      }
+
       await this.prisma.backupRun.update({
         where: { id: run.id },
         data: {

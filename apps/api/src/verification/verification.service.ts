@@ -1,10 +1,11 @@
 import { BadRequestException, ForbiddenException, Injectable, Logger } from '@nestjs/common';
-import { Cron, CronExpression } from '@nestjs/schedule';
-import { createHash, randomBytes } from 'crypto';
+import { Cron } from '@nestjs/schedule';
+import { createHash } from 'crypto';
 import { PrismaService } from '../database/prisma.service';
 import { AuditService } from '../common/audit.service';
-import { writeDocument } from '../storage/document-store';
+import { writeDocument, documentExists } from '../storage/document-store';
 import { scanBuffer } from '../storage/clamav-client';
+import { buildStorageKey } from '../private-docs/private-docs.service';
 
 const ALLOWED_MIMES = new Set(['application/pdf', 'image/jpeg', 'image/png', 'image/webp']);
 
@@ -74,14 +75,23 @@ export class VerificationService {
     let originalFilenameTrunc: string;
 
     if (input.storageKey) {
-      // Presigned-URL flow: document already uploaded to R2
+      // Presigned-URL flow: client-supplied private/ key; validate it exists in R2.
+      if (!input.storageKey.startsWith('private/')) {
+        throw new BadRequestException(
+          'storageKey must reference a private/ R2 object issued by private-docs/upload-url.',
+        );
+      }
+      const exists = await documentExists(input.storageKey);
+      if (!exists) {
+        throw new BadRequestException('Referenced storage object not found in private bucket.');
+      }
       storageKey = input.storageKey;
       mimeType = 'application/octet-stream';
       sizeBytes = 0;
       sha256 = '';
       originalFilenameTrunc = input.storageKey.slice(0, 64);
     } else if (file) {
-      // Multipart upload flow
+      // Multipart upload flow — write to R2 private bucket under a structured key.
       if (file.size > 10 * 1024 * 1024) {
         throw new BadRequestException('File exceeds 10 MB limit');
       }
@@ -93,7 +103,7 @@ export class VerificationService {
         throw new BadRequestException('File failed magic-byte validation');
       }
 
-      storageKey = randomBytes(16).toString('hex');
+      storageKey = buildStorageKey('OTHER', userId, file.originalname);
       sha256 = createHash('sha256').update(file.buffer).digest('hex');
       mimeType = file.mimetype;
       sizeBytes = file.size;
@@ -112,6 +122,7 @@ export class VerificationService {
         kind: 'OTHER',
         originalFilenameTrunc,
         storageKey,
+        storageBackend: storageKey.startsWith('private/') ? 'R2_PRIVATE' : 'FILESYSTEM',
         mimeType,
         sizeBytes,
         sha256,
@@ -376,7 +387,7 @@ export class VerificationService {
         throw new BadRequestException(`File ${file.originalname} failed magic-byte validation`);
       }
 
-      const storageKey = randomBytes(16).toString('hex');
+      const storageKey = buildStorageKey('OTHER', userId, file.originalname);
       const sha256 = createHash('sha256').update(file.buffer).digest('hex');
       const originalFilenameTrunc = file.originalname.slice(0, 64);
 
@@ -388,6 +399,7 @@ export class VerificationService {
           kind: 'OTHER',
           originalFilenameTrunc,
           storageKey,
+          storageBackend: 'R2_PRIVATE',
           sizeBytes: file.size,
           mimeType: file.mimetype,
           sha256,

@@ -1,23 +1,24 @@
-/* KejaLens service worker — v2 (mobile-pwa-footer-cross)
+/* KejaLens service worker — v3 (phase2-private-docs)
    Caching strategy:
    - Cache-First  : /_next/static/**, /brand/**, public images
    - Network-First : /explore, /search, /properties/**, all API responses
-   - Passthrough  : /dashboard, /admin, /api/, /login, /register,
+   - Passthrough  : /dashboard, /admin, /api/, /private-docs/, /login, /register,
                     /contact, /post-property, /account (never cached)
    Offline fallback document: /offline
 */
-const CACHE_STATIC = 'keja-static-v2';
-const CACHE_PAGES = 'keja-pages-v2';
-const CACHE_DYNAMIC = 'keja-dynamic-v2';
+const CACHE_STATIC = 'keja-static-v3';
+const CACHE_PAGES = 'keja-pages-v3';
+const CACHE_DYNAMIC = 'keja-dynamic-v3';
 const STATIC_MAX = 200;
 const PAGES_MAX = 50;
 const DYNAMIC_MAX = 100;
 
-// Routes that must NEVER be cached — auth, payments, transactional, admin.
+// Routes that must NEVER be cached — auth, payments, transactional, admin, private documents.
 const NEVER_CACHE = [
   /\/dashboard/,
   /\/admin/,
   /\/api\//,
+  /\/private-docs\//,
   /\/login/,
   /\/register/,
   /\/forgot-password/,

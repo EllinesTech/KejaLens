@@ -503,7 +503,7 @@ export class PaymentsService {
 
     let screenshotKey: string | undefined;
     if (input.screenshot?.buffer?.length) {
-      screenshotKey = `payments/${payment.id}/screenshot-${Date.now()}`;
+      screenshotKey = `private/payments/${payment.id}/${Date.now()}-screenshot`;
       await writeDocument(input.screenshot.buffer, screenshotKey);
     }
 

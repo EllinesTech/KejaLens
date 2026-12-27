@@ -526,7 +526,7 @@ describe('PaymentsService', () => {
       const update = prismaMock.payment.update.mock.calls[0][0];
       expect(update.data.provider).toBe('POCHI');
       expect(update.data.customerSubmittedRef).toBe('SBX12345678');
-      expect(String(update.data.screenshotKey)).toMatch(/^payments\/pay-1\//);
+      expect(String(update.data.screenshotKey)).toMatch(/^private\/payments\/pay-1\//);
       expect(prismaMock.subscription.create).not.toHaveBeenCalled();
       expect(auditActions()).toContain('payments.pochi_submitted');
     });

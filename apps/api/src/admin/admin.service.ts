@@ -7,7 +7,7 @@ import { PrismaService } from '../database/prisma.service';
 import { AuditService } from '../common/audit.service';
 import { MailService } from '../common/mail.service';
 import { SearchService } from '../search/search.service';
-import { readDocument } from '../storage/document-store';
+import { readDocument, DocumentNotFoundError } from '../storage/document-store';
 
 function readPreferences(raw: string | null | undefined): Record<string, unknown> {
   try {
@@ -248,7 +248,15 @@ export class AdminService {
   ): Promise<{ buf: Buffer; mimeType: string }> {
     const doc = await this.prisma.verificationDocument.findUniqueOrThrow({ where: { id } });
     if (doc.scanStatus !== 'CLEAN') throw new ForbiddenException('Document not safe to serve');
-    const buf = await readDocument(doc.storageKey);
+    let buf: Buffer;
+    try {
+      buf = await readDocument(doc.storageKey);
+    } catch (err) {
+      if (err instanceof DocumentNotFoundError) {
+        throw new NotFoundException('Document object not found in storage.');
+      }
+      throw err;
+    }
     await this.prisma.documentAccessLog.create({
       data: { documentId: id, actorId: adminId, action: 'VIEW', ipHash },
     });
