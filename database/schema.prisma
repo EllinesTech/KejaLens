@@ -264,6 +264,11 @@ enum BackupCategory {
   CONFIG
 }
 
+enum StorageBackend {
+  FILESYSTEM
+  R2_PRIVATE
+}
+
 enum BackupStatus {
   RUNNING
   SUCCESS
@@ -477,6 +482,9 @@ model VerificationDocument {
   kind                  DocumentKind
   originalFilenameTrunc String
   storageKey            String             @unique
+  /// Which backend holds this document. FILESYSTEM = legacy AES-encrypted local file.
+  /// R2_PRIVATE = Cloudflare R2 private bucket (Phase 2+).
+  storageBackend        StorageBackend     @default(FILESYSTEM)
   mimeType              String
   sizeBytes             Int
   sha256                String
@@ -491,12 +499,15 @@ model VerificationDocument {
   validUntil            DateTime?
   createdAt             DateTime           @default(now())
   deletedAt             DateTime?
+  /// Set when this document is replaced by a newer one (soft-delete for replacement).
+  supersededAt          DateTime?
 
   user       User                @relation(fields: [userId], references: [id])
   record     VerificationRecord? @relation(fields: [recordId], references: [id])
   accessLogs DocumentAccessLog[]
 
   @@index([userId])
+  @@index([storageBackend])
 }
 
 model DocumentAccessLog {
