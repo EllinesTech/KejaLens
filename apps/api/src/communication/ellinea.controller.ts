@@ -2,6 +2,7 @@ import {
   BadRequestException,
   Body,
   Controller,
+  Get,
   HttpCode,
   Post,
   Req,
@@ -25,6 +26,11 @@ function parseOrThrow<O, I>(schema: z.ZodType<O, z.ZodTypeDef, I>, input: unknow
 const ellineaChatSchema = z.object({
   conversationId: z.string().optional(),
   message: z.string().min(1, 'message is required'),
+  visitorId: z.string().optional(),
+});
+
+const ellineaHandoffSchema = z.object({
+  conversationId: z.string().min(1, 'conversationId is required'),
   visitorId: z.string().optional(),
 });
 
@@ -86,6 +92,45 @@ export class EllineaController {
       reply: result.text,
       conversationId,
       ...(result.unavailable ? { unavailable: true } : {}),
+      ...(result.handoffTriggered ? { handoffTriggered: true } : {}),
     };
+  }
+
+  /**
+   * Explicit human handoff endpoint — called when visitor clicks "Talk to a person".
+   * Rate-limited to prevent spamming. Returns whether agents are available and
+   * whether the handoff request was successfully recorded.
+   */
+  @Post('handoff')
+  @HttpCode(200)
+  @UseGuards(RateLimitGuard)
+  @RateLimit({ max: 5, window: 60 })
+  async handoff(@Body() body: unknown, @Req() req: FastifyRequest) {
+    const input = parseOrThrow(ellineaHandoffSchema, body);
+    const userId = extractUserId(req);
+    const requesterId = userId ?? input.visitorId ?? 'visitor';
+    const apiKey = process.env.OPENAI_API_KEY;
+
+    const result = await this.ellinea.triggerHandoff(
+      input.conversationId,
+      requesterId,
+      apiKey,
+    );
+
+    return {
+      success: result.success,
+      agentsAvailable: result.availability.available,
+    };
+  }
+
+  /**
+   * Public availability check — returns whether any ADMIN/SUPER_ADMIN user has
+   * an active session. Cached in-memory for 60 s in EllineaAiService.
+   */
+  @Get('availability')
+  @HttpCode(200)
+  async availability() {
+    const result = await this.ellinea.checkAgentAvailability();
+    return { available: result.available, agentCount: result.agentCount };
   }
 }
