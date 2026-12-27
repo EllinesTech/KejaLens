@@ -7,11 +7,13 @@ import { ConversationController } from './conversation.controller';
 import { MessageController } from './message.controller';
 import { WhatsappWebhookController } from './whatsapp-webhook.controller';
 import { EllineaController } from './ellinea.controller';
+import { ListingsModule } from '../listings/listings.module';
 
 // PrismaService (DatabaseModule), NotificationService (NotificationsModule),
 // MailService (SecurityModule), SessionGuard, RolesGuard, RateLimitGuard
 // are all @Global and resolve without being imported here.
 @Module({
+  imports: [ListingsModule],
   providers: [ConversationService, MessageService, EllineaAiService, WhatsappService],
   controllers: [
     ConversationController,
