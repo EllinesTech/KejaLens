@@ -301,8 +301,8 @@ export class EllineaAiService {
                 q: { type: 'string', description: 'Free-text search query, e.g. "2 bedroom apartment Westlands"' },
                 category: {
                   type: 'string',
-                  enum: ['RESIDENTIAL', 'COMMERCIAL', 'LAND', 'SHORT_STAY'],
-                  description: 'Property category',
+                  enum: ['RENTAL', 'SALE', 'LAND', 'COMMERCIAL', 'SHORT_STAY', 'DEVELOPMENT'],
+                  description: 'Property category. Use RENTAL for rent/letting queries, SALE for buy/purchase queries, LAND for land plots, COMMERCIAL for commercial premises, SHORT_STAY for short-term lets, DEVELOPMENT for off-plan/new developments.',
                 },
                 county: { type: 'string', description: 'County name, e.g. "Nairobi"' },
                 locality: { type: 'string', description: 'Locality/neighbourhood, e.g. "Westlands"' },
