@@ -22,11 +22,12 @@ const subscriptionsServiceMock = {
 const r2ServiceMock = {
   getPresignedPutUrl: jest.fn(),
   objectExists: jest.fn(),
+  resolvePublicImageUrl: jest.fn(),
 };
 
 const prismaServiceMock = {
   listing: { findUnique: jest.fn() },
-  listingImage: { create: jest.fn() },
+  listingImage: { create: jest.fn(), update: jest.fn() },
 };
 
 describe('ListingsController', () => {
@@ -155,6 +156,88 @@ describe('ListingsController', () => {
       const result = await controller.update('listing-1', { status: 'PUBLISHED' }, { user: { userId: 'admin-1', roles: ['ADMIN'] } } as any);
       expect(listingsServiceMock.update).toHaveBeenCalledWith('listing-1', { status: 'PUBLISHED' });
       expect(result).toEqual(updated);
+    });
+  });
+
+  describe('POST /listings/media/confirm', () => {
+    const fakeReq = { user: { userId: 'user-123', roles: ['OWNER'] } } as never;
+    const validBody = {
+      listingId: 'listing-1',
+      storageKey: 'listings/listing-1/1234-photo.jpg',
+      mimeType: 'image/jpeg',
+      sizeBytes: 204800,
+    };
+    const createdMedia = {
+      id: 'media-1',
+      listingId: 'listing-1',
+      storageKey: 'listings/listing-1/1234-photo.jpg',
+      urlOrPath: null,
+      mimeType: 'image/jpeg',
+      sizeBytes: 204800,
+      type: 'PHOTO',
+      sortOrder: 0,
+      width: null,
+      height: null,
+    };
+
+    it('resolves URL, persists urlOrPath, and returns full URL in response', async () => {
+      prismaServiceMock.listing.findUnique.mockResolvedValue({
+        id: 'listing-1',
+        advertiserId: 'user-123',
+      });
+      r2ServiceMock.objectExists.mockResolvedValue(true);
+      prismaServiceMock.listingImage.create.mockResolvedValue(createdMedia);
+      const resolvedUrl = 'https://pub.r2.example.com/listings/listing-1/1234-photo.jpg';
+      r2ServiceMock.resolvePublicImageUrl.mockReturnValue(resolvedUrl);
+      prismaServiceMock.listingImage.update.mockResolvedValue({
+        ...createdMedia,
+        urlOrPath: resolvedUrl,
+      });
+
+      const result = await controller.confirmMedia(validBody, fakeReq);
+
+      expect(r2ServiceMock.resolvePublicImageUrl).toHaveBeenCalledWith(validBody.storageKey);
+      expect(prismaServiceMock.listingImage.update).toHaveBeenCalledWith({
+        where: { id: 'media-1' },
+        data: { urlOrPath: resolvedUrl },
+      });
+      expect(result).toMatchObject({ id: 'media-1', urlOrPath: resolvedUrl });
+    });
+
+    it('swallows missing R2_PUBLIC_BASE_URL and does NOT update the DB record', async () => {
+      prismaServiceMock.listing.findUnique.mockResolvedValue({
+        id: 'listing-1',
+        advertiserId: 'user-123',
+      });
+      r2ServiceMock.objectExists.mockResolvedValue(true);
+      prismaServiceMock.listingImage.create.mockResolvedValue(createdMedia);
+      r2ServiceMock.resolvePublicImageUrl.mockImplementation(() => {
+        throw new Error('R2_PUBLIC_BASE_URL is not configured.');
+      });
+
+      const result = await controller.confirmMedia(validBody, fakeReq);
+
+      expect(prismaServiceMock.listingImage.update).not.toHaveBeenCalled();
+      expect(result).toMatchObject({ id: 'media-1', urlOrPath: null });
+    });
+
+    it('returns urlOrPath: null in response shape when base URL is missing', async () => {
+      prismaServiceMock.listing.findUnique.mockResolvedValue({
+        id: 'listing-1',
+        advertiserId: 'user-123',
+      });
+      r2ServiceMock.objectExists.mockResolvedValue(true);
+      prismaServiceMock.listingImage.create.mockResolvedValue(createdMedia);
+      r2ServiceMock.resolvePublicImageUrl.mockImplementation(() => {
+        throw new Error('R2_PUBLIC_BASE_URL is not configured.');
+      });
+
+      const result = await controller.confirmMedia(validBody, fakeReq);
+
+      expect(result).toEqual(expect.objectContaining({
+        storageKey: validBody.storageKey,
+        urlOrPath: null,
+      }));
     });
   });
 });

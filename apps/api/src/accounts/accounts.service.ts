@@ -4,6 +4,8 @@ import { AuditService } from '../common/audit.service';
 import { SearchService } from '../search/search.service';
 import { R2Service } from '../storage/r2.service';
 
+const FALLBACK_COVER_IMAGE = '/images/properties/modern-house.jpg';
+
 @Injectable()
 export class AccountsService {
   constructor(
@@ -60,14 +62,35 @@ export class AccountsService {
     const [items, total] = await Promise.all([
       this.prisma.savedProperty.findMany({
         where: { userId },
-        include: { listing: true },
+        include: {
+          listing: {
+            include: {
+              images: {
+                take: 1,
+                orderBy: { sortOrder: 'asc' },
+                select: { urlOrPath: true, storageKey: true },
+              },
+            },
+          },
+        },
         skip,
         take: pageSize,
         orderBy: { createdAt: 'desc' },
       }),
       this.prisma.savedProperty.count({ where: { userId } }),
     ]);
-    return { items, total, page, pageSize };
+
+    // Resolve the cover URL for each saved listing.
+    const resolvedItems = items.map((item) => {
+      const cover = item.listing.images[0] ?? null;
+      const rawRef = cover?.urlOrPath ?? cover?.storageKey ?? null;
+      const coverUrl = rawRef
+        ? this.r2.resolvePublicImageUrl(rawRef, FALLBACK_COVER_IMAGE)
+        : FALLBACK_COVER_IMAGE;
+      return { ...item, listing: { ...item.listing, coverUrl } };
+    });
+
+    return { items: resolvedItems, total, page, pageSize };
   }
 
   async saveProperty(userId: string, listingId: string) {

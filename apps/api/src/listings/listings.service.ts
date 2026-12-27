@@ -1,6 +1,6 @@
 import { ForbiddenException, Injectable, NotFoundException, UnprocessableEntityException } from '@nestjs/common';
 import { Cron } from '@nestjs/schedule';
-import { Listing, ListingStatus, Prisma, PropertyCategory } from '@prisma/client';
+import { Listing, ListingImage, ListingStatus, Prisma, PropertyCategory } from '@prisma/client';
 import { PrismaService } from '../database/prisma.service';
 import { SearchService } from '../search/search.service';
 import { AuditService } from '../common/audit.service';
@@ -36,6 +36,9 @@ type HydratedListingRow = Prisma.ListingGetPayload<{
     images: { where: { type: 'PHOTO' }; orderBy: { sortOrder: 'asc' }; take: number };
   };
 }>;
+
+/** Listing with all associated images, ordered for the detail/gallery page. */
+export type ListingWithImages = Listing & { images: ListingImage[] };
 
 /** Search hit shape returned by the public search endpoint. */
 export interface SearchListingHit {
@@ -137,12 +140,22 @@ export class ListingsService {
     return listing;
   }
 
-  async findOneBySlug(slug: string): Promise<Listing> {
-    const listing = await this.prisma.listing.findUnique({ where: { slug } });
+  async findOneBySlug(slug: string): Promise<ListingWithImages> {
+    const listing = await this.prisma.listing.findUnique({
+      where: { slug },
+      include: { images: { orderBy: { sortOrder: 'asc' } } },
+    });
     if (!listing || listing.status !== 'PUBLISHED') {
       throw new NotFoundException(`Listing with slug "${slug}" not found`);
     }
-    return listing;
+    // Resolve every image URL so the gallery receives full public URLs.
+    const images = listing.images.map((img) => ({
+      ...img,
+      urlOrPath: img.urlOrPath
+        ? img.urlOrPath
+        : this.r2.resolvePublicImageUrl(img.storageKey, FALLBACK_COVER_IMAGE),
+    }));
+    return { ...listing, images };
   }
 
   async findPublishedById(id: string): Promise<Listing> {
