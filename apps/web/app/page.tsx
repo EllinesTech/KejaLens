@@ -324,13 +324,22 @@ export default function HomePage() {
             blurDataURL="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAYAAACNMs+9AAAAFklEQVR42mN8//8/AxAAAiABBfkG/gDQAQIDAQAD0wAAAABJRU5ErkJggg=="
           />
 
-          {/* Dark green gradient: strong on the left, fades to transparent right */}
-          <div className="absolute inset-0 bg-gradient-to-r from-brand-charcoal/95 from-0% via-brand-charcoal/80 via-45% to-transparent to-75%" />
+          {/* Dark green gradient: strong on the left, fades to transparent right on desktop.
+              On mobile: covers whole hero for text legibility. */}
+          <div className="absolute inset-0 bg-gradient-to-b from-brand-charcoal/90 via-brand-charcoal/85 to-brand-charcoal/80 lg:bg-gradient-to-r lg:from-brand-charcoal/95 lg:from-0% lg:via-brand-charcoal/80 lg:via-45% lg:to-transparent lg:to-75%" />
 
-          {/* Woman cutout — anchored top-right, head level with eyebrow, visible on lg+ */}
+          {/* Woman cutout — full viewport on mobile (above text), right column on desktop.
+              On mobile she sits in the top portion of the hero as an evocative image. */}
           <div
-            className="absolute top-16 right-0 hidden lg:block pointer-events-none select-none hero-girl"
-            style={{ width: '42%', maxWidth: '580px', right: '60px' }}
+            className="absolute right-0 bottom-0 pointer-events-none select-none hero-girl
+              /* Mobile: right-aligned, bottom-anchored, partial height so she doesn't
+                 cover the text content column */
+              h-[55vw] max-h-[320px] w-auto
+              /* Tablet sm-md: slightly larger, still right */
+              sm:h-[45vw] sm:max-h-[400px]
+              /* Desktop lg+: original design — full-height right column */
+              lg:h-auto lg:max-h-none lg:top-16 lg:bottom-auto lg:w-[42%]"
+            style={{ maxWidth: '580px' }}
             aria-hidden="true"
           >
             <Image
@@ -339,16 +348,19 @@ export default function HomePage() {
               width={1312}
               height={1199}
               priority
-              className="w-full h-auto object-contain object-bottom"
+              className="h-full w-auto object-contain object-bottom lg:w-full lg:h-auto"
             />
           </div>
 
-          {/* Content left column — pb-56 leaves room above the pinned search bar */}
+          {/* Content column — full width on mobile, left 54% on desktop.
+              On mobile pb ensures room for search widget pinned to bottom. */}
           <div
             className="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 flex flex-col justify-start"
             style={{ minHeight: '88vh', paddingTop: '72px', paddingBottom: '10rem' }}
           >
-            <div className="w-full lg:w-[54%] xl:w-[52%] flex flex-col gap-5">
+            {/* On mobile this column is narrower (w-[62%]) so the lady is visible
+                on the right; on small screens with no image room it uses full width. */}
+            <div className="w-[62%] sm:w-[65%] lg:w-[54%] xl:w-[52%] flex flex-col gap-4 lg:gap-5">
 
               {/* Eyebrow: gold lines + label */}
               <div className="flex items-center gap-3">
@@ -360,7 +372,7 @@ export default function HomePage() {
               </div>
 
               {/* Headline with gold underline on "Feels Like Yours" */}
-              <h1 className="font-serif text-4xl sm:text-5xl lg:text-6xl text-white leading-[1.1]">
+              <h1 className="font-serif text-3xl sm:text-5xl lg:text-6xl text-white leading-[1.1]">
                 <span className="block hero-heading-line-1">Find a Place That{' '}</span>
                 <span className="block hero-heading-line-2 relative inline-block">
                   <span className="relative inline whitespace-nowrap">
@@ -374,19 +386,19 @@ export default function HomePage() {
                 </span>
               </h1>
 
-              {/* Subtitle */}
-              <p className="text-white/85 text-base sm:text-lg max-w-lg leading-relaxed hero-subtitle">
+              {/* Subtitle — always visible; on mobile the narrower content column keeps it from overlapping the lady */}
+              <p className="text-white/85 text-sm sm:text-base lg:text-lg max-w-lg leading-relaxed hero-subtitle">
                 Explore verified homes, land and commercial spaces across all 47 counties — priced
                 in KES, no guesswork.
               </p>
 
               {/* Trust badges: icon above label, pipe dividers between */}
-              <ul className="flex flex-wrap items-center gap-y-3">
+              <ul className="flex flex-wrap items-center gap-y-2 lg:gap-y-3">
                 {heroTrustItems.map(({ label, icon: Icon }, i) => (
                   <React.Fragment key={label}>
-                    <li className={`flex flex-col items-center gap-1 px-4 first:pl-0 hero-badge-${i}`}>
-                      <Icon size={22} className="text-brand-gold" aria-hidden="true" />
-                      <span className="text-white text-xs font-medium">{label}</span>
+                    <li className={`flex flex-col items-center gap-1 px-2 sm:px-4 first:pl-0 hero-badge-${i}`}>
+                      <Icon size={18} className="text-brand-gold" aria-hidden="true" />
+                      <span className="text-white text-[10px] sm:text-xs font-medium">{label}</span>
                     </li>
                     {i < heroTrustItems.length - 1 && (
                       <span className="hidden sm:block w-px h-8 bg-white/25" aria-hidden="true" />
@@ -401,8 +413,8 @@ export default function HomePage() {
           <div className="absolute left-0 right-0 z-20 px-4 sm:px-6 lg:px-8 hero-search-widget" style={{ bottom: '-60px' }}>
             <div className="mx-auto max-w-7xl">
               <HeroSearchWidget />
-              {/* Popular searches */}
-              <div className="hidden sm:flex flex-wrap items-center justify-center gap-2 mt-3 pb-1">
+              {/* Popular searches — visible on mobile too (xs and up) */}
+              <div className="flex flex-wrap items-center justify-center gap-2 mt-3 pb-1">
                 <span className="bg-black/50 text-white text-xs font-semibold rounded-full px-3 py-1.5 flex items-center gap-1.5 shrink-0 shadow-sm">
                   🔥 <span>Popular:</span>
                 </span>

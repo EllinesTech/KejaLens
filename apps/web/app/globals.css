@@ -62,6 +62,12 @@
   body {
     @apply bg-background font-sans text-ink antialiased;
     overflow-x: hidden;
+    /* iOS safe-area: prevent content from being hidden behind home indicator
+       or notch on iPhone/iPad when running as a PWA or in full-screen mode. */
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
   }
 }
 

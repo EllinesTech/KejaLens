@@ -191,11 +191,23 @@ export function Footer() {
         </div>
 
         {/* Bottom bar */}
-        <div className="mt-12 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p className="text-xs text-white/40">
+        <div className="mt-12 pt-6 border-t border-white/10 flex flex-col items-center gap-4 sm:flex-row sm:justify-between">
+          <p className="text-xs text-white/40 order-1">
             &copy; {currentYear} {COMPANY_INFO.tradingName}. All rights reserved.
           </p>
-          <div className="flex items-center gap-3">
+
+          {/* Christian cross — centred between copyright and social icons.
+              Small, metallic-gold, dignified. Not a link, not animated. */}
+          <span
+            aria-label="Christian cross"
+            role="img"
+            className="order-2 select-none text-[#C9A84C] leading-none"
+            style={{ fontSize: '1.4rem', filter: 'drop-shadow(0 1px 2px rgba(201,168,76,0.4))' }}
+          >
+            ✝
+          </span>
+
+          <div className="order-3 flex items-center gap-3">
             {socialLinks.map(({ label, href, icon }) => (
               <a
                 key={label}

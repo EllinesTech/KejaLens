@@ -11,8 +11,10 @@ export default function manifest(): MetadataRoute.Manifest {
     scope: '/',
     display: 'standalone',
     orientation: 'portrait',
-    background_color: '#ffffff',
-    theme_color: '#16a34a',
+    // Brand ivory background matches the splash screen and app body background.
+    background_color: '#F7F6F1',
+    // Brand emerald: the KejaLens primary colour.
+    theme_color: '#087653',
     icons: [
       {
         src: '/icon-192.png',
@@ -24,7 +26,7 @@ export default function manifest(): MetadataRoute.Manifest {
         sizes: '512x512',
         type: 'image/png',
       },
-      // Legacy brand paths kept for existing installs
+      // Brand icon paths (also used for existing installs)
       {
         src: '/brand/app-icon-192.png',
         sizes: '192x192',
