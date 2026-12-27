@@ -156,3 +156,33 @@ The unverified decode is removed. `POST /ellinea/chat` and `POST /ellinea/handof
 **Resolution:** FIXED
 `EllineaAiService.enforceEnquiryBudget` now reads and writes the raw request IP key (`ip ?? 'unknown'`) with the same 3600-second window bucket formula used by `RateLimitGuard`, matching the public enquiry endpoint's `@RateLimit({ window: 3600, max: 3, keyFn: (req) => req.ip ?? 'unknown' })`. Both paths now share a single 3/hour/IP enquiry budget, which closes the double-budget gap and prevents notification spam across both paths.
 **Migration note (no production migration required):** the old `ellinea_create_enquiry:<ip>` rows in `RateLimitCounter` are simply no longer read; they age out with their window buckets and may be pruned by routine maintenance. No production data migration or coordination step is needed — both namespaces only ever counted increments, and the unified key strictly reduces the combined budget per IP.
+---
+## 13. Internal-note read/write gating — customer-visible payload separation (FEAT-003 P1)
+**Finding:** `GET /conversations/:id` and `GET /conversations/:id/messages` returned all message types including `INTERNAL_NOTE` to any participant, exposing AI-generated summaries and employee-only notes to customer participants.  
+**Severity:** HIGH  
+**Resolution:** FIXED  
+`MessageService.listMessages` now accepts a `viewer` argument and excludes messages of type `INTERNAL_NOTE`, `AI_RESPONSE`-internal, and any other non-public types when the viewer is not a privileged requester (ADMIN, SUPER_ADMIN, or EMPLOYEE-role participant). `ConversationService.getConversation` derives `assignedTo` from the latest active `ConversationAssignment` for privileged viewers and omits the `assignments` array from customer-visible payloads. `ConversationController.sendMessage` rejects body types `INTERNAL_NOTE`, `SYSTEM`, and `AI_RESPONSE` with `ForbiddenException` for unprivileged requesters. Employee and admin callers continue to receive the full message list and the `assignedTo` field.
+---
+## 14. Handoff idempotency and unique active ConversationAssignment (FEAT-003 P2)
+**Finding:** Every successful call to `POST /ellinea/handoff` created a new `ConversationAssignment` row and re-notified employees; only the per-IP rate limit and client-side button state prevented repetition.  
+**Severity:** MEDIUM  
+**Resolution:** FIXED  
+`EllineaAiService.triggerHandoff` now performs an idempotency check: if an active assignment (`unassignedAt: null`) already exists for the conversation, all side effects (AI summary note, re-assignment, employee notifications, audit row) are skipped and `{ success: true, assigned: true }` is returned immediately. `ConversationService.assignConversation` looks up the active assignment inside a transaction before creating a new row and returns the existing row if found; a concurrent `P2002` unique-index violation is caught and resolved by re-reading the existing row. A partial unique index (`WHERE "unassignedAt" IS NULL`) in `database/migrations/<timestamp>_conversation_assignment_active_unique/migration.sql` enforces the invariant at the database level.
+---
+## 15. Availability payload, visitor-token ownership, trustProxy default (FEAT-003 P3)
+**Finding (15a):** `GET /ellinea/availability` returned `agentCount` (live admin-session count) with no rate limit.  
+**Severity:** LOW  
+**Resolution:** FIXED  
+The endpoint now returns only `{ available: boolean }` and is guarded by `@UseGuards(RateLimitGuard) @RateLimit({ max: 30, window: 60 })`. `EllineaAiService.checkAgentAvailability` retains its internal `{ available, agentCount }` shape for assignment decisions; the count is never sent to clients.
+
+**Finding (15b):** Anonymous conversation ownership rested on a client-generated localStorage UUID accepted verbatim by the server, exposing conversations to anyone who learned the visitor id from request bodies, logs, or shared devices.  
+**Severity:** MEDIUM  
+**Resolution:** FIXED  
+`visitorId` is removed from `ellineaChatSchema` and `ellineaHandoffSchema`, so body-supplied ids are structurally ignored. Anonymous ownership is now carried by an httpOnly, SameSite=strict, HMAC-SHA256-signed `kl_visitor` cookie issued by the server at conversation creation (`visitor-token.ts`: `issueVisitorToken()` / `verifyVisitorToken()`). The cookie value encodes `<visitorId>.<issuedAtMs>.<base64url-MAC>` with a 90-day expiry and a timing-safe MAC check. The web component (`EllineaChatWindow.tsx`) no longer generates or stores a visitor id in localStorage; chat and handoff fetches use `credentials: 'include'` so the browser sends the cookie automatically. Anonymous access is fully preserved; no authentication is required. Cross-device continuity for anonymous visitors was never provided by the localStorage scheme either, so this is not a regression.
+
+**Finding (15c):** `trustProxy: true` in `FastifyAdapter` let any client choose its own `req.ip` via `X-Forwarded-For`, defeating per-IP rate-limit budgets.  
+**Severity:** MEDIUM  
+**Resolution:** FIXED  
+`trustProxy: true` is replaced with `resolveTrustProxy(env.TRUSTED_PROXIES)` (`proxy-trust.ts`). With `TRUSTED_PROXIES` unset (the default), `trustProxy` is `false`: `req.ip` is the raw socket address and a spoofed `X-Forwarded-For` can no longer mint fresh rate-limit buckets. For Cloudflare-proxied deployments, set `TRUSTED_PROXIES` to Cloudflare's published IP ranges at deployment time. Rate-limit counters are now also atomic: `RateLimitGuard` and `EllineaAiService.enforceEnquiryBudget` use `updateMany`+`create` instead of `findUnique`+`upsert`, preventing concurrent requests from overshooting the configured cap.
+
+**Deployment note:** the precise production CIDR set for `TRUSTED_PROXIES` depends on the origin's network topology (Cloudflare ranges vs. the origin's own load balancer) and cannot be verified from this machine. Set the variable to the appropriate verified infrastructure IPs/CIDRs before exposing the API in production.

@@ -5,6 +5,10 @@ type AnyRecord = Record<string, unknown>;
 
 class FakePrisma {
   rateLimitCounter = {
+    updateMany: jest.fn() as unknown as jest.Mock,
+    create: jest.fn() as unknown as jest.Mock,
+    // Keep findUnique/upsert in mock so old call sites won't explode during
+    // any residual calls, but the guard itself no longer uses them.
     findUnique: jest.fn() as unknown as jest.Mock,
     upsert: jest.fn() as unknown as jest.Mock,
   };
@@ -33,15 +37,30 @@ function makeGuard(options: AnyRecord | undefined) {
 }
 
 describe('RateLimitGuard', () => {
-  it('passes and records a hit when the budget is not exhausted', async () => {
+  it('passes and records a hit via updateMany when an under-cap row exists', async () => {
     const { guard, prisma } = makeGuard({ window: 3600, max: 3 });
-    prisma.rateLimitCounter.findUnique.mockResolvedValue({ count: 1 });
+    // updateMany returns 1 updated row (under-cap row existed)
+    prisma.rateLimitCounter.updateMany.mockResolvedValue({ count: 1 });
 
     await expect(
       guard.canActivate(executionContext({ ip: '203.0.113.9', headers: {} }, 'createEnquiry')),
     ).resolves.toBe(true);
 
-    expect(prisma.rateLimitCounter.upsert).toHaveBeenCalledTimes(1);
+    expect(prisma.rateLimitCounter.updateMany).toHaveBeenCalledTimes(1);
+    expect(prisma.rateLimitCounter.create).not.toHaveBeenCalled();
+  });
+
+  it('creates a new row when no existing row matches (first request in window)', async () => {
+    const { guard, prisma } = makeGuard({ window: 3600, max: 3 });
+    // updateMany returns 0 — no existing under-cap row
+    prisma.rateLimitCounter.updateMany.mockResolvedValue({ count: 0 });
+    prisma.rateLimitCounter.create.mockResolvedValue({ key: '203.0.113.9', count: 1 });
+
+    await expect(
+      guard.canActivate(executionContext({ ip: '203.0.113.9', headers: {} }, 'createEnquiry')),
+    ).resolves.toBe(true);
+
+    expect(prisma.rateLimitCounter.create).toHaveBeenCalledTimes(1);
   });
 
   it('throws 429 once the per-IP budget is exhausted (public enquiry path)', async () => {
@@ -51,22 +70,25 @@ describe('RateLimitGuard', () => {
       max: 3,
       keyFn: (req: AnyRecord) => req.ip ?? 'unknown',
     });
-    prisma.rateLimitCounter.findUnique.mockImplementation(
-      async (args: { where: { key_windowStart: { key: string; windowStart: Date } } }) => {
-        const { key, windowStart } = args.where.key_windowStart;
-        expect(key).toBe('203.0.113.9');
+    // updateMany: 0 rows updated (row exists but count >= max)
+    prisma.rateLimitCounter.updateMany.mockImplementation(
+      async (args: { where: { key: string; windowStart: Date; count: { lt: number } } }) => {
+        expect(args.where.key).toBe('203.0.113.9');
         const bucketMs = 3600 * 1000;
         const expectedStart = new Date(Math.floor(Date.now() / bucketMs) * bucketMs);
-        expect(windowStart.getTime()).toBe(expectedStart.getTime());
-        return { count: 3 };
+        expect(args.where.windowStart.getTime()).toBe(expectedStart.getTime());
+        return { count: 0 };
       },
     );
+    // create fails (row already exists at cap)
+    prisma.rateLimitCounter.create.mockRejectedValue(new Error('unique constraint'));
 
     await expect(
       guard.canActivate(executionContext({ ip: '203.0.113.9', headers: {} }, 'createEnquiry')),
     ).rejects.toThrow(HttpException);
 
-    expect(prisma.rateLimitCounter.upsert).not.toHaveBeenCalled();
+    expect(prisma.rateLimitCounter.updateMany).toHaveBeenCalledTimes(1);
+    expect(prisma.rateLimitCounter.create).toHaveBeenCalledTimes(1);
   });
 
   it('shares the raw-IP counter namespace used by the Ellinea AI enquiry budget', async () => {
@@ -79,19 +101,31 @@ describe('RateLimitGuard', () => {
       max: 3,
       keyFn: (req: AnyRecord) => req.ip ?? 'unknown',
     });
-    prisma.rateLimitCounter.findUnique.mockResolvedValue(null);
+    prisma.rateLimitCounter.updateMany.mockResolvedValue({ count: 1 });
 
     await expect(
       guard.canActivate(executionContext({ ip: '198.51.100.7', headers: {} }, 'createEnquiry')),
     ).resolves.toBe(true);
 
-    expect(prisma.rateLimitCounter.upsert).toHaveBeenCalledWith(
+    expect(prisma.rateLimitCounter.updateMany).toHaveBeenCalledWith(
       expect.objectContaining({
-        where: {
-          key_windowStart: expect.objectContaining({ key: '198.51.100.7' }),
-        },
-        update: { count: { increment: 1 } },
+        where: expect.objectContaining({ key: '198.51.100.7' }),
+        data: { count: { increment: 1 } },
       }),
     );
+  });
+
+  it('two concurrent activations each consume one increment (atomic path)', async () => {
+    const { guard, prisma } = makeGuard({ window: 60, max: 10 });
+    // Both calls get an under-cap updateMany hit
+    prisma.rateLimitCounter.updateMany.mockResolvedValue({ count: 1 });
+
+    const ctx = executionContext({ ip: '10.0.0.1', headers: {} }, 'chat');
+    const [r1, r2] = await Promise.all([guard.canActivate(ctx), guard.canActivate(ctx)]);
+
+    expect(r1).toBe(true);
+    expect(r2).toBe(true);
+    expect(prisma.rateLimitCounter.updateMany).toHaveBeenCalledTimes(2);
+    expect(prisma.rateLimitCounter.create).not.toHaveBeenCalled();
   });
 });

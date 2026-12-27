@@ -28,6 +28,8 @@ const prismaMock = {
   rateLimitCounter: {
     findUnique: jest.fn().mockResolvedValue(null),
     upsert: jest.fn().mockResolvedValue({}),
+    updateMany: jest.fn().mockResolvedValue({ count: 1 }),
+    create: jest.fn().mockResolvedValue({}),
   },
   auditEvent: {
     create: jest.fn().mockResolvedValue({}),
@@ -366,32 +368,39 @@ describe('EllineaAiService', () => {
 
   describe('enquiry rate limit (3/hour/IP)', () => {
     it('rejects further enquiries once the hourly budget is exhausted', async () => {
-      prismaMock.rateLimitCounter.findUnique.mockResolvedValue({ count: 3 });
+      // updateMany returns 0 (row at cap), create throws (unique constraint)
+      prismaMock.rateLimitCounter.updateMany.mockResolvedValue({ count: 0 });
+      prismaMock.rateLimitCounter.create.mockRejectedValue(new Error('unique constraint'));
 
       const allowed = await service.enforceEnquiryBudget('203.0.113.9');
 
       expect(allowed).toBe(false);
-      expect(prismaMock.rateLimitCounter.upsert).not.toHaveBeenCalled();
     });
 
-    it('counts a permitted enquiry against the caller IP budget', async () => {
-      prismaMock.rateLimitCounter.findUnique.mockResolvedValue(null);
+    it('counts a permitted enquiry against the caller IP budget (updateMany path)', async () => {
+      prismaMock.rateLimitCounter.updateMany.mockResolvedValue({ count: 1 });
 
       const allowed = await service.enforceEnquiryBudget('203.0.113.9');
 
       expect(allowed).toBe(true);
-      expect(prismaMock.rateLimitCounter.findUnique).toHaveBeenCalledWith(
+      expect(prismaMock.rateLimitCounter.updateMany).toHaveBeenCalledWith(
         expect.objectContaining({
-          where: {
-            key_windowStart: expect.objectContaining({ key: '203.0.113.9' }),
-          },
+          where: expect.objectContaining({ key: '203.0.113.9' }),
+          data: { count: { increment: 1 } },
         }),
       );
-      expect(prismaMock.rateLimitCounter.upsert).toHaveBeenCalledWith(
+    });
+
+    it('creates a new row when no existing under-cap row exists (first request)', async () => {
+      prismaMock.rateLimitCounter.updateMany.mockResolvedValue({ count: 0 });
+      prismaMock.rateLimitCounter.create.mockResolvedValue({});
+
+      const allowed = await service.enforceEnquiryBudget('203.0.113.9');
+
+      expect(allowed).toBe(true);
+      expect(prismaMock.rateLimitCounter.create).toHaveBeenCalledWith(
         expect.objectContaining({
-          where: {
-            key_windowStart: expect.objectContaining({ key: '203.0.113.9' }),
-          },
+          data: expect.objectContaining({ key: '203.0.113.9', count: 1 }),
         }),
       );
     });
@@ -401,21 +410,21 @@ describe('EllineaAiService', () => {
       // request IP as its counter key with a 3600s window. The AI path must
       // read and write that exact namespace so both paths draw from a single
       // per-IP budget.
-      prismaMock.rateLimitCounter.findUnique.mockImplementation(
-        async (args: { where: { key_windowStart: { key: string; windowStart: Date } } }) => {
-          const { key, windowStart } = args.where.key_windowStart;
-          expect(key).toBe('203.0.113.9');
+      prismaMock.rateLimitCounter.updateMany.mockImplementation(
+        async (args: { where: { key: string; windowStart: Date; count: { lt: number } } }) => {
+          expect(args.where.key).toBe('203.0.113.9');
           const bucketMs = 3600 * 1000;
           const expectedStart = new Date(Math.floor(Date.now() / bucketMs) * bucketMs);
-          expect(windowStart.getTime()).toBe(expectedStart.getTime());
-          return { count: 3 };
+          expect(args.where.windowStart.getTime()).toBe(expectedStart.getTime());
+          // Simulate cap reached
+          return { count: 0 };
         },
       );
+      prismaMock.rateLimitCounter.create.mockRejectedValue(new Error('unique constraint'));
 
       const allowed = await service.enforceEnquiryBudget('203.0.113.9');
 
       expect(allowed).toBe(false);
-      expect(prismaMock.rateLimitCounter.upsert).not.toHaveBeenCalled();
     });
   });
 

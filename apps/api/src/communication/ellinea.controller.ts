@@ -7,15 +7,17 @@ import {
   NotFoundException,
   Post,
   Req,
+  Res,
   UseGuards,
 } from '@nestjs/common';
-import type { FastifyRequest } from 'fastify';
+import type { FastifyRequest, FastifyReply } from 'fastify';
 import { z } from 'zod';
 import { EllineaAiService } from './ellinea-ai.service';
 import { ConversationService } from './conversation.service';
 import { RateLimitGuard } from '../common/rate-limit.guard';
 import { RateLimit } from '../common/rate-limit.decorator';
 import { OptionalSessionGuard } from '../common/session.guard';
+import { issueVisitorToken, verifyVisitorToken, KL_VISITOR_COOKIE } from './visitor-token';
 
 function parseOrThrow<O, I>(schema: z.ZodType<O, z.ZodTypeDef, I>, input: unknown): O {
   const result = schema.safeParse(input);
@@ -25,15 +27,15 @@ function parseOrThrow<O, I>(schema: z.ZodType<O, z.ZodTypeDef, I>, input: unknow
   return result.data;
 }
 
+// visitorId removed — ownership is carried exclusively by the kl_visitor cookie
+// issued by this server. Body-supplied visitor ids are structurally ignored.
 const ellineaChatSchema = z.object({
   conversationId: z.string().optional(),
   message: z.string().min(1, 'message is required'),
-  visitorId: z.string().optional(),
 });
 
 const ellineaHandoffSchema = z.object({
   conversationId: z.string().min(1, 'conversationId is required'),
-  visitorId: z.string().optional(),
 });
 
 /**
@@ -47,6 +49,27 @@ function extractUserId(req: FastifyRequest): string | undefined {
   return (req as FastifyRequest & { user?: { userId: string } }).user?.userId;
 }
 
+/**
+ * Read and verify the kl_visitor cookie. Returns the visitorId if the cookie
+ * is present and its HMAC-SHA256 MAC is valid; otherwise returns undefined.
+ */
+function extractCookieVisitorId(req: FastifyRequest): string | undefined {
+  const cookies = (req as FastifyRequest & { cookies?: Record<string, string | undefined> })
+    .cookies;
+  const raw = cookies?.[KL_VISITOR_COOKIE];
+  if (!raw) return undefined;
+  return verifyVisitorToken(raw) ?? undefined;
+}
+
+function visitorCookieOptions() {
+  return {
+    httpOnly: true as const,
+    sameSite: 'strict' as const,
+    secure: process.env.NODE_ENV === 'production',
+    path: '/',
+  };
+}
+
 @Controller('ellinea')
 export class EllineaController {
   constructor(
@@ -58,25 +81,40 @@ export class EllineaController {
   @HttpCode(200)
   @UseGuards(OptionalSessionGuard, RateLimitGuard)
   @RateLimit({ max: 10, window: 60 })
-  async chat(@Body() body: unknown, @Req() req: FastifyRequest) {
+  async chat(
+    @Body() body: unknown,
+    @Req() req: FastifyRequest,
+    @Res({ passthrough: true }) reply: FastifyReply,
+  ) {
     const input = parseOrThrow(ellineaChatSchema, body);
     const userId = extractUserId(req);
 
+    // Visitor identity comes from the server-issued kl_visitor cookie only.
+    // Body-supplied visitorId values are ignored so a leaked id cannot be used
+    // as a credential.
+    let cookieVisitorId = extractCookieVisitorId(req);
     let conversationId = input.conversationId;
 
     if (!conversationId) {
+      // No existing conversation — issue or reuse a visitor token and start
+      // a new conversation.
+      if (!cookieVisitorId) {
+        const token = issueVisitorToken();
+        cookieVisitorId = token.visitorId;
+        reply.setCookie(KL_VISITOR_COOKIE, token.cookieValue, visitorCookieOptions());
+      }
       const conversation = await this.conversations.createConversation({
         channel: 'WEB_CHAT',
         userId,
-        visitorId: input.visitorId,
+        visitorId: cookieVisitorId,
       });
       conversationId = conversation.id;
     } else {
-      // Public endpoint: verify the caller owns this conversation before
-      // writing anything into it. Mismatched ids get a 404 with no side effects.
+      // Continuing an existing conversation — verify ownership using the
+      // cookie-derived visitorId (or verified bearer userId for participants).
       const allowed = await this.ellinea.assertConversationAccess(conversationId, {
         userId,
-        visitorId: input.visitorId,
+        visitorId: cookieVisitorId,
       });
       if (!allowed) throw new NotFoundException();
     }
@@ -85,7 +123,7 @@ export class EllineaController {
       conversationId,
       input.message,
       userId,
-      input.visitorId,
+      cookieVisitorId,
       req.ip,
     );
 
@@ -107,21 +145,31 @@ export class EllineaController {
   @HttpCode(200)
   @UseGuards(OptionalSessionGuard, RateLimitGuard)
   @RateLimit({ max: 5, window: 60 })
-  async handoff(@Body() body: unknown, @Req() req: FastifyRequest) {
+  async handoff(
+    @Body() body: unknown,
+    @Req() req: FastifyRequest,
+  ) {
     const input = parseOrThrow(ellineaHandoffSchema, body);
     const userId = extractUserId(req);
     const apiKey = process.env.OPENAI_API_KEY;
 
+    // Visitor identity from the server-issued cookie only.
+    const cookieVisitorId = extractCookieVisitorId(req);
+
     // Public endpoint: only the conversation's owner may request a handoff.
     const allowed = await this.ellinea.assertConversationAccess(input.conversationId, {
       userId,
-      visitorId: input.visitorId,
+      visitorId: cookieVisitorId,
     });
     if (!allowed) throw new NotFoundException();
 
     const result = await this.ellinea.triggerHandoff(
       input.conversationId,
-      { requesterId: userId ?? input.visitorId ?? 'visitor', userId, visitorId: input.visitorId },
+      {
+        requesterId: userId ?? cookieVisitorId ?? 'visitor',
+        userId,
+        visitorId: cookieVisitorId,
+      },
       apiKey,
     );
 
@@ -135,11 +183,14 @@ export class EllineaController {
   /**
    * Public availability check — returns whether any ADMIN/SUPER_ADMIN user has
    * an active session. Cached in-memory for 60 s in EllineaAiService.
+   * Rate-limited to prevent scraping the admin-session signal.
    */
   @Get('availability')
   @HttpCode(200)
+  @UseGuards(RateLimitGuard)
+  @RateLimit({ max: 30, window: 60 })
   async availability() {
     const result = await this.ellinea.checkAgentAvailability();
-    return { available: result.available, agentCount: result.agentCount };
+    return { available: result.available };
   }
 }

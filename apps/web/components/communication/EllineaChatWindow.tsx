@@ -15,21 +15,7 @@ const OPENING_MESSAGE: ChatMessage = {
   createdAt: new Date().toISOString(),
 };
 
-function getOrCreateVisitorId(): string {
-  if (typeof window === 'undefined') return '';
-  let vid = localStorage.getItem('kl_visitor_id');
-  if (!vid) {
-    if (typeof crypto !== 'undefined' && crypto.randomUUID) {
-      vid = crypto.randomUUID();
-    } else {
-      vid = Date.now().toString(36) + Math.random().toString(36).slice(2);
-    }
-    localStorage.setItem('kl_visitor_id', vid);
-  }
-  return vid;
-}
 
-interface Props {
   isOpen: boolean;
   onMinimise: () => void;
   onClose: () => void;
@@ -71,7 +57,6 @@ export function EllineaChatWindow({ isOpen, onMinimise, onClose, apiBase }: Prop
       setSending(true);
       setHasUserMessage(true);
 
-      const visitorId = getOrCreateVisitorId();
       const tempId = 'tmp-' + Date.now();
 
       const userMsg: ChatMessage = {
@@ -85,7 +70,6 @@ export function EllineaChatWindow({ isOpen, onMinimise, onClose, apiBase }: Prop
       try {
         const bodyPayload: Record<string, unknown> = {
           message: trimmed,
-          visitorId,
         };
         if (conversationId) bodyPayload.conversationId = conversationId;
 
@@ -156,14 +140,13 @@ export function EllineaChatWindow({ isOpen, onMinimise, onClose, apiBase }: Prop
       return;
     }
     setHandoffState('pending');
-    const visitorId = getOrCreateVisitorId();
 
     try {
       const res = await fetch(`${apiBase}/ellinea/handoff`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
-        body: JSON.stringify({ conversationId, visitorId }),
+        body: JSON.stringify({ conversationId }),
       });
 
       if (res.ok) {

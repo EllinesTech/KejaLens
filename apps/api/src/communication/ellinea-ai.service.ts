@@ -192,6 +192,9 @@ export class EllineaAiService {
    * (3/hour). The counter key is the raw request IP — exactly the key the
    * listings enquiry RateLimitGuard uses — so AI-generated enquiries and
    * public-form enquiries draw from one budget per IP instead of two.
+   *
+   * Atomic: uses updateMany then create to avoid the read-then-upsert race
+   * where concurrent requests can overshoot the cap.
    */
   async enforceEnquiryBudget(ip?: string): Promise<boolean> {
     const key = ip ?? 'unknown';
@@ -199,16 +202,25 @@ export class EllineaAiService {
     const windowStart = new Date(
       Math.floor(now.getTime() / (ENQUIRY_RATE_WINDOW_S * 1000)) * ENQUIRY_RATE_WINDOW_S * 1000,
     );
-    const existing = await this.prisma.rateLimitCounter.findUnique({
-      where: { key_windowStart: { key, windowStart } },
+
+    // Attempt atomic increment on an existing under-cap row.
+    const updated = await this.prisma.rateLimitCounter.updateMany({
+      where: { key, windowStart, count: { lt: ENQUIRY_RATE_MAX } },
+      data: { count: { increment: 1 } },
     });
-    if (existing && existing.count >= ENQUIRY_RATE_MAX) return false;
-    await this.prisma.rateLimitCounter.upsert({
-      where: { key_windowStart: { key, windowStart } },
-      create: { key, windowStart, count: 1 },
-      update: { count: { increment: 1 } },
-    });
-    return true;
+
+    if (updated.count > 0) return true;
+
+    // No under-cap row matched. Try to create one.
+    try {
+      await this.prisma.rateLimitCounter.create({
+        data: { key, windowStart, count: 1 },
+      });
+      return true;
+    } catch {
+      // Row exists and was already at the cap — reject.
+      return false;
+    }
   }
 
   /**

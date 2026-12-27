@@ -14,11 +14,16 @@ import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 import { AppModule } from './modules/app.module';
 import { ThrottlerExceptionFilter } from './common/throttler-exception.filter';
 import { CsrfMiddleware } from './common/csrf.middleware';
+import { resolveTrustProxy } from './common/proxy-trust';
 
 async function bootstrap() {
   const app = await NestFactory.create<NestFastifyApplication>(
     AppModule,
-    new FastifyAdapter({ logger: true, bodyLimit: 1_048_576, trustProxy: true }),
+    new FastifyAdapter({
+      logger: true,
+      bodyLimit: 1_048_576,
+      trustProxy: resolveTrustProxy(env.TRUSTED_PROXIES),
+    }),
   );
 
   // Keep the raw request body available for provider webhook signature checks

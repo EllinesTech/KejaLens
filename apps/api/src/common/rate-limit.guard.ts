@@ -28,9 +28,6 @@ export class RateLimitGuard implements CanActivate {
     }
 
     const req = context.switchToHttp().getRequest<FastifyRequest>();
-    const res = context.switchToHttp().getResponse<{
-      header: (name: string, value: string) => unknown;
-    }>();
     const now = new Date();
     const windowStart = new Date(
       Math.floor(now.getTime() / (options.window * 1000)) * options.window * 1000,
@@ -39,20 +36,29 @@ export class RateLimitGuard implements CanActivate {
     const defaultKeyFn = (r: FastifyRequest) => `${r.ip}:${context.getHandler().name}`;
     const key = (options.keyFn ?? defaultKeyFn)(req);
 
-    const existing = await this.prisma.rateLimitCounter.findUnique({
-      where: { key_windowStart: { key, windowStart } },
+    // Atomic increment: attempt to increment a row that is under the cap.
+    // When zero rows match (either absent or already at the cap), we
+    // distinguish the two cases.
+    const updated = await this.prisma.rateLimitCounter.updateMany({
+      where: { key, windowStart, count: { lt: options.max } },
+      data: { count: { increment: 1 } },
     });
 
-    if (existing && existing.count >= options.max) {
-      throw new HttpException({ retryAfter: options.window }, HttpStatus.TOO_MANY_REQUESTS);
+    if (updated.count > 0) {
+      // Successfully incremented an existing under-cap row.
+      return true;
     }
 
-    await this.prisma.rateLimitCounter.upsert({
-      where: { key_windowStart: { key, windowStart } },
-      create: { key, windowStart, count: 1 },
-      update: { count: { increment: 1 } },
-    });
-
-    return true;
+    // No row was updated. Try to create one (handles the "row absent" case).
+    try {
+      await this.prisma.rateLimitCounter.create({
+        data: { key, windowStart, count: 1 },
+      });
+      return true;
+    } catch {
+      // Creation failed — the row exists and was already at the cap when we
+      // ran updateMany. Reject the request.
+      throw new HttpException({ retryAfter: options.window }, HttpStatus.TOO_MANY_REQUESTS);
+    }
   }
 }
