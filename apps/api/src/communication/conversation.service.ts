@@ -9,6 +9,24 @@ import { NotificationService } from '../notifications/notification.service';
 type ConversationChannel = 'PLATFORM_CHAT' | 'WEB_CHAT' | 'WHATSAPP' | 'PROPERTY_ENQUIRY' | 'SUPPORT';
 type MessageType = 'TEXT' | 'INTERNAL_NOTE' | 'AI_RESPONSE' | 'SYSTEM' | 'WHATSAPP_INBOUND' | 'WHATSAPP_OUTBOUND';
 
+const PRIVILEGED_ROLES = ['ADMIN', 'SUPER_ADMIN', 'EMPLOYEE'] as const;
+
+/** Returns true when the requester should see INTERNAL_NOTE messages and the
+ *  full assignments/assignedTo fields.  True when:
+ *  - requesterRoles includes ADMIN, SUPER_ADMIN, or EMPLOYEE, OR
+ *  - the requester is a conversation participant whose participant role is EMPLOYEE.
+ */
+export function canSeeInternalNotes(
+  requesterId: string,
+  requesterRoles: string[],
+  conversation: { participants: { userId?: string | null; role: string }[] },
+): boolean {
+  if (PRIVILEGED_ROLES.some((r) => requesterRoles.includes(r))) return true;
+  return conversation.participants.some(
+    (p) => p.userId === requesterId && p.role === 'EMPLOYEE',
+  );
+}
+
 @Injectable()
 export class ConversationService {
   constructor(
@@ -94,7 +112,10 @@ export class ConversationService {
       include: {
         participants: true,
         messages: { where: { deletedAt: null }, orderBy: { createdAt: 'asc' } },
-        assignments: true,
+        assignments: {
+          orderBy: { assignedAt: 'desc' },
+          include: { assignedTo: { select: { id: true, email: true } } },
+        },
       },
     });
 
@@ -111,7 +132,27 @@ export class ConversationService {
       }
     }
 
-    return conversation;
+    const privileged = canSeeInternalNotes(requesterId, requesterRoles, conversation);
+
+    if (privileged) {
+      // Derive assignedTo from the newest active assignment (unassignedAt === null)
+      const activeAssignment = conversation.assignments.find(
+        (a) => (a as unknown as { unassignedAt: Date | null }).unassignedAt === null,
+      );
+      const assignedTo = activeAssignment
+        ? (activeAssignment as unknown as { assignedTo: { id: string; email: string } }).assignedTo
+        : null;
+      return { ...conversation, assignedTo };
+    }
+
+    // Customer-safe payload: strip INTERNAL_NOTE messages and remove assignments
+    const { assignments: _assignments, ...rest } = conversation as typeof conversation & { assignments: unknown };
+    return {
+      ...rest,
+      messages: conversation.messages.filter(
+        (m) => (m as unknown as { type: string }).type !== 'INTERNAL_NOTE',
+      ),
+    };
   }
 
   async addMessage(
