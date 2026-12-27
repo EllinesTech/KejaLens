@@ -18,6 +18,11 @@ export function EllineaProactiveBubble({ onOpen }: Props) {
     if (typeof window !== 'undefined' && sessionStorage.getItem(WELCOME_SEEN_KEY)) return;
 
     const timer = setTimeout(() => {
+      // Mark as seen the moment the invitation becomes visible, so a remount
+      // (e.g. after opening/closing the chat) cannot re-trigger the timer.
+      if (typeof window !== 'undefined') {
+        sessionStorage.setItem(WELCOME_SEEN_KEY, '1');
+      }
       setVisible(true);
     }, SHOW_DELAY_MS);
 

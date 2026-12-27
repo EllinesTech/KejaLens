@@ -1,13 +1,33 @@
 import { Injectable, Logger } from '@nestjs/common';
+import { z } from 'zod';
 import { PrismaService } from '../database/prisma.service';
 import { ConversationService } from './conversation.service';
 import { MessageService } from './message.service';
 import { ListingsService } from '../listings/listings.service';
+import { enquiryBodySchema } from '../listings/listings.dto';
+
+const SITE_URL = process.env.SITE_URL || 'https://kejalens.ellines.co.ke';
+
+/** Build the public listing detail URL for a search hit slug (/properties/[slug]). */
+export function buildListingUrl(slug: string): string {
+  return `${SITE_URL}/properties/${slug}`;
+}
+
+// The AI tool reuses the public enquiry body schema (F-4) and only adds the
+// listing id, which the public endpoint takes from the URL path.
+export const ellineaEnquiryArgsSchema = enquiryBodySchema.extend({
+  listingId: z.string().min(1),
+});
+export type EllineaEnquiryArgs = z.infer<typeof ellineaEnquiryArgsSchema>;
+
+const ENQUIRY_RATE_WINDOW_S = 3600;
+const ENQUIRY_RATE_MAX = 3;
+const ENQUIRY_RATE_KEY_PREFIX = 'ellinea_create_enquiry';
 
 const UNAVAILABLE_REPLY =
-  'Ellinea is currently unavailable. A member of our team will respond shortly. You can also reach us on WhatsApp at +254 748 255 466.';
+  'Ellinea is currently unavailable. Please try again shortly, or reach our team through the contact options below this chat.';
 
-const SYSTEM_PROMPT = `You are Ellinea, the AI property assistant for KejaLens — Kenya's premium real-estate technology platform.
+export const SYSTEM_PROMPT = `You are Ellinea, the AI property assistant for KejaLens — Kenya's premium real-estate technology platform.
 
 Your purpose is to help visitors find properties, understand the platform, and complete supported tasks. You are warm, professional, and concise.
 
@@ -18,7 +38,8 @@ A. PROPERTY DISCOVERY
 - Ask relevant follow-up questions about location, budget, property type, and preferences.
 - Use the search_properties tool to retrieve real listings from the KejaLens database.
 - Never invent a property, price, location, availability, or listing feature.
-- When you find results, summarise them and direct the visitor to the relevant search URL on kejalens.ellines.co.ke.
+- When you find results, summarise them and share each listing's URL, which always has the form ${SITE_URL}/properties/<slug> (use the url field returned by the tool verbatim).
+- For browsing and further filtering, direct visitors to the search page at ${SITE_URL}/explore.
 
 B. RENTING AND BUYING
 - Explain the renting and buying processes on KejaLens.
@@ -38,7 +59,8 @@ D. CUSTOMER SUPPORT
 E. ENQUIRY CAPTURE
 - If a visitor wants to enquire about a specific property (and you have its listing ID), use the create_enquiry tool.
 - Always ask for permission before collecting contact information.
-- Collect only: email address (required), phone number (optional), message.
+- Collect only: email address (required), phone number (optional), message (max 2000 characters).
+- If the tool returns an error (invalid payload, duplicate enquiry, or rate limit), tell the visitor honestly and ask for corrected details instead of claiming success.
 - Confirm submission only after the tool confirms success.
 - Never duplicate an enquiry you have already submitted in this conversation.
 
@@ -118,15 +140,100 @@ export class EllineaAiService {
     }
   }
 
+  /** Pick an ADMIN/SUPER_ADMIN user with an active session, or null when none exists. */
+  private async pickAvailableAgentId(): Promise<string | null> {
+    try {
+      const session = await this.prisma.session.findFirst({
+        where: {
+          expiresAt: { gt: new Date() },
+          revokedAt: null,
+          user: { role: { in: ['ADMIN', 'SUPER_ADMIN'] } },
+        },
+        orderBy: { createdAt: 'asc' },
+        select: { user: { select: { id: true } } },
+      });
+      return session?.user.id ?? null;
+    } catch (err) {
+      this.logger.warn('Could not pick an available agent', err);
+      return null;
+    }
+  }
+
+  /**
+   * Ownership gate for public (unauthenticated) Ellinea endpoints.
+   * Returns true only when the conversation exists, is a WEB_CHAT conversation,
+   * and the requester matches its stored visitorId or is a participant.
+   */
+  async assertConversationAccess(
+    conversationId: string,
+    requester: { userId?: string; visitorId?: string },
+  ): Promise<boolean> {
+    try {
+      const conversation = await this.prisma.conversation.findUnique({
+        where: { id: conversationId },
+        select: { channel: true, visitorId: true, participants: { select: { userId: true } } },
+      });
+      if (!conversation || conversation.channel !== 'WEB_CHAT') return false;
+      if (requester.visitorId && conversation.visitorId === requester.visitorId) return true;
+      if (
+        requester.userId &&
+        conversation.participants.some((p) => p.userId === requester.userId)
+      ) {
+        return true;
+      }
+      return false;
+    } catch (err) {
+      this.logger.warn('Could not verify conversation access', err);
+      return false;
+    }
+  }
+
+  /** Enforce the same per-IP enquiry budget as the public enquiry endpoint (3/hour). */
+  async enforceEnquiryBudget(ip?: string): Promise<boolean> {
+    const key = `${ENQUIRY_RATE_KEY_PREFIX}:${ip ?? 'unknown'}`;
+    const now = new Date();
+    const windowStart = new Date(
+      Math.floor(now.getTime() / (ENQUIRY_RATE_WINDOW_S * 1000)) * ENQUIRY_RATE_WINDOW_S * 1000,
+    );
+    const existing = await this.prisma.rateLimitCounter.findUnique({
+      where: { key_windowStart: { key, windowStart } },
+    });
+    if (existing && existing.count >= ENQUIRY_RATE_MAX) return false;
+    await this.prisma.rateLimitCounter.upsert({
+      where: { key_windowStart: { key, windowStart } },
+      create: { key, windowStart, count: 1 },
+      update: { count: { increment: 1 } },
+    });
+    return true;
+  }
+
   /**
    * Generate an AI summary of the conversation and add it as an INTERNAL_NOTE,
-   * then call requestHandover to set status NEEDS_HUMAN.
+   * then call requestHandover to set status NEEDS_HUMAN. When an agent is
+   * available, assign the conversation first so the assignment record exists and
+   * the handover notification actually reaches the assigned employee.
    */
   async triggerHandoff(
     conversationId: string,
-    requesterId: string,
+    requester: { requesterId: string; userId?: string; visitorId?: string },
     apiKey?: string,
-  ): Promise<{ success: boolean; availability: { available: boolean; agentCount: number } }> {
+  ): Promise<{
+    success: boolean;
+    assigned: boolean;
+    availability: { available: boolean; agentCount: number };
+  }> {
+    const allowed = await this.assertConversationAccess(conversationId, {
+      userId: requester.userId,
+      visitorId: requester.visitorId,
+    });
+    if (!allowed) {
+      return {
+        success: false,
+        assigned: false,
+        availability: { available: false, agentCount: 0 },
+      };
+    }
+
     const availability = await this.checkAgentAvailability();
 
     // Generate summary
@@ -172,12 +279,32 @@ export class EllineaAiService {
       this.logger.warn('Could not store handoff summary note', err);
     }
 
+    // Assign an available employee first (creates ConversationAssignment + EMPLOYEE
+    // participant) so requestHandover's notifications reach a real human.
+    let assigned = false;
+    let assigneeId: string | null = null;
+    if (availability.available) {
+      assigneeId = await this.pickAvailableAgentId();
+      if (assigneeId) {
+        try {
+          await this.conversations.assignConversation(
+            conversationId,
+            assigneeId,
+            requester.requesterId,
+          );
+          assigned = true;
+        } catch (err) {
+          this.logger.error('assignConversation failed', err);
+        }
+      }
+    }
+
     // Request handover (sets status NEEDS_HUMAN, notifies employees)
     try {
-      await this.conversations.requestHandover(conversationId, requesterId);
+      await this.conversations.requestHandover(conversationId, requester.requesterId);
     } catch (err) {
       this.logger.error('requestHandover failed', err);
-      return { success: false, availability };
+      return { success: false, assigned, availability };
     }
 
     // Record analytics
@@ -188,14 +315,14 @@ export class EllineaAiService {
           targetType: 'Conversation',
           targetId: conversationId,
           actorId: null,
-          meta: { requesterId },
+          meta: { requesterId: requester.requesterId, assigned, assigneeId },
         },
       });
     } catch {
       // audit failure must not block handoff
     }
 
-    return { success: true, availability };
+    return { success: true, assigned, availability };
   }
 
   async chat(
@@ -203,7 +330,22 @@ export class EllineaAiService {
     userMessage: string,
     userId?: string,
     visitorId?: string,
-  ): Promise<{ text: string; unavailable?: boolean; handoffTriggered?: boolean }> {
+    requesterIp?: string,
+  ): Promise<{
+    text: string;
+    unavailable?: boolean;
+    handoffTriggered?: boolean;
+    handoffAssigned?: boolean;
+  }> {
+    // Ownership gate: public endpoint, so verify the conversation belongs to this
+    // visitor (or authenticated participant) before writing anything into it.
+    const allowed = await this.assertConversationAccess(conversationId, { userId, visitorId });
+    if (!allowed) {
+      return {
+        text: "I couldn't find that conversation. Let's start fresh — how can I help you today?",
+      };
+    }
+
     // Store the user message
     await this.messages.sendMessage(
       conversationId,
@@ -245,12 +387,12 @@ export class EllineaAiService {
     if (detectEscalation(userMessage)) {
       const handoffResult = await this.triggerHandoff(
         conversationId,
-        userId ?? visitorId ?? 'visitor',
+        { requesterId: userId ?? visitorId ?? 'visitor', userId, visitorId },
         apiKey,
       );
-      const handoffReply = handoffResult.availability.available
-        ? "I've flagged your conversation for a human agent. A team member will follow up shortly in this chat."
-        : "Our team isn't available right now. I've noted your request — a team member will follow up by email or WhatsApp as soon as possible.";
+      const handoffReply = handoffResult.assigned
+        ? "I've connected you to a member of our support team — they've received our full conversation and a summary, and will continue here shortly."
+        : "Our team isn't available right now. I've noted your request — a team member will follow up as soon as possible. You can also reach us via the contact options below.";
 
       await this.messages.sendMessage(conversationId, null, null, handoffReply, 'AI_RESPONSE');
 
@@ -272,7 +414,11 @@ export class EllineaAiService {
         // non-blocking
       }
 
-      return { text: handoffReply, handoffTriggered: true };
+      return {
+        text: handoffReply,
+        handoffTriggered: true,
+        handoffAssigned: handoffResult.assigned,
+      };
     }
 
     // Load last 10 messages for context
@@ -362,6 +508,7 @@ export class EllineaAiService {
 
       let finalReply = '';
       let handoffTriggered = false;
+      let handoffAssigned = false;
       const toolMessages: import('openai').OpenAI.Chat.Completions.ChatCompletionMessageParam[] =
         [];
 
@@ -407,7 +554,7 @@ export class EllineaAiService {
                     bedrooms: h.bedrooms,
                     bathrooms: h.bathrooms,
                     slug: h.slug,
-                    url: `https://kejalens.ellines.co.ke/listings/${h.slug}`,
+                    url: buildListingUrl(h.slug),
                   })),
                 });
 
@@ -430,37 +577,61 @@ export class EllineaAiService {
                 }
               }
             } else if (fnName === 'create_enquiry') {
-              const enquiry = await this.listings.createEnquiry(args.listingId, {
-                message: args.message,
-                senderEmail: args.senderEmail,
-                senderPhone: args.senderPhone,
-                seekerId: userId,
-              });
-              toolResult = JSON.stringify({ success: true, enquiryId: enquiry.id });
+              const parsed = ellineaEnquiryArgsSchema.safeParse(args);
+              if (!parsed.success) {
+                toolResult = JSON.stringify({ error: 'invalid enquiry payload' });
+              } else {
+                const budgetOk = await this.enforceEnquiryBudget(requesterIp);
+                if (!budgetOk) {
+                  toolResult = JSON.stringify({ error: 'enquiry rate limit exceeded' });
+                } else {
+                  // Avoid duplicate enquiries for the same listing and sender.
+                  const duplicate = await this.prisma.enquiry.findFirst({
+                    where: {
+                      listingId: parsed.data.listingId,
+                      senderEmail: parsed.data.senderEmail,
+                    },
+                    select: { id: true },
+                  });
+                  if (duplicate) {
+                    toolResult = JSON.stringify({ duplicate: true });
+                  } else {
+                    const enquiry = await this.listings.createEnquiry(parsed.data.listingId, {
+                      message: parsed.data.message,
+                      senderEmail: parsed.data.senderEmail,
+                      senderPhone: parsed.data.senderPhone,
+                      seekerId: userId,
+                    });
+                    toolResult = JSON.stringify({ success: true, enquiryId: enquiry.id });
 
-              // Record analytics
-              try {
-                await this.prisma.auditEvent.create({
-                  data: {
-                    action: 'ELLINEA_ENQUIRY_CAPTURED',
-                    targetType: 'Conversation',
-                    targetId: conversationId,
-                    actorId: null,
-                    meta: { listingId: args.listingId, enquiryId: enquiry.id },
-                  },
-                });
-              } catch {
-                // non-blocking
+                    // Record analytics
+                    try {
+                      await this.prisma.auditEvent.create({
+                        data: {
+                          action: 'ELLINEA_ENQUIRY_CAPTURED',
+                          targetType: 'Conversation',
+                          targetId: conversationId,
+                          actorId: null,
+                          meta: { listingId: parsed.data.listingId, enquiryId: enquiry.id },
+                        },
+                      });
+                    } catch {
+                      // non-blocking
+                    }
+                  }
+                }
               }
             } else if (fnName === 'request_handoff') {
               const handoffResult = await this.triggerHandoff(
                 conversationId,
-                userId ?? visitorId ?? 'visitor',
+                { requesterId: userId ?? visitorId ?? 'visitor', userId, visitorId },
                 apiKey,
               );
               handoffTriggered = true;
+              handoffAssigned = handoffResult.assigned;
               toolResult = JSON.stringify({
                 handoffSuccess: handoffResult.success,
+                assigned: handoffResult.assigned,
                 agentsAvailable: handoffResult.availability.available,
                 agentCount: handoffResult.availability.agentCount,
               });
@@ -512,7 +683,7 @@ export class EllineaAiService {
         // non-blocking
       }
 
-      return { text: finalReply, handoffTriggered };
+      return { text: finalReply, handoffTriggered, handoffAssigned };
     } catch (err) {
       this.logger.error('OpenAI request failed', err);
       await this.messages.sendMessage(

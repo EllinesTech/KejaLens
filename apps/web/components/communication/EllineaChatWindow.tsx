@@ -43,6 +43,7 @@ export function EllineaChatWindow({ isOpen, onMinimise, onClose, apiBase }: Prop
   const [conversationId, setConversationId] = useState<string | null>(null);
   const [hasUserMessage, setHasUserMessage] = useState(false);
   const [handoffState, setHandoffState] = useState<'idle' | 'pending' | 'done' | 'failed'>('idle');
+  const [handoffAssigned, setHandoffAssigned] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
@@ -112,6 +113,7 @@ export function EllineaChatWindow({ isOpen, onMinimise, onClose, apiBase }: Prop
             aiReply,
           ]);
           if (data.handoffTriggered) {
+            setHandoffAssigned(data.handoffAssigned === true);
             setHandoffState('done');
           }
         } else {
@@ -169,12 +171,13 @@ export function EllineaChatWindow({ isOpen, onMinimise, onClose, apiBase }: Prop
         const confirmMsg: ChatMessage = {
           id: 'handoff-' + Date.now(),
           role: 'system',
-          body: data.agentsAvailable
-            ? "You've been connected to our support team. A team member will follow up shortly in this chat."
-            : "Our team isn't available right now. We've noted your request and a team member will follow up by email or WhatsApp as soon as possible.",
+          body: data.assigned
+            ? "You've been connected to a member of our support team. They have your full conversation and will follow up shortly in this chat."
+            : "Our team isn't available right now. We've noted your request and a team member will follow up as soon as possible. You can also reach us through the contact options below.",
           createdAt: new Date().toISOString(),
         };
         setMessages((prev) => [...prev, confirmMsg]);
+        setHandoffAssigned(data.assigned === true);
         setHandoffState('done');
       } else {
         setHandoffState('failed');
@@ -209,7 +212,9 @@ export function EllineaChatWindow({ isOpen, onMinimise, onClose, apiBase }: Prop
     handoffState === 'pending'
       ? 'Connecting…'
       : handoffState === 'done'
-      ? 'Connected'
+      ? handoffAssigned
+        ? 'Connected'
+        : 'Request sent'
       : 'Talk to a person';
 
   return (
