@@ -96,7 +96,8 @@ describe('ListingsService', () => {
 
   beforeEach(() => {
     const notificationsMock = { dispatch: jest.fn().mockResolvedValue(undefined) };
-    service = new ListingsService(prismaMock as never, searchMock as never, auditMock as never, mailMock as never, notificationsMock as never);
+    const r2Mock = { resolvePublicImageUrl: jest.fn((key: string, fallback?: string) => fallback ?? key) };
+    service = new ListingsService(prismaMock as never, searchMock as never, auditMock as never, mailMock as never, notificationsMock as never, r2Mock as never);
     jest.clearAllMocks();
     prismaMock.$executeRaw.mockResolvedValue(1);
     prismaMock.userRoleAssignment.findMany.mockResolvedValue([]);

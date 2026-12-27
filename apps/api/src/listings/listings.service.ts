@@ -6,6 +6,7 @@ import { SearchService } from '../search/search.service';
 import { AuditService } from '../common/audit.service';
 import { MailService } from '../common/mail.service';
 import { NotificationService } from '../notifications/notification.service';
+import { R2Service } from '../storage/r2.service';
 import { toListingDocument } from '../search/listing-document.mapper';
 import {
   CreateListingBody,
@@ -86,6 +87,7 @@ export class ListingsService {
     private readonly audit: AuditService,
     private readonly mail: MailService,
     private readonly notifications: NotificationService,
+    private readonly r2: R2Service,
   ) {}
 
   async findAll(query: ListListingsQuery): Promise<Listing[]> {
@@ -661,7 +663,7 @@ export class ListingsService {
     const hits = hitIds
       .map((id) => rowsById.get(id))
       .filter((row): row is HydratedListingRow => row !== undefined)
-      .map(toSearchListingHit);
+      .map((row) => toSearchListingHit(row, (key) => this.r2.resolvePublicImageUrl(key, FALLBACK_COVER_IMAGE)));
 
     const droppedInPage = hitIds.length - rows.length;
     const total = Math.max(
@@ -860,9 +862,14 @@ export class ListingsService {
   }
 }
 
-function toSearchListingHit(row: HydratedListingRow): SearchListingHit {
+function toSearchListingHit(
+  row: HydratedListingRow,
+  resolveImageUrl: (key: string) => string = (key) => key,
+): SearchListingHit {
   const cover = row.images[0];
-  const coverUrl = cover?.urlOrPath ?? cover?.storageKey ?? FALLBACK_COVER_IMAGE;
+  // Prefer urlOrPath (already a full URL); fall back to resolving the storageKey.
+  const rawRef = cover?.urlOrPath ?? cover?.storageKey ?? null;
+  const coverUrl = rawRef ? resolveImageUrl(rawRef) : FALLBACK_COVER_IMAGE;
   return {
     id: row.id,
     slug: row.slug,

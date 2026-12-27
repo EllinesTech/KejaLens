@@ -137,7 +137,22 @@ export class ListingsController {
       },
     });
 
-    return media;
+    // Resolve and store the public URL so the frontend always receives a full URL.
+    let urlOrPath: string | null = null;
+    try {
+      urlOrPath = this.r2.resolvePublicImageUrl(parsed.storageKey);
+    } catch {
+      // R2_PUBLIC_BASE_URL not configured — urlOrPath stays null; the client
+      // must fall back to the storageKey or a placeholder.
+    }
+    if (urlOrPath) {
+      await this.prisma.listingImage.update({
+        where: { id: media.id },
+        data: { urlOrPath },
+      });
+    }
+
+    return { ...media, urlOrPath };
   }
 
   @Get(':id')

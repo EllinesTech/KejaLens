@@ -115,10 +115,36 @@ export class R2Service {
 
   /**
    * Build the public URL for an object (requires the bucket to be public).
+   * Throws if R2_PUBLIC_BASE_URL is not configured.
    */
   getPublicUrl(key: string): string {
     const base = process.env.R2_PUBLIC_BASE_URL;
     if (!base) throw new Error('R2_PUBLIC_BASE_URL is not configured.');
+    return `${base.replace(/\/$/, '')}/${key}`;
+  }
+
+  /**
+   * Resolve a storage key to its full public URL.
+   *
+   * - If key already starts with http/https, return it unchanged (no double-prefix).
+   * - If key starts with '/' (local static path), return it unchanged.
+   * - If R2_PUBLIC_BASE_URL is not configured, return the fallback or throw.
+   * - Otherwise prepend the configured base URL.
+   *
+   * Use this instead of getPublicUrl() wherever raw storageKey values from the
+   * database may be returned to the frontend.
+   */
+  resolvePublicImageUrl(key: string, fallback?: string): string {
+    if (!key) return fallback ?? key;
+    // Already a full URL or a local static asset — return as-is.
+    if (key.startsWith('http://') || key.startsWith('https://') || key.startsWith('/')) {
+      return key;
+    }
+    const base = process.env.R2_PUBLIC_BASE_URL;
+    if (!base) {
+      if (fallback !== undefined) return fallback;
+      throw new Error('R2_PUBLIC_BASE_URL is not configured.');
+    }
     return `${base.replace(/\/$/, '')}/${key}`;
   }
 
