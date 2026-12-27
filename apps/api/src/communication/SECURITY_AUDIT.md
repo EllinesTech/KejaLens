@@ -143,3 +143,16 @@ All controllers use Zod schemas parsed through the `parseOrThrow` helper, which 
 | 10 | OpenAI key + sensitive data in logs | — | PASS |
 
 All CRITICAL and HIGH findings are resolved. No open findings remain.
+---
+## 11. Ellinea public endpoints — verified JWT identity (Task 1)
+**Finding:** `extractUserId` in `ellinea.controller.ts` decoded the JWT payload without verifying signature or expiry, allowing a caller to impersonate any participant userId.  
+**Severity:** HIGH  
+**Resolution:** FIXED
+The unverified decode is removed. `POST /ellinea/chat` and `POST /ellinea/handoff` now run `OptionalSessionGuard` (registered in `SecurityModule`) before the rate-limit guard. The guard reuses `authenticateBearerAccessToken`, the same verification path `SessionGuard` applies to protected routes: HS256 signature check, expiry check, live-session lookup (revoked/expired/absolute-expiry) and access-token binding (hash must match the session row). Forged, expired and superseded tokens therefore return 401 and can never surface a `userId`. Requests without a bearer token pass through anonymously and keep their visitor identity. Conversation ownership continues to be enforced server-side by `assertConversationAccess` (visitorId or participant match) after the verified identity is established; the controller never trusts a client-supplied identity beyond the visitor's own visitorId.
+---
+## 12. Unified per-IP enquiry budget (Task 2)
+**Finding:** AI-generated enquiries used the counter key namespace `ellinea_create_enquiry:<ip>` while the public enquiry endpoint (`POST /listings/:id/enquiry`) used the raw request IP, so one IP could draw two separate 3/hour budgets.  
+**Severity:** MEDIUM  
+**Resolution:** FIXED
+`EllineaAiService.enforceEnquiryBudget` now reads and writes the raw request IP key (`ip ?? 'unknown'`) with the same 3600-second window bucket formula used by `RateLimitGuard`, matching the public enquiry endpoint's `@RateLimit({ window: 3600, max: 3, keyFn: (req) => req.ip ?? 'unknown' })`. Both paths now share a single 3/hour/IP enquiry budget, which closes the double-budget gap and prevents notification spam across both paths.
+**Migration note (no production migration required):** the old `ellinea_create_enquiry:<ip>` rows in `RateLimitCounter` are simply no longer read; they age out with their window buckets and may be pruned by routine maintenance. No production data migration or coordination step is needed — both namespaces only ever counted increments, and the unified key strictly reduces the combined budget per IP.

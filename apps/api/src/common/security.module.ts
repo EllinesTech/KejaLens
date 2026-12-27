@@ -1,5 +1,5 @@
 import { Global, Module } from '@nestjs/common';
-import { SessionGuard } from './session.guard';
+import { SessionGuard, OptionalSessionGuard } from './session.guard';
 import { RolesGuard } from './roles.guard';
 import { RateLimitGuard } from './rate-limit.guard';
 import { AuditService } from './audit.service';
@@ -13,6 +13,7 @@ import { RedactInterceptor } from './redact.interceptor';
 @Module({
   providers: [
     SessionGuard,
+    OptionalSessionGuard,
     RolesGuard,
     RateLimitGuard,
     AuditService,
@@ -21,6 +22,7 @@ import { RedactInterceptor } from './redact.interceptor';
   ],
   exports: [
     SessionGuard,
+    OptionalSessionGuard,
     RolesGuard,
     RateLimitGuard,
     AuditService,

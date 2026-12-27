@@ -144,6 +144,47 @@ describe('EllineaAiService', () => {
 
       expect(messagesMock.sendMessage).not.toHaveBeenCalled();
     });
+
+    it('permits a valid authenticated participant listed in conversation.participants', async () => {
+      messagesMock.sendMessage.mockResolvedValue({});
+      messagesMock.listMessages.mockResolvedValue([]);
+      prismaMock.conversation.findUnique.mockResolvedValue({
+        channel: 'WEB_CHAT',
+        visitorId: 'visitor-1',
+        participants: [{ userId: 'user-1' }],
+      });
+
+      await service.chat('convo-1', 'Hello', 'user-1', undefined);
+
+      expect(messagesMock.sendMessage).toHaveBeenCalled();
+    });
+
+    it('denies a cross-user request from an authenticated user who is not a participant', async () => {
+      prismaMock.conversation.findUnique.mockResolvedValue({
+        channel: 'WEB_CHAT',
+        visitorId: 'visitor-1',
+        participants: [{ userId: 'user-owner' }],
+      });
+
+      const result = await service.chat('convo-1', 'Hello', 'user-attacker', undefined);
+
+      expect(result.text).toContain("couldn't find that conversation");
+      expect(messagesMock.sendMessage).not.toHaveBeenCalled();
+      expect(prismaMock.auditEvent.create).not.toHaveBeenCalled();
+    });
+
+    it('keeps anonymous visitors isolated from other visitors conversations', async () => {
+      prismaMock.conversation.findUnique.mockResolvedValue({
+        channel: 'WEB_CHAT',
+        visitorId: 'visitor-owner',
+        participants: [{ userId: null }],
+      });
+
+      const result = await service.chat('convo-1', 'Hello', undefined, 'visitor-intruder');
+
+      expect(result.text).toContain("couldn't find that conversation");
+      expect(messagesMock.sendMessage).not.toHaveBeenCalled();
+    });
   });
 
   describe('checkAgentAvailability', () => {
@@ -284,17 +325,39 @@ describe('EllineaAiService', () => {
       expect(prismaMock.rateLimitCounter.findUnique).toHaveBeenCalledWith(
         expect.objectContaining({
           where: {
-            key_windowStart: expect.objectContaining({ key: 'ellinea_create_enquiry:203.0.113.9' }),
+            key_windowStart: expect.objectContaining({ key: '203.0.113.9' }),
           },
         }),
       );
       expect(prismaMock.rateLimitCounter.upsert).toHaveBeenCalledWith(
         expect.objectContaining({
           where: {
-            key_windowStart: expect.objectContaining({ key: 'ellinea_create_enquiry:203.0.113.9' }),
+            key_windowStart: expect.objectContaining({ key: '203.0.113.9' }),
           },
         }),
       );
+    });
+
+    it('shares one budget with the public enquiry endpoint (raw IP key, 3600s window)', async () => {
+      // The public listings enquiry endpoint's RateLimitGuard uses the raw
+      // request IP as its counter key with a 3600s window. The AI path must
+      // read and write that exact namespace so both paths draw from a single
+      // per-IP budget.
+      prismaMock.rateLimitCounter.findUnique.mockImplementation(
+        async (args: { where: { key_windowStart: { key: string; windowStart: Date } } }) => {
+          const { key, windowStart } = args.where.key_windowStart;
+          expect(key).toBe('203.0.113.9');
+          const bucketMs = 3600 * 1000;
+          const expectedStart = new Date(Math.floor(Date.now() / bucketMs) * bucketMs);
+          expect(windowStart.getTime()).toBe(expectedStart.getTime());
+          return { count: 3 };
+        },
+      );
+
+      const allowed = await service.enforceEnquiryBudget('203.0.113.9');
+
+      expect(allowed).toBe(false);
+      expect(prismaMock.rateLimitCounter.upsert).not.toHaveBeenCalled();
     });
   });
 
