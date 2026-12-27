@@ -163,7 +163,7 @@ export function HeroSearchWidget() {
     <div className="bg-white rounded-2xl shadow-2xl overflow-visible">
       {/* ── Category tabs row ─────────────────────────────────────────────── */}
       <div
-        className="flex items-center gap-1 px-3 pt-3 pb-2 overflow-x-auto scrollbar-hide"
+        className="flex items-center gap-1 px-3 pt-3 pb-2 overflow-x-auto scrollbar-hide -mx-3 px-3 snap-x snap-mandatory"
         role="tablist"
         aria-label="Search by category"
       >
@@ -177,9 +177,9 @@ export function HeroSearchWidget() {
               aria-selected={isActive}
               onClick={() => handleTabClick(key)}
               className={[
-                'shrink-0 inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-medium transition-colors whitespace-nowrap',
+                'shrink-0 inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-medium transition-colors whitespace-nowrap min-h-[44px]',
                 isActive
-                  ? 'bg-primary text-white'
+                  ? 'bg-primary text-white shadow-sm'
                   : 'text-ink-secondary hover:text-primary hover:bg-surface',
               ].join(' ')}
             >
@@ -201,8 +201,8 @@ export function HeroSearchWidget() {
 
           {/* Location field */}
           <div className="relative xl:flex-[2] xl:min-w-0">
-            <div className="flex flex-col border border-surface xl:border-r-0 xl:rounded-l-xl xl:rounded-r-none rounded-xl px-3 py-2.5 focus-within:ring-2 focus-within:ring-primary focus-within:z-10 bg-white h-full">
-              <span className="text-[10px] font-semibold text-ink-secondary mb-1">Where?</span>
+            <div className="flex flex-col border border-surface xl:border-r-0 xl:rounded-l-xl xl:rounded-r-none rounded-xl px-3.5 py-3 min-h-[48px] focus-within:ring-2 focus-within:ring-primary focus-within:z-10 bg-white h-full">
+              <span className="text-[11px] font-semibold text-ink-secondary mb-1">Where?</span>
               <div className="flex items-center gap-2">
                 <MapPin size={16} className="text-brand-gold shrink-0" aria-hidden="true" />
                 <input
@@ -251,8 +251,8 @@ export function HeroSearchWidget() {
 
           {/* Property Type field */}
           <div className="xl:flex-[1.5] xl:min-w-0">
-            <div className="flex flex-col border border-surface xl:border-r-0 xl:rounded-none rounded-xl px-3 py-2.5 focus-within:ring-2 focus-within:ring-primary focus-within:z-10 bg-white h-full">
-              <span className="block text-[10px] font-semibold text-ink-secondary mb-1">Property Type</span>
+            <div className="flex flex-col border border-surface xl:border-r-0 xl:rounded-none rounded-xl px-3.5 py-3 min-h-[48px] focus-within:ring-2 focus-within:ring-primary focus-within:z-10 bg-white h-full">
+              <span className="block text-[11px] font-semibold text-ink-secondary mb-1">Property Type</span>
               <div className="flex items-center gap-2">
                 <Home size={16} className="text-[#c4913a] shrink-0" aria-hidden="true" />
                 <select
@@ -275,8 +275,8 @@ export function HeroSearchWidget() {
 
           {/* Price Range field */}
           <div className="xl:flex-[1.5] xl:min-w-0">
-            <div className="flex flex-col border border-surface xl:rounded-none rounded-xl px-3 py-2.5 focus-within:ring-2 focus-within:ring-primary focus-within:z-10 bg-white h-full">
-              <span className="block text-[10px] font-semibold text-ink-secondary mb-1">
+            <div className="flex flex-col border border-surface xl:rounded-none rounded-xl px-3.5 py-3 min-h-[48px] focus-within:ring-2 focus-within:ring-primary focus-within:z-10 bg-white h-full">
+              <span className="block text-[11px] font-semibold text-ink-secondary mb-1">
                 Price Range
               </span>
               <div className="flex items-center gap-2">
@@ -302,7 +302,7 @@ export function HeroSearchWidget() {
           <button
             type="submit"
             aria-label="Search properties"
-            className="xl:ml-2 xl:self-center shrink-0 inline-flex items-center justify-center gap-2 bg-primary hover:bg-primary-hover text-white text-sm font-semibold px-4 py-2.5 xl:rounded-xl rounded-xl transition-colors whitespace-nowrap"
+            className="w-full xl:w-auto xl:ml-2 xl:self-center shrink-0 inline-flex items-center justify-center gap-2 bg-primary hover:bg-primary-hover text-white text-sm font-semibold px-4 py-3.5 xl:py-2.5 xl:rounded-xl rounded-xl transition-colors whitespace-nowrap"
           >
             <Search size={16} aria-hidden="true" />
             <span>Search Properties</span>

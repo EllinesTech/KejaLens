@@ -361,3 +361,14 @@
     animation: hero-slide-up 0.7s cubic-bezier(0.16, 1, 0.3, 1) 1100ms both;
   }
 }
+
+/* Horizontally scrollable rails (category tabs, popular searches, filter chips)
+   render without a visible scrollbar on both mobile and desktop engines. */
+@layer utilities {
+  .scrollbar-hide {
+    scrollbar-width: none;
+  }
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+}

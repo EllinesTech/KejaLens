@@ -23,7 +23,7 @@ import { NAV_ACTION_HREFS } from '../../lib/navigation';
 export function Navbar() {
   return (
     <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-surface shadow-sm">
-      <nav className="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8 flex items-center h-16 md:h-[104px]">
+      <nav className="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8 flex items-center h-16 md:h-[104px] py-1">
 
         {/* ── Zone 1: Logo ── shrink-0, right margin provides clearance from nav */}
         <a href="/" className="shrink-0 mr-6" aria-label="KejaLens home">
@@ -33,7 +33,7 @@ export function Navbar() {
             width={420}
             height={140}
             priority
-            className="h-12 md:h-[78px] w-auto object-contain"
+            className="h-10 sm:h-12 md:h-[78px] w-auto object-contain"
           />
         </a>
 

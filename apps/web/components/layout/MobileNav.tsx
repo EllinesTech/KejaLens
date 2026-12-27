@@ -63,7 +63,7 @@ export function MobileNav() {
       {/* Hamburger / close toggle */}
       <button
         type="button"
-        className="md:hidden ml-auto p-2 rounded-lg text-ink-secondary hover:text-ink hover:bg-surface transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+        className="md:hidden ml-auto p-2.5 rounded-lg text-ink-secondary hover:text-ink hover:bg-surface transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
         aria-label="Toggle navigation menu"
         aria-expanded={drawerOpen}
         aria-controls={DRAWER_ID}

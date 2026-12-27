@@ -225,7 +225,7 @@ export default function FloatingComm() {
         <button
           onClick={() => setOpen(true)}
           aria-label="Open support chat"
-          className="fixed bottom-24 md:bottom-6 right-4 z-50 w-14 h-14 rounded-full bg-brand-emerald hover:bg-primary-hover text-white shadow-lg flex items-center justify-center transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold"
+          className="fixed bottom-[calc(env(safe-area-inset-bottom)+0.75rem)] md:bottom-6 right-4 z-50 w-14 h-14 rounded-full bg-brand-emerald hover:bg-primary-hover text-white shadow-lg flex items-center justify-center transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold"
         >
           <MessageCircle size={24} />
         </button>
@@ -233,7 +233,7 @@ export default function FloatingComm() {
 
       {/* Expanded Panel */}
       {open && (
-        <div className="fixed bottom-24 md:bottom-6 right-4 z-50 w-80 max-w-[calc(100vw-2rem)] bg-brand-ivory rounded-2xl shadow-2xl border border-brand-gold/20 flex flex-col overflow-hidden max-h-[520px]">
+        <div className="fixed bottom-[calc(env(safe-area-inset-bottom)+0.75rem)] md:bottom-6 right-4 z-50 w-80 max-w-[calc(100vw-2rem)] bg-brand-ivory rounded-2xl shadow-2xl border border-brand-gold/20 flex flex-col overflow-hidden max-h-[520px]">
           {/* Header */}
           <div className="flex items-center justify-between px-4 py-3 bg-brand-emerald text-white shrink-0">
             <div className="flex items-center gap-2">
@@ -396,7 +396,7 @@ export default function FloatingComm() {
               </div>
 
               {/* Input */}
-              <div className="shrink-0 border-t border-surface bg-white px-3 py-2 flex gap-2">
+              <div className="shrink-0 border-t border-surface bg-white px-3 py-2 pb-[env(safe-area-inset-bottom)] flex gap-2">
                 <input
                   type="text"
                   value={inputText}

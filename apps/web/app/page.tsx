@@ -326,17 +326,17 @@ export default function HomePage() {
 
           {/* Dark green gradient: strong on the left, fades to transparent right on desktop.
               On mobile: covers whole hero for text legibility. */}
-          <div className="absolute inset-0 bg-gradient-to-b from-brand-charcoal/90 via-brand-charcoal/85 to-brand-charcoal/80 lg:bg-gradient-to-r lg:from-brand-charcoal/95 lg:from-0% lg:via-brand-charcoal/80 lg:via-45% lg:to-transparent lg:to-75%" />
+          <div className="absolute inset-0 bg-gradient-to-b from-brand-charcoal/80 via-brand-charcoal/65 to-brand-charcoal/50 lg:bg-gradient-to-r lg:from-brand-charcoal/95 lg:from-0% lg:via-brand-charcoal/80 lg:via-45% lg:to-transparent lg:to-75%" />
 
           {/* Woman cutout — full viewport on mobile (above text), right column on desktop.
               On mobile she sits in the top portion of the hero as an evocative image. */}
           <div
-            className="absolute right-0 bottom-0 pointer-events-none select-none hero-girl
-              /* Mobile: right-aligned, bottom-anchored, partial height so she doesn't
-                 cover the text content column */
-              h-[55vw] max-h-[320px] w-auto
+            className="absolute right-0 top-[76px] bottom-auto pointer-events-none select-none hero-girl
+              /* Mobile: top-anchored on the right edge, partial height so her face
+                 and upper body sit high above the search panel */
+              h-[62vw] max-h-[340px] w-auto
               /* Tablet sm-md: slightly larger, still right */
-              sm:h-[45vw] sm:max-h-[400px]
+              sm:h-[50vw] sm:max-h-[400px]
               /* Desktop lg+: original design — full-height right column */
               lg:h-auto lg:max-h-none lg:top-16 lg:bottom-auto lg:w-[42%]"
             style={{ maxWidth: '580px' }}
@@ -355,12 +355,11 @@ export default function HomePage() {
           {/* Content column — full width on mobile, left 54% on desktop.
               On mobile pb ensures room for search widget pinned to bottom. */}
           <div
-            className="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 flex flex-col justify-start"
-            style={{ minHeight: '88vh', paddingTop: '72px', paddingBottom: '10rem' }}
+            className="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 flex flex-col justify-start min-h-[86svh] lg:min-h-[88vh] pt-[72px] pb-[19rem] lg:pb-40"
           >
-            {/* On mobile this column is narrower (w-[62%]) so the lady is visible
-                on the right; on small screens with no image room it uses full width. */}
-            <div className="w-[62%] sm:w-[65%] lg:w-[54%] xl:w-[52%] flex flex-col gap-4 lg:gap-5">
+            {/* On mobile this column is wider because the lady is top-anchored at a
+                short height; on lg+ it narrows to the left 54% desktop layout. */}
+            <div className="w-[88%] sm:w-[70%] lg:w-[54%] xl:w-[52%] flex flex-col gap-4 lg:gap-5">
 
               {/* Eyebrow: gold lines + label */}
               <div className="flex items-center gap-3">
@@ -410,11 +409,11 @@ export default function HomePage() {
           </div>
 
           {/* Search bar — pinned to the bottom of the hero, overlaps the section below */}
-          <div className="absolute left-0 right-0 z-20 px-4 sm:px-6 lg:px-8 hero-search-widget" style={{ bottom: '-60px' }}>
+          <div className="absolute left-0 right-0 z-40 px-4 sm:px-6 lg:px-8 hero-search-widget bottom-0 lg:bottom-[-60px]">
             <div className="mx-auto max-w-7xl">
               <HeroSearchWidget />
               {/* Popular searches — visible on mobile too (xs and up) */}
-              <div className="flex flex-wrap items-center justify-center gap-2 mt-3 pb-1">
+              <div className="flex items-center gap-2 mt-3 pb-1 overflow-x-auto scrollbar-hide -mx-4 px-4 md:flex-wrap md:justify-center md:overflow-visible">
                 <span className="bg-black/50 text-white text-xs font-semibold rounded-full px-3 py-1.5 flex items-center gap-1.5 shrink-0 shadow-sm">
                   🔥 <span>Popular:</span>
                 </span>
@@ -422,7 +421,7 @@ export default function HomePage() {
                   <Link
                     key={href}
                     href={href}
-                    className="bg-primary hover:bg-primary-hover text-white text-xs font-medium rounded-full px-3 py-1.5 transition-colors whitespace-nowrap shadow-sm"
+                    className="bg-primary hover:bg-primary-hover text-white text-xs font-medium rounded-full px-3 py-1.5 transition-colors whitespace-nowrap shrink-0 shadow-sm"
                   >
                     {label}
                   </Link>
@@ -433,7 +432,7 @@ export default function HomePage() {
         </section>
 
         {/* 4. Property Categories — pt accounts for the hero search bar overlapping from above */}
-        <section className="bg-background pt-28 md:pt-32 pb-16 md:pb-20">
+        <section className="bg-background pt-8 md:pt-32 pb-16 md:pb-20">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <span className="section-kicker block text-center mb-2">Start where you are</span>
             <h2 className="font-serif text-3xl text-ink text-center mb-10">Browse by Category</h2>
