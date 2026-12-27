@@ -10,7 +10,7 @@
  */
 
 import React, { useState } from 'react';
-import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
@@ -242,12 +242,6 @@ describe('Settings panel — write-only credential inputs', () => {
   it('credential inputs start with an empty value (not pre-filled from server)', () => {
     render(<TestSettingsPanel />);
 
-    const paystackSecret = screen.getByRole('textbox', {
-      hidden: true,
-      // password inputs are type=password so not role=textbox; use aria-label
-    }).closest('input') ?? screen.getByLabelText('PAYSTACK Secret Key (test)') as HTMLInputElement;
-
-    // The input's value should be empty — no server secret rendered
     const input = screen.getByLabelText('PAYSTACK Secret Key (test)') as HTMLInputElement;
     expect(input.value).toBe('');
     expect(input.type).toBe('password');

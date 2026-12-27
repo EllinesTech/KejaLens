@@ -6,7 +6,7 @@ import { SearchService } from '../search/search.service';
 import { AuditService } from '../common/audit.service';
 import { MailService } from '../common/mail.service';
 import { NotificationService } from '../notifications/notification.service';
-import { R2Service } from '../storage/r2.service';
+import { R2Service, FALLBACK_COVER_IMAGE } from '../storage/r2.service';
 import { toListingDocument } from '../search/listing-document.mapper';
 import {
   CreateListingBody,
@@ -17,7 +17,6 @@ import {
 
 const SEED_ADVERTISER_EMAIL = 'seed@kejalens.internal';
 
-const FALLBACK_COVER_IMAGE = '/images/properties/modern-house.jpg';
 const RADIUS_CANDIDATE_CAP = 1000;
 
 function slugifyTitle(title: string): string {
@@ -39,6 +38,9 @@ type HydratedListingRow = Prisma.ListingGetPayload<{
 
 /** Listing with all associated images, ordered for the detail/gallery page. */
 export type ListingWithImages = Listing & { images: ListingImage[] };
+
+/** Listing row plus its resolved cover image URL, for card/grid rendering. */
+export type ListingWithCover = Listing & { imageUrl: string };
 
 /** Search hit shape returned by the public search endpoint. */
 export interface SearchListingHit {
@@ -93,13 +95,14 @@ export class ListingsService {
     private readonly r2: R2Service,
   ) {}
 
-  async findAll(query: ListListingsQuery): Promise<Listing[]> {
+  async findAll(query: ListListingsQuery): Promise<ListingWithCover[]> {
+    let rows: Listing[];
     if (query.lat !== undefined && query.lng !== undefined) {
       const { lat, lng, radiusKm, page, pageSize } = query;
       const offset = (page - 1) * pageSize;
       // PostGIS geography proximity: filter by ST_DWithin, order by KNN distance.
       // Always tagged-template parameters — never string concatenation.
-      const rows = await this.prisma.$queryRaw<Listing[]>`
+      rows = await this.prisma.$queryRaw<Listing[]>`
         SELECT * FROM "Listing"
         WHERE status = 'PUBLISHED'
           AND ST_DWithin(
@@ -110,25 +113,56 @@ export class ListingsService {
         ORDER BY location <-> ST_SetSRID(ST_MakePoint(${lng}, ${lat}), 4326)::geography
         LIMIT ${pageSize}
         OFFSET ${offset}`;
-      return rows;
-    }
+    } else {
+      const where: Prisma.ListingWhereInput = { status: 'PUBLISHED' };
+      if (query.category) {
+        where.category = query.category;
+      }
+      if (query.county) {
+        where.county = { contains: query.county, mode: 'insensitive' };
+      }
+      if (query.bedrooms !== undefined) {
+        where.bedrooms = { gte: query.bedrooms };
+      }
 
-    const where: Prisma.ListingWhereInput = { status: 'PUBLISHED' };
-    if (query.category) {
-      where.category = query.category;
+      rows = await this.prisma.listing.findMany({
+        where,
+        skip: (query.page - 1) * query.pageSize,
+        take: query.pageSize,
+        orderBy: { createdAt: 'desc' },
+      });
     }
-    if (query.county) {
-      where.county = { contains: query.county, mode: 'insensitive' };
-    }
-    if (query.bedrooms !== undefined) {
-      where.bedrooms = { gte: query.bedrooms };
-    }
+    return this.hydrateCoverUrls(rows);
+  }
 
-    return this.prisma.listing.findMany({
-      where,
-      skip: (query.page - 1) * query.pageSize,
-      take: query.pageSize,
-      orderBy: { createdAt: 'desc' },
+  /**
+   * Attach a resolved cover URL (imageUrl) to each listing row so consumers of
+   * the plain list endpoint (e.g. the detail page's similar-properties rail)
+   * receive a full public URL instead of a raw storage key. Prefer a stored
+   * urlOrPath; fall back to resolving the bare storageKey.
+   */
+  private async hydrateCoverUrls(rows: Listing[]): Promise<ListingWithCover[]> {
+    if (rows.length === 0) return [];
+    // One cover per listing: the lowest-sort PHOTO, picked from an ascending list.
+    const covers = await this.prisma.listingImage.findMany({
+      where: { listingId: { in: rows.map((row) => row.id) }, type: 'PHOTO' },
+      orderBy: { sortOrder: 'asc' },
+      select: { listingId: true, urlOrPath: true, storageKey: true },
+    });
+    const coverByListing = new Map<
+      string,
+      { urlOrPath: string | null; storageKey: string }
+    >();
+    for (const cover of covers) {
+      if (!coverByListing.has(cover.listingId)) coverByListing.set(cover.listingId, cover);
+    }
+    return rows.map((row) => {
+      const cover = coverByListing.get(row.id);
+      const rawRef = cover?.urlOrPath ?? cover?.storageKey ?? null;
+      const imageUrl = rawRef
+        ? this.r2.resolvePublicImageUrl(rawRef, FALLBACK_COVER_IMAGE)
+        : FALLBACK_COVER_IMAGE;
+      return { ...row, imageUrl };
     });
   }
 

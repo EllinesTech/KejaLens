@@ -18,6 +18,12 @@ const ALLOWED_TYPES = [...ALLOWED_IMAGE_TYPES, ...ALLOWED_DOCUMENT_TYPES];
 const MAX_IMAGE_BYTES = 10 * 1024 * 1024; // 10 MB
 const MAX_DOCUMENT_BYTES = 50 * 1024 * 1024; // 50 MB
 
+/**
+ * Placeholder shown when a listing has no cover image or the public base URL
+ * is unconfigured. Single source of truth for every public read path.
+ */
+export const FALLBACK_COVER_IMAGE = '/images/properties/modern-house.jpg';
+
 function getClient(): S3Client {
   const accountId = process.env.R2_ACCOUNT_ID;
   const accessKeyId = process.env.R2_ACCESS_KEY_ID;
@@ -114,16 +120,6 @@ export class R2Service {
   }
 
   /**
-   * Build the public URL for an object (requires the bucket to be public).
-   * Throws if R2_PUBLIC_BASE_URL is not configured.
-   */
-  getPublicUrl(key: string): string {
-    const base = process.env.R2_PUBLIC_BASE_URL;
-    if (!base) throw new Error('R2_PUBLIC_BASE_URL is not configured.');
-    return `${base.replace(/\/$/, '')}/${key}`;
-  }
-
-  /**
    * Resolve a storage key to its full public URL.
    *
    * - If key already starts with http/https, return it unchanged (no double-prefix).
@@ -131,8 +127,8 @@ export class R2Service {
    * - If R2_PUBLIC_BASE_URL is not configured, return the fallback or throw.
    * - Otherwise prepend the configured base URL.
    *
-   * Use this instead of getPublicUrl() wherever raw storageKey values from the
-   * database may be returned to the frontend.
+   * Use this wherever raw storageKey values from the database may be returned
+   * to the frontend; private documents keep their presigned-URL paths.
    */
   resolvePublicImageUrl(key: string, fallback?: string): string {
     if (!key) return fallback ?? key;
@@ -141,11 +137,14 @@ export class R2Service {
       return key;
     }
     const base = process.env.R2_PUBLIC_BASE_URL;
-    if (!base) {
+    // Treat a malformed base (missing scheme, empty after trim) as unconfigured
+    // rather than silently emitting an invalid URL.
+    const isUsableBase = typeof base === 'string' && /^https?:\/\//.test(base.trim());
+    if (!isUsableBase) {
       if (fallback !== undefined) return fallback;
       throw new Error('R2_PUBLIC_BASE_URL is not configured.');
     }
-    return `${base.replace(/\/$/, '')}/${key}`;
+    return `${base.trim().replace(/\/+$/, '')}/${key}`;
   }
 
   /**

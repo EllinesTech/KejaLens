@@ -6,6 +6,10 @@
 
 import type { PropertyCardProps } from '../components/property/PropertyCard';
 
+/** Placeholder shown when a listing has no resolvable cover image. */
+export const FALLBACK_COVER_IMAGE = '/images/properties/modern-house.jpg';
+
+
 export interface ListingDetail extends PropertyCardProps {
   description: string;
   area?: string;

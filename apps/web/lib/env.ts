@@ -10,12 +10,6 @@ const envSchema = z.object({
         ? 'https://api.kejalens.ellines.co.ke/api/v1'
         : 'http://localhost:4000/api/v1',
     ),
-  /**
-   * Public base URL for Cloudflare R2 image delivery.
-   * Example: https://media.kejalens.co.ke
-   * Optional — when absent, image URLs returned by the API are used as-is.
-   */
-  NEXT_PUBLIC_R2_PUBLIC_URL: z.string().url().optional(),
 });
 
 export type WebEnv = z.infer<typeof envSchema>;
@@ -27,7 +21,6 @@ export function getEnv(): WebEnv {
     const result = envSchema.safeParse({
       NODE_ENV: process.env.NODE_ENV,
       NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL,
-      NEXT_PUBLIC_R2_PUBLIC_URL: process.env.NEXT_PUBLIC_R2_PUBLIC_URL,
     });
     if (!result.success) {
       const issues = result.error.issues

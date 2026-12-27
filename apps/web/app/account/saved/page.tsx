@@ -2,8 +2,10 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import Image from 'next/image';
 import { useAuth } from '../../../lib/auth-context';
 import { getEnv } from '../../../lib/env';
+import { FALLBACK_COVER_IMAGE } from '../../../lib/listings';
 import { Navbar } from '../../../components/layout/Navbar';
 import { Footer } from '../../../components/layout/Footer';
 
@@ -16,6 +18,7 @@ interface SavedListing {
     county: string;
     priceAmount: string;
     currency: string;
+    coverUrl?: string;
   };
 }
 
@@ -61,12 +64,31 @@ export default function SavedPropertiesPage() {
             {saved.map((s) => (
               <li key={s.listingId} className="border border-surface rounded-lg p-4">
                 {s.listing ? (
-                  <Link
-                    href={`/properties/${s.listing.slug}`}
-                    className="font-medium text-ink hover:text-primary"
-                  >
-                    {s.listing.title}
-                  </Link>
+                  <div className="flex items-center gap-4">
+                    <div className="shrink-0 w-32 h-24 relative rounded-lg overflow-hidden bg-surface">
+                      <Image
+                        src={s.listing.coverUrl || FALLBACK_COVER_IMAGE}
+                        alt={s.listing.title}
+                        fill
+                        className="object-cover"
+                        sizes="128px"
+                      />
+                    </div>
+                    <div>
+                      <Link
+                        href={`/properties/${s.listing.slug}`}
+                        className="font-medium text-ink hover:text-primary"
+                      >
+                        {s.listing.title}
+                      </Link>
+                      <p className="text-xs text-ink-secondary mt-1">
+                        {s.listing.county} County — {s.listing.currency}{' '}
+                        {Number(s.listing.priceAmount).toLocaleString('en-KE', {
+                          maximumFractionDigits: 0,
+                        })}
+                      </p>
+                    </div>
+                  </div>
                 ) : (
                   <span className="text-muted">Listing #{s.listingId}</span>
                 )}

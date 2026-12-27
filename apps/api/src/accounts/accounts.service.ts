@@ -2,9 +2,7 @@ import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/commo
 import { PrismaService } from '../database/prisma.service';
 import { AuditService } from '../common/audit.service';
 import { SearchService } from '../search/search.service';
-import { R2Service } from '../storage/r2.service';
-
-const FALLBACK_COVER_IMAGE = '/images/properties/modern-house.jpg';
+import { R2Service, FALLBACK_COVER_IMAGE } from '../storage/r2.service';
 
 @Injectable()
 export class AccountsService {

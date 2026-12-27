@@ -18,6 +18,9 @@ const prismaMock = {
     findMany: jest.fn().mockResolvedValue([]),
     count: jest.fn().mockResolvedValue(0),
   },
+  listingImage: {
+    findMany: jest.fn().mockResolvedValue([]),
+  },
   subscription: {
     findFirst: jest.fn().mockResolvedValue(null),
   },
@@ -93,13 +96,21 @@ function fakeListing(overrides: Record<string, unknown> = {}) {
 
 describe('ListingsService', () => {
   let service: ListingsService;
+  let r2Mock: { resolvePublicImageUrl: jest.Mock };
 
   beforeEach(() => {
     const notificationsMock = { dispatch: jest.fn().mockResolvedValue(undefined) };
-    const r2Mock = { resolvePublicImageUrl: jest.fn((key: string, fallback?: string) => fallback ?? key) };
+    r2Mock = {
+      resolvePublicImageUrl: jest.fn((key: string) =>
+        key.startsWith('http://') || key.startsWith('https://') || key.startsWith('/')
+          ? key
+          : `https://media.kejalens.co.ke/${key}`,
+      ),
+    };
     service = new ListingsService(prismaMock as never, searchMock as never, auditMock as never, mailMock as never, notificationsMock as never, r2Mock as never);
     jest.clearAllMocks();
     prismaMock.$executeRaw.mockResolvedValue(1);
+    prismaMock.listingImage.findMany.mockResolvedValue([]);
     prismaMock.userRoleAssignment.findMany.mockResolvedValue([]);
     prismaMock.notification.create.mockResolvedValue({});
     prismaMock.subscription.findFirst.mockResolvedValue(null);
@@ -389,6 +400,141 @@ describe('ListingsService', () => {
       expect(prismaMock.$queryRaw).toHaveBeenCalledTimes(1);
       expect(String(prismaMock.$queryRaw.mock.calls[0][0][0])).toContain('ST_DWithin');
       expect(prismaMock.listing.findMany).not.toHaveBeenCalled();
+    });
+
+    it('hydrates each row with a resolved cover imageUrl from the photo join', async () => {
+      prismaMock.listing.findMany.mockResolvedValue([fakeListing({ status: 'PUBLISHED' })]);
+      prismaMock.listingImage.findMany.mockResolvedValue([
+        { listingId: 'listing-1', urlOrPath: null, storageKey: 'listings/abc/cover.jpg' },
+      ]);
+
+      const rows = await service.findAll({ page: 1, pageSize: 20, radiusKm: 10 });
+
+      expect(prismaMock.listingImage.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: expect.objectContaining({
+            listingId: { in: ['listing-1'] },
+            type: 'PHOTO',
+          }),
+        }),
+      );
+      expect(rows[0].imageUrl).toBe('https://media.kejalens.co.ke/listings/abc/cover.jpg');
+    });
+
+    it('prefers a stored urlOrPath over resolving the storageKey', async () => {
+      prismaMock.listing.findMany.mockResolvedValue([fakeListing({ status: 'PUBLISHED' })]);
+      prismaMock.listingImage.findMany.mockResolvedValue([
+        {
+          listingId: 'listing-1',
+          urlOrPath: 'https://media.kejalens.co.ke/listings/abc/stored.jpg',
+          storageKey: 'listings/abc/stored.jpg',
+        },
+      ]);
+
+      const rows = await service.findAll({ page: 1, pageSize: 20, radiusKm: 10 });
+
+      expect(rows[0].imageUrl).toBe('https://media.kejalens.co.ke/listings/abc/stored.jpg');
+      expect(r2Mock.resolvePublicImageUrl).toHaveBeenCalledWith(
+        'https://media.kejalens.co.ke/listings/abc/stored.jpg',
+        '/images/properties/modern-house.jpg',
+      );
+    });
+
+    it('falls back to the placeholder cover when a listing has no photo', async () => {
+      prismaMock.listing.findMany.mockResolvedValue([fakeListing({ status: 'PUBLISHED' })]);
+      prismaMock.listingImage.findMany.mockResolvedValue([]);
+
+      const rows = await service.findAll({ page: 1, pageSize: 20, radiusKm: 10 });
+
+      expect(rows[0].imageUrl).toBe('/images/properties/modern-house.jpg');
+    });
+
+    it('hydrates covers on the PostGIS proximity path too', async () => {
+      prismaMock.$queryRaw.mockResolvedValue([fakeListing({ id: 'listing-raw', status: 'PUBLISHED' })]);
+      prismaMock.listingImage.findMany.mockResolvedValue([
+        { listingId: 'listing-raw', urlOrPath: null, storageKey: 'listings/raw/cover.jpg' },
+      ]);
+
+      const rows = await service.findAll({
+        page: 1,
+        pageSize: 20,
+        radiusKm: 10,
+        lat: -1.26,
+        lng: 36.8,
+      });
+
+      expect(rows[0].imageUrl).toBe('https://media.kejalens.co.ke/listings/raw/cover.jpg');
+    });
+  });
+
+  // ─── findOneBySlug ─────────────────────────────────────────────────────────
+
+  describe('findOneBySlug', () => {
+    const fakeImage = (overrides: Record<string, unknown> = {}) => ({
+      id: 'image-1',
+      listingId: 'listing-1',
+      type: 'PHOTO',
+      storageKey: 'listings/abc/1.jpg',
+      urlOrPath: null,
+      mimeType: 'image/jpeg',
+      sizeBytes: 1024,
+      width: null,
+      height: null,
+      sortOrder: 0,
+      altText: null,
+      createdAt: new Date(),
+      ...overrides,
+    });
+
+    it('resolves a full URL for images whose urlOrPath is null', async () => {
+      prismaMock.listing.findUnique.mockResolvedValue(
+        fakeListing({
+          status: 'PUBLISHED',
+          images: [fakeImage({ urlOrPath: null, storageKey: 'listings/abc/1.jpg' })],
+        }),
+      );
+
+      const listing = await service.findOneBySlug('kileleshwa-2-bedroom-rental');
+
+      expect(listing.images[0].urlOrPath).toBe(
+        'https://media.kejalens.co.ke/listings/abc/1.jpg',
+      );
+      expect(r2Mock.resolvePublicImageUrl).toHaveBeenCalledWith(
+        'listings/abc/1.jpg',
+        '/images/properties/modern-house.jpg',
+      );
+    });
+
+    it('keeps an already-stored urlOrPath untouched', async () => {
+      prismaMock.listing.findUnique.mockResolvedValue(
+        fakeListing({
+          status: 'PUBLISHED',
+          images: [
+            fakeImage({
+              urlOrPath: 'https://media.kejalens.co.ke/listings/abc/stored.jpg',
+            }),
+          ],
+        }),
+      );
+
+      const listing = await service.findOneBySlug('kileleshwa-2-bedroom-rental');
+
+      expect(listing.images[0].urlOrPath).toBe(
+        'https://media.kejalens.co.ke/listings/abc/stored.jpg',
+      );
+      expect(r2Mock.resolvePublicImageUrl).not.toHaveBeenCalled();
+    });
+
+    it('throws NotFoundException when the slug is unknown', async () => {
+      prismaMock.listing.findUnique.mockResolvedValue(null);
+      await expect(service.findOneBySlug('missing-slug')).rejects.toThrow(NotFoundException);
+    });
+
+    it('throws NotFoundException when the listing is not PUBLISHED', async () => {
+      prismaMock.listing.findUnique.mockResolvedValue(fakeListing({ status: 'DRAFT' }));
+      await expect(service.findOneBySlug('kileleshwa-2-bedroom-rental')).rejects.toThrow(
+        NotFoundException,
+      );
     });
   });
 

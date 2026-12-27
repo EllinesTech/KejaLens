@@ -1,4 +1,4 @@
-import { R2Service } from './r2.service';
+import { R2Service, FALLBACK_COVER_IMAGE } from './r2.service';
 
 describe('R2Service', () => {
   let service: R2Service;
@@ -9,28 +9,8 @@ describe('R2Service', () => {
     delete process.env.R2_PUBLIC_BASE_URL;
   });
 
-  // ── getPublicUrl ──────────────────────────────────────────────────────────
-
-  describe('getPublicUrl', () => {
-    it('constructs a full URL from base + key', () => {
-      process.env.R2_PUBLIC_BASE_URL = 'https://media.kejalens.co.ke';
-      expect(service.getPublicUrl('listings/abc/photo.jpg')).toBe(
-        'https://media.kejalens.co.ke/listings/abc/photo.jpg',
-      );
-    });
-
-    it('strips a trailing slash from the base URL', () => {
-      process.env.R2_PUBLIC_BASE_URL = 'https://media.kejalens.co.ke/';
-      expect(service.getPublicUrl('listings/abc/photo.jpg')).toBe(
-        'https://media.kejalens.co.ke/listings/abc/photo.jpg',
-      );
-    });
-
-    it('throws when R2_PUBLIC_BASE_URL is not set', () => {
-      expect(() => service.getPublicUrl('listings/abc/photo.jpg')).toThrow(
-        'R2_PUBLIC_BASE_URL is not configured.',
-      );
-    });
+  it('exposes the shared fallback cover placeholder', () => {
+    expect(FALLBACK_COVER_IMAGE).toBe('/images/properties/modern-house.jpg');
   });
 
   // ── resolvePublicImageUrl ─────────────────────────────────────────────────
@@ -62,9 +42,31 @@ describe('R2Service', () => {
       );
     });
 
+    it('treats a scheme-less base URL as unconfigured and returns the fallback', () => {
+      process.env.R2_PUBLIC_BASE_URL = 'media.kejalens.co.ke';
+      expect(service.resolvePublicImageUrl('listings/abc/photo.jpg', FALLBACK_COVER_IMAGE)).toBe(
+        FALLBACK_COVER_IMAGE,
+      );
+    });
+
+    it('throws for a scheme-less base URL when no fallback is provided', () => {
+      process.env.R2_PUBLIC_BASE_URL = 'media.kejalens.co.ke';
+      expect(() => service.resolvePublicImageUrl('listings/abc/photo.jpg')).toThrow(
+        'R2_PUBLIC_BASE_URL is not configured.',
+      );
+    });
+
+    it('treats an empty base URL string as unconfigured', () => {
+      process.env.R2_PUBLIC_BASE_URL = '   ';
+      expect(service.resolvePublicImageUrl('listings/abc/photo.jpg', FALLBACK_COVER_IMAGE)).toBe(
+        FALLBACK_COVER_IMAGE,
+      );
+    });
+
     it('returns the fallback when base URL is missing and a fallback is provided', () => {
-      const fallback = '/images/properties/modern-house.jpg';
-      expect(service.resolvePublicImageUrl('listings/abc/photo.jpg', fallback)).toBe(fallback);
+      expect(service.resolvePublicImageUrl('listings/abc/photo.jpg', FALLBACK_COVER_IMAGE)).toBe(
+        FALLBACK_COVER_IMAGE,
+      );
     });
 
     it('throws when base URL is missing and no fallback is provided', () => {
@@ -74,8 +76,7 @@ describe('R2Service', () => {
     });
 
     it('returns the fallback for an empty key', () => {
-      const fallback = '/images/properties/modern-house.jpg';
-      expect(service.resolvePublicImageUrl('', fallback)).toBe(fallback);
+      expect(service.resolvePublicImageUrl('', FALLBACK_COVER_IMAGE)).toBe(FALLBACK_COVER_IMAGE);
     });
 
     it('handles a pub-*.r2.dev style URL unchanged', () => {

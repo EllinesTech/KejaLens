@@ -24,7 +24,11 @@ import { VideoPlayer } from '../../../components/property/VideoPlayer';
 import { EnquiryForm } from '../../../components/listings/EnquiryForm';
 import { VerificationBadge } from '../../../components/listings/VerificationBadge';
 import { apiClient } from '../../../lib/api';
-import { getCanonicalListings, getListingBySlug } from '../../../lib/listings';
+import {
+  getCanonicalListings,
+  getListingBySlug,
+  FALLBACK_COVER_IMAGE,
+} from '../../../lib/listings';
 import { SITE_URL } from '../../../lib/site';
 
 export const revalidate = 300;
@@ -136,6 +140,38 @@ async function fetchListing(slug: string): Promise<ListingData | null> {
   return listingFromCatalogue(slug);
 }
 
+/** Row shape returned by GET /listings (Listing fields plus imageUrl). */
+type SimilarListingRow = {
+  id: string;
+  slug: string;
+  title: string;
+  category: PropertyCardProps['category'];
+  priceAmount: string;
+  currency: string;
+  county: string;
+  locality: string;
+  bedrooms?: number | null;
+  bathrooms?: number | null;
+  imageUrl?: string;
+};
+
+function toSimilarCard(row: SimilarListingRow): PropertyCardProps {
+  return {
+    id: row.id,
+    slug: row.slug,
+    title: row.title,
+    imageUrl: row.imageUrl || FALLBACK_COVER_IMAGE,
+    category: row.category,
+    priceAmount: row.priceAmount,
+    currency: row.currency as PropertyCardProps['currency'],
+    county: row.county,
+    locality: row.locality,
+    bedrooms: row.bedrooms ?? undefined,
+    bathrooms: row.bathrooms ?? undefined,
+    status: 'PUBLISHED',
+  };
+}
+
 async function fetchSimilar(
   category: string,
   county: string,
@@ -146,8 +182,15 @@ async function fetchSimilar(
       `/listings?category=${category}&county=${encodeURIComponent(county)}&pageSize=5&status=PUBLISHED`,
     );
     if (!res.ok) return [];
-    const data = (await res.json()) as { items?: PropertyCardProps[] };
-    return (data.items ?? []).filter((l) => l.slug !== currentSlug).slice(0, 4);
+    const data = (await res.json()) as
+      | SimilarListingRow[]
+      | { items?: SimilarListingRow[] };
+    // The endpoint returns a bare array; tolerate an items wrapper too.
+    const rows = Array.isArray(data) ? data : (data.items ?? []);
+    return rows
+      .map(toSimilarCard)
+      .filter((l) => l.slug !== currentSlug)
+      .slice(0, 4);
   } catch {
     // Fall back to catalogue.
   }
