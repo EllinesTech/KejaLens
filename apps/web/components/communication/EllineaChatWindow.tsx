@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useRef, useState, useCallback } from 'react';
-import { X, Minus, Send, UserCheck, Sparkles } from 'lucide-react';
+import Image from 'next/image';
+import { X, Minus, Send, UserCheck } from 'lucide-react';
 import { EllineaMessageBubble } from './EllineaMessageBubble';
 import type { ChatMessage } from './EllineaMessageBubble';
 import { EllineaTypingIndicator } from './EllineaTypingIndicator';
@@ -182,7 +183,9 @@ export function EllineaChatWindow({ isOpen, onMinimise, onClose, apiBase }: Prop
         const fallback: ChatMessage = {
           id: 'err-' + Date.now(),
           role: 'system',
-          body: 'You appear to be offline. Please check your connection and try again.',
+          body: navigator.onLine
+            ? 'Something went wrong reaching our servers. Please try again shortly.'
+            : 'You appear to be offline. Please check your connection and try again.',
           createdAt: new Date().toISOString(),
         };
         setMessages((prev) => [...prev.filter((m) => m.id !== tempId), userMsg, fallback]);
@@ -246,7 +249,9 @@ export function EllineaChatWindow({ isOpen, onMinimise, onClose, apiBase }: Prop
       const errMsg: ChatMessage = {
         id: 'handoff-err-' + Date.now(),
         role: 'system',
-        body: "You appear to be offline. Please check your connection and try again.",
+        body: navigator.onLine
+          ? "We couldn't reach our servers right now. Please try again or use the contact options below."
+          : "You appear to be offline. Please check your connection and try again.",
         createdAt: new Date().toISOString(),
       };
       setMessages((prev) => [...prev, errMsg]);
@@ -286,9 +291,15 @@ export function EllineaChatWindow({ isOpen, onMinimise, onClose, apiBase }: Prop
       {/* Header */}
       <div className="flex items-center justify-between px-4 py-3 bg-brand-emerald text-white shrink-0">
         <div className="flex items-center gap-3">
-          {/* Avatar */}
-          <div className="w-9 h-9 rounded-full bg-brand-gold/20 border-2 border-brand-gold/40 flex items-center justify-center shrink-0">
-            <Sparkles size={16} className="text-brand-gold" aria-hidden="true" />
+          {/* Avatar — KejaLens logo */}
+          <div className="w-9 h-9 rounded-full overflow-hidden border-2 border-brand-gold/40 shrink-0 bg-white">
+            <Image
+              src="/images/ellinea-avatar.png"
+              alt="KejaLens"
+              width={36}
+              height={36}
+              className="w-full h-full object-cover"
+            />
           </div>
           <div>
             <div className="flex items-center gap-1.5">
