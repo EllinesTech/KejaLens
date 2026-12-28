@@ -16,6 +16,7 @@ const OPENING_MESSAGE: ChatMessage = {
 };
 
 
+interface Props {
   isOpen: boolean;
   onMinimise: () => void;
   onClose: () => void;
