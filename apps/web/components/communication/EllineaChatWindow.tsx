@@ -172,23 +172,31 @@ export function EllineaChatWindow({ isOpen, onMinimise, onClose, apiBase }: Prop
           }
         } else {
           const fallback: ChatMessage = {
-            id: 'err-' + Date.now(),
-            role: 'system',
-            body: 'Something went wrong. Please try again, or use the contact options below.',
+            id: 'ai-' + Date.now(),
+            role: 'assistant',
+            body: "I'm having a little trouble right now — please try again in a moment, or use one of the contact options below to reach our team directly.",
             createdAt: new Date().toISOString(),
           };
-          setMessages((prev) => [...prev.filter((m) => m.id !== tempId), userMsg, fallback]);
+          setMessages((prev) => [
+            ...prev.filter((m) => m.id !== tempId),
+            { ...userMsg, id: 'sent-' + Date.now() },
+            fallback,
+          ]);
         }
       } catch {
         const fallback: ChatMessage = {
-          id: 'err-' + Date.now(),
-          role: 'system',
+          id: 'ai-' + Date.now(),
+          role: 'assistant',
           body: navigator.onLine
-            ? 'Something went wrong reaching our servers. Please try again shortly.'
-            : 'You appear to be offline. Please check your connection and try again.',
+            ? "I'm not able to connect right now. Please try again in a moment, or reach us directly using the contact options below."
+            : "It looks like you're offline. Please check your connection and try again.",
           createdAt: new Date().toISOString(),
         };
-        setMessages((prev) => [...prev.filter((m) => m.id !== tempId), userMsg, fallback]);
+        setMessages((prev) => [
+          ...prev.filter((m) => m.id !== tempId),
+          { ...userMsg, id: 'sent-' + Date.now() },
+          fallback,
+        ]);
       } finally {
         setSending(false);
       }
@@ -248,10 +256,10 @@ export function EllineaChatWindow({ isOpen, onMinimise, onClose, apiBase }: Prop
       setHandoffState('failed');
       const errMsg: ChatMessage = {
         id: 'handoff-err-' + Date.now(),
-        role: 'system',
+        role: 'assistant',
         body: navigator.onLine
-          ? "We couldn't reach our servers right now. Please try again or use the contact options below."
-          : "You appear to be offline. Please check your connection and try again.",
+          ? "I'm not able to connect right now. Please try again, or reach our team directly using the contact options below."
+          : "It looks like you're offline. Please check your connection and try again.",
         createdAt: new Date().toISOString(),
       };
       setMessages((prev) => [...prev, errMsg]);
