@@ -11,6 +11,10 @@ import { getEnv } from '../config/env';
 import { NotificationService } from '../notifications/notification.service';
 import { AuditService } from '../common/audit.service';
 import { writeDocument } from '../storage/document-store';
+import {
+  assertDocumentSizeWithinLimit,
+  assertSniffedDocumentMime,
+} from '../storage/document-validation';
 import { decryptSecret, encryptSecret } from './credentials.crypto';
 import {
   PaymentProviderKey,
@@ -71,6 +75,17 @@ export interface TransactionFilters {
   userId?: string;
   page: number;
   limit: number;
+}
+
+// ── Screenshot validation ─────────────────────────────────────────────────────
+
+// Shared with the PrivateDocs module: PDF, JPEG, PNG, WebP, 10 MB ceiling,
+// and the single shared magic-byte sniffer (WebP requires the WEBP subtype).
+
+/** Validate a payment screenshot buffer before writing it to R2. */
+export function validateScreenshotBuffer(buf: Buffer): void {
+  assertDocumentSizeWithinLimit(buf.length);
+  assertSniffedDocumentMime(buf);
 }
 
 /**
@@ -503,7 +518,8 @@ export class PaymentsService {
 
     let screenshotKey: string | undefined;
     if (input.screenshot?.buffer?.length) {
-      screenshotKey = `payments/${payment.id}/screenshot-${Date.now()}`;
+      validateScreenshotBuffer(input.screenshot.buffer);
+      screenshotKey = `private/payments/${payment.id}/${Date.now()}-screenshot`;
       await writeDocument(input.screenshot.buffer, screenshotKey);
     }
 

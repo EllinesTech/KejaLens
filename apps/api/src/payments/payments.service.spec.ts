@@ -512,13 +512,16 @@ describe('PaymentsService', () => {
   // ─── Pochi la Biashara ────────────────────────────────────────────────────
 
   describe('pochiSubmit', () => {
+    // Minimal valid PNG buffer (magic bytes: 89 50 4E 47)
+    const PNG_BUFFER = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47]), Buffer.alloc(32, 3)]);
+
     it('records the customer reference and screenshot but never activates', async () => {
       writeDocumentMock.mockResolvedValue(undefined);
 
       const result = await service.pochiSubmit('user-1', {
         paymentId: 'pay-1',
         customerSubmittedRef: 'SBX12345678',
-        screenshot: { buffer: Buffer.from('png-bytes') },
+        screenshot: { buffer: PNG_BUFFER },
       });
 
       expect(result.status).toBe('PENDING');
@@ -526,9 +529,70 @@ describe('PaymentsService', () => {
       const update = prismaMock.payment.update.mock.calls[0][0];
       expect(update.data.provider).toBe('POCHI');
       expect(update.data.customerSubmittedRef).toBe('SBX12345678');
-      expect(String(update.data.screenshotKey)).toMatch(/^payments\/pay-1\//);
+      expect(String(update.data.screenshotKey)).toMatch(/^private\/payments\/pay-1\//);
       expect(prismaMock.subscription.create).not.toHaveBeenCalled();
       expect(auditActions()).toContain('payments.pochi_submitted');
+    });
+
+    it('rejects a screenshot with no recognisable magic bytes', async () => {
+      await expect(
+        service.pochiSubmit('user-1', {
+          paymentId: 'pay-1',
+          customerSubmittedRef: 'SBX12345678',
+          screenshot: { buffer: Buffer.from('not-an-image') },
+        }),
+      ).rejects.toThrow(BadRequestException);
+
+      expect(writeDocumentMock).not.toHaveBeenCalled();
+    });
+
+    it('rejects a screenshot that exceeds 10 MB', async () => {
+      const big = Buffer.concat([PNG_BUFFER, Buffer.alloc(10 * 1024 * 1024 + 1)]);
+
+      await expect(
+        service.pochiSubmit('user-1', {
+          paymentId: 'pay-1',
+          customerSubmittedRef: 'SBX12345678',
+          screenshot: { buffer: big },
+        }),
+      ).rejects.toThrow(BadRequestException);
+
+      expect(writeDocumentMock).not.toHaveBeenCalled();
+    });
+
+    it('rejects a RIFF container that is not WebP (WAV audio)', async () => {
+      const wav = Buffer.concat([
+        Buffer.from('RIFF'),
+        Buffer.alloc(4),
+        Buffer.from('WAVE'),
+        Buffer.alloc(24, 6),
+      ]);
+      await expect(
+        service.pochiSubmit('user-1', {
+          paymentId: 'pay-1',
+          customerSubmittedRef: 'SBX12345678',
+          screenshot: { buffer: wav },
+        }),
+      ).rejects.toThrow(BadRequestException);
+      expect(writeDocumentMock).not.toHaveBeenCalled();
+    });
+    it('accepts a WebP screenshot that matches the PrivateDocs allowlist', async () => {
+      writeDocumentMock.mockResolvedValue(undefined);
+      const webp = Buffer.concat([
+        Buffer.from('RIFF'),
+        Buffer.alloc(4),
+        Buffer.from('WEBP'),
+        Buffer.alloc(24, 5),
+      ]);
+
+      await service.pochiSubmit('user-1', {
+        paymentId: 'pay-1',
+        customerSubmittedRef: 'SBX12345678',
+        screenshot: { buffer: webp },
+      });
+
+      expect(writeDocumentMock).toHaveBeenCalledTimes(1);
+      expect(String(writeDocumentMock.mock.calls[0][1])).toMatch(/^private\/payments\//);
     });
   });
 

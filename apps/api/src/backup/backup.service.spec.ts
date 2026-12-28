@@ -50,6 +50,7 @@ const mockPrisma = {
   backupConfig: { findMany: jest.fn() },
   listingImage: { findMany: jest.fn() },
   verificationDocument: { findMany: jest.fn() },
+  payment: { findMany: jest.fn() },
   user: { findMany: jest.fn() },
 };
 
@@ -83,6 +84,8 @@ beforeEach(() => {
   process.env.BACKUP_ENCRYPTION_KEY = HEX_KEY;
   process.env.BACKUP_DRIVE_FOLDER_ID = 'root_folder_id';
   process.env.GOOGLE_SERVICE_ACCOUNT_KEY = '{}';
+  // Default: no payment screenshots to back up
+  mockPrisma.payment.findMany.mockResolvedValue([]);
 });
 
 describe('BackupService', () => {

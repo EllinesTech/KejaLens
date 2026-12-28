@@ -68,6 +68,18 @@ const envSchema = z.object({
     .default('0000000000000000000000000000000000000000000000000000000000000000'),
   /** Google Drive folder ID of KejaLens_Backups/ root folder. Leave empty in dev. */
   BACKUP_DRIVE_FOLDER_ID: z.string().default(''),
+  /**
+   * R2 private bucket name for verification documents (no public access).
+   * Must be a separate bucket from the public media bucket.
+   * Leave empty in dev; private document upload/retrieval will throw.
+   */
+  R2_PRIVATE_BUCKET_NAME: z.string().default(''),
+  /**
+   * TTL in seconds for presigned GET URLs issued for private documents.
+   * Hard-capped at 900 s (15 minutes) by PrivateDocsService regardless of this value.
+   * Default: 900.
+   */
+  SIGNED_URL_TTL_SECONDS: z.coerce.number().int().positive().default(900),
 });
 
 export type Env = z.infer<typeof envSchema>;

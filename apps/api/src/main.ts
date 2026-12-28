@@ -47,7 +47,7 @@ async function bootstrap() {
     { parseAs: 'buffer' },
     (req, body, done) => {
       const buffer = body as Buffer;
-      (req as FastifyRequest & { rawBody?: Buffer }).rawBody = buffer;
+      (req as unknown as FastifyRequest & { rawBody?: Buffer }).rawBody = buffer;
       if (buffer.length === 0) {
         done(null, {});
         return;
