@@ -357,29 +357,33 @@ export default function HomePage() {
           {/* Content column — full width on mobile, left 54% on desktop.
               On mobile pb ensures room for search widget pinned to bottom. */}
           <div
-            className="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 flex flex-col justify-start min-h-[86svh] lg:min-h-[88vh] pt-[72px] pb-[19rem] lg:pb-40"
+            className="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 flex flex-col justify-start min-h-[86svh] lg:min-h-[88vh] pt-[72px] pb-[19rem] lg:pb-40 max-[430px]:pt-[88px]"
           >
             {/* On mobile this column is wider because the lady is top-anchored at a
                 short height; on lg+ it narrows to the left 54% desktop layout.
                 At the narrowest breakpoint (320px) we keep the column to 60% so
                 the description text does not run behind the woman's image. */}
-            <div className="w-[80%] min-[360px]:w-[70%] lg:w-[54%] xl:w-[52%] flex flex-col gap-4 lg:gap-5">
+            <div className="w-[56%] min-[431px]:w-[70%] lg:w-[54%] xl:w-[52%] flex flex-col gap-4 lg:gap-5">
 
               {/* Eyebrow: gold lines + label */}
               <div className="flex items-center gap-3">
                 <span className="block h-px w-8 bg-brand-gold hero-eyebrow-line" aria-hidden="true" />
-                <span className="text-brand-gold text-xs sm:text-sm font-semibold uppercase tracking-[0.22em] hero-eyebrow-label">
+                <span className="text-brand-gold text-xs sm:text-sm font-semibold uppercase tracking-[0.22em] hero-eyebrow-label max-[430px]:text-[10px] max-[430px]:tracking-[0.12em]">
                   Kenya Property, Made Clearer
                 </span>
                 <span className="block h-px w-8 bg-brand-gold hero-eyebrow-line" style={{ transformOrigin: 'right center' }} aria-hidden="true" />
               </div>
 
-              {/* Headline with gold underline on "Feels Like Yours" */}
-              <h1 className="font-serif text-2xl min-[360px]:text-3xl sm:text-5xl lg:text-6xl text-white leading-[1.1]">
-                <span className="block hero-heading-line-1">Find a Place That{' '}</span>
+              {/* Headline with gold underline on "Feels Like Yours".
+                  Mobile (≤430px): three clean lines — "Find a Place That" /
+                  "Feels Like" / "Yours" — kept inside a narrower left column so
+                  the text never runs into the woman on the right. */}
+              <h1 className="font-serif text-[20px] min-[431px]:text-3xl sm:text-5xl lg:text-6xl text-white leading-[1.1] max-[430px]:leading-[1.2] max-[360px]:text-[17px]">
+                <span className="block hero-heading-line-1 max-[430px]:whitespace-nowrap">Find a Place That{' '}</span>
                 <span className="block hero-heading-line-2 relative inline-block">
                   <span className="relative inline whitespace-nowrap">
-                    Feels Like Yours
+                    <span className="max-[430px]:block">Feels Like</span>{' '}
+                    <span className="max-[430px]:block">Yours</span>
                     <span
                       className="absolute left-0 -bottom-1.5 w-full h-[3px] rounded-full hero-gold-underline"
                       style={{ background: 'linear-gradient(90deg, #c4913a 0%, #e8b96a 100%)', transformOrigin: 'left center' }}
@@ -413,7 +417,7 @@ export default function HomePage() {
           </div>
 
           {/* Search bar — pinned to the bottom of the hero, overlaps the section below */}
-          <div className="absolute left-0 right-0 z-40 px-4 sm:px-6 lg:px-8 hero-search-widget bottom-0 lg:bottom-[-60px]">
+          <div className="absolute left-0 right-0 z-40 px-4 sm:px-6 lg:px-8 hero-search-widget bottom-0 lg:bottom-[-60px] max-[430px]:pb-[4.75rem]">
             <div className="mx-auto max-w-7xl">
               <HeroSearchWidget />
               {/* Popular searches — visible on mobile too (xs and up) */}

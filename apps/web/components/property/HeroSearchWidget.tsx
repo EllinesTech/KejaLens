@@ -79,6 +79,8 @@ export function HeroSearchWidget() {
   const [propertyType, setPropertyType] = useState('');
   const [priceRange, setPriceRange] = useState('');
   const [geoMessage, setGeoMessage] = useState('');
+  // Mobile-only "Advanced Filters" disclosure for the remaining category tabs.
+  const [advancedOpen, setAdvancedOpen] = useState(false);
 
   const locationEntries = useMemo(buildLocationEntries, []);
 
@@ -162,8 +164,11 @@ export function HeroSearchWidget() {
   return (
     <div className="bg-white rounded-2xl shadow-2xl overflow-visible">
       {/* ── Category tabs row ─────────────────────────────────────────────── */}
+      {/* Mobile (≤430px): exactly three tabs (All Properties / For Rent / For Sale)
+          in an equal 3-column grid — no horizontal scrolling. The remaining tabs
+          move into the "Advanced Filters" row below. */}
       <div
-        className="flex items-center gap-1 px-3 pt-3 pb-2 overflow-x-auto scrollbar-hide -mx-3 px-3 snap-x snap-mandatory"
+        className="flex items-center gap-1 px-3 pt-3 pb-2 overflow-x-auto scrollbar-hide -mx-3 px-3 snap-x snap-mandatory max-[430px]:grid max-[430px]:grid-cols-3 max-[430px]:gap-1.5 max-[430px]:overflow-visible max-[430px]:snap-none max-[430px]:pb-0"
         role="tablist"
         aria-label="Search by category"
       >
@@ -178,12 +183,22 @@ export function HeroSearchWidget() {
               onClick={() => handleTabClick(key)}
               className={[
                 'shrink-0 inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-medium transition-colors whitespace-nowrap min-h-[44px]',
+                // Mobile sizing: 38px pills, label-only, centred in their grid cell.
+                'max-[430px]:min-h-0 max-[430px]:h-[38px] max-[430px]:px-1 max-[430px]:gap-1 max-[430px]:rounded-lg max-[430px]:text-[11px] max-[430px]:justify-center',
+                // Tabs beyond the first three are mobile-only, shown via Advanced Filters.
+                key === 'LAND' || key === 'COMMERCIAL' || key === 'SHORT_STAY' || key === 'DEVELOPMENT'
+                  ? 'max-[430px]:hidden'
+                  : '',
                 isActive
                   ? 'bg-primary text-white shadow-sm'
                   : 'text-ink-secondary hover:text-primary hover:bg-surface',
               ].join(' ')}
             >
-              <Icon size={15} aria-hidden="true" className={isActive ? 'text-white' : 'text-brand-gold'} />
+              <Icon
+                size={15}
+                aria-hidden="true"
+                className={`max-[430px]:hidden ${isActive ? 'text-white' : 'text-brand-gold'}`}
+              />
               <span>{label}</span>
             </button>
           );
@@ -194,15 +209,15 @@ export function HeroSearchWidget() {
       <form
         onSubmit={handleSearch}
         aria-label="Property search"
-        className="px-3 pb-3"
+        className="px-3 pb-3 max-[430px]:pt-2 max-[430px]:pb-2"
       >
         {/* On xl screens: single row with 3 fields + button. On smaller: stack fields then button */}
-        <div className="flex flex-col xl:flex-row xl:items-stretch gap-2 xl:gap-0">
+        <div className="flex flex-col xl:flex-row xl:items-stretch gap-2 xl:gap-0 max-[430px]:gap-2">
 
           {/* Location field */}
           <div className="relative xl:flex-[2] xl:min-w-0">
-            <div className="flex flex-col border border-surface xl:border-r-0 xl:rounded-l-xl xl:rounded-r-none rounded-xl px-3.5 py-3 min-h-[48px] focus-within:ring-2 focus-within:ring-primary focus-within:z-10 bg-white h-full">
-              <span className="text-[11px] font-semibold text-ink-secondary mb-1">Where?</span>
+            <div className="flex flex-col border border-surface xl:border-r-0 xl:rounded-l-xl xl:rounded-r-none rounded-xl px-3.5 py-3 min-h-[48px] focus-within:ring-2 focus-within:ring-primary focus-within:z-10 bg-white h-full max-[430px]:h-[50px] max-[430px]:py-0 max-[430px]:justify-center">
+              <span className="text-[11px] font-semibold text-ink-secondary mb-1 max-[430px]:hidden">Where?</span>
               <div className="flex items-center gap-2">
                 <MapPin size={16} className="text-brand-gold shrink-0" aria-hidden="true" />
                 <input
@@ -249,17 +264,21 @@ export function HeroSearchWidget() {
             )}
           </div>
 
+          {/* Property Type + Price Range — side by side (50/50) on mobile via a
+              two-column grid wrapper; stacked between 431px and xl; joined into
+              the single desktop row at xl with the same flex ratios as before. */}
+          <div className="max-[430px]:grid max-[430px]:grid-cols-2 max-[430px]:gap-2 xl:flex xl:flex-[3] xl:min-w-0">
           {/* Property Type field */}
           <div className="xl:flex-[1.5] xl:min-w-0">
-            <div className="flex flex-col border border-surface xl:border-r-0 xl:rounded-none rounded-xl px-3.5 py-3 min-h-[48px] focus-within:ring-2 focus-within:ring-primary focus-within:z-10 bg-white h-full">
-              <span className="block text-[11px] font-semibold text-ink-secondary mb-1">Property Type</span>
+            <div className="flex flex-col border border-surface xl:border-r-0 xl:rounded-none rounded-xl px-3.5 py-3 min-h-[48px] focus-within:ring-2 focus-within:ring-primary focus-within:z-10 bg-white h-full max-[430px]:h-[50px] max-[430px]:py-0 max-[430px]:justify-center">
+              <span className="block text-[11px] font-semibold text-ink-secondary mb-1 max-[430px]:hidden">Property Type</span>
               <div className="flex items-center gap-2">
                 <Home size={16} className="text-[#c4913a] shrink-0" aria-hidden="true" />
                 <select
                   value={propertyType}
                   onChange={(e) => setPropertyType(e.target.value)}
                   aria-label="Property type"
-                  className="bg-transparent text-sm text-ink focus:outline-none w-full appearance-none cursor-pointer"
+                  className="bg-transparent text-sm max-[430px]:text-xs text-ink focus:outline-none w-full appearance-none cursor-pointer"
                 >
                   <option value="">All Types</option>
                   {typeOptions.map((option) => (
@@ -275,8 +294,8 @@ export function HeroSearchWidget() {
 
           {/* Price Range field */}
           <div className="xl:flex-[1.5] xl:min-w-0">
-            <div className="flex flex-col border border-surface xl:rounded-none rounded-xl px-3.5 py-3 min-h-[48px] focus-within:ring-2 focus-within:ring-primary focus-within:z-10 bg-white h-full">
-              <span className="block text-[11px] font-semibold text-ink-secondary mb-1">
+            <div className="flex flex-col border border-surface xl:rounded-none rounded-xl px-3.5 py-3 min-h-[48px] focus-within:ring-2 focus-within:ring-primary focus-within:z-10 bg-white h-full max-[430px]:h-[50px] max-[430px]:py-0 max-[430px]:justify-center">
+              <span className="block text-[11px] font-semibold text-ink-secondary mb-1 max-[430px]:hidden">
                 Price Range
               </span>
               <div className="flex items-center gap-2">
@@ -285,7 +304,7 @@ export function HeroSearchWidget() {
                   value={priceRange}
                   onChange={(e) => setPriceRange(e.target.value)}
                   aria-label={rentAware ? 'Rent range' : 'Price range'}
-                  className="bg-transparent text-sm text-ink focus:outline-none w-full appearance-none cursor-pointer"
+                  className="bg-transparent text-sm max-[430px]:text-xs text-ink focus:outline-none w-full appearance-none cursor-pointer"
                 >
                   {PRICE_RANGE_OPTIONS.map((opt) => (
                     <option key={opt.value} value={opt.value}>
@@ -297,18 +316,64 @@ export function HeroSearchWidget() {
               </div>
             </div>
           </div>
+          </div>
 
           {/* Search button */}
           <button
             type="submit"
             aria-label="Search properties"
-            className="w-full xl:w-auto xl:ml-2 xl:self-center shrink-0 inline-flex items-center justify-center gap-2 bg-primary hover:bg-primary-hover text-white text-sm font-semibold px-4 py-3.5 xl:py-2.5 xl:rounded-xl rounded-xl transition-colors whitespace-nowrap"
+            className="w-full xl:w-auto xl:ml-2 xl:self-center shrink-0 inline-flex items-center justify-center gap-2 bg-primary hover:bg-primary-hover text-white text-sm font-semibold px-4 py-3.5 xl:py-2.5 xl:rounded-xl rounded-xl transition-colors whitespace-nowrap max-[430px]:h-11 max-[430px]:py-0"
           >
             <Search size={16} aria-hidden="true" />
             <span>Search Properties</span>
           </button>
         </div>
       </form>
+
+      {/* ── Advanced Filters row (mobile only) ───────────────────────────────
+          Collapsed by default. Expands to the remaining category tabs so every
+          existing filter option stays reachable on mobile; hidden ≥431px. */}
+      <div className="hidden max-[430px]:block px-3 pb-3">
+        <button
+          type="button"
+          onClick={() => setAdvancedOpen((open) => !open)}
+          aria-expanded={advancedOpen}
+          aria-controls="hero-advanced-filters"
+          className="w-full h-[38px] flex items-center justify-center gap-1.5 rounded-xl border border-surface text-sm font-medium text-ink-secondary hover:text-primary transition-colors"
+        >
+          <ChevronDown
+            size={16}
+            aria-hidden="true"
+            className={advancedOpen ? 'rotate-180 transition-transform' : 'transition-transform'}
+          />
+          <span>Advanced Filters</span>
+        </button>
+        {advancedOpen && (
+          <div id="hero-advanced-filters" className="grid grid-cols-2 gap-1.5 pt-2">
+            {categoryTabs.slice(3).map(({ key, label, icon: Icon }) => {
+              const isActive = activeCategory === key;
+              return (
+                <button
+                  key={label}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  onClick={() => handleTabClick(key)}
+                  className={[
+                    'inline-flex items-center justify-center gap-1.5 h-[38px] px-2 rounded-lg text-[11px] font-medium transition-colors whitespace-nowrap',
+                    isActive
+                      ? 'bg-primary text-white shadow-sm'
+                      : 'text-ink-secondary border border-surface hover:text-primary hover:bg-surface',
+                  ].join(' ')}
+                >
+                  <Icon size={14} aria-hidden="true" className={isActive ? 'text-white' : 'text-brand-gold'} />
+                  <span>{label}</span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </div>
     </div>
   );
 }
