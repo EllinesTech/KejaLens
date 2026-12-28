@@ -332,9 +332,11 @@ export default function HomePage() {
               On mobile she sits in the top portion of the hero as an evocative image. */}
           <div
             className="absolute right-0 top-[76px] bottom-auto pointer-events-none select-none hero-girl
-              /* Mobile: top-anchored on the right edge, partial height so her face
-                 and upper body sit high above the search panel */
-              h-[62vw] max-h-[340px] w-auto
+              /* Mobile: top-anchored on the right edge; at 320px cap width to 45vw
+                 so she doesn't intrude into the text column */
+              h-[62vw] max-h-[340px] w-[45vw] max-w-[210px]
+              /* 360px+: relax back to auto width */
+              min-[360px]:w-auto min-[360px]:max-w-none
               /* Tablet sm-md: slightly larger, still right */
               sm:h-[50vw] sm:max-h-[400px]
               /* Desktop lg+: original design — full-height right column */
@@ -358,8 +360,10 @@ export default function HomePage() {
             className="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 flex flex-col justify-start min-h-[86svh] lg:min-h-[88vh] pt-[72px] pb-[19rem] lg:pb-40"
           >
             {/* On mobile this column is wider because the lady is top-anchored at a
-                short height; on lg+ it narrows to the left 54% desktop layout. */}
-            <div className="w-[88%] sm:w-[70%] lg:w-[54%] xl:w-[52%] flex flex-col gap-4 lg:gap-5">
+                short height; on lg+ it narrows to the left 54% desktop layout.
+                At the narrowest breakpoint (320px) we keep the column to 60% so
+                the description text does not run behind the woman's image. */}
+            <div className="w-[80%] min-[360px]:w-[70%] lg:w-[54%] xl:w-[52%] flex flex-col gap-4 lg:gap-5">
 
               {/* Eyebrow: gold lines + label */}
               <div className="flex items-center gap-3">
@@ -371,7 +375,7 @@ export default function HomePage() {
               </div>
 
               {/* Headline with gold underline on "Feels Like Yours" */}
-              <h1 className="font-serif text-3xl sm:text-5xl lg:text-6xl text-white leading-[1.1]">
+              <h1 className="font-serif text-2xl min-[360px]:text-3xl sm:text-5xl lg:text-6xl text-white leading-[1.1]">
                 <span className="block hero-heading-line-1">Find a Place That{' '}</span>
                 <span className="block hero-heading-line-2 relative inline-block">
                   <span className="relative inline whitespace-nowrap">
