@@ -4,6 +4,8 @@ import {
   readDocument,
   deleteDocument,
   documentExists,
+  headDocument,
+  listPrivateDocumentKeys,
   getPresignedDocumentUrl,
   getPresignedUploadUrl,
   DocumentNotFoundError,
@@ -29,6 +31,7 @@ jest.mock('fs', () => {
     writeFile: jest.fn(),
     mkdir: jest.fn(),
     access: jest.fn(),
+    stat: jest.fn(),
   };
   return { __esModule: true, default: { promises }, promises };
 });
@@ -51,12 +54,16 @@ jest.mock('@aws-sdk/client-s3', () => {
   class HeadObjectCommand {
     constructor(public input: unknown) {}
   }
+  class ListObjectsV2Command {
+    constructor(public input: unknown) {}
+  }
   return {
     S3Client,
     PutObjectCommand,
     GetObjectCommand,
     DeleteObjectCommand,
     HeadObjectCommand,
+    ListObjectsV2Command,
     __send: send,
   };
 });
@@ -359,6 +366,95 @@ describe('document-store documentExists routing', () => {
 });
 
 // ---------------------------------------------------------------------------
+// headDocument / listPrivateDocumentKeys
+// ---------------------------------------------------------------------------
+
+describe('document-store headDocument routing', () => {
+  it('heads private/ keys and returns the object content length without a body download', async () => {
+    sendMock.mockResolvedValueOnce({ ContentLength: 1234, ContentType: 'application/pdf' });
+
+    await expect(headDocument(PRIVATE_KEY)).resolves.toEqual({
+      sizeBytes: 1234,
+      contentType: 'application/pdf',
+    });
+
+    const cmd = sendMock.mock.calls[0][0];
+    expect(cmd).toBeInstanceOf(s3mod.HeadObjectCommand);
+    expect(commandInput(cmd)).toMatchObject({ Bucket: PRIVATE_BUCKET, Key: PRIVATE_KEY });
+    expect(getSignedUrlMock).not.toHaveBeenCalled();
+  });
+
+  it('returns null when the head surfaces NotFound or NoSuchKey', async () => {
+    sendMock.mockRejectedValueOnce(Object.assign(new Error('nf'), { name: 'NotFound' }));
+    await expect(headDocument(PRIVATE_KEY)).resolves.toBeNull();
+
+    sendMock.mockRejectedValueOnce(Object.assign(new Error('nk'), { name: 'NoSuchKey' }));
+    await expect(headDocument(PRIVATE_KEY)).resolves.toBeNull();
+  });
+
+  it('returns null when the head response carries no content length', async () => {
+    sendMock.mockResolvedValueOnce({});
+
+    await expect(headDocument(PRIVATE_KEY)).resolves.toBeNull();
+  });
+
+  it('stats legacy keys on the filesystem without S3 calls', async () => {
+    fsPromises.stat.mockResolvedValueOnce({ size: 42 });
+
+    await expect(headDocument(HEX_KEY)).resolves.toEqual({ sizeBytes: 42 });
+
+    expect(sendMock).not.toHaveBeenCalled();
+    expect(String(fsPromises.stat.mock.calls[0][0])).toBe(`/tmp/kejalens-docs-test/${HEX_KEY}`);
+  });
+
+  it('stats absolute legacy path keys at their absolute path and maps ENOENT to null', async () => {
+    fsPromises.stat.mockResolvedValueOnce({ size: 7 });
+    await expect(headDocument(ABS_KEY)).resolves.toEqual({ sizeBytes: 7 });
+    expect(String(fsPromises.stat.mock.calls[0][0])).toBe(ABS_KEY);
+
+    fsPromises.stat.mockRejectedValueOnce(Object.assign(new Error('missing'), { code: 'ENOENT' }));
+    await expect(headDocument(ABS_KEY)).resolves.toBeNull();
+  });
+});
+
+describe('document-store listPrivateDocumentKeys', () => {
+  it('lists every private/ key across paginated results from the private bucket', async () => {
+    sendMock
+      .mockResolvedValueOnce({
+        Contents: [{ Key: 'private/identity/user-1/1-a.pdf' }],
+        IsTruncated: true,
+        NextContinuationToken: 'next-token',
+      })
+      .mockResolvedValueOnce({
+        Contents: [{ Key: 'private/payments/pay-1/1-screenshot' }],
+        IsTruncated: false,
+      });
+
+    await expect(listPrivateDocumentKeys()).resolves.toEqual([
+      'private/identity/user-1/1-a.pdf',
+      'private/payments/pay-1/1-screenshot',
+    ]);
+
+    expect(sendMock).toHaveBeenCalledTimes(2);
+    const first = sendMock.mock.calls[0][0];
+    const second = sendMock.mock.calls[1][0];
+    expect(first).toBeInstanceOf(s3mod.ListObjectsV2Command);
+    expect(commandInput(first)).toMatchObject({ Bucket: PRIVATE_BUCKET, Prefix: 'private/' });
+    expect(commandInput(second)).toMatchObject({
+      Bucket: PRIVATE_BUCKET,
+      Prefix: 'private/',
+      ContinuationToken: 'next-token',
+    });
+  });
+
+  it('returns an empty list when the bucket holds no private objects', async () => {
+    sendMock.mockResolvedValueOnce({ Contents: [], IsTruncated: false });
+
+    await expect(listPrivateDocumentKeys()).resolves.toEqual([]);
+  });
+});
+
+// ---------------------------------------------------------------------------
 // Presigned URL issuance (private bucket only)
 // ---------------------------------------------------------------------------
 
@@ -388,6 +484,22 @@ describe('document-store presigned URL issuance', () => {
       ContentType: 'application/pdf',
     });
     expect(options.expiresIn).toBeLessThanOrEqual(900);
+  });
+
+  it('signs the ContentType header on presigned PUT to prevent MIME-type substitution; size is bounded server-side by HeadObject on confirm', async () => {
+    // R2 presigned PUT does not support ContentLengthRange policy conditions
+    // (R2 does not implement presigned POST). Signing ContentType prevents
+    // the client from switching MIME type after the URL is issued. The 10 MB
+    // cap is enforced server-side: confirmUpload calls headDocument and rejects
+    // the object before downloading if its size exceeds MAX_DOCUMENT_BYTES.
+    await getPresignedUploadUrl(PRIVATE_KEY, 'image/jpeg');
+
+    const [, command] = getSignedUrlMock.mock.calls[0];
+    const input = commandInput(command);
+    expect(input).toMatchObject({ ContentType: 'image/jpeg' });
+    // ContentLength is NOT signed in the URL to avoid requiring the client
+    // to know the exact file size upfront; server-side HeadObject is the cap.
+    expect(input).not.toHaveProperty('ContentLength');
   });
 
   it('never presigns legacy keys and throws instead', async () => {

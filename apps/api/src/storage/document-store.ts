@@ -25,6 +25,7 @@ import {
   GetObjectCommand,
   DeleteObjectCommand,
   HeadObjectCommand,
+  ListObjectsV2Command,
 } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { getEnv } from '../config/env';
@@ -193,6 +194,66 @@ export async function deleteDocument(key: string): Promise<void> {
     if (isS3NotFound(err)) return;
     throw err;
   }
+}
+
+/**
+ * Fetch object metadata (size, content type) without downloading the body.
+ * Returns null when the object is absent so callers can reject oversize or
+ * missing objects *before* buffering them in memory.
+ */
+export async function headDocument(
+  key: string,
+): Promise<{ sizeBytes: number; contentType?: string } | null> {
+  if (isLegacyKey(key)) {
+    try {
+      const stat = await fs.promises.stat(legacyFilePath(key));
+      return { sizeBytes: stat.size };
+    } catch {
+      return null;
+    }
+  }
+
+  const client = getPrivateClient();
+  const bucket = getPrivateBucket();
+
+  try {
+    const head = (await client.send(
+      new HeadObjectCommand({ Bucket: bucket, Key: key }),
+    )) as { ContentLength?: number; ContentType?: string };
+    if (typeof head?.ContentLength !== 'number') return null;
+    return { sizeBytes: head.ContentLength, contentType: head.ContentType };
+  } catch (err: unknown) {
+    if (isS3NotFound(err)) return null;
+    throw err;
+  }
+}
+
+/**
+ * List every key currently stored under `private/` in the R2 bucket.
+ * Used by the orphan sweep; legacy filesystem keys are never listed.
+ */
+export async function listPrivateDocumentKeys(): Promise<string[]> {
+  const client = getPrivateClient();
+  const bucket = getPrivateBucket();
+
+  const keys: string[] = [];
+  let continuationToken: string | undefined;
+  do {
+    const page = (await client.send(
+      new ListObjectsV2Command({
+        Bucket: bucket,
+        Prefix: 'private/',
+        ...(continuationToken ? { ContinuationToken: continuationToken } : {}),
+      }),
+    )) as { Contents?: { Key?: string }[]; NextContinuationToken?: string; IsTruncated?: boolean };
+
+    for (const item of page?.Contents ?? []) {
+      if (item?.Key) keys.push(item.Key);
+    }
+    continuationToken = page?.IsTruncated ? page.NextContinuationToken : undefined;
+  } while (continuationToken);
+
+  return keys;
 }
 
 /**

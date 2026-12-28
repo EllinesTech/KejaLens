@@ -560,6 +560,22 @@ describe('PaymentsService', () => {
       expect(writeDocumentMock).not.toHaveBeenCalled();
     });
 
+    it('rejects a RIFF container that is not WebP (WAV audio)', async () => {
+      const wav = Buffer.concat([
+        Buffer.from('RIFF'),
+        Buffer.alloc(4),
+        Buffer.from('WAVE'),
+        Buffer.alloc(24, 6),
+      ]);
+      await expect(
+        service.pochiSubmit('user-1', {
+          paymentId: 'pay-1',
+          customerSubmittedRef: 'SBX12345678',
+          screenshot: { buffer: wav },
+        }),
+      ).rejects.toThrow(BadRequestException);
+      expect(writeDocumentMock).not.toHaveBeenCalled();
+    });
     it('accepts a WebP screenshot that matches the PrivateDocs allowlist', async () => {
       writeDocumentMock.mockResolvedValue(undefined);
       const webp = Buffer.concat([

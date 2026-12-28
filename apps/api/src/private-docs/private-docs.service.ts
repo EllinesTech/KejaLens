@@ -26,6 +26,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { createHash } from 'crypto';
+import { Cron } from '@nestjs/schedule';
 import { PrismaService } from '../database/prisma.service';
 import { AuditService } from '../common/audit.service';
 import {
@@ -35,18 +36,19 @@ import {
   getPresignedUploadUrl,
   deleteDocument,
   documentExists,
+  headDocument,
+  listPrivateDocumentKeys,
 } from '../storage/document-store';
+import {
+  ALLOWED_DOCUMENT_MIMES,
+  MAX_DOCUMENT_BYTES,
+  assertDocumentSizeWithinLimit,
+  assertPrivateStorageKeyOwnedBy,
+  sniffDocumentMime,
+} from '../storage/document-validation';
 import { scanBuffer } from '../storage/clamav-client';
 
 // ── Validation constants ──────────────────────────────────────────────────────
-
-const ALLOWED_MIMES = new Set([
-  'application/pdf',
-  'image/jpeg',
-  'image/png',
-  'image/webp',
-]);
-const MAX_FILE_BYTES = 10 * 1024 * 1024; // 10 MB
 
 /** DocumentKind → structured R2 path prefix */
 const KIND_PREFIX: Record<string, string> = {
@@ -62,20 +64,6 @@ const KIND_PREFIX: Record<string, string> = {
   PAYMENT_SCREENSHOT: 'payments',
 };
 
-const MAGIC_BYTES: { mime: string; magic: Buffer }[] = [
-  { mime: 'application/pdf', magic: Buffer.from('%PDF') },
-  { mime: 'image/jpeg', magic: Buffer.from([0xff, 0xd8, 0xff]) },
-  { mime: 'image/png', magic: Buffer.from([0x89, 0x50, 0x4e, 0x47]) },
-  { mime: 'image/webp', magic: Buffer.from('RIFF') },
-];
-
-function sniffMime(buf: Buffer): string | null {
-  for (const { mime, magic } of MAGIC_BYTES) {
-    if (buf.subarray(0, magic.length).equals(magic)) return mime;
-  }
-  return null;
-}
-
 /** Build a private R2 storage key: private/{kindPrefix}/{userId}/{ts}-{filename}. */
 export function buildStorageKey(
   documentKind: string,
@@ -90,6 +78,13 @@ export function buildStorageKey(
 }
 
 // ── Signed URL TTL ────────────────────────────────────────────────────────────
+
+/** Extract the embedded millisecond upload timestamp from a private/ key. */
+function parseStorageKeyTimestamp(key: string): number | null {
+  const filename = key.split('/').pop() ?? '';
+  const match = /^(\d{13})-/.exec(filename);
+  return match ? parseInt(match[1], 10) : null;
+}
 
 /** Signed GET TTL from SIGNED_URL_TTL_SECONDS, hard-capped at 900 s. */
 export function getSignedUrlTtl(): number {
@@ -176,9 +171,9 @@ export class PrivateDocsService {
     originalname: string,
     contentType: string,
   ) {
-    if (!ALLOWED_MIMES.has(contentType)) {
+    if (!ALLOWED_DOCUMENT_MIMES.has(contentType)) {
       throw new BadRequestException(
-        `Content type not allowed. Permitted: ${[...ALLOWED_MIMES].join(', ')}`,
+        `Content type not allowed. Permitted: ${[...ALLOWED_DOCUMENT_MIMES].join(', ')}`,
       );
     }
     const storageKey = buildStorageKey(documentKind, userId, originalname);
@@ -192,7 +187,13 @@ export class PrivateDocsService {
       detailJson: JSON.stringify({ documentKind, storageKey, outcome: 'SUCCESS' }),
     });
 
-    return { storageKey, presignedUrl };
+    // R2 presigned PUT URLs do not support ContentLengthRange conditions
+    // (R2 does not implement presigned POST). The size cap is enforced
+    // server-side when the client calls confirm: a HeadObject check rejects
+    // the object before downloading if sizeBytes > MAX_DOCUMENT_BYTES.
+    // maxSizeBytes is returned here so the client can enforce the limit
+    // client-side before uploading.
+    return { storageKey, presignedUrl, maxSizeBytes: MAX_DOCUMENT_BYTES };
   }
 
   /**
@@ -217,21 +218,37 @@ export class PrivateDocsService {
       );
     }
 
-    const exists = await documentExists(storageKey);
-    if (!exists) {
+    // The key's user segment must match the requester: another user's private
+    // object must never be adoptable into a document the requester owns.
+    assertPrivateStorageKeyOwnedBy(storageKey, userId);
+
+    // Head the object first: existence and content length without downloading.
+    const head = await headDocument(storageKey);
+    if (!head) {
       throw new NotFoundException('Uploaded object not found in private storage.');
+    }
+    if (head.sizeBytes > MAX_DOCUMENT_BYTES) {
+      await this.discardRejectedObject(storageKey);
+      throw new BadRequestException('Uploaded object exceeds the 10 MB limit.');
     }
 
     const buffer = await readDocument(storageKey);
-    const sniffed = sniffMime(buffer);
+    const sniffed = sniffDocumentMime(buffer);
     const declaredMime = metadata.contentType ?? sniffed ?? 'application/octet-stream';
 
-    const { sha256, mimeType } = this.validateBuffer({
-      buffer,
-      originalname: metadata.originalname ?? storageKey.split('/').pop() ?? 'document',
-      mimetype: declaredMime,
-      size: buffer.length,
-    });
+    let sha256: string;
+    let mimeType: string;
+    try {
+      ({ sha256, mimeType } = this.validateBuffer({
+        buffer,
+        originalname: metadata.originalname ?? storageKey.split('/').pop() ?? 'document',
+        mimetype: declaredMime,
+        size: buffer.length,
+      }));
+    } catch (err) {
+      await this.discardRejectedObject(storageKey);
+      throw err;
+    }
 
     const documentKind = metadata.documentKind ?? 'OTHER';
     const doc = await this.persistDocument(userId, documentKind, {
@@ -272,16 +289,14 @@ export class PrivateDocsService {
     mimetype: string;
     size: number;
   }): { buffer: Buffer; sha256: string; mimeType: string } {
-    if (file.size > MAX_FILE_BYTES) {
-      throw new BadRequestException('File exceeds the 10 MB limit.');
-    }
-    if (!ALLOWED_MIMES.has(file.mimetype)) {
+    assertDocumentSizeWithinLimit(file.size);
+    if (!ALLOWED_DOCUMENT_MIMES.has(file.mimetype)) {
       throw new BadRequestException(
-        `File type not allowed. Permitted: ${[...ALLOWED_MIMES].join(', ')}`,
+        `File type not allowed. Permitted: ${[...ALLOWED_DOCUMENT_MIMES].join(', ')}`,
       );
     }
-    const sniffed = sniffMime(file.buffer);
-    if (!sniffed || !ALLOWED_MIMES.has(sniffed) || sniffed !== file.mimetype) {
+    const sniffed = sniffDocumentMime(file.buffer);
+    if (!sniffed || !ALLOWED_DOCUMENT_MIMES.has(sniffed) || sniffed !== file.mimetype) {
       throw new BadRequestException('File failed magic-byte validation.');
     }
     return {
@@ -363,6 +378,18 @@ export class PrivateDocsService {
           outcome: 'SUCCESS',
         }),
       });
+    }
+  }
+
+  /**
+   * Delete a presigned-upload object rejected at validation time so rejected
+   * uploads never linger in the private bucket as unreferenced orphans.
+   */
+  private async discardRejectedObject(storageKey: string): Promise<void> {
+    try {
+      await deleteDocument(storageKey);
+    } catch (err) {
+      this.logger.warn(`Failed to discard rejected object ${storageKey}: ${err}`);
     }
   }
 
@@ -576,5 +603,56 @@ export class PrivateDocsService {
     });
 
     return { id: documentId, deleted: true };
+  }
+
+  /**
+   * Daily sweep of the private bucket for orphaned objects: `private/` keys no
+   * VerificationDocument or Payment row references, uploaded more than 24h ago
+   * (presigned uploads still awaiting confirmation are younger than that).
+   * Never deletes legacy filesystem records or referenced R2 objects.
+   */
+  @Cron('0 3 * * *')
+  async sweepOrphanedPrivateObjects(): Promise<{ scanned: number; deleted: number }> {
+    const keys = await listPrivateDocumentKeys();
+    const referenced = new Set<string>();
+
+    const documents = await this.prisma.verificationDocument.findMany({
+      where: { storageBackend: 'R2_PRIVATE' },
+      select: { storageKey: true },
+    });
+    for (const doc of documents) referenced.add(doc.storageKey);
+
+    const payments = await this.prisma.payment.findMany({
+      where: { screenshotKey: { not: null } },
+      select: { screenshotKey: true },
+    });
+    for (const payment of payments) {
+      if (payment.screenshotKey) referenced.add(payment.screenshotKey);
+    }
+
+    const cutoff = Date.now() - 24 * 60 * 60 * 1000;
+    let deleted = 0;
+    for (const key of keys) {
+      if (referenced.has(key)) continue;
+      const uploadedAt = parseStorageKeyTimestamp(key);
+      if (uploadedAt === null || uploadedAt > cutoff) continue;
+      try {
+        await deleteDocument(key);
+        deleted += 1;
+      } catch (err) {
+        this.logger.warn(`Orphan sweep failed to delete ${key}: ${err}`);
+      }
+    }
+
+    if (deleted > 0) {
+      await this.audit.log({
+        action: 'PRIVATE_DOC_ORPHAN_SWEEP',
+        entityType: 'VerificationDocument',
+        entityId: 'private-bucket-sweep',
+        detailJson: JSON.stringify({ scanned: keys.length, deleted, outcome: 'SUCCESS' }),
+      });
+    }
+
+    return { scanned: keys.length, deleted };
   }
 }

@@ -28,6 +28,8 @@ jest.mock('../storage/document-store', () => ({
   readDocument: jest.fn(),
   deleteDocument: jest.fn(),
   documentExists: jest.fn(),
+  headDocument: jest.fn(),
+  listPrivateDocumentKeys: jest.fn(),
   getPresignedDocumentUrl: jest.fn(),
   getPresignedUploadUrl: jest.fn(),
   DocumentNotFoundError: class DocumentNotFoundError extends Error {
@@ -50,6 +52,7 @@ const writeDocumentMock = documentStore.writeDocument as jest.Mock;
 const readDocumentMock = documentStore.readDocument as jest.Mock;
 const deleteDocumentMock = documentStore.deleteDocument as jest.Mock;
 const documentExistsMock = documentStore.documentExists as jest.Mock;
+const headDocumentMock = documentStore.headDocument as jest.Mock;
 const getPresignedDocumentUrlMock = documentStore.getPresignedDocumentUrl as jest.Mock;
 const getPresignedUploadUrlMock = documentStore.getPresignedUploadUrl as jest.Mock;
 const scanBufferMock = scanBuffer as jest.Mock;
@@ -556,13 +559,22 @@ describe('Missing storage object handling', () => {
   });
 
   it('returns NotFoundException when confirmUpload finds the object missing', async () => {
-    documentExistsMock.mockResolvedValue(false);
+    headDocumentMock.mockResolvedValue(null);
 
     await expect(
       service.confirmUpload('user-1', 'private/identity/user-1/1-id.pdf', {}),
     ).rejects.toThrow(NotFoundException);
 
     expect(readDocumentMock).not.toHaveBeenCalled();
+    expect(prismaMock.verificationDocument.create).not.toHaveBeenCalled();
+  });
+
+  it('returns BadRequestException when another user owns the private/ key', async () => {
+    await expect(
+      service.confirmUpload('user-1', 'private/identity/user-2/1-id.pdf', {}),
+    ).rejects.toThrow(BadRequestException);
+
+    expect(headDocumentMock).not.toHaveBeenCalled();
     expect(prismaMock.verificationDocument.create).not.toHaveBeenCalled();
   });
 });
@@ -573,7 +585,7 @@ describe('Missing storage object handling', () => {
 
 describe('Confirm upload', () => {
   beforeEach(() => {
-    documentExistsMock.mockResolvedValue(true);
+    headDocumentMock.mockResolvedValue({ sizeBytes: PDF_BUFFER.length });
     readDocumentMock.mockResolvedValue(PDF_BUFFER);
   });
 
@@ -598,6 +610,19 @@ describe('Confirm upload', () => {
       }),
     ).rejects.toThrow(BadRequestException);
 
+    expect(prismaMock.verificationDocument.create).not.toHaveBeenCalled();
+  });
+
+  it('rejects an oversize object from its head metadata before downloading it', async () => {
+    headDocumentMock.mockResolvedValue({ sizeBytes: 10 * 1024 * 1024 + 1 });
+
+    await expect(
+      service.confirmUpload('user-1', 'private/identity/user-1/1-doc.pdf', {
+        contentType: 'application/pdf',
+      }),
+    ).rejects.toThrow(BadRequestException);
+
+    expect(readDocumentMock).not.toHaveBeenCalled();
     expect(prismaMock.verificationDocument.create).not.toHaveBeenCalled();
   });
 

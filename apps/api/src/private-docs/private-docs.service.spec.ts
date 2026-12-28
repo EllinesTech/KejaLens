@@ -14,6 +14,8 @@ jest.mock('../storage/document-store', () => ({
   readDocument: jest.fn(),
   deleteDocument: jest.fn(),
   documentExists: jest.fn(),
+  headDocument: jest.fn(),
+  listPrivateDocumentKeys: jest.fn(),
   getPresignedDocumentUrl: jest.fn(),
   getPresignedUploadUrl: jest.fn(),
 }));
@@ -26,6 +28,8 @@ const writeDocumentMock = documentStore.writeDocument as unknown as jest.Mock;
 const readDocumentMock = documentStore.readDocument as unknown as jest.Mock;
 const deleteDocumentMock = documentStore.deleteDocument as unknown as jest.Mock;
 const documentExistsMock = documentStore.documentExists as unknown as jest.Mock;
+const headDocumentMock = documentStore.headDocument as unknown as jest.Mock;
+const listPrivateDocumentKeysMock = documentStore.listPrivateDocumentKeys as unknown as jest.Mock;
 const getPresignedDocumentUrlMock = documentStore.getPresignedDocumentUrl as unknown as jest.Mock;
 const getPresignedUploadUrlMock = documentStore.getPresignedUploadUrl as unknown as jest.Mock;
 const scanBufferMock = scanBuffer as unknown as jest.Mock;
@@ -40,6 +44,9 @@ const prismaMock = {
   },
   documentAccessLog: {
     create: jest.fn(),
+  },
+  payment: {
+    findMany: jest.fn(),
   },
 };
 
@@ -212,6 +219,28 @@ describe('PrivateDocsService requestUploadUrl', () => {
     expect(getPresignedDocumentUrlMock).not.toHaveBeenCalled();
   });
 
+  it('includes maxSizeBytes in the response so callers can enforce the 10 MB upload limit client-side', async () => {
+    // R2 presigned PUT does not support ContentLengthRange conditions (presigned
+    // POST is not supported by R2). The 10 MB cap is enforced server-side by a
+    // HeadObject check in confirmUpload before the buffer is ever downloaded.
+    // maxSizeBytes is returned here so the client can enforce the same limit
+    // before uploading and avoid an unnecessary round-trip to R2.
+    getPresignedUploadUrlMock.mockResolvedValue('https://signed.example/put');
+    const service = new PrivateDocsService(prismaMock as never, auditMock as never);
+
+    const result = await service.requestUploadUrl(
+      'user-1',
+      'NATIONAL_ID',
+      'id.pdf',
+      'application/pdf',
+    );
+
+    expect(result).toMatchObject({
+      presignedUrl: 'https://signed.example/put',
+      maxSizeBytes: 10 * 1024 * 1024,
+    });
+  });
+
   it('rejects a disallowed content type', async () => {
     const service = new PrivateDocsService(prismaMock as never, auditMock as never);
 
@@ -226,10 +255,13 @@ describe('PrivateDocsService requestUploadUrl', () => {
 describe('PrivateDocsService confirmUpload', () => {
   let service: PrivateDocsService;
 
+  const OWNED_KEY = 'private/identity/user-1/1-id.pdf';
+
   beforeEach(() => {
     service = new PrivateDocsService(prismaMock as never, auditMock as never);
-    documentExistsMock.mockResolvedValue(true);
+    headDocumentMock.mockResolvedValue({ sizeBytes: PDF_BUFFER.length });
     readDocumentMock.mockResolvedValue(PDF_BUFFER);
+    deleteDocumentMock.mockResolvedValue(undefined);
     scanBufferMock.mockResolvedValue('CLEAN');
   });
 
@@ -244,63 +276,145 @@ describe('PrivateDocsService confirmUpload', () => {
       );
     }
 
-    expect(documentExistsMock).not.toHaveBeenCalled();
+    expect(headDocumentMock).not.toHaveBeenCalled();
     expect(prismaMock.verificationDocument.create).not.toHaveBeenCalled();
   });
 
-  it('rejects a missing R2 object with NotFoundException', async () => {
-    documentExistsMock.mockResolvedValue(false);
+  it('rejects a storage key whose user segment belongs to another user', async () => {
+    await expect(service.confirmUpload('user-1', 'private/identity/user-2/1-id.pdf', {})).rejects.toThrow(
+      BadRequestException,
+    );
 
+    expect(headDocumentMock).not.toHaveBeenCalled();
+    expect(readDocumentMock).not.toHaveBeenCalled();
+    expect(prismaMock.verificationDocument.create).not.toHaveBeenCalled();
+  });
+
+  it('rejects payment screenshot keys outright', async () => {
     await expect(
-      service.confirmUpload('user-1', 'private/identity/user-1/1-id.pdf', {}),
-    ).rejects.toThrow(NotFoundException);
+      service.confirmUpload('user-1', 'private/payments/pay-1/1-screenshot', {}),
+    ).rejects.toThrow(BadRequestException);
+  });
+
+  it('rejects a missing R2 object with NotFoundException', async () => {
+    headDocumentMock.mockResolvedValue(null);
+
+    await expect(service.confirmUpload('user-1', OWNED_KEY, {})).rejects.toThrow(
+      NotFoundException,
+    );
 
     expect(readDocumentMock).not.toHaveBeenCalled();
   });
 
   it('validates the downloaded object server-side and persists an R2_PRIVATE row', async () => {
-    const result = await service.confirmUpload('user-1', 'private/identity/user-1/1-id.pdf', {
+    const result = await service.confirmUpload('user-1', OWNED_KEY, {
       documentKind: 'NATIONAL_ID',
       originalname: 'id.pdf',
       contentType: 'application/pdf',
       documentType: 'ID',
     });
 
-    expect(documentExistsMock).toHaveBeenCalledWith('private/identity/user-1/1-id.pdf');
-    expect(readDocumentMock).toHaveBeenCalledWith('private/identity/user-1/1-id.pdf');
+    expect(headDocumentMock).toHaveBeenCalledWith(OWNED_KEY);
+    expect(readDocumentMock).toHaveBeenCalledWith(OWNED_KEY);
     const data = prismaMock.verificationDocument.create.mock.calls[0][0].data;
-    expect(data.storageKey).toBe('private/identity/user-1/1-id.pdf');
+    expect(data.storageKey).toBe(OWNED_KEY);
     expect(data.storageBackend).toBe('R2_PRIVATE');
     expect(data.mimeType).toBe('application/pdf');
     expect(data.sizeBytes).toBe(PDF_BUFFER.length);
     expect(data.sha256).toBe(createHash('sha256').update(PDF_BUFFER).digest('hex'));
     expect(data.status).toBe('SUBMITTED');
     expect(result).toMatchObject({ id: 'doc-1', status: 'SUBMITTED' });
+    expect(deleteDocumentMock).not.toHaveBeenCalled();
 
     await flushAsyncScan();
     expect(scanBufferMock).toHaveBeenCalled();
   });
 
-  it('rejects an uploaded object whose magic bytes fail validation', async () => {
+  it('rejects an oversize object via its head metadata before downloading it, and deletes the orphan', async () => {
+    headDocumentMock.mockResolvedValue({ sizeBytes: 10 * 1024 * 1024 + 1 });
+
+    await expect(
+      service.confirmUpload('user-1', OWNED_KEY, {
+        contentType: 'application/pdf',
+      }),
+    ).rejects.toThrow(BadRequestException);
+
+    expect(readDocumentMock).not.toHaveBeenCalled();
+    expect(prismaMock.verificationDocument.create).not.toHaveBeenCalled();
+    expect(deleteDocumentMock).toHaveBeenCalledWith(OWNED_KEY);
+  });
+
+  it('rejects an uploaded object whose magic bytes fail validation and deletes the orphan', async () => {
     readDocumentMock.mockResolvedValue(Buffer.from('not-a-real-document'));
 
     await expect(
-      service.confirmUpload('user-1', 'private/identity/user-1/1-id.pdf', {
+      service.confirmUpload('user-1', OWNED_KEY, {
         contentType: 'application/pdf',
       }),
     ).rejects.toThrow(BadRequestException);
 
     expect(prismaMock.verificationDocument.create).not.toHaveBeenCalled();
+    expect(deleteDocumentMock).toHaveBeenCalledWith(OWNED_KEY);
   });
 
-  it('rejects an uploaded object that exceeds 10 MB', async () => {
+  it('still rejects when the downloaded buffer itself exceeds 10 MB', async () => {
     readDocumentMock.mockResolvedValue(Buffer.concat([PDF_BUFFER, Buffer.alloc(10 * 1024 * 1024)]));
 
     await expect(
-      service.confirmUpload('user-1', 'private/identity/user-1/1-id.pdf', {
+      service.confirmUpload('user-1', OWNED_KEY, {
         contentType: 'application/pdf',
       }),
     ).rejects.toThrow(BadRequestException);
+  });
+});
+
+describe('PrivateDocsService sweepOrphanedPrivateObjects', () => {
+  it('deletes only stale private/ keys that no DB row references', async () => {
+    const service = new PrivateDocsService(prismaMock as never, auditMock as never);
+    deleteDocumentMock.mockResolvedValue(undefined);
+
+    const staleTs = Date.now() - 48 * 60 * 60 * 1000;
+    const freshTs = Date.now() - 60 * 1000;
+    listPrivateDocumentKeysMock.mockResolvedValue([
+      'private/identity/user-1/1-referenced.pdf',
+      `private/identity/user-1/${staleTs}-orphan.pdf`,
+      `private/payments/pay-1/${staleTs}-screenshot-referenced`,
+      `private/identity/user-9/${freshTs}-unconfirmed.pdf`,
+      `private/identity/user-9/notimestamp.pdf`,
+    ]);
+    prismaMock.verificationDocument.findMany.mockResolvedValue([
+      { storageKey: 'private/identity/user-1/1-referenced.pdf' },
+    ]);
+    prismaMock.payment.findMany.mockResolvedValue([
+      { screenshotKey: `private/payments/pay-1/${staleTs}-screenshot-referenced` },
+    ]);
+
+    const result = await service.sweepOrphanedPrivateObjects();
+
+    expect(result).toEqual({ scanned: 5, deleted: 1 });
+    expect(deleteDocumentMock).toHaveBeenCalledTimes(1);
+    expect(deleteDocumentMock).toHaveBeenCalledWith(
+      `private/identity/user-1/${staleTs}-orphan.pdf`,
+    );
+    expect(auditActions()).toContain('PRIVATE_DOC_ORPHAN_SWEEP');
+  });
+
+  it('never deletes anything while every listed key is referenced or fresh', async () => {
+    const service = new PrivateDocsService(prismaMock as never, auditMock as never);
+    listPrivateDocumentKeysMock.mockResolvedValue([
+      'private/identity/user-1/1-referenced.pdf',
+      `private/identity/user-1/${Date.now()}-unconfirmed.pdf`,
+    ]);
+    prismaMock.verificationDocument.findMany.mockResolvedValue([
+      { storageKey: 'private/identity/user-1/1-referenced.pdf' },
+    ]);
+    prismaMock.payment.findMany.mockResolvedValue([]);
+
+    const result = await service.sweepOrphanedPrivateObjects();
+
+    expect(result.deleted).toBe(0);
+    expect(deleteDocumentMock).not.toHaveBeenCalled();
+    expect(auditActions()).not.toContain('PRIVATE_DOC_ORPHAN_SWEEP');
   });
 });
 

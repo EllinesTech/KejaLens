@@ -3,25 +3,21 @@ import { Cron } from '@nestjs/schedule';
 import { createHash } from 'crypto';
 import { PrismaService } from '../database/prisma.service';
 import { AuditService } from '../common/audit.service';
-import { writeDocument, readDocument, documentExists } from '../storage/document-store';
+import {
+  writeDocument,
+  readDocument,
+  deleteDocument,
+  headDocument,
+} from '../storage/document-store';
+import {
+  ALLOWED_DOCUMENT_MIMES,
+  MAX_DOCUMENT_BYTES,
+  assertDocumentSizeWithinLimit,
+  assertPrivateStorageKeyOwnedBy,
+  sniffDocumentMime,
+} from '../storage/document-validation';
 import { scanBuffer } from '../storage/clamav-client';
 import { buildStorageKey } from '../private-docs/private-docs.service';
-
-const ALLOWED_MIMES = new Set(['application/pdf', 'image/jpeg', 'image/png', 'image/webp']);
-
-const MAGIC_BYTES: { mime: string; magic: Buffer }[] = [
-  { mime: 'application/pdf', magic: Buffer.from('%PDF') },
-  { mime: 'image/jpeg', magic: Buffer.from([0xff, 0xd8, 0xff]) },
-  { mime: 'image/png', magic: Buffer.from([0x89, 0x50, 0x4e, 0x47]) },
-  { mime: 'image/webp', magic: Buffer.from('RIFF') },
-];
-
-function sniffMime(buf: Buffer): string | null {
-  for (const { mime, magic } of MAGIC_BYTES) {
-    if (buf.subarray(0, magic.length).equals(magic)) return mime;
-  }
-  return null;
-}
 
 /** Task 9.5 — EARB number format validation */
 function validateEarb(documentType: string, documentNumber: string): void {
@@ -73,26 +69,33 @@ export class VerificationService {
     let sizeBytes: number;
     let sha256: string;
     let originalFilenameTrunc: string;
+    /** Buffer kept for the async ClamAV scan — set on every submit path. */
+    let scannedBuffer!: Buffer;
 
     if (input.storageKey) {
-      // Presigned-URL flow: client-supplied private/ key; validate it exists in R2,
-      // then download the object to enforce size/MIME constraints and compute sha256.
+      // Presigned-URL flow: client-supplied private/ key. The key must belong
+      // to the requester, and the object is checked by HEAD before download so
+      // an oversize object is never buffered in the API process.
       if (!input.storageKey.startsWith('private/')) {
         throw new BadRequestException(
           'storageKey must reference a private/ R2 object issued by private-docs/upload-url.',
         );
       }
-      const exists = await documentExists(input.storageKey);
-      if (!exists) {
+      assertPrivateStorageKeyOwnedBy(input.storageKey, userId);
+      const head = await headDocument(input.storageKey);
+      if (!head) {
         throw new BadRequestException('Referenced storage object not found in private bucket.');
+      }
+      if (head.sizeBytes > MAX_DOCUMENT_BYTES) {
+        await deleteDocument(input.storageKey);
+        throw new BadRequestException('Referenced object exceeds the 10 MB limit.');
       }
       // Download object server-side to validate size, MIME, and compute hash.
       const buffer = await readDocument(input.storageKey);
-      if (buffer.length > 10 * 1024 * 1024) {
-        throw new BadRequestException('Referenced object exceeds the 10 MB limit.');
-      }
-      const sniffed = sniffMime(buffer);
-      if (!sniffed || !ALLOWED_MIMES.has(sniffed)) {
+      assertDocumentSizeWithinLimit(buffer.length);
+      const sniffed = sniffDocumentMime(buffer);
+      if (!sniffed || !ALLOWED_DOCUMENT_MIMES.has(sniffed)) {
+        await deleteDocument(input.storageKey);
         throw new BadRequestException('Referenced object failed magic-byte validation.');
       }
       storageKey = input.storageKey;
@@ -100,16 +103,15 @@ export class VerificationService {
       sizeBytes = buffer.length;
       sha256 = createHash('sha256').update(buffer).digest('hex');
       originalFilenameTrunc = input.storageKey.slice(0, 64);
+      scannedBuffer = buffer;
     } else if (file) {
       // Multipart upload flow — write to R2 private bucket under a structured key.
-      if (file.size > 10 * 1024 * 1024) {
-        throw new BadRequestException('File exceeds 10 MB limit');
-      }
-      if (!ALLOWED_MIMES.has(file.mimetype)) {
+      assertDocumentSizeWithinLimit(file.size);
+      if (!ALLOWED_DOCUMENT_MIMES.has(file.mimetype)) {
         throw new BadRequestException(`MIME type ${file.mimetype} not allowed`);
       }
-      const sniffed = sniffMime(file.buffer);
-      if (!sniffed || !ALLOWED_MIMES.has(sniffed)) {
+      const sniffed = sniffDocumentMime(file.buffer);
+      if (!sniffed || !ALLOWED_DOCUMENT_MIMES.has(sniffed)) {
         throw new BadRequestException('File failed magic-byte validation');
       }
 
@@ -118,6 +120,7 @@ export class VerificationService {
       mimeType = file.mimetype;
       sizeBytes = file.size;
       originalFilenameTrunc = file.originalname.slice(0, 64);
+      scannedBuffer = file.buffer;
 
       await writeDocument(file.buffer, storageKey);
     } else {
@@ -174,10 +177,12 @@ export class VerificationService {
       });
     }
 
-    // Fire ClamAV scan asynchronously (only for direct uploads)
-    if (file) {
+    // Fire ClamAV scan asynchronously on every submit path — including the
+    // presigned-key branch, whose buffer is held above — so officers can
+    // actually review documents submitted either way.
+    {
       const docId = doc.id;
-      const fileBuffer = file.buffer;
+      const fileBuffer = scannedBuffer;
       setImmediate(async () => {
         try {
           const result = await scanBuffer(fileBuffer);
@@ -386,14 +391,12 @@ export class VerificationService {
 
     const created = [];
     for (const file of files) {
-      if (file.size > 10 * 1024 * 1024) {
-        throw new BadRequestException(`File ${file.originalname} exceeds 10 MB`);
-      }
-      if (!ALLOWED_MIMES.has(file.mimetype)) {
+      assertDocumentSizeWithinLimit(file.size);
+      if (!ALLOWED_DOCUMENT_MIMES.has(file.mimetype)) {
         throw new BadRequestException(`MIME type ${file.mimetype} not allowed`);
       }
-      const sniffed = sniffMime(file.buffer);
-      if (!sniffed || !ALLOWED_MIMES.has(sniffed)) {
+      const sniffed = sniffDocumentMime(file.buffer);
+      if (!sniffed || !ALLOWED_DOCUMENT_MIMES.has(sniffed)) {
         throw new BadRequestException(`File ${file.originalname} failed magic-byte validation`);
       }
 

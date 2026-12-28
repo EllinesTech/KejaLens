@@ -8,6 +8,7 @@ import { BadRequestException } from '@nestjs/common';
 import { createHash } from 'crypto';
 import { VerificationService } from './verification.service';
 import * as documentStore from '../storage/document-store';
+import { scanBuffer } from '../storage/clamav-client';
 
 // ---------------------------------------------------------------------------
 // Mocks
@@ -16,7 +17,9 @@ import * as documentStore from '../storage/document-store';
 jest.mock('../storage/document-store', () => ({
   writeDocument: jest.fn(),
   readDocument: jest.fn(),
-  documentExists: jest.fn(),
+  deleteDocument: jest.fn(),
+  headDocument: jest.fn(),
+  listPrivateDocumentKeys: jest.fn(),
 }));
 
 jest.mock('../storage/clamav-client', () => ({
@@ -25,7 +28,10 @@ jest.mock('../storage/clamav-client', () => ({
 
 const writeDocumentMock = documentStore.writeDocument as unknown as jest.Mock;
 const readDocumentMock = documentStore.readDocument as unknown as jest.Mock;
-const documentExistsMock = documentStore.documentExists as unknown as jest.Mock;
+const deleteDocumentMock = documentStore.deleteDocument as unknown as jest.Mock;
+const headDocumentMock = documentStore.headDocument as unknown as jest.Mock;
+
+const scanBufferMock = scanBuffer as unknown as jest.Mock;
 
 const prismaMock = {
   verificationDocument: {
@@ -103,7 +109,7 @@ describe('VerificationService submitVerificationDocument (presigned-key path)', 
   });
 
   it('downloads the R2 object, validates, and persists correct sizeBytes and sha256', async () => {
-    documentExistsMock.mockResolvedValue(true);
+    headDocumentMock.mockResolvedValue({ sizeBytes: PDF_BUFFER.length });
     readDocumentMock.mockResolvedValue(PDF_BUFFER);
 
     await service.submitVerificationDocument('user-1', {
@@ -111,7 +117,7 @@ describe('VerificationService submitVerificationDocument (presigned-key path)', 
       storageKey: PRIVATE_STORAGE_KEY,
     });
 
-    expect(documentExistsMock).toHaveBeenCalledWith(PRIVATE_STORAGE_KEY);
+    expect(headDocumentMock).toHaveBeenCalledWith(PRIVATE_STORAGE_KEY);
     expect(readDocumentMock).toHaveBeenCalledWith(PRIVATE_STORAGE_KEY);
 
     const data = prismaMock.verificationDocument.create.mock.calls[0][0].data;
@@ -119,6 +125,22 @@ describe('VerificationService submitVerificationDocument (presigned-key path)', 
     expect(data.sha256).toBe(createHash('sha256').update(PDF_BUFFER).digest('hex'));
     expect(data.mimeType).not.toBe('application/octet-stream');
     expect(data.storageBackend).toBe('R2_PRIVATE');
+  });
+
+  it('schedules the ClamAV scan on the presigned-key path so officers can review the document', async () => {
+    headDocumentMock.mockResolvedValue({ sizeBytes: PDF_BUFFER.length });
+    readDocumentMock.mockResolvedValue(PDF_BUFFER);
+
+    await service.submitVerificationDocument('user-1', {
+      ...BASE_INPUT,
+      storageKey: PRIVATE_STORAGE_KEY,
+    });
+    await new Promise<void>((resolve) => setImmediate(() => resolve()));
+
+    expect(scanBufferMock).toHaveBeenCalledWith(PDF_BUFFER);
+    expect(prismaMock.verificationDocument.update).toHaveBeenCalledWith(
+      expect.objectContaining({ data: { scanStatus: 'CLEAN' } }),
+    );
   });
 
   it('rejects a storageKey that does not start with private/', async () => {
@@ -129,12 +151,25 @@ describe('VerificationService submitVerificationDocument (presigned-key path)', 
       }),
     ).rejects.toThrow(BadRequestException);
 
-    expect(documentExistsMock).not.toHaveBeenCalled();
+    expect(headDocumentMock).not.toHaveBeenCalled();
+    expect(prismaMock.verificationDocument.create).not.toHaveBeenCalled();
+  });
+
+  it('rejects a storageKey whose user segment belongs to another user', async () => {
+    await expect(
+      service.submitVerificationDocument('user-1', {
+        ...BASE_INPUT,
+        storageKey: 'private/identity/user-2/1700000000-id.pdf',
+      }),
+    ).rejects.toThrow(BadRequestException);
+
+    expect(headDocumentMock).not.toHaveBeenCalled();
+    expect(readDocumentMock).not.toHaveBeenCalled();
     expect(prismaMock.verificationDocument.create).not.toHaveBeenCalled();
   });
 
   it('rejects when the referenced R2 object does not exist', async () => {
-    documentExistsMock.mockResolvedValue(false);
+    headDocumentMock.mockResolvedValue(null);
 
     await expect(
       service.submitVerificationDocument('user-1', {
@@ -147,11 +182,9 @@ describe('VerificationService submitVerificationDocument (presigned-key path)', 
     expect(prismaMock.verificationDocument.create).not.toHaveBeenCalled();
   });
 
-  it('rejects an R2 object that exceeds the 10 MB size limit', async () => {
-    documentExistsMock.mockResolvedValue(true);
-    readDocumentMock.mockResolvedValue(
-      Buffer.concat([PDF_BUFFER, Buffer.alloc(10 * 1024 * 1024 + 1)]),
-    );
+  it('rejects an oversize R2 object from its head metadata without downloading it, and deletes the orphan', async () => {
+    headDocumentMock.mockResolvedValue({ sizeBytes: 10 * 1024 * 1024 + 1 });
+    deleteDocumentMock.mockResolvedValue(undefined);
 
     await expect(
       service.submitVerificationDocument('user-1', {
@@ -160,12 +193,15 @@ describe('VerificationService submitVerificationDocument (presigned-key path)', 
       }),
     ).rejects.toThrow(BadRequestException);
 
+    expect(readDocumentMock).not.toHaveBeenCalled();
     expect(prismaMock.verificationDocument.create).not.toHaveBeenCalled();
+    expect(deleteDocumentMock).toHaveBeenCalledWith(PRIVATE_STORAGE_KEY);
   });
 
-  it('rejects an R2 object whose magic bytes are not in the allowlist', async () => {
-    documentExistsMock.mockResolvedValue(true);
+  it('rejects an R2 object whose magic bytes are not in the allowlist, and deletes the orphan', async () => {
+    headDocumentMock.mockResolvedValue({ sizeBytes: 16 });
     readDocumentMock.mockResolvedValue(Buffer.from('not-a-document-at-all'));
+    deleteDocumentMock.mockResolvedValue(undefined);
 
     await expect(
       service.submitVerificationDocument('user-1', {
@@ -175,10 +211,11 @@ describe('VerificationService submitVerificationDocument (presigned-key path)', 
     ).rejects.toThrow(BadRequestException);
 
     expect(prismaMock.verificationDocument.create).not.toHaveBeenCalled();
+    expect(deleteDocumentMock).toHaveBeenCalledWith(PRIVATE_STORAGE_KEY);
   });
 
   it('accepts a valid PNG from R2 and persists the correct mimeType', async () => {
-    documentExistsMock.mockResolvedValue(true);
+    headDocumentMock.mockResolvedValue({ sizeBytes: PNG_BUFFER.length });
     readDocumentMock.mockResolvedValue(PNG_BUFFER);
 
     await service.submitVerificationDocument('user-1', {

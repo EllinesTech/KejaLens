@@ -11,6 +11,10 @@ import { getEnv } from '../config/env';
 import { NotificationService } from '../notifications/notification.service';
 import { AuditService } from '../common/audit.service';
 import { writeDocument } from '../storage/document-store';
+import {
+  assertDocumentSizeWithinLimit,
+  assertSniffedDocumentMime,
+} from '../storage/document-validation';
 import { decryptSecret, encryptSecret } from './credentials.crypto';
 import {
   PaymentProviderKey,
@@ -75,40 +79,13 @@ export interface TransactionFilters {
 
 // ── Screenshot validation ─────────────────────────────────────────────────────
 
-// Mirrors the PrivateDocsService allowlist: PDF, JPEG, PNG, WebP.
-const SCREENSHOT_ALLOWED_MIMES = new Set([
-  'application/pdf',
-  'image/jpeg',
-  'image/png',
-  'image/webp',
-]);
-const SCREENSHOT_MAX_BYTES = 10 * 1024 * 1024; // 10 MB
-
-const SCREENSHOT_MAGIC_BYTES: { mime: string; magic: Buffer }[] = [
-  { mime: 'application/pdf', magic: Buffer.from('%PDF') },
-  { mime: 'image/jpeg', magic: Buffer.from([0xff, 0xd8, 0xff]) },
-  { mime: 'image/png', magic: Buffer.from([0x89, 0x50, 0x4e, 0x47]) },
-  { mime: 'image/webp', magic: Buffer.from('RIFF') },
-];
-
-function sniffScreenshotMime(buf: Buffer): string | null {
-  for (const { mime, magic } of SCREENSHOT_MAGIC_BYTES) {
-    if (buf.subarray(0, magic.length).equals(magic)) return mime;
-  }
-  return null;
-}
+// Shared with the PrivateDocs module: PDF, JPEG, PNG, WebP, 10 MB ceiling,
+// and the single shared magic-byte sniffer (WebP requires the WEBP subtype).
 
 /** Validate a payment screenshot buffer before writing it to R2. */
 export function validateScreenshotBuffer(buf: Buffer): void {
-  if (buf.length > SCREENSHOT_MAX_BYTES) {
-    throw new BadRequestException('Screenshot exceeds the 10 MB limit.');
-  }
-  const sniffed = sniffScreenshotMime(buf);
-  if (!sniffed || !SCREENSHOT_ALLOWED_MIMES.has(sniffed)) {
-    throw new BadRequestException(
-      `Screenshot failed magic-byte validation. Permitted types: PDF, JPEG, PNG, WebP.`,
-    );
-  }
+  assertDocumentSizeWithinLimit(buf.length);
+  assertSniffedDocumentMime(buf);
 }
 
 /**
