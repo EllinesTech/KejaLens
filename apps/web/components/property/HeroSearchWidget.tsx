@@ -267,7 +267,7 @@ export function HeroSearchWidget() {
           {/* Property Type + Price Range — side by side (50/50) on mobile via a
               two-column grid wrapper; stacked between 431px and xl; joined into
               the single desktop row at xl with the same flex ratios as before. */}
-          <div className="max-[430px]:grid max-[430px]:grid-cols-2 max-[430px]:gap-2 xl:flex xl:flex-[3] xl:min-w-0">
+          <div className="flex flex-col gap-2 max-[430px]:grid max-[430px]:grid-cols-2 max-[430px]:gap-2 xl:flex-row xl:gap-0 xl:flex-[3] xl:min-w-0">
           {/* Property Type field */}
           <div className="xl:flex-[1.5] xl:min-w-0">
             <div className="flex flex-col border border-surface xl:border-r-0 xl:rounded-none rounded-xl px-3.5 py-3 min-h-[48px] focus-within:ring-2 focus-within:ring-primary focus-within:z-10 bg-white h-full max-[430px]:h-[50px] max-[430px]:py-0 max-[430px]:justify-center">
