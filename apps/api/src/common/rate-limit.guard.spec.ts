@@ -84,14 +84,57 @@ describe('RateLimitGuard', () => {
     prisma.rateLimitCounter.create.mockRejectedValue(
       Object.assign(new Error('Unique constraint failed'), { code: 'P2002' }),
     );
+    // Verification read confirms the row verifiably sits at the cap.
+    prisma.rateLimitCounter.findUnique.mockResolvedValue({ count: 3 });
 
     await expect(
       guard.canActivate(executionContext({ ip: '203.0.113.9', headers: {} }, 'createEnquiry')),
     ).rejects.toThrow(HttpException);
 
-    expect(prisma.rateLimitCounter.updateMany).toHaveBeenCalledTimes(1);
+    expect(prisma.rateLimitCounter.updateMany).toHaveBeenCalledTimes(2);
     expect(prisma.rateLimitCounter.create).toHaveBeenCalledTimes(1);
   });
+  it('allows the loser of a first-window create race when the winner row is under the cap', async () => {
+    const { guard, prisma } = makeGuard({ window: 60, max: 10 });
+    // updateMany: no row yet; the concurrent create wins; the retry updateMany
+    // then increments the winner's under-cap row — allow and count it.
+    prisma.rateLimitCounter.updateMany
+      .mockResolvedValueOnce({ count: 0 })
+      .mockResolvedValueOnce({ count: 1 });
+    prisma.rateLimitCounter.create.mockRejectedValue(
+      Object.assign(new Error('Unique constraint failed'), { code: 'P2002' }),
+    );
+
+    await expect(
+      guard.canActivate(executionContext({ ip: '10.0.0.2', headers: {} }, 'chat')),
+    ).resolves.toBe(true);
+
+    expect(prisma.rateLimitCounter.updateMany).toHaveBeenCalledTimes(2);
+  });
+
+  it('rejects after a create-race P2002 only when the re-read row is verifiably at the cap', async () => {
+    const { guard, prisma } = makeGuard({ window: 3600, max: 3 });
+    prisma.rateLimitCounter.updateMany.mockResolvedValue({ count: 0 });
+    prisma.rateLimitCounter.create.mockRejectedValue(
+      Object.assign(new Error('Unique constraint failed'), { code: 'P2002' }),
+    );
+    prisma.rateLimitCounter.findUnique.mockResolvedValue({ count: 3 });
+
+    await expect(
+      guard.canActivate(executionContext({ ip: '203.0.113.9', headers: {} }, 'createEnquiry')),
+    ).rejects.toThrow(HttpException);
+
+    expect(prisma.rateLimitCounter.findUnique).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: expect.objectContaining({
+          key_windowStart: expect.objectContaining({
+            key: expect.stringContaining('203.0.113.9'),
+          }),
+        }),
+      }),
+    );
+  });
+
   it('allows an uncounted request when counter accounting fails transiently (non-P2002)', async () => {
     const { guard, prisma } = makeGuard({ window: 3600, max: 3 });
     // updateMany matched nothing and the create fallback failed with a

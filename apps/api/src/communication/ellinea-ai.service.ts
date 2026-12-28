@@ -225,8 +225,26 @@ export class EllineaAiService {
       return true;
     } catch (err) {
       if ((err as { code?: string }).code === 'P2002') {
-        // Row exists and was already at the cap — reject.
-        return false;
+        // The row exists, but that does not mean the cap was reached: a
+        // concurrent request may have just created the window row at count 1.
+        // Re-check the cap before rejecting so the loser of a first-window
+        // create race is not answered with a budget denial it never hit.
+        const retried = await this.prisma.rateLimitCounter.updateMany({
+          where: { key, windowStart, count: { lt: ENQUIRY_RATE_MAX } },
+          data: { count: { increment: 1 } },
+        });
+        if (retried.count > 0) return true;
+        try {
+          const row = await this.prisma.rateLimitCounter.findUnique({
+            where: { key_windowStart: { key, windowStart } },
+            select: { count: true },
+          });
+          // Row exists and is already at the cap — reject.
+          if (row && row.count >= ENQUIRY_RATE_MAX) return false;
+        } catch (readErr) {
+          this.logger.warn('Enquiry rate-limit verification failed', readErr);
+        }
+        return true;
       }
       // Transient accounting failure (or a lost concurrent-create race that is
       // not a unique violation): the request was never counted, so allow it
@@ -394,10 +412,20 @@ export class EllineaAiService {
       assigneeId = await this.pickAvailableAgentId();
       if (assigneeId) {
         try {
+          // ConversationAssignment.assignedById is a non-null foreign key to
+          // User(id). Anonymous handoffs carry no valid assigning user id (the
+          // requester is a visitor UUID or the literal 'visitor'), so passing
+          // requester.requesterId here violated the FK on every anonymous
+          // handoff, dropped the assignment row and left requestHandover with
+          // zero employee participants to notify. The picked agent (or, when
+          // the requester is an authenticated participant, that user) acts as
+          // the assigning user; the requesting visitor identity is preserved
+          // in the audit event meta and the handover notification data.
+          const assignedById = requester.userId ?? assigneeId;
           await this.conversations.assignConversation(
             conversationId,
             assigneeId,
-            requester.requesterId,
+            assignedById,
           );
           assigned = true;
         } catch (err) {

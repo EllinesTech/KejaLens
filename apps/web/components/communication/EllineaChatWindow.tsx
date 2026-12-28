@@ -23,16 +23,72 @@ interface Props {
   apiBase: string;
 }
 
+// Session-scoped persistence of the active Ellinea thread. The server owns the
+// conversation and the kl_visitor cookie owns its identity; the client keeps
+// only the conversation id (and the rendered transcript) so a reload resumes
+// the same thread instead of orphaning a pending handoff. A stale id is
+// harmless: the server ownership gate answers 404 and the window falls back to
+// a fresh conversation.
+const STORAGE_KEY_CONVERSATION = 'ellinea.conversationId';
+const STORAGE_KEY_MESSAGES = 'ellinea.messages';
+
+function clearStoredConversation() {
+  try {
+    window.sessionStorage.removeItem(STORAGE_KEY_CONVERSATION);
+    window.sessionStorage.removeItem(STORAGE_KEY_MESSAGES);
+  } catch {
+    // storage unavailable — nothing to clear
+  }
+}
+
+function readStoredConversation(): { conversationId: string | null; messages: ChatMessage[] } {
+  if (typeof window === 'undefined') return { conversationId: null, messages: [] };
+  try {
+    const conversationId = window.sessionStorage.getItem(STORAGE_KEY_CONVERSATION);
+    if (!conversationId) return { conversationId: null, messages: [] };
+    const raw = window.sessionStorage.getItem(STORAGE_KEY_MESSAGES);
+    if (!raw) return { conversationId, messages: [] };
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return { conversationId, messages: [] };
+    const messages = parsed.filter(
+      (m): m is ChatMessage =>
+        typeof m === 'object' &&
+        m !== null &&
+        typeof (m as ChatMessage).id === 'string' &&
+        typeof (m as ChatMessage).body === 'string',
+    );
+    return { conversationId, messages };
+  } catch {
+    return { conversationId: null, messages: [] };
+  }
+}
+
 export function EllineaChatWindow({ isOpen, onMinimise, onClose, apiBase }: Props) {
-  const [messages, setMessages] = useState<ChatMessage[]>([OPENING_MESSAGE]);
+  const stored = useRef(readStoredConversation()).current;
+  const [messages, setMessages] = useState<ChatMessage[]>(
+    stored.messages.length > 0 ? stored.messages : [OPENING_MESSAGE],
+  );
   const [inputText, setInputText] = useState('');
   const [sending, setSending] = useState(false);
-  const [conversationId, setConversationId] = useState<string | null>(null);
-  const [hasUserMessage, setHasUserMessage] = useState(false);
+  const [conversationId, setConversationId] = useState<string | null>(stored.conversationId);
+  const [hasUserMessage, setHasUserMessage] = useState(
+    stored.messages.some((m) => m.role === 'user'),
+  );
   const [handoffState, setHandoffState] = useState<'idle' | 'pending' | 'done' | 'failed'>('idle');
   const [handoffAssigned, setHandoffAssigned] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+
+  // Persist the active thread so a reload resumes it instead of starting over.
+  useEffect(() => {
+    if (!conversationId || !hasUserMessage) return;
+    try {
+      window.sessionStorage.setItem(STORAGE_KEY_CONVERSATION, conversationId);
+      window.sessionStorage.setItem(STORAGE_KEY_MESSAGES, JSON.stringify(messages));
+    } catch {
+      // storage unavailable — the server-side thread still continues
+    }
+  }, [conversationId, hasUserMessage, messages]);
 
   // Auto-scroll to bottom when new messages arrive, but only if near bottom
   useEffect(() => {
@@ -74,16 +130,28 @@ export function EllineaChatWindow({ isOpen, onMinimise, onClose, apiBase }: Prop
         };
         if (conversationId) bodyPayload.conversationId = conversationId;
 
-        const res = await fetch(`${apiBase}/ellinea/chat`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          credentials: 'include',
-          body: JSON.stringify(bodyPayload),
-        });
+        const postChat = (payload: Record<string, unknown>) =>
+          fetch(`${apiBase}/ellinea/chat`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'include',
+            body: JSON.stringify(payload),
+          });
+
+        let res = await postChat(bodyPayload);
+
+        if (!res.ok && res.status === 404 && conversationId) {
+          // The persisted conversation no longer belongs to this visitor (for
+          // example the visitor cookie expired): drop the stored thread and
+          // retry once against a fresh conversation.
+          clearStoredConversation();
+          setConversationId(null);
+          res = await postChat({ message: trimmed });
+        }
 
         if (res.ok) {
           const data = await res.json();
-          if (data.conversationId && !conversationId) {
+          if (data.conversationId && conversationId !== data.conversationId) {
             setConversationId(data.conversationId);
           }
           const aiReply: ChatMessage = {

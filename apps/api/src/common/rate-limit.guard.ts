@@ -60,9 +60,28 @@ export class RateLimitGuard implements CanActivate {
       return true;
     } catch (err) {
       if ((err as { code?: string }).code === 'P2002') {
-        // Unique violation: the row exists and was already at the cap when we
-        // ran updateMany. Reject the request.
-        throw new HttpException({ retryAfter: options.window }, HttpStatus.TOO_MANY_REQUESTS);
+        // Unique violation: the row exists, but that does not imply the cap
+        // was reached — a concurrent request may have just created the window
+        // row at count 1. Retry the guarded increment, then verify the row's
+        // count against the cap before rejecting.
+        const retried = await this.prisma.rateLimitCounter.updateMany({
+          where: { key, windowStart, count: { lt: options.max } },
+          data: { count: { increment: 1 } },
+        });
+        if (retried.count > 0) return true;
+        try {
+          const row = await this.prisma.rateLimitCounter.findUnique({
+            where: { key_windowStart: { key, windowStart } },
+            select: { count: true },
+          });
+          if (row && row.count >= options.max) {
+            throw new HttpException({ retryAfter: options.window }, HttpStatus.TOO_MANY_REQUESTS);
+          }
+        } catch (verifyErr) {
+          if (verifyErr instanceof HttpException) throw verifyErr;
+          this.logger.warn('Rate-limit verification failed', verifyErr);
+        }
+        return true;
       }
       // Transient accounting failure (or a lost concurrent-create race that is
       // not a unique violation): the request was never counted, so allow it
