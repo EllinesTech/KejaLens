@@ -67,6 +67,9 @@ function visitorCookieOptions() {
     sameSite: 'strict' as const,
     secure: process.env.NODE_ENV === 'production',
     path: '/',
+    // 90 days in seconds — matches the HMAC TTL inside the token payload so the
+    // browser does not evict the cookie before the token's own expiry window.
+    maxAge: 90 * 24 * 60 * 60,
   };
 }
 

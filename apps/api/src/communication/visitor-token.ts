@@ -32,11 +32,17 @@ function getSecret(): string {
  *   - `visitorId`: the opaque random id to store in the conversation row.
  *   - `cookieValue`: the value to set in the `kl_visitor` cookie, in the form
  *     `<visitorId>.<issuedAtMs>.<mac>`.
+ *
+ * `issuedAtOverride` is exposed for tests that need to craft a legitimately-signed
+ * token with a past timestamp (e.g. to exercise the expiry branch).
  */
-export function issueVisitorToken(secretOverride?: string): { visitorId: string; cookieValue: string } {
+export function issueVisitorToken(
+  secretOverride?: string,
+  issuedAtOverride?: number,
+): { visitorId: string; cookieValue: string } {
   const secret = secretOverride ?? getSecret();
   const visitorId = randomUUID();
-  const issuedAtMs = Date.now();
+  const issuedAtMs = issuedAtOverride ?? Date.now();
   const mac = computeMac(visitorId, issuedAtMs, secret);
   const cookieValue = `${visitorId}.${issuedAtMs}.${mac}`;
   return { visitorId, cookieValue };
@@ -62,10 +68,9 @@ export function verifyVisitorToken(cookieValue: string, secretOverride?: string)
   const issuedAtMs = Number(issuedAtStr);
   if (!Number.isFinite(issuedAtMs) || issuedAtMs <= 0) return null;
 
-  // Expiry check
-  if (Date.now() - issuedAtMs > VISITOR_TOKEN_TTL_MS) return null;
-
-  // Timing-safe MAC comparison
+  // Timing-safe MAC comparison first: a legitimately-signed token must pass
+  // this check before the TTL guard below decides its fate, so expiry is the
+  // only remaining reason a well-formed, correctly signed token is rejected.
   const secret = secretOverride ?? getSecret();
   const expected = computeMac(visitorId, issuedAtMs, secret);
   const macBuf = b64urlDecode(mac);
@@ -73,5 +78,7 @@ export function verifyVisitorToken(cookieValue: string, secretOverride?: string)
   if (macBuf.length !== expBuf.length) return null;
   if (!timingSafeEqual(macBuf, expBuf)) return null;
 
+  // Expiry check
+  if (Date.now() - issuedAtMs > VISITOR_TOKEN_TTL_MS) return null;
   return visitorId;
 }

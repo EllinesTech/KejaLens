@@ -91,7 +91,12 @@ describe('EllineaController', () => {
       // The kl_visitor cookie was set
       expect(reply._calls).toHaveLength(1);
       expect(reply._calls[0].name).toBe(KL_VISITOR_COOKIE);
-      expect(reply._calls[0].options).toMatchObject({ httpOnly: true, sameSite: 'strict' });
+      expect(reply._calls[0].options).toMatchObject({
+        httpOnly: true,
+        sameSite: 'strict',
+        // The cookie must persist for the same 90 days as the HMAC token TTL.
+        maxAge: 7776000,
+      });
 
       expect(result).toEqual({
         reply: 'Hello!',

@@ -79,19 +79,18 @@ describe('visitor-token', () => {
       expect(verify(parts.join('.'))).toBeNull();
     });
 
+    it('round-trips a legitimately-signed token issued 89 days ago (inside the TTL window)', () => {
+      const eightyNineDaysAgo = Date.now() - 89 * 24 * 60 * 60 * 1000;
+      const { visitorId, cookieValue } = issueVisitorToken(SECRET, eightyNineDaysAgo);
+      expect(verify(cookieValue)).toBe(visitorId);
+    });
+
     it('returns null for an expired token (issuedAt beyond 90 days ago)', () => {
-      const { cookieValue } = issue();
-      const parts = cookieValue.split('.');
-      // Replace issuedAt with a timestamp 91 days in the past.
-      // The MAC will be invalid for the new issuedAt, so the token will fail
-      // at the MAC check — which is a valid test of tamper rejection.
-      // To test expiry specifically we need a valid MAC for the old timestamp.
-      // We regenerate a cookie with an expired issuedAt:
+      // Issue a token with a legitimately-signed but past timestamp so the MAC
+      // check passes and the expiry branch is actually exercised.
       const ninetyOneDaysAgo = Date.now() - 91 * 24 * 60 * 60 * 1000;
-      parts[1] = String(ninetyOneDaysAgo);
-      // Don't recompute the MAC — this will fail at MAC check regardless,
-      // which is correct: an attacker cannot forge an expired token anyway.
-      expect(verify(parts.join('.'))).toBeNull();
+      const { cookieValue } = issueVisitorToken(SECRET, ninetyOneDaysAgo);
+      expect(verify(cookieValue)).toBeNull();
     });
 
     it('returns null when issued with a different secret', () => {
