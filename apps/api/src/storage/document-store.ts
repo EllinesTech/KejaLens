@@ -36,6 +36,16 @@ function legacyStorageBase(): string {
   return process.env.DOCUMENT_STORAGE_PATH ?? '/var/kejalens/documents';
 }
 
+/**
+ * Resolve the on-disk path for a legacy filesystem key.
+ * Absolute-path keys (pre-Phase-2 records) address the file directly; every
+ * other legacy key joins the storage base. The distinction is explicit so
+ * absolute keys never depend on POSIX path.join discarding the base.
+ */
+function legacyFilePath(key: string): string {
+  return path.isAbsolute(key) ? key : path.join(legacyStorageBase(), key);
+}
+
 // ── Errors ────────────────────────────────────────────────────────────────────
 
 /** Raised when a requested document object does not exist in its backend. */
@@ -192,7 +202,7 @@ export async function deleteDocument(key: string): Promise<void> {
 export async function documentExists(key: string): Promise<boolean> {
   if (isLegacyKey(key)) {
     try {
-      await fs.promises.access(path.join(legacyStorageBase(), key));
+      await fs.promises.access(legacyFilePath(key));
       return true;
     } catch {
       return false;
@@ -272,7 +282,7 @@ export async function writeDocumentFs(buf: Buffer, key: string): Promise<void> {
   const tag = cipher.getAuthTag();
   const output = Buffer.concat([iv, tag, encrypted]);
 
-  const filePath = path.join(legacyStorageBase(), key);
+  const filePath = legacyFilePath(key);
   await fs.promises.mkdir(path.dirname(filePath), { recursive: true });
   await fs.promises.writeFile(filePath, output);
 }
@@ -282,7 +292,7 @@ export async function writeDocumentFs(buf: Buffer, key: string): Promise<void> {
 async function readDocumentFs(key: string): Promise<Buffer> {
   const env = getEnv();
   const keyBuf = Buffer.from(env.DOCUMENT_ENCRYPTION_KEY, 'hex');
-  const filePath = path.join(legacyStorageBase(), key);
+  const filePath = legacyFilePath(key);
 
   let data: Buffer;
   try {

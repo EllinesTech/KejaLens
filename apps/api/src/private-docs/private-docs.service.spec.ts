@@ -397,6 +397,20 @@ describe('PrivateDocsService getSignedDownloadUrl', () => {
 
     expect(getPresignedDocumentUrlMock).not.toHaveBeenCalled();
   });
+
+  it('writes no issuance records when the presigner fails', async () => {
+    prismaMock.verificationDocument.findUnique.mockResolvedValue(createdDoc());
+    getPresignedDocumentUrlMock.mockRejectedValue(new Error('R2 presign failure'));
+
+    await expect(service.getSignedDownloadUrl('user-1', ['ADMIN'], 'doc-1')).rejects.toThrow(
+      'R2 presign failure',
+    );
+
+    // Audit event and access-log row are written only after the presigned URL
+    // exists, so a presigner failure leaves no record of a successful issuance.
+    expect(auditActions()).not.toContain('PRIVATE_DOC_DOWNLOAD_URL_ISSUED');
+    expect(prismaMock.documentAccessLog.create).not.toHaveBeenCalled();
+  });
 });
 
 describe('PrivateDocsService supersede', () => {

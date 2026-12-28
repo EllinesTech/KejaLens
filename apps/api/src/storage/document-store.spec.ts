@@ -1,5 +1,4 @@
 import { createCipheriv, createDecipheriv, randomBytes } from 'crypto';
-import * as path from 'path';
 import {
   writeDocument,
   readDocument,
@@ -245,9 +244,8 @@ describe('document-store readDocument routing', () => {
     await expect(readDocument(ABS_KEY)).resolves.toBeDefined();
 
     expect(sendMock).not.toHaveBeenCalled();
-    expect(String(fsPromises.readFile.mock.calls[0][0])).toBe(
-      path.join('/tmp/kejalens-docs-test', ABS_KEY),
-    );
+    // Absolute legacy keys address the file directly — the base is not joined.
+    expect(String(fsPromises.readFile.mock.calls[0][0])).toBe(ABS_KEY);
   });
 
   it('maps S3 NoSuchKey to a not-found style error for private keys', async () => {
@@ -343,6 +341,20 @@ describe('document-store documentExists routing', () => {
     await expect(documentExists(PAYMENTS_KEY)).resolves.toBe(false);
 
     expect(sendMock).not.toHaveBeenCalled();
+  });
+
+  it('checks absolute legacy path keys at their absolute path, never under the storage base', async () => {
+    // Pre-Phase-2 rows can carry absolute storage keys. The existence check
+    // must address that path directly — not /base/abs/path — so the behaviour
+    // does not depend on POSIX path.join discarding the base.
+    fsPromises.access.mockResolvedValueOnce(undefined);
+    await expect(documentExists(ABS_KEY)).resolves.toBe(true);
+
+    expect(sendMock).not.toHaveBeenCalled();
+    expect(String(fsPromises.access.mock.calls[0][0])).toBe(ABS_KEY);
+
+    fsPromises.access.mockRejectedValueOnce(Object.assign(new Error('missing'), { code: 'ENOENT' }));
+    await expect(documentExists(ABS_KEY)).resolves.toBe(false);
   });
 });
 

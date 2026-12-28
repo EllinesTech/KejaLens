@@ -3,7 +3,7 @@ import { Cron } from '@nestjs/schedule';
 import { createHash } from 'crypto';
 import { PrismaService } from '../database/prisma.service';
 import { AuditService } from '../common/audit.service';
-import { writeDocument, documentExists } from '../storage/document-store';
+import { writeDocument, readDocument, documentExists } from '../storage/document-store';
 import { scanBuffer } from '../storage/clamav-client';
 import { buildStorageKey } from '../private-docs/private-docs.service';
 
@@ -75,7 +75,8 @@ export class VerificationService {
     let originalFilenameTrunc: string;
 
     if (input.storageKey) {
-      // Presigned-URL flow: client-supplied private/ key; validate it exists in R2.
+      // Presigned-URL flow: client-supplied private/ key; validate it exists in R2,
+      // then download the object to enforce size/MIME constraints and compute sha256.
       if (!input.storageKey.startsWith('private/')) {
         throw new BadRequestException(
           'storageKey must reference a private/ R2 object issued by private-docs/upload-url.',
@@ -85,10 +86,19 @@ export class VerificationService {
       if (!exists) {
         throw new BadRequestException('Referenced storage object not found in private bucket.');
       }
+      // Download object server-side to validate size, MIME, and compute hash.
+      const buffer = await readDocument(input.storageKey);
+      if (buffer.length > 10 * 1024 * 1024) {
+        throw new BadRequestException('Referenced object exceeds the 10 MB limit.');
+      }
+      const sniffed = sniffMime(buffer);
+      if (!sniffed || !ALLOWED_MIMES.has(sniffed)) {
+        throw new BadRequestException('Referenced object failed magic-byte validation.');
+      }
       storageKey = input.storageKey;
-      mimeType = 'application/octet-stream';
-      sizeBytes = 0;
-      sha256 = '';
+      mimeType = sniffed;
+      sizeBytes = buffer.length;
+      sha256 = createHash('sha256').update(buffer).digest('hex');
       originalFilenameTrunc = input.storageKey.slice(0, 64);
     } else if (file) {
       // Multipart upload flow — write to R2 private bucket under a structured key.
