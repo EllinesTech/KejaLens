@@ -331,7 +331,7 @@ export default function HomePage() {
           {/* Woman cutout — full viewport on mobile (above text), right column on desktop.
               On mobile she sits in the top portion of the hero as an evocative image. */}
           <div
-            className="absolute right-12 top-[76px] bottom-auto pointer-events-none select-none hero-girl
+            className="absolute right-12 top-[76px] bottom-auto pointer-events-none select-none hero-girl max-[430px]:z-50
               /* Mobile: top-anchored on the right edge; at 320px cap width to 45vw
                  so she doesn't intrude into the text column */
               h-[62vw] max-h-[340px] w-[45vw] max-w-[210px]
@@ -368,7 +368,7 @@ export default function HomePage() {
               {/* Eyebrow: gold lines + label */}
               <div className="flex items-center gap-3">
                 <span className="block h-px w-8 bg-brand-gold hero-eyebrow-line" aria-hidden="true" />
-                <span className="text-brand-gold text-xs sm:text-sm font-semibold uppercase tracking-[0.22em] hero-eyebrow-label max-[430px]:text-[10px] max-[430px]:tracking-[0.12em]">
+                <span className="text-brand-gold text-xs sm:text-sm font-semibold uppercase tracking-[0.22em] hero-eyebrow-label max-[430px]:text-[11px] max-[430px]:tracking-[0.15em]">
                   Kenya Property, Made Clearer
                 </span>
                 <span className="block h-px w-8 bg-brand-gold hero-eyebrow-line" style={{ transformOrigin: 'right center' }} aria-hidden="true" />
@@ -378,7 +378,7 @@ export default function HomePage() {
                   Mobile (≤430px): three clean lines — "Find a Place That" /
                   "Feels Like" / "Yours" — kept inside a narrower left column so
                   the text never runs into the woman on the right. */}
-              <h1 className="font-serif text-[20px] min-[431px]:text-3xl sm:text-5xl lg:text-6xl text-white leading-[1.1] max-[430px]:leading-[1.2] max-[360px]:text-[17px]">
+              <h1 className="font-serif text-[20px] min-[431px]:text-3xl sm:text-5xl lg:text-6xl text-white leading-[1.1] max-[430px]:text-[2.4rem] max-[430px]:leading-[1.15] max-[360px]:text-[17px]">
                 <span className="block hero-heading-line-1 max-[430px]:whitespace-nowrap">Find a Place That{' '}</span>
                 <span className="block hero-heading-line-2 relative inline-block">
                   <span className="relative inline whitespace-nowrap">
@@ -400,7 +400,7 @@ export default function HomePage() {
               </p>
 
               {/* Trust badges: icon above label, pipe dividers between */}
-              <ul className="flex flex-wrap items-center gap-y-2 lg:gap-y-3">
+              <ul className="flex flex-wrap items-center gap-y-2 lg:gap-y-3 max-[430px]:hidden">
                 {heroTrustItems.map(({ label, icon: Icon }, i) => (
                   <React.Fragment key={label}>
                     <li className={`flex flex-col items-center gap-1 px-2 sm:px-4 first:pl-0 hero-badge-${i}`}>

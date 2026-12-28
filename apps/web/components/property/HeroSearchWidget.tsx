@@ -11,6 +11,7 @@ import {
   Calendar,
   Layers,
   MapPin,
+  Locate,
   ChevronDown,
   Search,
   Tag,
@@ -162,7 +163,7 @@ export function HeroSearchWidget() {
   }
 
   return (
-    <div className="bg-white rounded-2xl shadow-2xl overflow-visible">
+    <div className="bg-white rounded-2xl shadow-2xl overflow-visible max-[430px]:shadow-xl">
       {/* ── Category tabs row ─────────────────────────────────────────────── */}
       {/* Mobile (≤430px): exactly three tabs (All Properties / For Rent / For Sale)
           in an equal 3-column grid — no horizontal scrolling. The remaining tabs
@@ -183,9 +184,9 @@ export function HeroSearchWidget() {
               onClick={() => handleTabClick(key)}
               className={[
                 'shrink-0 inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-medium transition-colors whitespace-nowrap min-h-[44px]',
-                // Mobile sizing: 38px pills, label-only, centred in their grid cell.
-                'max-[430px]:min-h-0 max-[430px]:h-[38px] max-[430px]:px-1 max-[430px]:gap-1 max-[430px]:rounded-lg max-[430px]:text-[11px] max-[430px]:justify-center',
-                // Tabs beyond the first three are mobile-only, shown via Advanced Filters.
+                // Mobile sizing: 40px pills, centred in their grid cell.
+                'max-[430px]:min-h-0 max-[430px]:h-10 max-[430px]:px-1 max-[430px]:gap-1 max-[430px]:rounded-lg max-[430px]:text-[11px] max-[430px]:justify-center max-[430px]:whitespace-nowrap',
+                // Tabs beyond the first three are hidden on mobile; shown via Advanced Filters.
                 key === 'LAND' || key === 'COMMERCIAL' || key === 'SHORT_STAY' || key === 'DEVELOPMENT'
                   ? 'max-[430px]:hidden'
                   : '',
@@ -195,9 +196,15 @@ export function HeroSearchWidget() {
               ].join(' ')}
             >
               <Icon
-                size={15}
                 aria-hidden="true"
-                className={`max-[430px]:hidden ${isActive ? 'text-white' : 'text-brand-gold'}`}
+                className={[
+                  // Show icon for first 3 tabs on mobile; hide for desktop size class revert
+                  key === 'LAND' || key === 'COMMERCIAL' || key === 'SHORT_STAY' || key === 'DEVELOPMENT'
+                    ? 'max-[430px]:hidden'
+                    : 'max-[430px]:w-[14px] max-[430px]:h-[14px]',
+                  isActive ? 'text-white' : 'text-brand-gold',
+                ].join(' ')}
+                size={15}
               />
               <span>{label}</span>
             </button>
@@ -219,7 +226,7 @@ export function HeroSearchWidget() {
             <div className="flex flex-col border border-surface xl:border-r-0 xl:rounded-l-xl xl:rounded-r-none rounded-xl px-3.5 py-3 min-h-[48px] focus-within:ring-2 focus-within:ring-primary focus-within:z-10 bg-white h-full max-[430px]:h-[50px] max-[430px]:py-0 max-[430px]:justify-center">
               <span className="text-[11px] font-semibold text-ink-secondary mb-1 max-[430px]:hidden">Where?</span>
               <div className="flex items-center gap-2">
-                <MapPin size={16} className="text-brand-gold shrink-0" aria-hidden="true" />
+                <MapPin size={16} className="text-primary shrink-0" aria-hidden="true" />
                 <input
                   type="text"
                   value={locationInput}
@@ -238,7 +245,7 @@ export function HeroSearchWidget() {
                   title="Use my current location"
                   className="shrink-0 text-muted hover:text-brand-gold transition-colors"
                 >
-                  <MapPin size={15} aria-hidden="true" />
+                  <Locate size={15} aria-hidden="true" />
                 </button>
               </div>
             </div>
@@ -271,7 +278,7 @@ export function HeroSearchWidget() {
           {/* Property Type field */}
           <div className="xl:flex-[1.5] xl:min-w-0">
             <div className="flex flex-col border border-surface xl:border-r-0 xl:rounded-none rounded-xl px-3.5 py-3 min-h-[48px] focus-within:ring-2 focus-within:ring-primary focus-within:z-10 bg-white h-full max-[430px]:h-[50px] max-[430px]:py-0 max-[430px]:justify-center">
-              <span className="block text-[11px] font-semibold text-ink-secondary mb-1 max-[430px]:hidden">Property Type</span>
+              <span className="block text-[11px] font-semibold text-ink-secondary mb-1 max-[430px]:text-[10px] max-[430px]:text-gray-500 max-[430px]:mb-0">Property Type</span>
               <div className="flex items-center gap-2">
                 <Home size={16} className="text-[#c4913a] shrink-0" aria-hidden="true" />
                 <select
@@ -295,7 +302,7 @@ export function HeroSearchWidget() {
           {/* Price Range field */}
           <div className="xl:flex-[1.5] xl:min-w-0">
             <div className="flex flex-col border border-surface xl:rounded-none rounded-xl px-3.5 py-3 min-h-[48px] focus-within:ring-2 focus-within:ring-primary focus-within:z-10 bg-white h-full max-[430px]:h-[50px] max-[430px]:py-0 max-[430px]:justify-center">
-              <span className="block text-[11px] font-semibold text-ink-secondary mb-1 max-[430px]:hidden">
+              <span className="block text-[11px] font-semibold text-ink-secondary mb-1 max-[430px]:text-[10px] max-[430px]:text-gray-500 max-[430px]:mb-0">
                 Price Range
               </span>
               <div className="flex items-center gap-2">
@@ -334,12 +341,12 @@ export function HeroSearchWidget() {
           Collapsed by default. Expands to the remaining category tabs so every
           existing filter option stays reachable on mobile; hidden ≥431px. */}
       <div className="hidden max-[430px]:block px-3 pb-3">
-        <button
+          <button
           type="button"
           onClick={() => setAdvancedOpen((open) => !open)}
           aria-expanded={advancedOpen}
           aria-controls="hero-advanced-filters"
-          className="w-full h-[38px] flex items-center justify-center gap-1.5 rounded-xl border border-surface text-sm font-medium text-ink-secondary hover:text-primary transition-colors"
+          className="w-full h-[38px] flex items-center justify-center gap-1.5 rounded-xl border border-surface text-sm font-medium text-primary hover:text-primary-hover transition-colors"
         >
           <ChevronDown
             size={16}

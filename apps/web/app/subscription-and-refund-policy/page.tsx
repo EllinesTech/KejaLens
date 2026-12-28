@@ -87,7 +87,7 @@ function PackagesTable({ packages }: { packages: SubscriptionPackage[] }) {
               </td>
               <td className="py-2 align-top">
                 <div className="flex flex-wrap gap-1">
-                  {pkg.entitlements.map((e) => (
+                  {pkg.entitlements.map((e: string) => (
                     <span
                       key={e}
                       className="inline-block rounded-full bg-gray-100 text-gray-700 text-xs px-2 py-0.5"
