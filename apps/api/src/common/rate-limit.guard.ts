@@ -4,6 +4,7 @@ import {
   HttpException,
   HttpStatus,
   Injectable,
+  Logger,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import type { FastifyRequest } from 'fastify';
@@ -12,6 +13,8 @@ import { RATE_LIMIT_KEY, RateLimitOptions } from './rate-limit.decorator';
 
 @Injectable()
 export class RateLimitGuard implements CanActivate {
+  private readonly logger = new Logger(RateLimitGuard.name);
+
   constructor(
     private readonly reflector: Reflector,
     private readonly prisma: PrismaService,
@@ -55,10 +58,17 @@ export class RateLimitGuard implements CanActivate {
         data: { key, windowStart, count: 1 },
       });
       return true;
-    } catch {
-      // Creation failed — the row exists and was already at the cap when we
-      // ran updateMany. Reject the request.
-      throw new HttpException({ retryAfter: options.window }, HttpStatus.TOO_MANY_REQUESTS);
+    } catch (err) {
+      if ((err as { code?: string }).code === 'P2002') {
+        // Unique violation: the row exists and was already at the cap when we
+        // ran updateMany. Reject the request.
+        throw new HttpException({ retryAfter: options.window }, HttpStatus.TOO_MANY_REQUESTS);
+      }
+      // Transient accounting failure (or a lost concurrent-create race that is
+      // not a unique violation): the request was never counted, so allow it
+      // rather than answering an uncounted request with 429.
+      this.logger.warn('Rate-limit accounting failed', err);
+      return true;
     }
   }
 }

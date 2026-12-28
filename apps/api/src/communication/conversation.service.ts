@@ -103,7 +103,22 @@ export class ConversationService {
       this.prisma.conversation.count({ where: where as never }),
     ]);
 
-    return { items, total, page, limit };
+    // Customer viewers get no participant rows at all: the participant list
+    // carries employee user ids and roles they have no need for. Privileged
+    // viewers (admins, Super Admins, EMPLOYEE participants) keep the include.
+    const viewerSafeItems = items.map((item) => {
+      const record = item as typeof item & {
+        participants: { userId?: string | null; role: string }[];
+      };
+      const privileged = canSeeInternalNotes(requesterId, requesterRoles, {
+        participants: record.participants ?? [],
+      });
+      if (privileged) return item;
+      const { participants: _participants, ...rest } = record;
+      return rest;
+    });
+
+    return { items: viewerSafeItems, total, page, limit };
   }
 
   async getConversation(id: string, requesterId: string, requesterRoles: string[]) {
@@ -145,10 +160,18 @@ export class ConversationService {
       return { ...conversation, assignedTo };
     }
 
-    // Customer-safe payload: strip INTERNAL_NOTE messages and remove assignments
-    const { assignments: _assignments, ...rest } = conversation as typeof conversation & { assignments: unknown };
+    // Customer-safe payload: strip INTERNAL_NOTE messages and remove
+    // assignments and the participant rows (employee user ids / roles).
+    const {
+      assignments: _assignments,
+      participants: _participants,
+      ...customerSafe
+    } = conversation as typeof conversation & {
+      assignments: unknown;
+      participants: unknown;
+    };
     return {
-      ...rest,
+      ...customerSafe,
       messages: conversation.messages.filter(
         (m) => (m as unknown as { type: string }).type !== 'INTERNAL_NOTE',
       ),
@@ -174,14 +197,21 @@ export class ConversationService {
       },
     });
 
+    // INTERNAL_NOTE rows are invisible to customer viewers, so they must not
+    // inflate unread badges or fire NEW_MESSAGE notifications for participants
+    // who can never read them.
+    const customerHidden = input.type === 'INTERNAL_NOTE';
+
     // Increment unreadCount for all OTHER participants
-    await this.prisma.conversationParticipant.updateMany({
-      where: {
-        conversationId,
-        ...(input.senderId ? { NOT: { userId: input.senderId } } : {}),
-      },
-      data: { unreadCount: { increment: 1 } },
-    });
+    if (!customerHidden) {
+      await this.prisma.conversationParticipant.updateMany({
+        where: {
+          conversationId,
+          ...(input.senderId ? { NOT: { userId: input.senderId } } : {}),
+        },
+        data: { unreadCount: { increment: 1 } },
+      });
+    }
 
     // Update conversation updatedAt
     await this.prisma.conversation.update({
@@ -190,14 +220,16 @@ export class ConversationService {
     });
 
     // Notify all OTHER participants who have a userId (non-visitor)
-    const otherParticipants = await this.prisma.conversationParticipant.findMany({
-      where: {
-        conversationId,
-        userId: { not: null },
-        ...(input.senderId ? { NOT: { userId: input.senderId } } : {}),
-      },
-      select: { userId: true },
-    });
+    const otherParticipants = customerHidden
+      ? []
+      : await this.prisma.conversationParticipant.findMany({
+          where: {
+            conversationId,
+            userId: { not: null },
+            ...(input.senderId ? { NOT: { userId: input.senderId } } : {}),
+          },
+          select: { userId: true },
+        });
 
     for (const participant of otherParticipants) {
       if (participant.userId) {

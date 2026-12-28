@@ -94,7 +94,12 @@ export class ConversationController {
     // Reject internal message types for non-privileged requesters before any service call
     const internalTypes = ['INTERNAL_NOTE', 'SYSTEM', 'AI_RESPONSE'] as const;
     if ((internalTypes as readonly string[]).includes(input.type)) {
-      if (!canSeeInternalNotes(req.user.userId, req.user.roles, conversation)) {
+      // The customer-safe conversation payload carries no participant rows;
+      // pass whatever participant view the payload retains to the gate.
+      const participants =
+        (conversation as { participants?: { userId?: string | null; role: string }[] })
+          .participants ?? [];
+      if (!canSeeInternalNotes(req.user.userId, req.user.roles, { participants })) {
         throw new ForbiddenException('Not authorised to send this message type');
       }
     }

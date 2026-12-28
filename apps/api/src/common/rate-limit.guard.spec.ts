@@ -80,8 +80,10 @@ describe('RateLimitGuard', () => {
         return { count: 0 };
       },
     );
-    // create fails (row already exists at cap)
-    prisma.rateLimitCounter.create.mockRejectedValue(new Error('unique constraint'));
+    // create fails with the unique violation (row already exists at cap)
+    prisma.rateLimitCounter.create.mockRejectedValue(
+      Object.assign(new Error('Unique constraint failed'), { code: 'P2002' }),
+    );
 
     await expect(
       guard.canActivate(executionContext({ ip: '203.0.113.9', headers: {} }, 'createEnquiry')),
@@ -89,6 +91,17 @@ describe('RateLimitGuard', () => {
 
     expect(prisma.rateLimitCounter.updateMany).toHaveBeenCalledTimes(1);
     expect(prisma.rateLimitCounter.create).toHaveBeenCalledTimes(1);
+  });
+  it('allows an uncounted request when counter accounting fails transiently (non-P2002)', async () => {
+    const { guard, prisma } = makeGuard({ window: 3600, max: 3 });
+    // updateMany matched nothing and the create fallback failed with a
+    // transient database error — the request was never counted, so it must
+    // not be answered with a 429 for a cap that was never reached.
+    prisma.rateLimitCounter.updateMany.mockResolvedValue({ count: 0 });
+    prisma.rateLimitCounter.create.mockRejectedValue(new Error('connection reset'));
+    await expect(
+      guard.canActivate(executionContext({ ip: '203.0.113.9', headers: {} }, 'createEnquiry')),
+    ).resolves.toBe(true);
   });
 
   it('shares the raw-IP counter namespace used by the Ellinea AI enquiry budget', async () => {

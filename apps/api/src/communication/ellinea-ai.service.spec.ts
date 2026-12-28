@@ -4,6 +4,7 @@ import {
   buildListingUrl,
   ellineaEnquiryArgsSchema,
 } from './ellinea-ai.service';
+import { MessageService } from './message.service';
 
 const conversationRow = {
   channel: 'WEB_CHAT',
@@ -33,11 +34,16 @@ const prismaMock = {
   },
   auditEvent: {
     create: jest.fn().mockResolvedValue({}),
+    findFirst: jest.fn().mockResolvedValue(null),
   },
+  message: {
+    findFirst: jest.fn().mockResolvedValue(null),
+  },
+  $transaction: jest.fn(),
 };
 
 const conversationsMock = {
-  addMessage: jest.fn(),
+  addMessage: jest.fn().mockResolvedValue({}),
   requestHandover: jest.fn().mockResolvedValue(undefined),
   assignConversation: jest.fn().mockResolvedValue({}),
 };
@@ -52,12 +58,46 @@ const listingsMock = {
   createEnquiry: jest.fn(),
 };
 
-function makeService() {
+function makeService(messages: unknown = messagesMock) {
   return new EllineaAiService(
     prismaMock as never,
     conversationsMock as never,
-    messagesMock as never,
+    messages as never,
     listingsMock as never,
+  );
+}
+
+/**
+ * Mock the serialized handoff decision transaction. `state` models what the
+ * row-locked reads inside the transaction observe: an already-active
+ * assignment, a conversation already in NEEDS_HUMAN, a previously written
+ * [AI SUMMARY] note, a prior handoff audit row, or none of these.
+ */
+function mockHandoffState(state: {
+  activeAssignment?: boolean;
+  priorHandoff?: boolean;
+  summaryWritten?: boolean;
+  needsHuman?: boolean;
+}) {
+  prismaMock.$transaction.mockImplementation(
+    async (fn: (tx: unknown) => Promise<unknown>) =>
+      fn({
+        $queryRaw: jest.fn().mockResolvedValue([]),
+        conversation: {
+          findUnique: jest.fn().mockResolvedValue(
+            state.needsHuman ? { status: 'NEEDS_HUMAN' } : { status: 'OPEN' },
+          ),
+        },
+        conversationAssignment: {
+          findFirst: jest.fn().mockResolvedValue(state.activeAssignment ? { id: 'assign-1' } : null),
+        },
+        auditEvent: {
+          findFirst: jest.fn().mockResolvedValue(state.priorHandoff ? { id: 'audit-1' } : null),
+        },
+        message: {
+          findFirst: jest.fn().mockResolvedValue(state.summaryWritten ? { id: 'msg-note' } : null),
+        },
+      } as never),
   );
 }
 
@@ -70,12 +110,13 @@ describe('EllineaAiService', () => {
     delete process.env.OPENAI_API_KEY;
     // Default: ownership check passes for visitor-1
     prismaMock.conversation.findUnique.mockResolvedValue(conversationRow);
+    // Default: serialized handoff decision sees a fresh conversation
+    mockHandoffState({});
   });
 
   describe('chat', () => {
     it('returns unavailable response when OPENAI_API_KEY is not set', async () => {
-      messagesMock.sendMessage.mockResolvedValue({});
-      messagesMock.listMessages.mockResolvedValue([]);
+      conversationsMock.addMessage.mockResolvedValue({});
 
       const result = await service.chat('convo-1', 'What properties do you have?', undefined, 'visitor-1');
 
@@ -83,35 +124,33 @@ describe('EllineaAiService', () => {
       expect(result.text).toContain('Ellinea is currently unavailable');
     });
 
-    it('stores user message and AI response as separate messages', async () => {
-      messagesMock.sendMessage.mockResolvedValue({});
-      messagesMock.listMessages.mockResolvedValue([]);
+    it('stores user message via MessageService and the AI response via the server write path', async () => {
+      conversationsMock.addMessage.mockResolvedValue({});
 
       await service.chat('convo-1', 'Hello Ellinea', 'user-1', 'visitor-1');
 
-      // First call: user message (TEXT)
-      expect(messagesMock.sendMessage).toHaveBeenNthCalledWith(
-        1,
+      // Visitor message (TEXT) goes through MessageService.sendMessage
+      expect(messagesMock.sendMessage).toHaveBeenCalledTimes(1);
+      expect(messagesMock.sendMessage).toHaveBeenCalledWith(
         'convo-1',
         'user-1',
         'visitor-1',
         'Hello Ellinea',
         'TEXT',
       );
-      // Second call: AI response (AI_RESPONSE)
-      expect(messagesMock.sendMessage).toHaveBeenNthCalledWith(
-        2,
+      // Server-originated AI reply persists through ConversationService.addMessage
+      // with no requester identity, so it never consults the internal-type gate.
+      expect(conversationsMock.addMessage).toHaveBeenCalledWith(
         'convo-1',
-        null,
-        null,
-        expect.stringContaining('Ellinea is currently unavailable'),
-        'AI_RESPONSE',
+        expect.objectContaining({
+          body: expect.stringContaining('Ellinea is currently unavailable'),
+          type: 'AI_RESPONSE',
+        }),
       );
     });
 
     it('records an audit event after a successful (unavailable) chat turn', async () => {
-      messagesMock.sendMessage.mockResolvedValue({});
-      messagesMock.listMessages.mockResolvedValue([]);
+      conversationsMock.addMessage.mockResolvedValue({});
 
       await service.chat('convo-1', 'Hello', undefined, 'visitor-1');
 
@@ -134,6 +173,7 @@ describe('EllineaAiService', () => {
 
       expect(result.handoffTriggered).toBeUndefined();
       expect(messagesMock.sendMessage).not.toHaveBeenCalled();
+      expect(conversationsMock.addMessage).not.toHaveBeenCalled();
       expect(prismaMock.auditEvent.create).not.toHaveBeenCalled();
       expect(result.text).toContain("couldn't find that conversation");
     });
@@ -148,11 +188,11 @@ describe('EllineaAiService', () => {
       await service.chat('convo-1', 'Hello', undefined, 'visitor-1');
 
       expect(messagesMock.sendMessage).not.toHaveBeenCalled();
+      expect(conversationsMock.addMessage).not.toHaveBeenCalled();
     });
 
     it('permits a valid authenticated participant listed in conversation.participants', async () => {
-      messagesMock.sendMessage.mockResolvedValue({});
-      messagesMock.listMessages.mockResolvedValue([]);
+      conversationsMock.addMessage.mockResolvedValue({});
       prismaMock.conversation.findUnique.mockResolvedValue({
         channel: 'WEB_CHAT',
         visitorId: 'visitor-1',
@@ -175,6 +215,7 @@ describe('EllineaAiService', () => {
 
       expect(result.text).toContain("couldn't find that conversation");
       expect(messagesMock.sendMessage).not.toHaveBeenCalled();
+      expect(conversationsMock.addMessage).not.toHaveBeenCalled();
       expect(prismaMock.auditEvent.create).not.toHaveBeenCalled();
     });
 
@@ -189,6 +230,38 @@ describe('EllineaAiService', () => {
 
       expect(result.text).toContain("couldn't find that conversation");
       expect(messagesMock.sendMessage).not.toHaveBeenCalled();
+      expect(conversationsMock.addMessage).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('wiring with the real MessageService', () => {
+    it('persists visitor TEXT and server AI_RESPONSE writes through the real MessageService without ForbiddenException', async () => {
+      // Regression wiring test: the service-level internal-type gate in
+      // MessageService.sendMessage must not reject Ellinea's own server-
+      // originated writes. This spec constructs the real MessageService (only
+      // prisma is mocked) so the seam mocks previously hid is exercised.
+      const realMessages = new MessageService(prismaMock as never, conversationsMock as never);
+      const wired = makeService(realMessages);
+      prismaMock.conversation.findUnique.mockResolvedValue(conversationRow);
+      conversationsMock.addMessage.mockResolvedValue({ id: 'msg-1' });
+
+      const result = await wired.chat('convo-1', 'Hello Ellinea', undefined, 'visitor-1');
+
+      expect(result.unavailable).toBe(true);
+      // Visitor TEXT write survives the real MessageService path
+      expect(conversationsMock.addMessage).toHaveBeenCalledWith(
+        'convo-1',
+        expect.objectContaining({
+          senderVisitorId: 'visitor-1',
+          body: 'Hello Ellinea',
+          type: 'TEXT',
+        }),
+      );
+      // Server AI_RESPONSE write persists with no requester identity and no throw
+      expect(conversationsMock.addMessage).toHaveBeenCalledWith(
+        'convo-1',
+        expect.objectContaining({ type: 'AI_RESPONSE' }),
+      );
     });
   });
 
@@ -211,12 +284,9 @@ describe('EllineaAiService', () => {
   });
 
   describe('triggerHandoff', () => {
-    it('assigns an available agent, requests handover and records an audit event', async () => {
-      messagesMock.sendMessage.mockResolvedValue({});
-      messagesMock.listMessages.mockResolvedValue([]);
+    it('assigns an available agent, stores one summary note, requests handover and records an audit event', async () => {
       prismaMock.session.count.mockResolvedValue(1);
       prismaMock.session.findFirst.mockResolvedValue({ user: { id: 'agent-1' } });
-      prismaMock.conversationAssignment.findFirst.mockResolvedValue(null);
 
       const result = await service.triggerHandoff('convo-1', {
         requesterId: 'visitor-1',
@@ -227,6 +297,13 @@ describe('EllineaAiService', () => {
         'convo-1',
         'agent-1',
         'visitor-1',
+      );
+      expect(conversationsMock.addMessage).toHaveBeenCalledWith(
+        'convo-1',
+        expect.objectContaining({
+          body: expect.stringContaining('[AI SUMMARY]'),
+          type: 'INTERNAL_NOTE',
+        }),
       );
       expect(conversationsMock.requestHandover).toHaveBeenCalledWith('convo-1', 'visitor-1');
       expect(prismaMock.auditEvent.create).toHaveBeenCalledWith(
@@ -242,10 +319,7 @@ describe('EllineaAiService', () => {
     });
 
     it('does not claim assignment when no agent session exists', async () => {
-      messagesMock.sendMessage.mockResolvedValue({});
-      messagesMock.listMessages.mockResolvedValue([]);
       prismaMock.session.count.mockResolvedValue(0);
-      prismaMock.conversationAssignment.findFirst.mockResolvedValue(null);
 
       const result = await service.triggerHandoff('convo-1', {
         requesterId: 'visitor-1',
@@ -270,17 +344,12 @@ describe('EllineaAiService', () => {
       expect(result.assigned).toBe(false);
       expect(conversationsMock.requestHandover).not.toHaveBeenCalled();
       expect(conversationsMock.assignConversation).not.toHaveBeenCalled();
-      expect(messagesMock.sendMessage).not.toHaveBeenCalled();
+      expect(conversationsMock.addMessage).not.toHaveBeenCalled();
       expect(prismaMock.auditEvent.create).not.toHaveBeenCalled();
     });
 
-    it('skips summary, assignment, notifications and audit when active assignment already exists', async () => {
-      // An active assignment exists before the second handoff call
-      prismaMock.conversationAssignment.findFirst.mockResolvedValue({
-        id: 'assign-1',
-        conversationId: 'convo-1',
-        unassignedAt: null,
-      });
+    it('skips summary, assignment, notifications and audit when an active assignment already exists', async () => {
+      mockHandoffState({ activeAssignment: true });
       prismaMock.session.count.mockResolvedValue(1);
 
       const result = await service.triggerHandoff('convo-1', {
@@ -289,7 +358,7 @@ describe('EllineaAiService', () => {
       });
 
       // No duplicate summary note
-      expect(messagesMock.sendMessage).not.toHaveBeenCalled();
+      expect(conversationsMock.addMessage).not.toHaveBeenCalled();
       // No duplicate assignment
       expect(conversationsMock.assignConversation).not.toHaveBeenCalled();
       // No duplicate handover notification
@@ -301,20 +370,92 @@ describe('EllineaAiService', () => {
       expect(result.assigned).toBe(true);
     });
 
-    it('both concurrent triggerHandoff calls resolve success:true with a single assignment', async () => {
-      messagesMock.sendMessage.mockResolvedValue({});
-      messagesMock.listMessages.mockResolvedValue([]);
+    it('returns a confirmed no-op when a previous handoff already completed (audit row present)', async () => {
+      mockHandoffState({ priorHandoff: true });
       prismaMock.session.count.mockResolvedValue(1);
       prismaMock.session.findFirst.mockResolvedValue({ user: { id: 'agent-1' } });
 
-      // Simulate the race: the first call sees no existing assignment, the
-      // second call (which runs concurrently) also sees no existing assignment
-      // initially, but by the time it completes the assignment row exists.
-      // Model this by returning null twice for the idempotency check and then
-      // trusting that assignConversation's own P2002 handling (tested in
-      // conversation.service.spec.ts) produces only one row.
-      prismaMock.conversationAssignment.findFirst.mockResolvedValue(null);
-      conversationsMock.requestHandover.mockResolvedValue(undefined);
+      const result = await service.triggerHandoff('convo-1', {
+        requesterId: 'visitor-1',
+        visitorId: 'visitor-1',
+      });
+
+      expect(conversationsMock.addMessage).not.toHaveBeenCalled();
+      expect(conversationsMock.assignConversation).not.toHaveBeenCalled();
+      expect(conversationsMock.requestHandover).not.toHaveBeenCalled();
+      expect(prismaMock.auditEvent.create).not.toHaveBeenCalled();
+      expect(result.success).toBe(true);
+    });
+
+    it('re-runs the handover on retry after a partially failed attempt without duplicating the summary note', async () => {
+      mockHandoffState({ summaryWritten: true });
+      prismaMock.session.count.mockResolvedValue(1);
+      prismaMock.session.findFirst.mockResolvedValue({ user: { id: 'agent-1' } });
+
+      const result = await service.triggerHandoff('convo-1', {
+        requesterId: 'visitor-1',
+        visitorId: 'visitor-1',
+      });
+
+      // Summary note exists from the failed attempt — not written again
+      expect(conversationsMock.addMessage).not.toHaveBeenCalled();
+      // The handover itself is retried
+      expect(conversationsMock.requestHandover).toHaveBeenCalledWith('convo-1', 'visitor-1');
+      expect(result.success).toBe(true);
+      expect(result.assigned).toBe(true);
+    });
+
+    it('returns a confirmed no-op when the conversation is already in NEEDS_HUMAN', async () => {
+      mockHandoffState({ needsHuman: true });
+      prismaMock.session.count.mockResolvedValue(1);
+      prismaMock.session.findFirst.mockResolvedValue({ user: { id: 'agent-1' } });
+
+      const result = await service.triggerHandoff('convo-1', {
+        requesterId: 'visitor-1',
+        visitorId: 'visitor-1',
+      });
+
+      expect(conversationsMock.addMessage).not.toHaveBeenCalled();
+      expect(conversationsMock.assignConversation).not.toHaveBeenCalled();
+      expect(conversationsMock.requestHandover).not.toHaveBeenCalled();
+      expect(prismaMock.auditEvent.create).not.toHaveBeenCalled();
+      expect(result.success).toBe(true);
+    });
+
+    it('serialised concurrent retries produce exactly one set of handoff side effects', async () => {
+      prismaMock.session.count.mockResolvedValue(1);
+      prismaMock.session.findFirst.mockResolvedValue({ user: { id: 'agent-1' } });
+
+      // Concurrent requests for one conversation are chained in-process: the
+      // first runs to completion, and the second — started behind it — observes
+      // the winner's persisted effects (assignment active, status
+      // NEEDS_HUMAN) and returns as an idempotent no-op.
+      const states: Array<{ activeAssignment?: boolean; needsHuman?: boolean }> = [
+        {},
+        { activeAssignment: true, needsHuman: true },
+      ];
+      let calls = 0;
+      prismaMock.$transaction.mockImplementation(
+        async (fn: (tx: unknown) => Promise<unknown>) => {
+          const state = states[Math.min(calls, states.length - 1)];
+          calls += 1;
+          return fn({
+            $queryRaw: jest.fn().mockResolvedValue([]),
+            conversation: {
+              findUnique: jest.fn().mockResolvedValue(
+                state.needsHuman ? { status: 'NEEDS_HUMAN' } : { status: 'OPEN' },
+              ),
+            },
+            conversationAssignment: {
+              findFirst: jest.fn().mockResolvedValue(
+                state.activeAssignment ? { id: 'assign-1' } : null,
+              ),
+            },
+            auditEvent: { findFirst: jest.fn().mockResolvedValue(null) },
+            message: { findFirst: jest.fn().mockResolvedValue(null) },
+          } as never);
+        },
+      );
 
       const [r1, r2] = await Promise.all([
         service.triggerHandoff('convo-1', { requesterId: 'visitor-1', visitorId: 'visitor-1' }),
@@ -323,8 +464,11 @@ describe('EllineaAiService', () => {
 
       expect(r1.success).toBe(true);
       expect(r2.success).toBe(true);
-      // assignConversation delegated to ConversationService which handles P2002
-      expect(conversationsMock.assignConversation).toHaveBeenCalledTimes(2);
+      // One assignment, one summary note, one handover notification, one audit row
+      expect(conversationsMock.assignConversation).toHaveBeenCalledTimes(1);
+      expect(conversationsMock.addMessage).toHaveBeenCalledTimes(1);
+      expect(conversationsMock.requestHandover).toHaveBeenCalledTimes(1);
+      expect(prismaMock.auditEvent.create).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -367,14 +511,25 @@ describe('EllineaAiService', () => {
   });
 
   describe('enquiry rate limit (3/hour/IP)', () => {
-    it('rejects further enquiries once the hourly budget is exhausted', async () => {
-      // updateMany returns 0 (row at cap), create throws (unique constraint)
+    it('rejects further enquiries once the hourly budget is exhausted (P2002 at cap)', async () => {
+      // updateMany returns 0 (row at cap), create fails with the unique violation
       prismaMock.rateLimitCounter.updateMany.mockResolvedValue({ count: 0 });
-      prismaMock.rateLimitCounter.create.mockRejectedValue(new Error('unique constraint'));
+      prismaMock.rateLimitCounter.create.mockRejectedValue(
+        Object.assign(new Error('Unique constraint failed'), { code: 'P2002' }),
+      );
 
       const allowed = await service.enforceEnquiryBudget('203.0.113.9');
 
       expect(allowed).toBe(false);
+    });
+
+    it('allows an uncounted enquiry when accounting fails transiently (non-P2002)', async () => {
+      prismaMock.rateLimitCounter.updateMany.mockResolvedValue({ count: 0 });
+      prismaMock.rateLimitCounter.create.mockRejectedValue(new Error('connection reset'));
+
+      const allowed = await service.enforceEnquiryBudget('203.0.113.9');
+
+      expect(allowed).toBe(true);
     });
 
     it('counts a permitted enquiry against the caller IP budget (updateMany path)', async () => {
@@ -420,7 +575,9 @@ describe('EllineaAiService', () => {
           return { count: 0 };
         },
       );
-      prismaMock.rateLimitCounter.create.mockRejectedValue(new Error('unique constraint'));
+      prismaMock.rateLimitCounter.create.mockRejectedValue(
+        Object.assign(new Error('Unique constraint failed'), { code: 'P2002' }),
+      );
 
       const allowed = await service.enforceEnquiryBudget('203.0.113.9');
 

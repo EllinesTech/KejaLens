@@ -116,6 +116,66 @@ describe('ConversationService', () => {
         }),
       );
     });
+
+    it('does not inflate unread badges or dispatch notifications for INTERNAL_NOTE writes', async () => {
+      const fakeMsg = { id: 'msg-note', body: '[AI SUMMARY] ...', conversationId: 'convo-1' };
+      prismaMock.message.create.mockResolvedValue(fakeMsg);
+      prismaMock.conversationParticipant.updateMany.mockResolvedValue({ count: 1 });
+      prismaMock.conversation.update.mockResolvedValue({});
+      prismaMock.conversationParticipant.findMany.mockResolvedValue([{ userId: 'emp-1' }]);
+
+      const result = await service.addMessage('convo-1', {
+        body: '[AI SUMMARY] ...',
+        type: 'INTERNAL_NOTE',
+      });
+
+      // The note row itself is still persisted…
+      expect(result.id).toBe('msg-note');
+      expect(prismaMock.message.create).toHaveBeenCalledTimes(1);
+      // …but customer-invisible internal content must not increment unread
+      // counts or notify participants who can never read it.
+      expect(prismaMock.conversationParticipant.updateMany).not.toHaveBeenCalled();
+      expect(prismaMock.conversationParticipant.findMany).not.toHaveBeenCalled();
+      expect(notificationsMock.dispatch).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('listConversations', () => {
+    it('strips participant rows from list items for customer viewers', async () => {
+      prismaMock.conversation.findMany.mockResolvedValue([
+        {
+          id: 'convo-1',
+          participants: [{ userId: 'customer-1', role: 'CUSTOMER' }, { userId: 'emp-1', role: 'EMPLOYEE' }],
+          _count: { messages: 3 },
+        },
+      ]);
+      prismaMock.conversation.count.mockResolvedValue(1);
+
+      const result = await service.listConversations('customer-1', ['SEEKER'], {});
+
+      expect(result.total).toBe(1);
+      expect(result.items).toHaveLength(1);
+      expect('participants' in result.items[0]).toBe(false);
+    });
+
+    it('keeps participant rows for ADMIN viewers', async () => {
+      prismaMock.conversation.findMany.mockResolvedValue([
+        {
+          id: 'convo-1',
+          participants: [{ userId: 'emp-1', role: 'EMPLOYEE' }],
+          _count: { messages: 3 },
+        },
+      ]);
+      prismaMock.conversation.count.mockResolvedValue(1);
+
+      const result = await service.listConversations('admin-1', ['ADMIN'], {});
+
+      expect(result.items[0]).toHaveProperty('participants');
+      expect(
+        (result.items[0] as unknown as { participants: { userId: string; role: string }[] })
+          .participants,
+      ).toEqual([{ userId: 'emp-1', role: 'EMPLOYEE' }]);
+    });
   });
 
   describe('markRead', () => {
@@ -275,6 +335,8 @@ describe('ConversationService', () => {
       expect((result.messages as { type: string }[]).some((m) => m.type === 'INTERNAL_NOTE')).toBe(false);
       // assignments field stripped
       expect('assignments' in result).toBe(false);
+      // participant rows (employee user ids / roles) stripped as well
+      expect('participants' in result).toBe(false);
       // TEXT message is still present
       expect((result.messages as { id: string }[]).some((m) => m.id === 'msg-1')).toBe(true);
     });
@@ -294,6 +356,8 @@ describe('ConversationService', () => {
       const result = await service.getConversation('convo-1', 'admin-id', ['ADMIN']);
 
       expect((result.messages as { type: string }[]).some((m) => m.type === 'INTERNAL_NOTE')).toBe(true);
+      // Privileged viewers keep the participant rows they operate on.
+      expect('participants' in result).toBe(true);
     });
 
     it('SUPER_ADMIN viewer receives INTERNAL_NOTE messages', async () => {

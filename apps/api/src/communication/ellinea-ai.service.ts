@@ -100,6 +100,12 @@ export class EllineaAiService {
     null;
   private static readonly AVAILABILITY_TTL_MS = 60_000;
 
+  // In-process handoff chains, keyed by conversation id. Concurrent handoff
+  // requests for the same conversation are serialised through this map so the
+  // second request observes the first request's persisted side effects instead
+  // of duplicating the summary note, notifications or audit row.
+  private readonly handoffInFlight = new Map<string, Promise<unknown>>();
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly conversations: ConversationService,
@@ -217,10 +223,38 @@ export class EllineaAiService {
         data: { key, windowStart, count: 1 },
       });
       return true;
-    } catch {
-      // Row exists and was already at the cap — reject.
-      return false;
+    } catch (err) {
+      if ((err as { code?: string }).code === 'P2002') {
+        // Row exists and was already at the cap — reject.
+        return false;
+      }
+      // Transient accounting failure (or a lost concurrent-create race that is
+      // not a unique violation): the request was never counted, so allow it
+      // instead of reporting a cap that was never reached.
+      this.logger.warn('Enquiry rate-limit accounting failed', err);
+      return true;
     }
+  }
+
+  /**
+   * Serialise handoff work for one conversation inside this process: each new
+   * request chains behind any request still in flight, so its idempotency
+   * decision observes the previous attempt's persisted effects.
+   */
+  private runExclusiveHandoff<T>(conversationId: string, run: () => Promise<T>): Promise<T> {
+    const prior = this.handoffInFlight.get(conversationId) ?? Promise.resolve();
+    const result = prior.then(run, run);
+    const tail = result.then(
+      () => undefined,
+      () => undefined,
+    );
+    this.handoffInFlight.set(conversationId, tail);
+    void tail.then(() => {
+      if (this.handoffInFlight.get(conversationId) === tail) {
+        this.handoffInFlight.delete(conversationId);
+      }
+    });
+    return result;
   }
 
   /**
@@ -228,8 +262,26 @@ export class EllineaAiService {
    * then call requestHandover to set status NEEDS_HUMAN. When an agent is
    * available, assign the conversation first so the assignment record exists and
    * the handover notification actually reaches the assigned employee.
+   * Concurrent requests for the same conversation are serialised in-process;
+   * every side effect additionally carries its own convergent guard
+   * (unique active-assignment index, prior-summary check, conversation status,
+   * prior audit row) so retries and races cannot duplicate them.
    */
-  async triggerHandoff(
+  triggerHandoff(
+    conversationId: string,
+    requester: { requesterId: string; userId?: string; visitorId?: string },
+    apiKey?: string,
+  ): Promise<{
+    success: boolean;
+    assigned: boolean;
+    availability: { available: boolean; agentCount: number };
+  }> {
+    return this.runExclusiveHandoff(conversationId, () =>
+      this.performHandoff(conversationId, requester, apiKey),
+    );
+  }
+
+  private async performHandoff(
     conversationId: string,
     requester: { requesterId: string; userId?: string; visitorId?: string },
     apiKey?: string,
@@ -250,18 +302,57 @@ export class EllineaAiService {
       };
     }
 
-    // Idempotency guard: if an active assignment already exists, skip all
-    // side-effects (summary note, re-assignment, notifications, audit row) and
-    // return success immediately so retries are confirmed no-ops.
-    const existingAssignment = await this.prisma.conversationAssignment.findFirst({
-      where: { conversationId, unassignedAt: null },
-    });
-    if (existingAssignment) {
-      const availability = await this.checkAgentAvailability();
-      return { success: true, assigned: true, availability };
-    }
-
     const availability = await this.checkAgentAvailability();
+
+    // Idempotency + concurrency guard. Concurrent requests for the same
+    // conversation are serialised in-process (runExclusiveHandoff) and the
+    // decision reads run inside a transaction that row-locks the conversation,
+    // so retries arriving while another handoff is mid-flight observe the
+    // winner's side effects and return as no-ops instead of duplicating the
+    // summary note, assignment, employee notifications or audit row. Each side
+    // effect also keeps its own convergent guard (partial unique index for the
+    // assignment, prior-summary check, conversation status NEEDS_HUMAN, prior
+    // audit row) for cross-process races. A retry after a partially failed
+    // attempt (summary stored, handover never completed) is still allowed to
+    // re-run the handover — it just does not rewrite the summary note.
+    const handoffState = await this.prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT "id" FROM "Conversation" WHERE "id" = ${conversationId} FOR UPDATE`;
+      const conversation = await tx.conversation.findUnique({
+        where: { id: conversationId },
+        select: { status: true },
+      });
+      const activeAssignment = await tx.conversationAssignment.findFirst({
+        where: { conversationId, unassignedAt: null },
+        select: { id: true },
+      });
+      const priorHandoff = await tx.auditEvent.findFirst({
+        where: { action: 'ELLINEA_HANDOFF_REQUESTED', targetId: conversationId },
+        select: { id: true },
+      });
+      const priorSummary = await tx.message.findFirst({
+        where: {
+          conversationId,
+          type: 'INTERNAL_NOTE',
+          body: { startsWith: '[AI SUMMARY]' },
+        },
+        select: { id: true },
+      });
+      return {
+        activeAssignment: Boolean(activeAssignment),
+        alreadyHandedOff: Boolean(
+          activeAssignment || priorHandoff || conversation?.status === 'NEEDS_HUMAN',
+        ),
+        summaryWritten: Boolean(priorSummary),
+      };
+    });
+
+    if (handoffState.alreadyHandedOff) {
+      return {
+        success: true,
+        assigned: handoffState.activeAssignment,
+        availability,
+      };
+    }
 
     // Generate summary
     let summary =
@@ -293,21 +384,10 @@ export class EllineaAiService {
       }
     }
 
-    // Add summary as internal note
-    try {
-      await this.messages.sendMessage(
-        conversationId,
-        null,
-        null,
-        `[AI SUMMARY] ${summary}`,
-        'INTERNAL_NOTE',
-      );
-    } catch (err) {
-      this.logger.warn('Could not store handoff summary note', err);
-    }
-
     // Assign an available employee first (creates ConversationAssignment + EMPLOYEE
-    // participant) so requestHandover's notifications reach a real human.
+    // participant) so requestHandover's notifications reach a real human. The
+    // database-level partial unique index makes this the serialization point
+    // for concurrent retries: a loser's create collapses to the winner's row.
     let assigned = false;
     let assigneeId: string | null = null;
     if (availability.available) {
@@ -323,6 +403,21 @@ export class EllineaAiService {
         } catch (err) {
           this.logger.error('assignConversation failed', err);
         }
+      }
+    }
+
+    // Persist the summary as an internal note only once. Server-originated
+    // internal writes go straight through ConversationService.addMessage so the
+    // MessageService requester-identity gate (which protects the customer-facing
+    // write path) is never consulted for Ellinea's own persistence.
+    if (!handoffState.summaryWritten) {
+      try {
+        await this.conversations.addMessage(conversationId, {
+          body: `[AI SUMMARY] ${summary}`,
+          type: 'INTERNAL_NOTE',
+        });
+      } catch (err) {
+        this.logger.warn('Could not store handoff summary note', err);
       }
     }
 
@@ -385,13 +480,10 @@ export class EllineaAiService {
     const apiKey = process.env.OPENAI_API_KEY;
 
     if (!apiKey) {
-      await this.messages.sendMessage(
-        conversationId,
-        null,
-        null,
-        UNAVAILABLE_REPLY,
-        'AI_RESPONSE',
-      );
+      await this.conversations.addMessage(conversationId, {
+        body: UNAVAILABLE_REPLY,
+        type: 'AI_RESPONSE',
+      });
 
       try {
         await this.prisma.auditEvent.create({
@@ -421,7 +513,10 @@ export class EllineaAiService {
         ? "I've connected you to a member of our support team — they've received our full conversation and a summary, and will continue here shortly."
         : "Our team isn't available right now. I've noted your request — a team member will follow up as soon as possible. You can also reach us via the contact options below.";
 
-      await this.messages.sendMessage(conversationId, null, null, handoffReply, 'AI_RESPONSE');
+      await this.conversations.addMessage(conversationId, {
+        body: handoffReply,
+        type: 'AI_RESPONSE',
+      });
 
       try {
         await this.prisma.auditEvent.create({
@@ -689,7 +784,10 @@ export class EllineaAiService {
         finalReply = assistantMessage?.content ?? UNAVAILABLE_REPLY;
       }
 
-      await this.messages.sendMessage(conversationId, null, null, finalReply, 'AI_RESPONSE');
+      await this.conversations.addMessage(conversationId, {
+        body: finalReply,
+        type: 'AI_RESPONSE',
+      });
 
       // Analytics: chat message event
       try {
@@ -713,13 +811,10 @@ export class EllineaAiService {
       return { text: finalReply, handoffTriggered, handoffAssigned };
     } catch (err) {
       this.logger.error('OpenAI request failed', err);
-      await this.messages.sendMessage(
-        conversationId,
-        null,
-        null,
-        UNAVAILABLE_REPLY,
-        'AI_RESPONSE',
-      );
+      await this.conversations.addMessage(conversationId, {
+        body: UNAVAILABLE_REPLY,
+        type: 'AI_RESPONSE',
+      });
       return { text: UNAVAILABLE_REPLY, unavailable: true };
     }
   }
