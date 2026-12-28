@@ -246,3 +246,14 @@ export const confirmMediaBodySchema = z.object({
 
 export type PresignMediaBody = z.output<typeof presignMediaBodySchema>;
 export type ConfirmMediaBody = z.output<typeof confirmMediaBodySchema>;
+
+/**
+ * Public enquiry body — shared by POST /listings/:id/enquiry and the Ellinea
+ * create_enquiry AI tool so both paths apply identical validation.
+ */
+export const enquiryBodySchema = z.object({
+  message: z.string().min(1).max(2000),
+  senderEmail: z.string().email(),
+  senderPhone: z.string().optional(),
+});
+export type EnquiryBody = z.output<typeof enquiryBodySchema>;

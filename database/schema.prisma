@@ -1045,6 +1045,14 @@ model Message {
   @@index([conversationId])
 }
 
+// NOTE: a partial unique index enforcing at most one active assignment per
+// conversation is created by migration
+// 20270401000000_conversation_assignment_active_unique/migration.sql:
+//   CREATE UNIQUE INDEX "conversation_assignment_active_unique"
+//     ON "ConversationAssignment"("conversationId") WHERE "unassignedAt" IS NULL;
+// Prisma cannot express partial unique indexes in schema.prisma, so the
+// constraint lives in that migration only.  ConversationService.assignConversation
+// catches Prisma error P2002 on this index as the idempotent retry path.
 model ConversationAssignment {
   id             String    @id @default(cuid())
   conversationId String

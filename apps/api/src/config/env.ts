@@ -51,6 +51,14 @@ const envSchema = z.object({
   WHATSAPP_VERIFY_TOKEN: z.string().default(''),
   /** OpenAI API key for Ellinea AI — leave empty to use unavailable mode. */
   OPENAI_API_KEY: z.string().default(''),
+  /**
+   * Comma-separated list of trusted proxy IPs/CIDRs passed to Fastify's
+   * trustProxy option. Leave empty (default) to trust no proxy: req.ip will
+   * be the raw socket address, so X-Forwarded-For cannot spoof rate-limit
+   * buckets. For Cloudflare-proxied deployments, set to Cloudflare's
+   * published IP ranges.
+   */
+  TRUSTED_PROXIES: z.string().default(''),
   /** Google Drive backup service account key — full JSON blob. Leave empty in dev (backup jobs fail gracefully). */
   GOOGLE_SERVICE_ACCOUNT_KEY: z.string().default(''),
   /** AES-256 key for encrypting DB dumps and private docs — 64-char hex. Leave empty in dev. */

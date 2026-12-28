@@ -4,7 +4,7 @@ import { getEnv } from './config/env';
 const env = getEnv();
 
 import { NestFactory } from '@nestjs/core';
-import { ValidationPipe } from '@nestjs/common';
+import { Logger, ValidationPipe } from '@nestjs/common';
 import { FastifyAdapter, NestFastifyApplication } from '@nestjs/platform-fastify';
 import fastifyCookie from '@fastify/cookie';
 import fastifyHelmet from '@fastify/helmet';
@@ -14,12 +14,29 @@ import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 import { AppModule } from './modules/app.module';
 import { ThrottlerExceptionFilter } from './common/throttler-exception.filter';
 import { CsrfMiddleware } from './common/csrf.middleware';
+import { resolveTrustProxy } from './common/proxy-trust';
 
 async function bootstrap() {
   const app = await NestFactory.create<NestFastifyApplication>(
     AppModule,
-    new FastifyAdapter({ logger: true, bodyLimit: 1_048_576, trustProxy: true }),
+    new FastifyAdapter({
+      logger: true,
+      bodyLimit: 1_048_576,
+      trustProxy: resolveTrustProxy(env.TRUSTED_PROXIES),
+    }),
   );
+
+  // Warn operators that rate-limit IP bucketing will use the Cloudflare edge IP
+  // (not the client IP) if TRUSTED_PROXIES is not configured in production.
+  if (env.NODE_ENV === 'production' && !env.TRUSTED_PROXIES) {
+    new Logger('Bootstrap').warn(
+      '[bootstrap] WARNING: TRUSTED_PROXIES is not set. ' +
+        'trustProxy defaults to false, so req.ip is the socket address. ' +
+        'On a Cloudflare-fronted deployment this will be the Cloudflare edge IP, ' +
+        'causing rate-limit counters to be shared across all requests from that edge node. ' +
+        'Set TRUSTED_PROXIES to the Cloudflare IP ranges to enable per-client IP bucketing.',
+    );
+  }
 
   // Keep the raw request body available for provider webhook signature checks
   // (Paystack HMAC-SHA512, PayPal verify-webhook-signature) while still handing

@@ -2,6 +2,7 @@ import {
   BadRequestException,
   Body,
   Controller,
+  ForbiddenException,
   Get,
   HttpCode,
   Param,
@@ -13,6 +14,7 @@ import {
 import type { FastifyRequest } from 'fastify';
 import { z } from 'zod';
 import { ConversationService } from './conversation.service';
+import { canSeeInternalNotes } from './conversation.service';
 import { MessageService } from './message.service';
 import { WhatsappService } from './whatsapp.service';
 import { SessionGuard } from '../common/session.guard';
@@ -89,12 +91,27 @@ export class ConversationController {
       req.user.roles,
     );
 
+    // Reject internal message types for non-privileged requesters before any service call
+    const internalTypes = ['INTERNAL_NOTE', 'SYSTEM', 'AI_RESPONSE'] as const;
+    if ((internalTypes as readonly string[]).includes(input.type)) {
+      // The customer-safe conversation payload carries no participant rows;
+      // pass whatever participant view the payload retains to the gate.
+      const participants =
+        (conversation as { participants?: { userId?: string | null; role: string }[] })
+          .participants ?? [];
+      if (!canSeeInternalNotes(req.user.userId, req.user.roles, { participants })) {
+        throw new ForbiddenException('Not authorised to send this message type');
+      }
+    }
+
     const message = await this.messageService.sendMessage(
       id,
       req.user.userId,
       input.senderVisitorId ?? null,
       input.body,
       input.type,
+      req.user.userId,
+      req.user.roles,
     );
 
     // Forward to WhatsApp Cloud API for WHATSAPP channel messages (not internal notes or AI responses)
@@ -127,7 +144,7 @@ export class ConversationController {
   ) {
     // Authorization: verify requester is a participant
     await this.conversationService.getConversation(id, req.user.userId, req.user.roles);
-    return this.messageService.listMessages(id, cursor);
+    return this.messageService.listMessages(id, cursor, undefined, req.user.userId, req.user.roles);
   }
 
   @Post(':id/assign')

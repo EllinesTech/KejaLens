@@ -19,6 +19,48 @@ export interface RequestUser {
   roles: string[];
 }
 
+/**
+ * Verified bearer-token authentication shared by SessionGuard (required auth)
+ * and OptionalSessionGuard (public endpoints with anonymous fallback).
+ * Signature, expiry, session validity and token-binding are all enforced;
+ * invalid, expired, forged or superseded tokens throw UnauthorizedException.
+ */
+export async function authenticateBearerAccessToken(
+  prisma: PrismaService,
+  token: string,
+): Promise<RequestUser> {
+  const env = getEnv();
+  const payload = verifyAccessToken(token, env.SESSION_SECRET);
+  if (!payload) {
+    throw new UnauthorizedException('Access token invalid or expired');
+  }
+  const now = new Date();
+  const session = await prisma.session.findUnique({
+    where: { id: payload.sid },
+    include: { user: { include: { roleAssignments: true } } },
+  });
+  if (
+    !session ||
+    session.userId !== payload.sub ||
+    session.revokedAt ||
+    session.expiresAt <= now ||
+    session.absoluteExpiresAt <= now
+  ) {
+    throw new UnauthorizedException('Session invalid or expired');
+  }
+  // Binding check: the issued access token's hash must still be the one the
+  // session row tracks. Refresh/logout replace it, so stolen access tokens
+  // die as soon as the legitimate user rotates or signs out.
+  if (session.refreshToken !== sha256(token)) {
+    throw new UnauthorizedException('Access token superseded');
+  }
+  return {
+    userId: session.userId,
+    sessionId: session.id,
+    roles: [session.user.role, ...session.user.roleAssignments.map((r) => r.role)],
+  };
+}
+
 @Injectable()
 export class SessionGuard implements CanActivate {
   constructor(private readonly prisma: PrismaService) {}
@@ -53,36 +95,7 @@ export class SessionGuard implements CanActivate {
     token: string,
     req: FastifyRequest & { user?: RequestUser },
   ): Promise<void> {
-    const env = getEnv();
-    const payload = verifyAccessToken(token, env.SESSION_SECRET);
-    if (!payload) {
-      throw new UnauthorizedException('Access token invalid or expired');
-    }
-    const now = new Date();
-    const session = await this.prisma.session.findUnique({
-      where: { id: payload.sid },
-      include: { user: { include: { roleAssignments: true } } },
-    });
-    if (
-      !session ||
-      session.userId !== payload.sub ||
-      session.revokedAt ||
-      session.expiresAt <= now ||
-      session.absoluteExpiresAt <= now
-    ) {
-      throw new UnauthorizedException('Session invalid or expired');
-    }
-    // Binding check: the issued access token's hash must still be the one the
-    // session row tracks. Refresh/logout replace it, so stolen access tokens
-    // die as soon as the legitimate user rotates or signs out.
-    if (session.refreshToken !== sha256(token)) {
-      throw new UnauthorizedException('Access token superseded');
-    }
-    req.user = {
-      userId: session.userId,
-      sessionId: session.id,
-      roles: [session.user.role, ...session.user.roleAssignments.map((r) => r.role)],
-    };
+    req.user = await authenticateBearerAccessToken(this.prisma, token);
   }
 
   private async authenticateWithRefreshToken(
@@ -145,6 +158,30 @@ export class SessionGuard implements CanActivate {
       sessionId: session.id,
       roles: [session.user.role, ...session.user.roleAssignments.map((r) => r.role)],
     };
+  }
+}
+
+/**
+ * Optional authentication guard for public endpoints that must keep working
+ * for anonymous visitors (e.g. Ellinea web chat). A request with no bearer
+ * token passes through anonymously; a request presenting a bearer token is
+ * authenticated with the same verified checks SessionGuard applies, and any
+ * invalid, expired, forged or superseded token is rejected with 401 so it can
+ * never be used to impersonate another participant.
+ */
+@Injectable()
+export class OptionalSessionGuard implements CanActivate {
+  constructor(private readonly prisma: PrismaService) {}
+  async canActivate(context: ExecutionContext): Promise<boolean> {
+    const req = context.switchToHttp().getRequest<FastifyRequest & { user?: RequestUser }>();
+    const authHeader = req.headers['authorization'];
+    const bearer =
+      typeof authHeader === 'string' && authHeader.startsWith('Bearer ')
+        ? authHeader.slice('Bearer '.length)
+        : undefined;
+    if (!bearer) return true;
+    req.user = await authenticateBearerAccessToken(this.prisma, bearer);
+    return true;
   }
 }
 

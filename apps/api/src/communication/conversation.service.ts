@@ -9,6 +9,24 @@ import { NotificationService } from '../notifications/notification.service';
 type ConversationChannel = 'PLATFORM_CHAT' | 'WEB_CHAT' | 'WHATSAPP' | 'PROPERTY_ENQUIRY' | 'SUPPORT';
 type MessageType = 'TEXT' | 'INTERNAL_NOTE' | 'AI_RESPONSE' | 'SYSTEM' | 'WHATSAPP_INBOUND' | 'WHATSAPP_OUTBOUND';
 
+const PRIVILEGED_ROLES = ['ADMIN', 'SUPER_ADMIN', 'EMPLOYEE'] as const;
+
+/** Returns true when the requester should see INTERNAL_NOTE messages and the
+ *  full assignments/assignedTo fields.  True when:
+ *  - requesterRoles includes ADMIN, SUPER_ADMIN, or EMPLOYEE, OR
+ *  - the requester is a conversation participant whose participant role is EMPLOYEE.
+ */
+export function canSeeInternalNotes(
+  requesterId: string,
+  requesterRoles: string[],
+  conversation: { participants: { userId?: string | null; role: string }[] },
+): boolean {
+  if (PRIVILEGED_ROLES.some((r) => requesterRoles.includes(r))) return true;
+  return conversation.participants.some(
+    (p) => p.userId === requesterId && p.role === 'EMPLOYEE',
+  );
+}
+
 @Injectable()
 export class ConversationService {
   constructor(
@@ -85,7 +103,22 @@ export class ConversationService {
       this.prisma.conversation.count({ where: where as never }),
     ]);
 
-    return { items, total, page, limit };
+    // Customer viewers get no participant rows at all: the participant list
+    // carries employee user ids and roles they have no need for. Privileged
+    // viewers (admins, Super Admins, EMPLOYEE participants) keep the include.
+    const viewerSafeItems = items.map((item) => {
+      const record = item as typeof item & {
+        participants: { userId?: string | null; role: string }[];
+      };
+      const privileged = canSeeInternalNotes(requesterId, requesterRoles, {
+        participants: record.participants ?? [],
+      });
+      if (privileged) return item;
+      const { participants: _participants, ...rest } = record;
+      return rest;
+    });
+
+    return { items: viewerSafeItems, total, page, limit };
   }
 
   async getConversation(id: string, requesterId: string, requesterRoles: string[]) {
@@ -94,7 +127,10 @@ export class ConversationService {
       include: {
         participants: true,
         messages: { where: { deletedAt: null }, orderBy: { createdAt: 'asc' } },
-        assignments: true,
+        assignments: {
+          orderBy: { assignedAt: 'desc' },
+          include: { assignedTo: { select: { id: true, email: true } } },
+        },
       },
     });
 
@@ -111,7 +147,35 @@ export class ConversationService {
       }
     }
 
-    return conversation;
+    const privileged = canSeeInternalNotes(requesterId, requesterRoles, conversation);
+
+    if (privileged) {
+      // Derive assignedTo from the newest active assignment (unassignedAt === null)
+      const activeAssignment = conversation.assignments.find(
+        (a) => (a as unknown as { unassignedAt: Date | null }).unassignedAt === null,
+      );
+      const assignedTo = activeAssignment
+        ? (activeAssignment as unknown as { assignedTo: { id: string; email: string } }).assignedTo
+        : null;
+      return { ...conversation, assignedTo };
+    }
+
+    // Customer-safe payload: strip INTERNAL_NOTE messages and remove
+    // assignments and the participant rows (employee user ids / roles).
+    const {
+      assignments: _assignments,
+      participants: _participants,
+      ...customerSafe
+    } = conversation as typeof conversation & {
+      assignments: unknown;
+      participants: unknown;
+    };
+    return {
+      ...customerSafe,
+      messages: conversation.messages.filter(
+        (m) => (m as unknown as { type: string }).type !== 'INTERNAL_NOTE',
+      ),
+    };
   }
 
   async addMessage(
@@ -133,14 +197,21 @@ export class ConversationService {
       },
     });
 
+    // INTERNAL_NOTE rows are invisible to customer viewers, so they must not
+    // inflate unread badges or fire NEW_MESSAGE notifications for participants
+    // who can never read them.
+    const customerHidden = input.type === 'INTERNAL_NOTE';
+
     // Increment unreadCount for all OTHER participants
-    await this.prisma.conversationParticipant.updateMany({
-      where: {
-        conversationId,
-        ...(input.senderId ? { NOT: { userId: input.senderId } } : {}),
-      },
-      data: { unreadCount: { increment: 1 } },
-    });
+    if (!customerHidden) {
+      await this.prisma.conversationParticipant.updateMany({
+        where: {
+          conversationId,
+          ...(input.senderId ? { NOT: { userId: input.senderId } } : {}),
+        },
+        data: { unreadCount: { increment: 1 } },
+      });
+    }
 
     // Update conversation updatedAt
     await this.prisma.conversation.update({
@@ -149,14 +220,16 @@ export class ConversationService {
     });
 
     // Notify all OTHER participants who have a userId (non-visitor)
-    const otherParticipants = await this.prisma.conversationParticipant.findMany({
-      where: {
-        conversationId,
-        userId: { not: null },
-        ...(input.senderId ? { NOT: { userId: input.senderId } } : {}),
-      },
-      select: { userId: true },
-    });
+    const otherParticipants = customerHidden
+      ? []
+      : await this.prisma.conversationParticipant.findMany({
+          where: {
+            conversationId,
+            userId: { not: null },
+            ...(input.senderId ? { NOT: { userId: input.senderId } } : {}),
+          },
+          select: { userId: true },
+        });
 
     for (const participant of otherParticipants) {
       if (participant.userId) {
@@ -189,15 +262,41 @@ export class ConversationService {
     assignedToId: string,
     assignedById: string,
   ) {
-    const assignment = await this.prisma.conversationAssignment.create({
-      data: { conversationId, assignedToId, assignedById },
-    });
+    let assignment: { id: string; conversationId: string; assignedToId: string; assignedById: string };
+
+    // Check for an existing active assignment first (inside a transaction so the
+    // read and write are atomic).  When one exists, return it without creating a
+    // duplicate.  If a concurrent request races past the read and the unique index
+    // rejects the create with P2002, we fall back to re-reading the existing row.
+    try {
+      assignment = await this.prisma.$transaction(async (tx) => {
+        const active = await tx.conversationAssignment.findFirst({
+          where: { conversationId, unassignedAt: null },
+        });
+        if (active) return active as typeof assignment;
+        return tx.conversationAssignment.create({
+          data: { conversationId, assignedToId, assignedById },
+        }) as Promise<typeof assignment>;
+      });
+    } catch (err: unknown) {
+      // P2002 = unique constraint violation from the partial unique index
+      // (concurrent retry won the race).  Re-read and return the winner.
+      if ((err as { code?: string }).code === 'P2002') {
+        const existing = await this.prisma.conversationAssignment.findFirst({
+          where: { conversationId, unassignedAt: null },
+        });
+        if (!existing) throw err;
+        assignment = existing as typeof assignment;
+      } else {
+        throw err;
+      }
+    }
 
     // Add assignee as EMPLOYEE participant if not already
-    const existing = await this.prisma.conversationParticipant.findUnique({
+    const existingParticipant = await this.prisma.conversationParticipant.findUnique({
       where: { conversationId_userId: { conversationId, userId: assignedToId } },
     });
-    if (!existing) {
+    if (!existingParticipant) {
       await this.prisma.conversationParticipant.create({
         data: { conversationId, userId: assignedToId, role: 'EMPLOYEE' },
       });
