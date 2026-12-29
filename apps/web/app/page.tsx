@@ -357,7 +357,7 @@ export default function HomePage() {
                 short height; on lg+ it narrows to the left 54% desktop layout.
                 At the narrowest breakpoint (320px) we keep the column to 60% so
                 the description text does not run behind the woman's image. */}
-            <div className="w-[56%] min-[431px]:w-[70%] lg:w-[54%] xl:w-[52%] flex flex-col gap-4 lg:gap-5 max-[430px]:w-[62%]">
+            <div className="w-[56%] min-[431px]:w-[70%] lg:w-[54%] xl:w-[52%] flex flex-col gap-4 lg:gap-5 max-[430px]:w-[60%]">
 
               {/* Eyebrow: gold lines + label */}
               <div className="flex items-center gap-3 max-[430px]:flex-col max-[430px]:items-start max-[430px]:gap-1">
