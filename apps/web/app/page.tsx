@@ -376,18 +376,18 @@ export default function HomePage() {
                   Mobile (≤430px): three clean lines — "Find a Place That" /
                   "Feels Like" / "Yours" — kept inside a narrower left column so
                   the text never runs into the woman on the right. */}
-              <h1 className="font-serif text-[20px] min-[431px]:text-3xl sm:text-5xl lg:text-6xl text-white leading-[1.1] max-[430px]:text-[2rem] max-[430px]:leading-[1.12]">
-                <span className="block hero-heading-line-1 max-[430px]:whitespace-nowrap">Find a Place That{' '}</span>
-                <span className="block hero-heading-line-2 relative inline-block">
-                  <span className="relative inline whitespace-nowrap">
-                    <span className="max-[430px]:block">Feels Like</span>{' '}
-                    <span className="max-[430px]:block">Yours</span>
-                    <span
-                      className="absolute left-0 -bottom-1.5 w-full h-[3px] rounded-full hero-gold-underline"
-                      style={{ background: 'linear-gradient(90deg, #c4913a 0%, #e8b96a 100%)', transformOrigin: 'left center' }}
-                      aria-hidden="true"
-                    />
-                  </span>
+              <h1 className="font-serif text-[20px] min-[431px]:text-3xl sm:text-5xl lg:text-6xl text-white leading-[1.1] max-[430px]:text-[1.35rem] max-[430px]:leading-[1.12]">
+                <span className="hidden min-[431px]:block hero-heading-line-1">Find a Place That{' '}</span>
+                <span className="hidden min-[431px]:block hero-heading-line-2 relative">Feels Like Yours</span>
+                <span className="block min-[431px]:hidden">Find a Place</span>
+                <span className="block min-[431px]:hidden">That Feels</span>
+                <span className="block min-[431px]:hidden relative w-fit">
+                  Like Yours
+                  <span
+                    className="absolute left-0 -bottom-1 w-full h-[2px] rounded-full hero-gold-underline"
+                    style={{ background: 'linear-gradient(90deg, #c4913a 0%, #e8b96a 100%)', transformOrigin: 'left center' }}
+                    aria-hidden="true"
+                  />
                 </span>
               </h1>
 
