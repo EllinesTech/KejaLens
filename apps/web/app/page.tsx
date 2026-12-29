@@ -331,7 +331,7 @@ export default function HomePage() {
           {/* Woman cutout — full viewport on mobile (above text), right column on desktop.
               On mobile she sits in the top portion of the hero as an evocative image. */}
           <div
-            className="absolute right-12 top-[76px] bottom-auto pointer-events-none select-none hero-girl max-[430px]:z-50
+            className="absolute right-12 top-[76px] bottom-auto pointer-events-none select-none hero-girl max-[430px]:z-50 max-[430px]:right-4
               /* Mobile: top-anchored on the right edge; at 320px cap width to 45vw
                  so she doesn't intrude into the text column */
               h-[62vw] max-h-[340px] w-[45vw] max-w-[210px]
