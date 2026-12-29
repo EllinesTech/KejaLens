@@ -5,6 +5,7 @@
   "scripts": {
     "start:dev": "dotenv -e ../../.env.development -- nest start --watch",
     "build": "nest build",
+    "prebuild": "cd ../.. && npm run prisma:generate",
     "start": "dotenv -e ../../.env.development -- node dist/main",
     "typecheck": "tsc --noEmit",
     "test": "jest --passWithNoTests --maxWorkers=2",

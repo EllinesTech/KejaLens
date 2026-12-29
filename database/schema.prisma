@@ -124,6 +124,7 @@ enum DocumentScanStatus {
   CLEAN
   INFECTED
   FAILED
+  SKIPPED_TOO_LARGE
 }
 
 enum PackageCode {
@@ -528,6 +529,8 @@ model ListingImage {
   type       MediaType
   /// ClamAV scan outcome for the R2 media object (PENDING until scanned).
   scanStatus DocumentScanStatus @default(PENDING)
+  /// Consecutive unsuccessful scan attempts; exhausted rows are purged.
+  scanAttempts Int               @default(0)
   storageKey String
   urlOrPath  String?
   sha256     String?
@@ -542,6 +545,7 @@ model ListingImage {
   listing Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
 
   @@index([listingId, sortOrder])
+  @@index([scanStatus])
 }
 
 model SubscriptionPackage {

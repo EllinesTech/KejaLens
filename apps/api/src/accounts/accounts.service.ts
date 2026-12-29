@@ -66,7 +66,7 @@ export class AccountsService {
               images: {
                 // Saved-property covers only surface ClamAV-CLEAN media;
                 // unscanned rows fall back to the placeholder cover.
-                where: { scanStatus: 'CLEAN' as never },
+                where: { scanStatus: 'CLEAN' },
                 take: 1,
                 orderBy: { sortOrder: 'asc' },
                 select: { urlOrPath: true, storageKey: true },

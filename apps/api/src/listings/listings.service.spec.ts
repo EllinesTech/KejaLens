@@ -1,11 +1,11 @@
 import { ForbiddenException, NotFoundException, UnprocessableEntityException } from '@nestjs/common';
 import { ListingsService } from './listings.service';
-import { scanBuffer } from '../storage/clamav-client';
+import { scanStream } from '../storage/clamav-client';
 
 jest.mock('../storage/clamav-client', () => ({
-  scanBuffer: jest.fn(),
+  scanStream: jest.fn(),
 }));
-const scanBufferMock = scanBuffer as unknown as jest.Mock;
+const scanStreamMock = scanStream as unknown as jest.Mock;
 
 // Minimal structural Decimal stub — keeps the spec free of a generated-client dependency.
 function decimal(value: string) {
@@ -26,6 +26,7 @@ const prismaMock = {
   },
   listingImage: {
     findMany: jest.fn().mockResolvedValue([]),
+    findUnique: jest.fn().mockResolvedValue(null),
     update: jest.fn().mockResolvedValue({}),
     delete: jest.fn().mockResolvedValue({}),
   },
@@ -107,7 +108,21 @@ function fakeListing(overrides: Record<string, unknown> = {}) {
 
 describe('ListingsService', () => {
   let service: ListingsService;
-  let r2Mock: { resolvePublicImageUrl: jest.Mock; readFile: jest.Mock; deleteFile: jest.Mock };
+  let r2Mock: {
+    resolvePublicImageUrl: jest.Mock;
+    openObjectStream: jest.Mock;
+    deleteFile: jest.Mock;
+  };
+
+  /** Streamed object fixture: an async iterable plus a destroy spy. */
+  function fakeObjectStream() {
+    return {
+      stream: (async function* generate() {
+        yield Buffer.from('jpeg-bytes');
+      })(),
+      destroy: jest.fn(),
+    };
+  }
 
   beforeEach(() => {
     const notificationsMock = { dispatch: jest.fn().mockResolvedValue(undefined) };
@@ -117,13 +132,14 @@ describe('ListingsService', () => {
           ? key
           : `https://media.kejalens.co.ke/${key}`,
       ),
-      readFile: jest.fn(),
+      openObjectStream: jest.fn(),
       deleteFile: jest.fn(),
     };
     service = new ListingsService(prismaMock as never, searchMock as never, auditMock as never, mailMock as never, notificationsMock as never, r2Mock as never);
     jest.clearAllMocks();
     prismaMock.$executeRaw.mockResolvedValue(1);
     prismaMock.listingImage.findMany.mockResolvedValue([]);
+    prismaMock.listingImage.findUnique.mockResolvedValue(null);
     prismaMock.backupFileRecord.deleteMany.mockResolvedValue({ count: 0 });
     prismaMock.userRoleAssignment.findMany.mockResolvedValue([]);
     prismaMock.notification.create.mockResolvedValue({});
@@ -396,22 +412,30 @@ describe('ListingsService', () => {
   // ─── scanListingMedia (ClamAV scanning of confirmed R2 uploads) ────────────
   describe('scanListingMedia', () => {
     const MEDIA_KEY = 'listings/listing-1/1234-photo.jpg';
-    it('marks the image row CLEAN when ClamAV reports the object clean', async () => {
-      r2Mock.readFile.mockResolvedValue(Buffer.from('jpeg-bytes'));
-      scanBufferMock.mockResolvedValue('CLEAN');
+    const MEDIA_ROW = { scanAttempts: 0 };
+
+    it('streams the object and marks the image row CLEAN when ClamAV reports it clean', async () => {
+      const stream = fakeObjectStream();
+      prismaMock.listingImage.findUnique.mockResolvedValue(MEDIA_ROW);
+      r2Mock.openObjectStream.mockResolvedValue(stream);
+      scanStreamMock.mockResolvedValue('CLEAN');
       await service.scanListingMedia('media-1', MEDIA_KEY);
-      expect(r2Mock.readFile).toHaveBeenCalledWith(MEDIA_KEY);
-      expect(scanBufferMock).toHaveBeenCalledWith(expect.any(Buffer));
+      expect(r2Mock.openObjectStream).toHaveBeenCalledWith(MEDIA_KEY);
+      expect(scanStreamMock).toHaveBeenCalledWith(stream.stream);
+      // Streaming path only — the object is never buffered whole.
+      expect(scanStreamMock).toHaveBeenCalledTimes(1);
       expect(prismaMock.listingImage.update).toHaveBeenCalledWith({
         where: { id: 'media-1' },
-        data: { scanStatus: 'CLEAN' },
+        data: { scanStatus: 'CLEAN', scanAttempts: 0 },
       });
+      expect(stream.destroy).toHaveBeenCalled();
       expect(r2Mock.deleteFile).not.toHaveBeenCalled();
       expect(prismaMock.listingImage.delete).not.toHaveBeenCalled();
     });
     it('deletes the R2 object and the image row when the object is infected', async () => {
-      r2Mock.readFile.mockResolvedValue(Buffer.from('eicar-payload'));
-      scanBufferMock.mockResolvedValue('INFECTED');
+      prismaMock.listingImage.findUnique.mockResolvedValue(MEDIA_ROW);
+      r2Mock.openObjectStream.mockResolvedValue(fakeObjectStream());
+      scanStreamMock.mockResolvedValue('INFECTED');
       await service.scanListingMedia('media-1', MEDIA_KEY);
       expect(r2Mock.deleteFile).toHaveBeenCalledWith(MEDIA_KEY);
       expect(prismaMock.listingImage.delete).toHaveBeenCalledWith({
@@ -424,60 +448,134 @@ describe('ListingsService', () => {
         expect.objectContaining({ action: 'LISTING_MEDIA_INFECTED', entityId: 'media-1' }),
       );
     });
-    it('flags the image FAILED and keeps the confirmed upload when ClamAV is unavailable', async () => {
-      r2Mock.readFile.mockResolvedValue(Buffer.from('jpeg-bytes'));
-      scanBufferMock.mockResolvedValue('FAILED');
+    it('flags the image FAILED (attempt-counted) and keeps the confirmed upload when ClamAV is unavailable', async () => {
+      prismaMock.listingImage.findUnique.mockResolvedValue(MEDIA_ROW);
+      r2Mock.openObjectStream.mockResolvedValue(fakeObjectStream());
+      scanStreamMock.mockResolvedValue('FAILED');
       await service.scanListingMedia('media-1', MEDIA_KEY);
       expect(prismaMock.listingImage.update).toHaveBeenCalledWith({
         where: { id: 'media-1' },
-        data: { scanStatus: 'FAILED' },
+        data: { scanStatus: 'FAILED', scanAttempts: 1 },
       });
       expect(r2Mock.deleteFile).not.toHaveBeenCalled();
       expect(prismaMock.listingImage.delete).not.toHaveBeenCalled();
     });
-    it('flags the image FAILED when the R2 object cannot be read back', async () => {
-      r2Mock.readFile.mockRejectedValue(new Error('NoSuchKey'));
+    it('purges the object and row once the retry budget is exhausted', async () => {
+      prismaMock.listingImage.findUnique.mockResolvedValue({ scanAttempts: 4 });
+      r2Mock.openObjectStream.mockResolvedValue(fakeObjectStream());
+      scanStreamMock.mockResolvedValue('FAILED');
+      await service.scanListingMedia('media-1', MEDIA_KEY);
+      expect(r2Mock.deleteFile).toHaveBeenCalledWith(MEDIA_KEY);
+      expect(prismaMock.listingImage.delete).toHaveBeenCalledWith({
+        where: { id: 'media-1' },
+      });
+      expect(prismaMock.backupFileRecord.deleteMany).toHaveBeenCalledWith({
+        where: { storageKey: MEDIA_KEY },
+      });
+      expect(auditMock.log).toHaveBeenCalledWith(
+        expect.objectContaining({ action: 'LISTING_MEDIA_SCAN_ABANDONED', entityId: 'media-1' }),
+      );
+    });
+    it('flags oversize objects SKIPPED_TOO_LARGE and never deletes or rescans them', async () => {
+      prismaMock.listingImage.findUnique.mockResolvedValue(MEDIA_ROW);
+      r2Mock.openObjectStream.mockResolvedValue(fakeObjectStream());
+      scanStreamMock.mockResolvedValue('SKIPPED_TOO_LARGE');
+      await service.scanListingMedia('media-1', MEDIA_KEY);
+      expect(prismaMock.listingImage.update).toHaveBeenCalledWith({
+        where: { id: 'media-1' },
+        data: { scanStatus: 'SKIPPED_TOO_LARGE', scanAttempts: 1 },
+      });
+      expect(r2Mock.deleteFile).not.toHaveBeenCalled();
+      expect(prismaMock.listingImage.delete).not.toHaveBeenCalled();
+      expect(auditMock.log).not.toHaveBeenCalled();
+    });
+    it('flags the image FAILED when the R2 object cannot be opened for streaming', async () => {
+      prismaMock.listingImage.findUnique.mockResolvedValue(MEDIA_ROW);
+      r2Mock.openObjectStream.mockRejectedValue(new Error('NoSuchKey'));
       await expect(service.scanListingMedia('media-1', MEDIA_KEY)).resolves.toBeUndefined();
       expect(prismaMock.listingImage.update).toHaveBeenCalledWith({
         where: { id: 'media-1' },
-        data: { scanStatus: 'FAILED' },
+        data: { scanStatus: 'FAILED', scanAttempts: 1 },
       });
-      expect(scanBufferMock).not.toHaveBeenCalled();
+      expect(scanStreamMock).not.toHaveBeenCalled();
+    });
+    it('does nothing when the image row was already purged', async () => {
+      prismaMock.listingImage.findUnique.mockResolvedValue(null);
+      await expect(service.scanListingMedia('media-1', MEDIA_KEY)).resolves.toBeUndefined();
+      expect(r2Mock.openObjectStream).not.toHaveBeenCalled();
+      expect(scanStreamMock).not.toHaveBeenCalled();
+      expect(prismaMock.listingImage.update).not.toHaveBeenCalled();
     });
   });
 
   // ─── retryPendingMediaScans (periodic PENDING/FAILED sweep) ──────────────
   describe('retryPendingMediaScans', () => {
     const MEDIA_KEY = 'listings/listing-1/1234-photo.jpg';
-    it('re-scans PENDING/FAILED media rows on non-archived listings', async () => {
-      prismaMock.listingImage.findMany.mockResolvedValue([
-        { id: 'media-1', storageKey: MEDIA_KEY },
-      ]);
-      r2Mock.readFile.mockResolvedValue(Buffer.from('jpeg-bytes'));
-      scanBufferMock.mockResolvedValue('CLEAN');
+    it('re-scans PENDING/FAILED media rows on non-archived listings, bounded by attempt count', async () => {
+      prismaMock.listingImage.findMany
+        .mockResolvedValueOnce([]) // retry-budget-exhausted query
+        .mockResolvedValueOnce([{ id: 'media-1', storageKey: MEDIA_KEY }]);
+      prismaMock.listingImage.findUnique.mockResolvedValue({ scanAttempts: 0 });
+      r2Mock.openObjectStream.mockResolvedValue(fakeObjectStream());
+      scanStreamMock.mockResolvedValue('CLEAN');
 
       await service.retryPendingMediaScans();
 
-      expect(prismaMock.listingImage.findMany).toHaveBeenCalledWith(
+      expect(prismaMock.listingImage.findMany).toHaveBeenCalledTimes(2);
+      expect(prismaMock.listingImage.findMany.mock.calls[1][0]).toEqual(
         expect.objectContaining({
           where: expect.objectContaining({
             scanStatus: { in: ['PENDING', 'FAILED'] },
+            scanAttempts: { lt: 5 },
             listing: { status: { not: 'ARCHIVED' } },
+          }),
+          orderBy: { createdAt: 'asc' },
+          take: 100,
+        }),
+      );
+      expect(r2Mock.openObjectStream).toHaveBeenCalledWith(MEDIA_KEY);
+      expect(prismaMock.listingImage.update).toHaveBeenCalledWith({
+        where: { id: 'media-1' },
+        data: { scanStatus: 'CLEAN', scanAttempts: 0 },
+      });
+    });
+    it('purges retry-exhausted rows instead of rescanning them forever', async () => {
+      prismaMock.listingImage.findMany
+        .mockResolvedValueOnce([{ id: 'media-1', storageKey: MEDIA_KEY }])
+        .mockResolvedValueOnce([]);
+
+      await service.retryPendingMediaScans();
+
+      expect(prismaMock.listingImage.findMany.mock.calls[0][0]).toEqual(
+        expect.objectContaining({
+          where: expect.objectContaining({
+            scanStatus: { in: ['PENDING', 'FAILED'] },
+            scanAttempts: { gte: 5 },
           }),
         }),
       );
-      expect(r2Mock.readFile).toHaveBeenCalledWith(MEDIA_KEY);
-      expect(prismaMock.listingImage.update).toHaveBeenCalledWith({
+      expect(r2Mock.deleteFile).toHaveBeenCalledWith(MEDIA_KEY);
+      expect(prismaMock.listingImage.delete).toHaveBeenCalledWith({
         where: { id: 'media-1' },
-        data: { scanStatus: 'CLEAN' },
       });
+      expect(prismaMock.backupFileRecord.deleteMany).toHaveBeenCalledWith({
+        where: { storageKey: MEDIA_KEY },
+      });
+      expect(auditMock.log).toHaveBeenCalledWith(
+        expect.objectContaining({ action: 'LISTING_MEDIA_SCAN_ABANDONED', entityId: 'media-1' }),
+      );
+      // Only the exhausted query returned rows; no scan was scheduled.
+      expect(scanStreamMock).not.toHaveBeenCalled();
     });
     it('keeps sweeping when an individual retry cannot read the object', async () => {
-      prismaMock.listingImage.findMany.mockResolvedValue([
-        { id: 'media-1', storageKey: MEDIA_KEY },
-        { id: 'media-2', storageKey: 'listings/listing-1/5678-photo.jpg' },
-      ]);
-      r2Mock.readFile.mockRejectedValue(new Error('NoSuchKey'));
+      prismaMock.listingImage.findMany
+        .mockResolvedValueOnce([])
+        .mockResolvedValueOnce([
+          { id: 'media-1', storageKey: MEDIA_KEY },
+          { id: 'media-2', storageKey: 'listings/listing-1/5678-photo.jpg' },
+        ]);
+      prismaMock.listingImage.findUnique.mockResolvedValue({ scanAttempts: 0 });
+      r2Mock.openObjectStream.mockRejectedValue(new Error('NoSuchKey'));
 
       await expect(service.retryPendingMediaScans()).resolves.toBeUndefined();
 
