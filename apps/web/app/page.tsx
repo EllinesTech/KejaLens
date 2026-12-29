@@ -331,10 +331,10 @@ export default function HomePage() {
           {/* Woman cutout — full viewport on mobile (above text), right column on desktop.
               On mobile she sits in the top portion of the hero as an evocative image. */}
           <div
-            className="absolute right-12 top-[76px] bottom-auto pointer-events-none select-none hero-girl max-[430px]:z-50 max-[430px]:right-0 max-[430px]:top-[100px]
-              /* Mobile: top-anchored on the right edge; at 320px cap width to 45vw
-                 so she doesn't intrude into the text column */
-              h-[62vw] max-h-[340px] w-[45vw] max-w-[210px] max-[430px]:w-[42vw] max-[430px]:max-w-[180px]
+            className="absolute right-12 top-[76px] bottom-auto pointer-events-none select-none hero-girl max-[430px]:z-50 max-[430px]:right-0 max-[430px]:top-[60px]
+              /* Mobile: top-anchored flush to right edge; tall enough to show full woman
+                 from head down to the search panel */
+              h-[62vw] max-h-[340px] w-[45vw] max-w-[210px] max-[430px]:w-[52vw] max-[430px]:max-w-[240px] max-[430px]:h-[75vw] max-[430px]:max-h-[400px]
               /* 360px+: relax back to auto width */
               min-[360px]:w-auto min-[360px]:max-w-none
               /* Tablet sm-md: slightly larger, still right */
@@ -357,21 +357,25 @@ export default function HomePage() {
           {/* Content column — full width on mobile, left 54% on desktop.
               On mobile pb ensures room for search widget pinned to bottom. */}
           <div
-            className="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 flex flex-col justify-start min-h-[86svh] lg:min-h-[88vh] pt-[72px] pb-[19rem] lg:pb-40 max-[430px]:pt-[100px]"
+            className="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 flex flex-col justify-start min-h-[86svh] lg:min-h-[88vh] pt-[72px] pb-[19rem] lg:pb-40 max-[430px]:pt-[120px] max-[430px]:min-h-[90svh]"
           >
             {/* On mobile this column is wider because the lady is top-anchored at a
                 short height; on lg+ it narrows to the left 54% desktop layout.
                 At the narrowest breakpoint (320px) we keep the column to 60% so
                 the description text does not run behind the woman's image. */}
-            <div className="w-[56%] min-[431px]:w-[70%] lg:w-[54%] xl:w-[52%] flex flex-col gap-4 lg:gap-5">
+            <div className="w-[56%] min-[431px]:w-[70%] lg:w-[54%] xl:w-[52%] flex flex-col gap-4 lg:gap-5 max-[430px]:w-[62%]">
 
               {/* Eyebrow: gold lines + label */}
-              <div className="flex items-center gap-3">
-                <span className="block h-px w-8 bg-brand-gold hero-eyebrow-line" aria-hidden="true" />
-                <span className="text-brand-gold text-xs sm:text-sm font-semibold uppercase tracking-[0.22em] hero-eyebrow-label max-[430px]:text-[11px] max-[430px]:tracking-[0.15em]">
-                  Kenya Property, Made Clearer
-                </span>
-                <span className="block h-px w-8 bg-brand-gold hero-eyebrow-line" style={{ transformOrigin: 'right center' }} aria-hidden="true" />
+              <div className="flex items-center gap-3 max-[430px]:flex-col max-[430px]:items-start max-[430px]:gap-1">
+                <div className="flex items-center gap-3 max-[430px]:gap-2">
+                  <span className="block h-px w-8 bg-brand-gold hero-eyebrow-line max-[430px]:hidden" aria-hidden="true" />
+                  <span className="text-brand-gold text-xs sm:text-sm font-semibold uppercase tracking-[0.22em] hero-eyebrow-label max-[430px]:text-[11px] max-[430px]:tracking-[0.12em] max-[430px]:leading-[1.6]">
+                    <span className="max-[430px]:block">Kenya Property,</span>
+                    <span className="max-[430px]:block min-[431px]:inline"> Made Clearer</span>
+                  </span>
+                  <span className="block h-px w-8 bg-brand-gold hero-eyebrow-line max-[430px]:hidden" style={{ transformOrigin: 'right center' }} aria-hidden="true" />
+                </div>
+                <span className="hidden max-[430px]:block h-px w-10 bg-brand-gold mt-0.5" aria-hidden="true" />
               </div>
 
               {/* Headline with gold underline on "Feels Like Yours".
@@ -395,8 +399,9 @@ export default function HomePage() {
 
               {/* Subtitle — always visible; on mobile the narrower content column keeps it from overlapping the lady */}
               <p className="text-white/85 text-sm sm:text-base lg:text-lg max-w-lg leading-relaxed hero-subtitle">
-                Explore verified homes, land and commercial spaces across all 47 counties — priced
-                in KES, no guesswork.
+                <span className="max-[430px]:hidden">Explore verified homes, land and commercial spaces across all 47 counties — priced
+                in KES, no guesswork.</span>
+                <span className="hidden max-[430px]:inline">Explore verified homes, land and commercial spaces across all 47 counties.</span>
               </p>
 
               {/* Trust badges: icon above label, pipe dividers between */}

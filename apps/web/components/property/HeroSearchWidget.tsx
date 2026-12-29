@@ -277,15 +277,15 @@ export function HeroSearchWidget() {
           <div className="flex flex-col gap-2 max-[430px]:grid max-[430px]:grid-cols-2 max-[430px]:gap-2 xl:flex-row xl:gap-0 xl:flex-[3] xl:min-w-0">
           {/* Property Type field */}
           <div className="xl:flex-[1.5] xl:min-w-0">
-            <div className="flex flex-col border border-surface xl:border-r-0 xl:rounded-none rounded-xl px-3.5 py-3 min-h-[48px] focus-within:ring-2 focus-within:ring-primary focus-within:z-10 bg-white h-full max-[430px]:h-[50px] max-[430px]:py-0 max-[430px]:justify-center">
-              <span className="block text-[11px] font-semibold text-ink-secondary mb-1 max-[430px]:text-[10px] max-[430px]:text-gray-500 max-[430px]:mb-0">Property Type</span>
-              <div className="flex items-center gap-2">
-                <Home size={16} className="text-[#c4913a] shrink-0" aria-hidden="true" />
+            <div className="flex flex-col border border-surface xl:border-r-0 xl:rounded-none rounded-xl px-3.5 py-3 min-h-[48px] focus-within:ring-2 focus-within:ring-primary focus-within:z-10 bg-white h-full max-[430px]:h-[56px] max-[430px]:py-1.5 max-[430px]:px-3 max-[430px]:justify-center">
+              <span className="block text-[11px] font-semibold text-ink-secondary mb-1 max-[430px]:text-[10px] max-[430px]:text-gray-500 max-[430px]:mb-0.5">Property Type</span>
+              <div className="flex items-center gap-1.5 max-[430px]:gap-1">
+                <Home size={16} className="text-[#c4913a] shrink-0 max-[430px]:w-[13px] max-[430px]:h-[13px]" aria-hidden="true" />
                 <select
                   value={propertyType}
                   onChange={(e) => setPropertyType(e.target.value)}
                   aria-label="Property type"
-                  className="bg-transparent text-sm max-[430px]:text-xs text-ink focus:outline-none w-full appearance-none cursor-pointer"
+                  className="bg-transparent text-sm max-[430px]:text-[12px] text-ink focus:outline-none w-full appearance-none cursor-pointer min-w-0"
                 >
                   <option value="">All Types</option>
                   {typeOptions.map((option) => (
@@ -294,24 +294,24 @@ export function HeroSearchWidget() {
                     </option>
                   ))}
                 </select>
-                <ChevronDown size={16} className="text-ink-secondary shrink-0 pointer-events-none" aria-hidden="true" />
+                <ChevronDown size={14} className="text-ink-secondary shrink-0 pointer-events-none" aria-hidden="true" />
               </div>
             </div>
           </div>
 
           {/* Price Range field */}
           <div className="xl:flex-[1.5] xl:min-w-0">
-            <div className="flex flex-col border border-surface xl:rounded-none rounded-xl px-3.5 py-3 min-h-[48px] focus-within:ring-2 focus-within:ring-primary focus-within:z-10 bg-white h-full max-[430px]:h-[50px] max-[430px]:py-0 max-[430px]:justify-center">
-              <span className="block text-[11px] font-semibold text-ink-secondary mb-1 max-[430px]:text-[10px] max-[430px]:text-gray-500 max-[430px]:mb-0">
+            <div className="flex flex-col border border-surface xl:rounded-none rounded-xl px-3.5 py-3 min-h-[48px] focus-within:ring-2 focus-within:ring-primary focus-within:z-10 bg-white h-full max-[430px]:h-[56px] max-[430px]:py-1.5 max-[430px]:px-3 max-[430px]:justify-center">
+              <span className="block text-[11px] font-semibold text-ink-secondary mb-1 max-[430px]:text-[10px] max-[430px]:text-gray-500 max-[430px]:mb-0.5">
                 Price Range
               </span>
-              <div className="flex items-center gap-2">
-                <Tag size={16} className="text-[#c4913a] shrink-0" aria-hidden="true" />
+              <div className="flex items-center gap-1.5 max-[430px]:gap-1">
+                <Tag size={16} className="text-[#c4913a] shrink-0 max-[430px]:w-[13px] max-[430px]:h-[13px]" aria-hidden="true" />
                 <select
                   value={priceRange}
                   onChange={(e) => setPriceRange(e.target.value)}
                   aria-label={rentAware ? 'Rent range' : 'Price range'}
-                  className="bg-transparent text-sm max-[430px]:text-xs text-ink focus:outline-none w-full appearance-none cursor-pointer"
+                  className="bg-transparent text-sm max-[430px]:text-[12px] text-ink focus:outline-none w-full appearance-none cursor-pointer min-w-0"
                 >
                   {PRICE_RANGE_OPTIONS.map((opt) => (
                     <option key={opt.value} value={opt.value}>
@@ -319,7 +319,7 @@ export function HeroSearchWidget() {
                     </option>
                   ))}
                 </select>
-                <ChevronDown size={16} className="text-ink-secondary shrink-0 pointer-events-none" aria-hidden="true" />
+                <ChevronDown size={14} className="text-ink-secondary shrink-0 pointer-events-none" aria-hidden="true" />
               </div>
             </div>
           </div>
