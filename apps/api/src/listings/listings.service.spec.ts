@@ -1,5 +1,11 @@
 import { ForbiddenException, NotFoundException, UnprocessableEntityException } from '@nestjs/common';
 import { ListingsService } from './listings.service';
+import { scanBuffer } from '../storage/clamav-client';
+
+jest.mock('../storage/clamav-client', () => ({
+  scanBuffer: jest.fn(),
+}));
+const scanBufferMock = scanBuffer as unknown as jest.Mock;
 
 // Minimal structural Decimal stub — keeps the spec free of a generated-client dependency.
 function decimal(value: string) {
@@ -20,6 +26,8 @@ const prismaMock = {
   },
   listingImage: {
     findMany: jest.fn().mockResolvedValue([]),
+    update: jest.fn().mockResolvedValue({}),
+    delete: jest.fn().mockResolvedValue({}),
   },
   subscription: {
     findFirst: jest.fn().mockResolvedValue(null),
@@ -96,7 +104,7 @@ function fakeListing(overrides: Record<string, unknown> = {}) {
 
 describe('ListingsService', () => {
   let service: ListingsService;
-  let r2Mock: { resolvePublicImageUrl: jest.Mock };
+  let r2Mock: { resolvePublicImageUrl: jest.Mock; readFile: jest.Mock; deleteFile: jest.Mock };
 
   beforeEach(() => {
     const notificationsMock = { dispatch: jest.fn().mockResolvedValue(undefined) };
@@ -106,6 +114,8 @@ describe('ListingsService', () => {
           ? key
           : `https://media.kejalens.co.ke/${key}`,
       ),
+      readFile: jest.fn(),
+      deleteFile: jest.fn(),
     };
     service = new ListingsService(prismaMock as never, searchMock as never, auditMock as never, mailMock as never, notificationsMock as never, r2Mock as never);
     jest.clearAllMocks();
@@ -338,6 +348,86 @@ describe('ListingsService', () => {
   });
 
   // ─── update (re-submit on content change) ─────────────────────────────────
+
+  // ─── softDelete ────────────────────────────────────────────────────────────
+  describe('softDelete', () => {
+    it('archives the listing, removes its search document, and deletes every image R2 object', async () => {
+      prismaMock.listing.update.mockResolvedValue(fakeListing({ status: 'ARCHIVED' }));
+      prismaMock.listingImage.findMany.mockResolvedValue([
+        { storageKey: 'listings/listing-1/a.jpg' },
+        { storageKey: 'listings/listing-1/b.jpg' },
+      ]);
+      r2Mock.deleteFile.mockResolvedValue(undefined);
+      const result = await service.softDelete('listing-1');
+      expect(result.status).toBe('ARCHIVED');
+      expect(searchMock.deleteListingDocument).toHaveBeenCalledWith('listing-1');
+      expect(r2Mock.deleteFile).toHaveBeenCalledTimes(2);
+      expect(r2Mock.deleteFile).toHaveBeenCalledWith('listings/listing-1/a.jpg');
+      expect(r2Mock.deleteFile).toHaveBeenCalledWith('listings/listing-1/b.jpg');
+    });
+    it('never throws when an R2 object deletion fails', async () => {
+      prismaMock.listing.update.mockResolvedValue(fakeListing({ status: 'ARCHIVED' }));
+      prismaMock.listingImage.findMany.mockResolvedValue([
+        { storageKey: 'listings/listing-1/a.jpg' },
+      ]);
+      r2Mock.deleteFile.mockRejectedValue(new Error('R2 unavailable'));
+      await expect(service.softDelete('listing-1')).resolves.toMatchObject({
+        id: 'listing-1',
+        status: 'ARCHIVED',
+      });
+      expect(r2Mock.deleteFile).toHaveBeenCalledWith('listings/listing-1/a.jpg');
+    });
+  });
+
+  // ─── scanListingMedia (ClamAV scanning of confirmed R2 uploads) ────────────
+  describe('scanListingMedia', () => {
+    const MEDIA_KEY = 'listings/listing-1/1234-photo.jpg';
+    it('marks the image row CLEAN when ClamAV reports the object clean', async () => {
+      r2Mock.readFile.mockResolvedValue(Buffer.from('jpeg-bytes'));
+      scanBufferMock.mockResolvedValue('CLEAN');
+      await service.scanListingMedia('media-1', MEDIA_KEY);
+      expect(r2Mock.readFile).toHaveBeenCalledWith(MEDIA_KEY);
+      expect(scanBufferMock).toHaveBeenCalledWith(expect.any(Buffer));
+      expect(prismaMock.listingImage.update).toHaveBeenCalledWith({
+        where: { id: 'media-1' },
+        data: { scanStatus: 'CLEAN' },
+      });
+      expect(r2Mock.deleteFile).not.toHaveBeenCalled();
+      expect(prismaMock.listingImage.delete).not.toHaveBeenCalled();
+    });
+    it('deletes the R2 object and the image row when the object is infected', async () => {
+      r2Mock.readFile.mockResolvedValue(Buffer.from('eicar-payload'));
+      scanBufferMock.mockResolvedValue('INFECTED');
+      await service.scanListingMedia('media-1', MEDIA_KEY);
+      expect(r2Mock.deleteFile).toHaveBeenCalledWith(MEDIA_KEY);
+      expect(prismaMock.listingImage.delete).toHaveBeenCalledWith({
+        where: { id: 'media-1' },
+      });
+      expect(auditMock.log).toHaveBeenCalledWith(
+        expect.objectContaining({ action: 'LISTING_MEDIA_INFECTED', entityId: 'media-1' }),
+      );
+    });
+    it('flags the image FAILED and keeps the confirmed upload when ClamAV is unavailable', async () => {
+      r2Mock.readFile.mockResolvedValue(Buffer.from('jpeg-bytes'));
+      scanBufferMock.mockResolvedValue('FAILED');
+      await service.scanListingMedia('media-1', MEDIA_KEY);
+      expect(prismaMock.listingImage.update).toHaveBeenCalledWith({
+        where: { id: 'media-1' },
+        data: { scanStatus: 'FAILED' },
+      });
+      expect(r2Mock.deleteFile).not.toHaveBeenCalled();
+      expect(prismaMock.listingImage.delete).not.toHaveBeenCalled();
+    });
+    it('flags the image FAILED when the R2 object cannot be read back', async () => {
+      r2Mock.readFile.mockRejectedValue(new Error('NoSuchKey'));
+      await expect(service.scanListingMedia('media-1', MEDIA_KEY)).resolves.toBeUndefined();
+      expect(prismaMock.listingImage.update).toHaveBeenCalledWith({
+        where: { id: 'media-1' },
+        data: { scanStatus: 'FAILED' },
+      });
+      expect(scanBufferMock).not.toHaveBeenCalled();
+    });
+  });
 
   describe('update', () => {
     it('sets status to SUBMITTED when a content field changes on a PUBLISHED listing', async () => {

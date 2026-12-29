@@ -96,6 +96,29 @@ export class R2Service {
   }
 
   /**
+   * Read a file's bytes from R2 by its object key.
+   * Used by post-upload scanning paths that must fetch the stored object.
+   */
+  async readFile(key: string): Promise<Buffer> {
+    const bucket = process.env.R2_BUCKET_NAME;
+    if (!bucket) throw new Error('R2_BUCKET_NAME is not configured.');
+
+    const client = getClient();
+    const response = (await client.send(
+      new GetObjectCommand({ Bucket: bucket, Key: key }),
+    )) as { Body?: unknown };
+
+    const body = response?.Body;
+    if (!body) throw new Error(`Object ${key} has no body.`);
+
+    const chunks: Buffer[] = [];
+    for await (const chunk of body as AsyncIterable<Buffer | Uint8Array>) {
+      chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+    }
+    return Buffer.concat(chunks);
+  }
+
+  /**
    * Delete a file from R2 by its object key.
    */
   async deleteFile(key: string): Promise<void> {

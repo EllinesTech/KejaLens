@@ -39,9 +39,13 @@ const prismaMock = {
     update: jest.fn(),
     count: jest.fn(),
     findMany: jest.fn(),
+    findUniqueOrThrow: jest.fn(),
   },
   user: {
     update: jest.fn(),
+  },
+  listing: {
+    updateMany: jest.fn().mockResolvedValue({ count: 0 }),
   },
   userRoleAssignment: {
     findMany: jest.fn(),
@@ -95,6 +99,7 @@ beforeEach(() => {
   prismaMock.userRoleAssignment.findMany.mockResolvedValue([]);
   prismaMock.notification.create.mockResolvedValue({});
   prismaMock.verificationDocument.update.mockResolvedValue({});
+  prismaMock.verificationDocument.findUniqueOrThrow.mockResolvedValue(createdDoc());
 });
 
 // ---------------------------------------------------------------------------
@@ -256,5 +261,47 @@ describe('VerificationService submitVerificationDocument (multipart path)', () =
     expect(data.sha256).toBe(createHash('sha256').update(PDF_BUFFER).digest('hex'));
     expect(data.storageBackend).toBe('R2_PRIVATE');
     expect(readDocumentMock).not.toHaveBeenCalled();
+  });
+});
+// ---------------------------------------------------------------------------
+// rejectDocument — rejected-document R2 object cleanup
+// ---------------------------------------------------------------------------
+describe('VerificationService rejectDocument', () => {
+  let service: VerificationService;
+  beforeEach(() => {
+    service = new VerificationService(prismaMock as never, auditMock as never);
+  });
+  it('marks the document REJECTED and deletes its R2 private object', async () => {
+    deleteDocumentMock.mockResolvedValue(undefined);
+    prismaMock.verificationDocument.update.mockResolvedValue(createdDoc({ status: 'REJECTED' }));
+    await service.rejectDocument('officer-1', 'doc-1', 'unreadable scan');
+    expect(prismaMock.verificationDocument.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({ status: 'REJECTED', reviewNote: 'unreadable scan' }),
+      }),
+    );
+    expect(deleteDocumentMock).toHaveBeenCalledWith(PRIVATE_STORAGE_KEY);
+  });
+  it('does not fail the rejection when the storage object is already missing', async () => {
+    deleteDocumentMock.mockRejectedValue(new Error('NoSuchKey: object already gone'));
+    prismaMock.verificationDocument.update.mockResolvedValue(createdDoc({ status: 'REJECTED' }));
+    await expect(
+      service.rejectDocument('officer-1', 'doc-1', 'unreadable scan'),
+    ).resolves.toBeTruthy();
+    expect(prismaMock.verificationDocument.update).toHaveBeenCalled();
+    expect(deleteDocumentMock).toHaveBeenCalledWith(PRIVATE_STORAGE_KEY);
+  });
+  it('keeps the rejection working for legacy filesystem-backed documents', async () => {
+    const legacyKey = 'a'.repeat(32);
+    prismaMock.verificationDocument.findUniqueOrThrow.mockResolvedValue(
+      createdDoc({ storageBackend: 'FILESYSTEM', storageKey: legacyKey }),
+    );
+    deleteDocumentMock.mockResolvedValue(undefined);
+    prismaMock.verificationDocument.update.mockResolvedValue(createdDoc({ status: 'REJECTED' }));
+    await service.rejectDocument('officer-1', 'doc-1', 'unreadable scan');
+    // deleteDocument is invoked for the legacy key too; the store itself
+    // treats filesystem keys as a preservation no-op.
+    expect(deleteDocumentMock).toHaveBeenCalledWith(legacyKey);
+    expect(prismaMock.verificationDocument.update).toHaveBeenCalled();
   });
 });

@@ -1,4 +1,4 @@
-import { ForbiddenException, Injectable, NotFoundException, UnprocessableEntityException } from '@nestjs/common';
+import { ForbiddenException, Injectable, Logger, NotFoundException, UnprocessableEntityException } from '@nestjs/common';
 import { Cron } from '@nestjs/schedule';
 import { Listing, ListingImage, ListingStatus, Prisma, PropertyCategory } from '@prisma/client';
 import { PrismaService } from '../database/prisma.service';
@@ -7,6 +7,7 @@ import { AuditService } from '../common/audit.service';
 import { MailService } from '../common/mail.service';
 import { NotificationService } from '../notifications/notification.service';
 import { R2Service, FALLBACK_COVER_IMAGE } from '../storage/r2.service';
+import { scanBuffer, ScanResult } from '../storage/clamav-client';
 import { toListingDocument } from '../search/listing-document.mapper';
 import {
   CreateListingBody,
@@ -86,6 +87,8 @@ export interface SearchListingsResult {
 
 @Injectable()
 export class ListingsService {
+  private readonly logger = new Logger(ListingsService.name);
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly searchService: SearchService,
@@ -488,7 +491,95 @@ export class ListingsService {
       data: { status: 'ARCHIVED' },
     });
     await this.searchService.deleteListingDocument(listing.id);
+    // Archived listings keep no R2 media: every image object is removed
+    // best-effort so soft-delete never fails because of storage cleanup.
+    await this.deleteListingMediaObjects(id);
     return listing;
+  }
+
+  /**
+   * Best-effort R2 cleanup for every image row attached to a listing.
+   * Object-deletion failures are logged and swallowed — archiving the
+   * listing must succeed even when storage cleanup cannot complete.
+   */
+  private async deleteListingMediaObjects(listingId: string): Promise<void> {
+    const images = await this.prisma.listingImage.findMany({
+      where: { listingId },
+      select: { storageKey: true },
+    });
+    for (const image of images) {
+      try {
+        await this.r2.deleteFile(image.storageKey);
+      } catch (err: unknown) {
+        this.logger.warn(
+          `Failed to delete R2 object ${image.storageKey} for archived listing ${listingId}: ${String(err)}`,
+        );
+      }
+    }
+  }
+
+  /**
+   * ClamAV scan of a confirmed listing media object.
+   *
+   * CLEAN marks the image row CLEAN. INFECTED removes the R2 object and the
+   * ListingImage row so infected media is never served. Any scan or read
+   * failure flags the row FAILED (retryable) — an unavailable ClamAV daemon
+   * must not block or undo a confirmed upload.
+   */
+  async scanListingMedia(imageId: string, storageKey: string): Promise<void> {
+    let buffer: Buffer;
+    try {
+      buffer = await this.r2.readFile(storageKey);
+    } catch (err: unknown) {
+      this.logger.warn(
+        `ClamAV scan skipped for ${storageKey}: object could not be read (${String(err)})`,
+      );
+      await this.markMediaScanStatus(imageId, 'FAILED');
+      return;
+    }
+
+    let result: ScanResult;
+    try {
+      result = await scanBuffer(buffer);
+    } catch (err: unknown) {
+      this.logger.warn(`ClamAV scan errored for ${storageKey}: ${String(err)}`);
+      result = 'FAILED';
+    }
+
+    if (result === 'INFECTED') {
+      try {
+        await this.r2.deleteFile(storageKey);
+      } catch (err: unknown) {
+        this.logger.warn(
+          `Failed to delete infected R2 object ${storageKey}: ${String(err)}`,
+        );
+      }
+      try {
+        await this.prisma.listingImage.delete({ where: { id: imageId } });
+      } catch (err: unknown) {
+        this.logger.warn(`Failed to delete infected image row ${imageId}: ${String(err)}`);
+      }
+      await this.audit.log({
+        action: 'LISTING_MEDIA_INFECTED',
+        entityType: 'ListingImage',
+        entityId: imageId,
+        detailJson: JSON.stringify({ storageKey }),
+      });
+      return;
+    }
+
+    await this.markMediaScanStatus(imageId, result === 'CLEAN' ? 'CLEAN' : 'FAILED');
+  }
+
+  private async markMediaScanStatus(
+    imageId: string,
+    scanStatus: 'CLEAN' | 'FAILED',
+  ): Promise<void> {
+    try {
+      await this.prisma.listingImage.update({ where: { id: imageId }, data: { scanStatus } });
+    } catch (err: unknown) {
+      this.logger.warn(`Failed to record scan status ${scanStatus} for media ${imageId}: ${String(err)}`);
+    }
   }
 
   async create(body: CreateListingBody, advertiserId: string): Promise<Listing> {
