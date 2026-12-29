@@ -332,8 +332,8 @@ export default function HomePage() {
               On mobile she sits in the top portion of the hero as an evocative image. */}
           <div
             className="absolute right-3 top-[76px] bottom-auto pointer-events-none select-none hero-girl
-              h-auto w-[36vw] max-w-[150px]
-              max-[430px]:right-0 max-[430px]:top-[104px] max-[430px]:w-[36vw] max-[430px]:max-w-[150px]
+              h-auto w-[58vw] max-w-[190px]
+              max-[430px]:right-0 max-[430px]:top-[68px] max-[430px]:w-[58vw] max-[430px]:max-w-[190px]
               sm:right-6 sm:top-16 sm:w-[38vw] sm:max-w-[220px]
               lg:right-12 lg:top-16 lg:bottom-auto lg:w-[42%] lg:max-w-[580px]"
             aria-hidden="true"
@@ -351,7 +351,7 @@ export default function HomePage() {
           {/* Content column — full width on mobile, left 54% on desktop.
               On mobile pb ensures room for search widget pinned to bottom. */}
           <div
-            className="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 flex flex-col justify-start min-h-[86svh] lg:min-h-[88vh] pt-[72px] pb-[19rem] lg:pb-40 max-[430px]:pt-[120px] max-[430px]:min-h-[90svh]"
+            className="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 flex flex-col justify-start min-h-[86svh] lg:min-h-[88vh] pt-[72px] pb-[19rem] lg:pb-40 max-[430px]:pt-[48px] max-[430px]:min-h-[90svh]"
           >
             {/* On mobile this column is wider because the lady is top-anchored at a
                 short height; on lg+ it narrows to the left 54% desktop layout.
@@ -376,7 +376,7 @@ export default function HomePage() {
                   Mobile (≤430px): three clean lines — "Find a Place That" /
                   "Feels Like" / "Yours" — kept inside a narrower left column so
                   the text never runs into the woman on the right. */}
-              <h1 className="font-serif text-[20px] min-[431px]:text-3xl sm:text-5xl lg:text-6xl text-white leading-[1.1] max-[430px]:text-[2.4rem] max-[430px]:leading-[1.15] max-[360px]:text-[17px]">
+              <h1 className="font-serif text-[20px] min-[431px]:text-3xl sm:text-5xl lg:text-6xl text-white leading-[1.1] max-[430px]:text-[2rem] max-[430px]:leading-[1.12]">
                 <span className="block hero-heading-line-1 max-[430px]:whitespace-nowrap">Find a Place That{' '}</span>
                 <span className="block hero-heading-line-2 relative inline-block">
                   <span className="relative inline whitespace-nowrap">
