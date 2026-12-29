@@ -332,8 +332,8 @@ export default function HomePage() {
               On mobile she sits in the top portion of the hero as an evocative image. */}
           <div
             className="absolute right-3 top-[76px] bottom-auto pointer-events-none select-none hero-girl
-              h-auto w-[58vw] max-w-[190px]
-              max-[430px]:right-0 max-[430px]:top-[68px] max-[430px]:w-[58vw] max-[430px]:max-w-[190px]
+              h-auto w-[58vw] max-w-[500px]
+              max-[430px]:right-0 max-[430px]:top-auto max-[430px]:bottom-[22rem] max-[430px]:w-[58vw] max-[430px]:max-w-[190px]
               sm:right-6 sm:top-16 sm:w-[38vw] sm:max-w-[220px]
               lg:right-12 lg:top-16 lg:bottom-auto lg:w-[42%] lg:max-w-[580px]"
             aria-hidden="true"
@@ -376,7 +376,7 @@ export default function HomePage() {
                   Mobile (≤430px): three clean lines — "Find a Place That" /
                   "Feels Like" / "Yours" — kept inside a narrower left column so
                   the text never runs into the woman on the right. */}
-              <h1 className="font-serif text-[20px] min-[431px]:text-3xl sm:text-5xl lg:text-6xl text-white leading-[1.1] max-[430px]:text-[1.35rem] max-[430px]:leading-[1.12]">
+              <h1 className="font-serif text-[20px] min-[431px]:text-3xl sm:text-5xl lg:text-6xl text-white leading-[1.1] max-[430px]:text-[clamp(1.1rem,4.5vw,2.25rem)] max-[430px]:leading-[1.12]">
                 <span className="hidden min-[431px]:block hero-heading-line-1">Find a Place That{' '}</span>
                 <span className="hidden min-[431px]:block hero-heading-line-2 relative">Feels Like Yours</span>
                 <span className="block min-[431px]:hidden">Find a Place</span>
