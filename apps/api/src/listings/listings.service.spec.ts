@@ -29,6 +29,9 @@ const prismaMock = {
     update: jest.fn().mockResolvedValue({}),
     delete: jest.fn().mockResolvedValue({}),
   },
+  backupFileRecord: {
+    deleteMany: jest.fn().mockResolvedValue({ count: 0 }),
+  },
   subscription: {
     findFirst: jest.fn().mockResolvedValue(null),
   },
@@ -121,6 +124,7 @@ describe('ListingsService', () => {
     jest.clearAllMocks();
     prismaMock.$executeRaw.mockResolvedValue(1);
     prismaMock.listingImage.findMany.mockResolvedValue([]);
+    prismaMock.backupFileRecord.deleteMany.mockResolvedValue({ count: 0 });
     prismaMock.userRoleAssignment.findMany.mockResolvedValue([]);
     prismaMock.notification.create.mockResolvedValue({});
     prismaMock.subscription.findFirst.mockResolvedValue(null);
@@ -327,10 +331,13 @@ describe('ListingsService', () => {
   // ─── archiveListing ────────────────────────────────────────────────────────
 
   describe('archiveListing', () => {
-    it('transitions EXPIRED → ARCHIVED and returns updated listing', async () => {
+    it('transitions EXPIRED → ARCHIVED and deletes every image R2 object plus backup records', async () => {
       prismaMock.listing.findUnique.mockResolvedValue(fakeListing({ status: 'EXPIRED', advertiserId: 'user-123' }));
       const updated = fakeListing({ status: 'ARCHIVED' });
       prismaMock.listing.update.mockResolvedValue(updated);
+      prismaMock.listingImage.findMany.mockResolvedValue([
+        { storageKey: 'listings/listing-1/a.jpg' },
+      ]);
 
       const result = await service.archiveListing('listing-1', 'user-123');
 
@@ -338,6 +345,10 @@ describe('ListingsService', () => {
       expect(prismaMock.listing.update).toHaveBeenCalledWith(
         expect.objectContaining({ data: expect.objectContaining({ status: 'ARCHIVED' }) }),
       );
+      expect(r2Mock.deleteFile).toHaveBeenCalledWith('listings/listing-1/a.jpg');
+      expect(prismaMock.backupFileRecord.deleteMany).toHaveBeenCalledWith({
+        where: { storageKey: { in: ['listings/listing-1/a.jpg'] } },
+      });
     });
 
     it('throws UnprocessableEntityException when status is PUBLISHED', async () => {
@@ -364,6 +375,9 @@ describe('ListingsService', () => {
       expect(r2Mock.deleteFile).toHaveBeenCalledTimes(2);
       expect(r2Mock.deleteFile).toHaveBeenCalledWith('listings/listing-1/a.jpg');
       expect(r2Mock.deleteFile).toHaveBeenCalledWith('listings/listing-1/b.jpg');
+      expect(prismaMock.backupFileRecord.deleteMany).toHaveBeenCalledWith({
+        where: { storageKey: { in: ['listings/listing-1/a.jpg', 'listings/listing-1/b.jpg'] } },
+      });
     });
     it('never throws when an R2 object deletion fails', async () => {
       prismaMock.listing.update.mockResolvedValue(fakeListing({ status: 'ARCHIVED' }));
@@ -403,6 +417,9 @@ describe('ListingsService', () => {
       expect(prismaMock.listingImage.delete).toHaveBeenCalledWith({
         where: { id: 'media-1' },
       });
+      expect(prismaMock.backupFileRecord.deleteMany).toHaveBeenCalledWith({
+        where: { storageKey: MEDIA_KEY },
+      });
       expect(auditMock.log).toHaveBeenCalledWith(
         expect.objectContaining({ action: 'LISTING_MEDIA_INFECTED', entityId: 'media-1' }),
       );
@@ -426,6 +443,45 @@ describe('ListingsService', () => {
         data: { scanStatus: 'FAILED' },
       });
       expect(scanBufferMock).not.toHaveBeenCalled();
+    });
+  });
+
+  // ─── retryPendingMediaScans (periodic PENDING/FAILED sweep) ──────────────
+  describe('retryPendingMediaScans', () => {
+    const MEDIA_KEY = 'listings/listing-1/1234-photo.jpg';
+    it('re-scans PENDING/FAILED media rows on non-archived listings', async () => {
+      prismaMock.listingImage.findMany.mockResolvedValue([
+        { id: 'media-1', storageKey: MEDIA_KEY },
+      ]);
+      r2Mock.readFile.mockResolvedValue(Buffer.from('jpeg-bytes'));
+      scanBufferMock.mockResolvedValue('CLEAN');
+
+      await service.retryPendingMediaScans();
+
+      expect(prismaMock.listingImage.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: expect.objectContaining({
+            scanStatus: { in: ['PENDING', 'FAILED'] },
+            listing: { status: { not: 'ARCHIVED' } },
+          }),
+        }),
+      );
+      expect(r2Mock.readFile).toHaveBeenCalledWith(MEDIA_KEY);
+      expect(prismaMock.listingImage.update).toHaveBeenCalledWith({
+        where: { id: 'media-1' },
+        data: { scanStatus: 'CLEAN' },
+      });
+    });
+    it('keeps sweeping when an individual retry cannot read the object', async () => {
+      prismaMock.listingImage.findMany.mockResolvedValue([
+        { id: 'media-1', storageKey: MEDIA_KEY },
+        { id: 'media-2', storageKey: 'listings/listing-1/5678-photo.jpg' },
+      ]);
+      r2Mock.readFile.mockRejectedValue(new Error('NoSuchKey'));
+
+      await expect(service.retryPendingMediaScans()).resolves.toBeUndefined();
+
+      expect(prismaMock.listingImage.update).toHaveBeenCalledTimes(2);
     });
   });
 
@@ -505,6 +561,7 @@ describe('ListingsService', () => {
           where: expect.objectContaining({
             listingId: { in: ['listing-1'] },
             type: 'PHOTO',
+            scanStatus: 'CLEAN',
           }),
         }),
       );
@@ -586,6 +643,14 @@ describe('ListingsService', () => {
 
       const listing = await service.findOneBySlug('kileleshwa-2-bedroom-rental');
 
+      // The gallery join only loads ClamAV-CLEAN media.
+      expect(prismaMock.listing.findUnique).toHaveBeenCalledWith(
+        expect.objectContaining({
+          include: expect.objectContaining({
+            images: expect.objectContaining({ where: { scanStatus: 'CLEAN' } }),
+          }),
+        }),
+      );
       expect(listing.images[0].urlOrPath).toBe(
         'https://media.kejalens.co.ke/listings/abc/1.jpg',
       );
@@ -670,6 +735,11 @@ describe('ListingsService', () => {
         offset: 0,
       });
       expect(prismaMock.listing.findMany).toHaveBeenCalledTimes(1);
+      // Hydration joins only ClamAV-CLEAN photo rows for the public cover URL.
+      expect(prismaMock.listing.findMany.mock.calls[0][0].include.images.where).toEqual({
+        type: 'PHOTO',
+        scanStatus: 'CLEAN',
+      });
       expect(result.total).toBe(1);
       expect(result.hits).toHaveLength(1);
       expect(result.hits[0].id).toBe('listing-1');
