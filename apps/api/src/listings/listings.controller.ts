@@ -130,6 +130,7 @@ export class ListingsController {
         height: parsed.height ?? null,
         sortOrder: parsed.sortOrder ?? 0,
         type: mediaType,
+        scanStatus: 'PENDING',
       },
     });
 
@@ -147,6 +148,15 @@ export class ListingsController {
         data: { urlOrPath },
       });
     }
+
+    // Async ClamAV scan of the confirmed object. The service fetches the R2
+    // object, scans it, and deletes it (plus this DB row) when it is infected;
+    // scan failures only flag the row for retry — the confirmed upload stands.
+    const mediaId = media.id;
+    const scannedKey = parsed.storageKey;
+    void this.listings.scanListingMedia(mediaId, scannedKey).catch((err: unknown) => {
+      this.logger.warn(`ClamAV media scan failed for ${scannedKey}: ${String(err)}`);
+    });
 
     return { ...media, urlOrPath };
   }

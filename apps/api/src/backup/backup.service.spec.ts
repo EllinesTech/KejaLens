@@ -223,6 +223,37 @@ describe('BackupService', () => {
     });
   });
 
+  describe('backupMedia', () => {
+    it('backs up only ClamAV-CLEAN listing media and skips rows without a checksum', async () => {
+      const svc = makeService();
+      mockPrisma.backupRun.create.mockResolvedValue({ id: 'run-m' });
+      mockPrisma.backupRun.update.mockResolvedValue({});
+      mockPrisma.backupManifest.upsert.mockResolvedValue({});
+      mockDrive.ensureDirectoryStructure.mockResolvedValue({
+        database: 'd', media: 'm', privateDocs: 'pd', config: 'c', logs: 'l',
+      });
+      mockDrive.uploadFile.mockResolvedValue('drive-file-id');
+      // Row without sha256 is skipped before any R2 fetch, so no S3 client is built.
+      mockPrisma.listingImage.findMany.mockResolvedValue([
+        { storageKey: 'listings/abc/1.jpg', sha256: null, mimeType: 'image/jpeg' },
+      ]);
+
+      await svc.backupMedia(BackupTrigger.SCHEDULER);
+
+      expect(mockPrisma.listingImage.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({ where: { scanStatus: 'CLEAN' } }),
+      );
+      expect(mockDrive.uploadFile).not.toHaveBeenCalledWith(
+        expect.objectContaining({ parentId: 'm' }),
+      );
+      expect(mockPrisma.backupRun.update).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({ status: BackupStatus.SUCCESS }),
+        }),
+      );
+    });
+  });
+
   describe('verifyBackupIntegrity', () => {
     it('returns true when checksum matches', async () => {
       const svc = makeService();

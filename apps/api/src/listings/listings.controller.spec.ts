@@ -12,6 +12,7 @@ const listingsServiceMock = {
   create: jest.fn(),
   update: jest.fn(),
   searchListings: jest.fn(),
+  scanListingMedia: jest.fn().mockResolvedValue(undefined),
 };
 
 const subscriptionsServiceMock = {
@@ -221,6 +222,48 @@ describe('ListingsController', () => {
       expect(result).toMatchObject({ id: 'media-1', urlOrPath: null });
     });
 
+    it('persists the media row as scanStatus PENDING and schedules the ClamAV scan', async () => {
+      prismaServiceMock.listing.findUnique.mockResolvedValue({
+        id: 'listing-1',
+        advertiserId: 'user-123',
+      });
+      r2ServiceMock.objectExists.mockResolvedValue(true);
+      prismaServiceMock.listingImage.create.mockResolvedValue(createdMedia);
+      r2ServiceMock.resolvePublicImageUrl.mockReturnValue(
+        'https://pub.r2.example.com/listings/listing-1/1234-photo.jpg',
+      );
+      await controller.confirmMedia(validBody, fakeReq);
+      expect(prismaServiceMock.listingImage.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          data: expect.objectContaining({
+            storageKey: validBody.storageKey,
+            scanStatus: 'PENDING',
+          }),
+        }),
+      );
+      expect(listingsServiceMock.scanListingMedia).toHaveBeenCalledWith(
+        'media-1',
+        validBody.storageKey,
+      );
+    });
+    it('still confirms the upload when the ClamAV scan fails', async () => {
+      prismaServiceMock.listing.findUnique.mockResolvedValue({
+        id: 'listing-1',
+        advertiserId: 'user-123',
+      });
+      r2ServiceMock.objectExists.mockResolvedValue(true);
+      prismaServiceMock.listingImage.create.mockResolvedValue(createdMedia);
+      r2ServiceMock.resolvePublicImageUrl.mockImplementation(() => {
+        throw new Error('R2_PUBLIC_BASE_URL is not configured.');
+      });
+      listingsServiceMock.scanListingMedia.mockRejectedValue(new Error('clamav unreachable'));
+      const result = await controller.confirmMedia(validBody, fakeReq);
+      expect(result).toMatchObject({ id: 'media-1', urlOrPath: null });
+      expect(listingsServiceMock.scanListingMedia).toHaveBeenCalledWith(
+        'media-1',
+        validBody.storageKey,
+      );
+    });
     it('returns urlOrPath: null in response shape when base URL is missing', async () => {
       prismaServiceMock.listing.findUnique.mockResolvedValue({
         id: 'listing-1',

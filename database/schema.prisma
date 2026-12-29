@@ -3,8 +3,9 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
 }
 
 // ---------------------------------------------------------------------------
@@ -522,9 +523,11 @@ model DocumentAccessLog {
 }
 
 model ListingImage {
-  id         String    @id @default(cuid())
+  id         String            @id @default(cuid())
   listingId  String
   type       MediaType
+  /// ClamAV scan outcome for the R2 media object (PENDING until scanned).
+  scanStatus DocumentScanStatus @default(PENDING)
   storageKey String
   urlOrPath  String?
   sha256     String?

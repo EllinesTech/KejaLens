@@ -279,6 +279,18 @@ export class VerificationService {
       },
     });
 
+    // Best-effort cleanup of the rejected document's private-bucket object so
+    // rejected files do not linger in storage. Missing objects and backend
+    // errors never fail the rejection itself; legacy filesystem keys are a
+    // no-op inside deleteDocument and stay preserved.
+    try {
+      await deleteDocument(doc.storageKey);
+    } catch (err: unknown) {
+      this.logger.warn(
+        `Failed to delete rejected document object ${doc.storageKey}: ${String(err)}`,
+      );
+    }
+
     return this.prisma.verificationDocument.findUniqueOrThrow({ where: { id: documentId } });
   }
 

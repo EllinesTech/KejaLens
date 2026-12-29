@@ -64,6 +64,9 @@ export class AccountsService {
           listing: {
             include: {
               images: {
+                // Saved-property covers only surface ClamAV-CLEAN media;
+                // unscanned rows fall back to the placeholder cover.
+                where: { scanStatus: 'CLEAN' as never },
                 take: 1,
                 orderBy: { sortOrder: 'asc' },
                 select: { urlOrPath: true, storageKey: true },
@@ -274,6 +277,15 @@ export class AccountsService {
         } catch {
           // Best-effort: R2 deletion should not block account deletion.
         }
+      }
+      // Invalidate the Drive backup bookkeeping for the removed objects so the
+      // MEDIA backup/restore never resurrects deleted account media.
+      try {
+        await this.prisma.backupFileRecord.deleteMany({
+          where: { storageKey: { in: listing.images.map((image) => image.storageKey) } },
+        });
+      } catch {
+        // Best-effort: backup-record invalidation must not block deletion.
       }
     }
 
