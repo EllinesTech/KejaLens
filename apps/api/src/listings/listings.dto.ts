@@ -213,6 +213,9 @@ const ALLOWED_MEDIA_MIME_TYPES = [
 
 const IMAGE_MAX_BYTES = 15_728_640; // 15 MB
 const VIDEO_MAX_BYTES = 524_288_000; // 500 MB
+// Objects above this cap receive SKIPPED_TOO_LARGE after confirm and are never
+// served publicly. Reject them early at presign so the uploader learns immediately.
+export const CLAMAV_SCAN_CAP_BYTES = 100 * 1024 * 1024; // 100 MB (matches CLAMAV_MAX_SCAN_BYTES default)
 
 export const presignMediaBodySchema = z
   .object({
@@ -230,6 +233,18 @@ export const presignMediaBodySchema = z
         type: 'number',
         inclusive: true,
         message: `File exceeds the ${limit / (1024 * 1024)} MB limit for ${data.mimeType}.`,
+      });
+    }
+    // Reject at presign when the file exceeds the ClamAV scan cap; confirming
+    // such an upload would leave the image permanently SKIPPED_TOO_LARGE and
+    // invisible on all read paths until an operator intervenes.
+    if (data.sizeBytes > CLAMAV_SCAN_CAP_BYTES) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.too_big,
+        maximum: CLAMAV_SCAN_CAP_BYTES,
+        type: 'number',
+        inclusive: true,
+        message: `File exceeds the ${CLAMAV_SCAN_CAP_BYTES / (1024 * 1024)} MB ClamAV scan cap and cannot be accepted.`,
       });
     }
   });
