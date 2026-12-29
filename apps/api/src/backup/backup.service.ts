@@ -105,7 +105,7 @@ export class BackupService {
       // Only ClamAV-CLEAN media is backed up: infected or still-unscanned
       // objects must never land in the encrypted Drive MEDIA folder.
       const images = await this.prisma.listingImage.findMany({
-        where: { scanStatus: 'CLEAN' as never },
+        where: { scanStatus: 'CLEAN' },
         select: { storageKey: true, sha256: true, mimeType: true },
       });
 

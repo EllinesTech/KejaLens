@@ -13,6 +13,13 @@ const envSchema = z.object({
     .length(64)
     .default('0000000000000000000000000000000000000000000000000000000000000000'),
   CLAMAV_HOST: z.string().default('localhost'),
+  /**
+   * Streaming scan byte cap for listing media objects. Objects larger than
+   * this are never sent to ClamAV; their ListingImage row is flagged
+   * SKIPPED_TOO_LARGE (excluded from CLEAN-gated reads and from the retry
+   * sweep) so oversized media stays unserved until resolved by an operator.
+   */
+  CLAMAV_MAX_SCAN_BYTES: z.coerce.number().int().positive().default(100 * 1024 * 1024),
   /** Secret key for the admin reindex endpoint (API key auth fallback). */
   ADMIN_REINDEX_SECRET: z.string().min(16).default('dev_reindex_secret_32_chars_xyz_1234'),
   /** Access-token TTL in minutes; refresh-token idle TTL in days; absolute session cap in days. */

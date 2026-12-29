@@ -7,7 +7,7 @@ import { AuditService } from '../common/audit.service';
 import { MailService } from '../common/mail.service';
 import { NotificationService } from '../notifications/notification.service';
 import { R2Service, FALLBACK_COVER_IMAGE } from '../storage/r2.service';
-import { scanBuffer, ScanResult } from '../storage/clamav-client';
+import { scanStream, StreamScanResult } from '../storage/clamav-client';
 import { toListingDocument } from '../search/listing-document.mapper';
 import {
   CreateListingBody,
@@ -19,6 +19,13 @@ import {
 const SEED_ADVERTISER_EMAIL = 'seed@kejalens.internal';
 
 const RADIUS_CANDIDATE_CAP = 1000;
+
+/**
+ * Retry budget for listing-media ClamAV scans. Once a row has accumulated this
+ * many consecutive unsuccessful attempts, the sweep stops retrying and purges
+ * the object and row so unscannable media cannot stay publicly fetchable.
+ */
+const MAX_SCAN_ATTEMPTS = 5;
 
 function slugifyTitle(title: string): string {
   const base = title
@@ -157,7 +164,7 @@ export class ListingsService {
       where: {
         listingId: { in: rows.map((row) => row.id) },
         type: 'PHOTO',
-        scanStatus: 'CLEAN' as never,
+        scanStatus: 'CLEAN',
       },
       orderBy: { sortOrder: 'asc' },
       select: { listingId: true, urlOrPath: true, storageKey: true },
@@ -192,7 +199,7 @@ export class ListingsService {
       where: { slug },
       // Gallery only exposes ClamAV-CLEAN media; anything still PENDING or
       // FAILED stays hidden until the scan sweep resolves it.
-      include: { images: { where: { scanStatus: 'CLEAN' as never }, orderBy: { sortOrder: 'asc' } } },
+      include: { images: { where: { scanStatus: 'CLEAN' }, orderBy: { sortOrder: 'asc' } } },
     });
     if (!listing || listing.status !== 'PUBLISHED') {
       throw new NotFoundException(`Listing with slug "${slug}" not found`);
@@ -551,15 +558,35 @@ export class ListingsService {
    * (ClamAV outage, unreadable object) are re-scanned, mirroring the pending
    * document handling on the verification path. Media belonging to ARCHIVED
    * listings is skipped: those objects were already removed at archive time.
+   *
+   * Bounded retries: rows whose consecutive scan attempts have reached
+   * MAX_SCAN_ATTEMPTS are purged (object + row + backup bookkeeping) instead of
+   * being re-fetched forever, so an unscannable object cannot keep the sweep
+   * streaming it twice an hour indefinitely. SKIPPED_TOO_LARGE rows are never
+   * selected here — oversized objects are never re-buffered by the sweep.
    */
   @Cron('*/30 * * * *')
   async retryPendingMediaScans(): Promise<void> {
-    const pending = await this.prisma.listingImage.findMany({
+    const exhausted = await this.prisma.listingImage.findMany({
       where: {
         scanStatus: { in: ['PENDING', 'FAILED'] },
+        scanAttempts: { gte: MAX_SCAN_ATTEMPTS },
         listing: { status: { not: 'ARCHIVED' } },
       },
       select: { id: true, storageKey: true },
+    });
+    for (const image of exhausted) {
+      await this.purgeMediaRow(image.id, image.storageKey, 'LISTING_MEDIA_SCAN_ABANDONED');
+    }
+
+    const pending = await this.prisma.listingImage.findMany({
+      where: {
+        scanStatus: { in: ['PENDING', 'FAILED'] },
+        scanAttempts: { lt: MAX_SCAN_ATTEMPTS },
+        listing: { status: { not: 'ARCHIVED' } },
+      },
+      select: { id: true, storageKey: true },
+      orderBy: { createdAt: 'asc' },
       take: 100,
     });
     for (const image of pending) {
@@ -571,81 +598,141 @@ export class ListingsService {
         );
       }
     }
+    if (exhausted.length > 0) {
+      this.logger.warn(`Purged ${exhausted.length} unscannable listing media row(s) after retry exhaustion`);
+    }
     if (pending.length > 0) {
       this.logger.log(`Re-scanned ${pending.length} pending/failed listing media row(s)`);
     }
   }
 
   /**
-   * ClamAV scan of a confirmed listing media object.
+   * ClamAV scan of a confirmed listing media object, streamed chunk-by-chunk
+   * so video-sized uploads are never buffered whole in memory.
    *
    * CLEAN marks the image row CLEAN. INFECTED removes the R2 object and the
    * ListingImage row so infected media is never served. Any scan or read
-   * failure flags the row FAILED (retryable) — an unavailable ClamAV daemon
-   * must not block or undo a confirmed upload.
+   * failure flags the row FAILED (retryable, attempt-counted) — an
+   * unavailable ClamAV daemon must not block or undo a confirmed upload — and
+   * once the attempt budget is spent the row receives the infected treatment
+   * so unscannable media cannot stay publicly fetchable forever. Objects
+   * larger than CLAMAV_MAX_SCAN_BYTES are flagged SKIPPED_TOO_LARGE: they are
+   * never re-scanned by the sweep and never surface through CLEAN-gated reads.
    */
   async scanListingMedia(imageId: string, storageKey: string): Promise<void> {
-    let buffer: Buffer;
+    const image = await this.prisma.listingImage.findUnique({
+      where: { id: imageId },
+      select: { scanAttempts: true },
+    });
+    // Row already purged (infected, abandoned, or listing archived) — nothing to do.
+    if (!image) return;
+    const attempts = image.scanAttempts + 1;
+
+    let opened: { stream: AsyncIterable<Buffer | Uint8Array>; destroy?: () => void };
     try {
-      buffer = await this.r2.readFile(storageKey);
+      opened = await this.r2.openObjectStream(storageKey);
     } catch (err: unknown) {
       this.logger.warn(
         `ClamAV scan skipped for ${storageKey}: object could not be read (${String(err)})`,
       );
-      await this.markMediaScanStatus(imageId, 'FAILED');
+      await this.recordScanOutcome(imageId, 'FAILED', attempts);
       return;
     }
 
-    let result: ScanResult;
+    let result: StreamScanResult;
     try {
-      result = await scanBuffer(buffer);
+      result = await scanStream(opened.stream);
     } catch (err: unknown) {
       this.logger.warn(`ClamAV scan errored for ${storageKey}: ${String(err)}`);
       result = 'FAILED';
+    } finally {
+      // Release the R2 response body whether the scan completed, aborted at
+      // the size cap, or threw.
+      opened.destroy?.();
     }
 
     if (result === 'INFECTED') {
-      try {
-        await this.r2.deleteFile(storageKey);
-      } catch (err: unknown) {
-        this.logger.warn(
-          `Failed to delete infected R2 object ${storageKey}: ${String(err)}`,
-        );
-      }
-      try {
-        await this.prisma.listingImage.delete({ where: { id: imageId } });
-      } catch (err: unknown) {
-        this.logger.warn(`Failed to delete infected image row ${imageId}: ${String(err)}`);
-      }
-      // The nightly MEDIA backup may have already copied the infected object to
-      // Drive; invalidate its bookkeeping so the copy is never restored.
-      try {
-        await this.prisma.backupFileRecord.deleteMany({ where: { storageKey } });
-      } catch (err: unknown) {
-        this.logger.warn(
-          `Failed to invalidate backup record for infected media ${storageKey}: ${String(err)}`,
-        );
-      }
-      await this.audit.log({
-        action: 'LISTING_MEDIA_INFECTED',
-        entityType: 'ListingImage',
-        entityId: imageId,
-        detailJson: JSON.stringify({ storageKey }),
-      });
+      await this.purgeMediaRow(imageId, storageKey, 'LISTING_MEDIA_INFECTED');
       return;
     }
 
-    await this.markMediaScanStatus(imageId, result === 'CLEAN' ? 'CLEAN' : 'FAILED');
+    if (result === 'SKIPPED_TOO_LARGE') {
+      this.logger.warn(
+        `Media object ${storageKey} exceeds the streaming scan size cap — flagged SKIPPED_TOO_LARGE and left unserved until resolved`,
+      );
+      await this.recordScanOutcome(imageId, 'SKIPPED_TOO_LARGE', attempts);
+      return;
+    }
+
+    if (result === 'FAILED') {
+      if (attempts >= MAX_SCAN_ATTEMPTS) {
+        this.logger.warn(
+          `Media scan retry budget exhausted for ${storageKey} — purging object and row`,
+        );
+        await this.purgeMediaRow(imageId, storageKey, 'LISTING_MEDIA_SCAN_ABANDONED');
+        return;
+      }
+      await this.recordScanOutcome(imageId, 'FAILED', attempts);
+      return;
+    }
+
+    await this.recordScanOutcome(imageId, 'CLEAN', 0);
   }
 
-  private async markMediaScanStatus(
+  /**
+   * Remove a media object that must never be served: delete the R2 object and
+   * the ListingImage row best-effort, invalidate the Drive backup
+   * bookkeeping for the storage key, and audit the removal under the given
+   * action. Cleanup failures are logged and swallowed.
+   */
+  private async purgeMediaRow(
     imageId: string,
-    scanStatus: 'CLEAN' | 'FAILED',
+    storageKey: string,
+    action: 'LISTING_MEDIA_INFECTED' | 'LISTING_MEDIA_SCAN_ABANDONED',
   ): Promise<void> {
     try {
-      await this.prisma.listingImage.update({ where: { id: imageId }, data: { scanStatus } });
+      await this.r2.deleteFile(storageKey);
     } catch (err: unknown) {
-      this.logger.warn(`Failed to record scan status ${scanStatus} for media ${imageId}: ${String(err)}`);
+      this.logger.warn(
+        `Failed to delete R2 object ${storageKey}: ${String(err)}`,
+      );
+    }
+    try {
+      await this.prisma.listingImage.delete({ where: { id: imageId } });
+    } catch (err: unknown) {
+      this.logger.warn(`Failed to delete media row ${imageId}: ${String(err)}`);
+    }
+    // The nightly MEDIA backup may have already copied the object to Drive;
+    // invalidate its bookkeeping so the copy is never restored.
+    try {
+      await this.prisma.backupFileRecord.deleteMany({ where: { storageKey } });
+    } catch (err: unknown) {
+      this.logger.warn(
+        `Failed to invalidate backup record for media ${storageKey}: ${String(err)}`,
+      );
+    }
+    await this.audit.log({
+      action,
+      entityType: 'ListingImage',
+      entityId: imageId,
+      detailJson: JSON.stringify({ storageKey }),
+    });
+  }
+
+  private async recordScanOutcome(
+    imageId: string,
+    scanStatus: 'CLEAN' | 'FAILED' | 'SKIPPED_TOO_LARGE',
+    scanAttempts: number,
+  ): Promise<void> {
+    try {
+      await this.prisma.listingImage.update({
+        where: { id: imageId },
+        data: { scanStatus, scanAttempts },
+      });
+    } catch (err: unknown) {
+      this.logger.warn(
+        `Failed to record scan status ${scanStatus} for media ${imageId}: ${String(err)}`,
+      );
     }
   }
 
@@ -855,7 +942,7 @@ export class ListingsService {
           },
           include: {
             images: {
-              where: { type: 'PHOTO', scanStatus: 'CLEAN' as never },
+              where: { type: 'PHOTO', scanStatus: 'CLEAN' },
               orderBy: { sortOrder: 'asc' },
               take: 1,
             },

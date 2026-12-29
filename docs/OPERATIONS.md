@@ -167,3 +167,39 @@ The API target is `https://api.kejalens.ellines.co.ke/api/v1`. This host's runti
 availability is **UNVERIFIED**: no request against it has been confirmed in this work. Do
 not treat the API as operational until it has been independently verified (DNS record,
 routing to the API deployment, and a successful authenticated request from the web origin).
+
+---
+
+## 9. Listing Media ClamAV Scanning — Dispositions and Accepted Residuals
+
+Confirmed listing media (`POST /listings/media/confirm`) is scanned asynchronously from ClamAV.
+Objects are streamed to the daemon in chunked INSTREAM writes — media is never buffered whole in
+memory, including video uploads up to the presigned-upload size cap.
+
+Scan dispositions recorded on `ListingImage.scanStatus`:
+
+- `CLEAN` — the object may surface on every public read path (covers, galleries, search hydration)
+  and is included in the nightly encrypted Drive MEDIA backup.
+- `INFECTED` — the R2 object and the image row are deleted immediately; the Drive backup
+  bookkeeping (`BackupFileRecord`) for the storage key is invalidated so the object is never restored.
+- `FAILED` — the scan could not run (ClamAV unreachable, object unreadable). The upload stands, the
+  row stays hidden from public reads, and the retry sweep (every 30 minutes) re-scans it. After
+  `MAX_SCAN_ATTEMPTS` (5) consecutive failures the row and object are purged with an
+  audited `LISTING_MEDIA_SCAN_ABANDONED` event, so unscannable media cannot remain publicly
+  fetchable indefinitely.
+- `SKIPPED_TOO_LARGE` — the object exceeds `CLAMAV_MAX_SCAN_BYTES` (default 100 MB). It is never
+  sent to ClamAV, never re-fetched by the sweep, and never surfaced on public read paths. Resolve by
+  re-encoding/replacing the media below the cap or by consciously raising the env cap and re-running
+  the confirm flow.
+
+Accepted residuals (documented, deliberately not implemented):
+
+1. **Public-bucket fetch window before terminal disposition.** Listing media lives in a public R2
+   bucket behind a deterministic base URL. DB-driven surfaces gate on `CLEAN`, but the raw object
+   URL remains fetchable while a row is `PENDING`, during bounded `FAILED` retries, and until an
+   oversize `SKIPPED_TOO_LARGE` row is resolved by an operator. The retry budget bounds the
+   `FAILED` window; the others are accepted.
+2. **Drive copies of purged media age out via retention.** When an object is removed (infected,
+   scan-abandoned, listing archived/soft-deleted, account deletion) the `BackupFileRecord` rows are
+   invalidated so restores never resurrect it, but an already-uploaded encrypted Drive copy is not
+   deleted immediately; it is removed when the backup retention window for its category expires.
