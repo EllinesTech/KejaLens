@@ -311,7 +311,7 @@ export default function HomePage() {
           dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}
         />
         {/* 2. Hero — full-bleed background, text left ~55%, woman bleeds in from right */}
-        <section className="relative w-full overflow-visible" style={{ minHeight: '88vh' }}>
+        <section className="relative w-full overflow-hidden bg-brand-charcoal lg:min-h-[88vh]">
           {/* Background: Nairobi skyline fills the whole hero, slow Ken Burns zoom */}
           <Image
             src="/images/hero/nairobi-skyline.jpg"
@@ -328,36 +328,16 @@ export default function HomePage() {
               On mobile: covers whole hero for text legibility. */}
           <div className="absolute inset-0 bg-gradient-to-b from-brand-charcoal/80 via-brand-charcoal/65 to-brand-charcoal/50 lg:bg-gradient-to-r lg:from-brand-charcoal/95 lg:from-0% lg:via-brand-charcoal/80 lg:via-45% lg:to-transparent lg:to-75%" />
 
-          {/* Woman cutout — full viewport on mobile (above text), right column on desktop.
-              On mobile she sits in the top portion of the hero as an evocative image. */}
-          <div
-            className="absolute right-3 top-[76px] bottom-auto pointer-events-none select-none hero-girl
-              h-auto w-[58vw] max-w-[500px]
-              max-[430px]:right-0 max-[430px]:top-auto max-[430px]:bottom-[22rem] max-[430px]:w-[58vw] max-[430px]:max-w-[190px]
-              sm:right-6 sm:top-16 sm:w-[38vw] sm:max-w-[220px]
-              lg:right-12 lg:top-16 lg:bottom-auto lg:w-[42%] lg:max-w-[580px]"
-            aria-hidden="true"
-          >
-            <Image
-              src="/images/people/smiling-woman-smartphone.png"
-              alt=""
-              width={1312}
-              height={1199}
-              priority
-              className="block h-auto w-full object-contain object-bottom lg:h-auto lg:w-full"
-            />
-          </div>
-
           {/* Content column — full width on mobile, left 54% on desktop.
               On mobile pb ensures room for search widget pinned to bottom. */}
           <div
-            className="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 flex flex-col justify-start min-h-[86svh] lg:min-h-[88vh] pt-[72px] pb-[19rem] lg:pb-40 max-[430px]:pt-[48px] max-[430px]:min-h-[90svh]"
+            className="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 flex flex-col justify-start min-h-[360px] sm:min-h-[440px] lg:min-h-[88vh] pt-12 sm:pt-16 pb-8 lg:pb-40"
           >
             {/* On mobile this column is wider because the lady is top-anchored at a
                 short height; on lg+ it narrows to the left 54% desktop layout.
                 At the narrowest breakpoint (320px) we keep the column to 60% so
                 the description text does not run behind the woman's image. */}
-            <div className="w-[56%] min-[431px]:w-[70%] lg:w-[54%] xl:w-[52%] flex flex-col gap-4 lg:gap-5 max-[430px]:w-[60%]">
+            <div className="w-full max-w-3xl flex flex-col gap-4 sm:gap-5 lg:w-[58%]">
 
               {/* Eyebrow: gold lines + label */}
               <div className="flex items-center gap-3 max-[430px]:flex-col max-[430px]:items-start max-[430px]:gap-1">
@@ -376,7 +356,7 @@ export default function HomePage() {
                   Mobile (≤430px): three clean lines — "Find a Place That" /
                   "Feels Like" / "Yours" — kept inside a narrower left column so
                   the text never runs into the woman on the right. */}
-              <h1 className="font-serif text-[20px] min-[431px]:text-3xl sm:text-5xl lg:text-6xl text-white leading-[1.1] max-[430px]:text-[clamp(1.1rem,4.5vw,2.25rem)] max-[430px]:leading-[1.12]">
+              <h1 className="font-serif text-[20px] min-[431px]:text-3xl sm:text-5xl lg:text-6xl text-white leading-[1.1] max-[430px]:text-[clamp(2rem,8vw,2.75rem)] max-[430px]:leading-[1.08]">
                 <span className="hidden min-[431px]:block hero-heading-line-1">Find a Place That{' '}</span>
                 <span className="hidden min-[431px]:block hero-heading-line-2 relative">Feels Like Yours</span>
                 <span className="block min-[431px]:hidden">Find a Place</span>
@@ -416,7 +396,7 @@ export default function HomePage() {
           </div>
 
           {/* Search bar — pinned to the bottom of the hero, overlaps the section below */}
-          <div className="absolute left-0 right-0 z-40 px-4 sm:px-6 lg:px-8 hero-search-widget bottom-0 lg:bottom-[-60px] max-[430px]:pb-[4.75rem]">
+          <div className="relative z-40 px-4 sm:px-6 lg:px-8 pb-8 sm:pb-10 hero-search-widget lg:absolute lg:left-0 lg:right-0 lg:bottom-[-60px] lg:pb-0">
             <div className="mx-auto max-w-7xl">
               <HeroSearchWidget />
               {/* Popular searches — visible on mobile too (xs and up) */}
