@@ -331,10 +331,10 @@ export default function HomePage() {
           {/* Woman cutout — full viewport on mobile (above text), right column on desktop.
               On mobile she sits in the top portion of the hero as an evocative image. */}
           <div
-            className="absolute right-12 top-[76px] bottom-auto pointer-events-none select-none hero-girl max-[430px]:z-50 max-[430px]:right-4
+            className="absolute right-12 top-[76px] bottom-auto pointer-events-none select-none hero-girl max-[430px]:z-50 max-[430px]:right-0 max-[430px]:top-[100px]
               /* Mobile: top-anchored on the right edge; at 320px cap width to 45vw
                  so she doesn't intrude into the text column */
-              h-[62vw] max-h-[340px] w-[45vw] max-w-[210px]
+              h-[62vw] max-h-[340px] w-[45vw] max-w-[210px] max-[430px]:w-[42vw] max-[430px]:max-w-[180px]
               /* 360px+: relax back to auto width */
               min-[360px]:w-auto min-[360px]:max-w-none
               /* Tablet sm-md: slightly larger, still right */
@@ -357,7 +357,7 @@ export default function HomePage() {
           {/* Content column — full width on mobile, left 54% on desktop.
               On mobile pb ensures room for search widget pinned to bottom. */}
           <div
-            className="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 flex flex-col justify-start min-h-[86svh] lg:min-h-[88vh] pt-[72px] pb-[19rem] lg:pb-40 max-[430px]:pt-[88px]"
+            className="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 flex flex-col justify-start min-h-[86svh] lg:min-h-[88vh] pt-[72px] pb-[19rem] lg:pb-40 max-[430px]:pt-[100px]"
           >
             {/* On mobile this column is wider because the lady is top-anchored at a
                 short height; on lg+ it narrows to the left 54% desktop layout.
