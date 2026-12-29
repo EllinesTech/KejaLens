@@ -331,17 +331,11 @@ export default function HomePage() {
           {/* Woman cutout — full viewport on mobile (above text), right column on desktop.
               On mobile she sits in the top portion of the hero as an evocative image. */}
           <div
-            className="absolute right-12 top-[76px] bottom-auto pointer-events-none select-none hero-girl max-[430px]:z-50 max-[430px]:right-0 max-[430px]:top-[60px]
-              /* Mobile: top-anchored flush to right edge; tall enough to show full woman
-                 from head down to the search panel */
-              h-[62vw] max-h-[340px] w-[45vw] max-w-[210px] max-[430px]:w-[52vw] max-[430px]:max-w-[240px] max-[430px]:h-[75vw] max-[430px]:max-h-[400px]
-              /* 360px+: relax back to auto width */
-              min-[360px]:w-auto min-[360px]:max-w-none
-              /* Tablet sm-md: slightly larger, still right */
-              sm:h-[50vw] sm:max-h-[400px]
-              /* Desktop lg+: original design — full-height right column */
-              lg:h-auto lg:max-h-none lg:top-16 lg:bottom-auto lg:w-[42%]"
-            style={{ maxWidth: '580px' }}
+            className="absolute right-3 top-[76px] bottom-auto pointer-events-none select-none hero-girl
+              h-auto w-[36vw] max-w-[150px]
+              max-[430px]:right-0 max-[430px]:top-[104px] max-[430px]:w-[36vw] max-[430px]:max-w-[150px]
+              sm:right-6 sm:top-16 sm:w-[38vw] sm:max-w-[220px]
+              lg:right-12 lg:top-16 lg:bottom-auto lg:w-[42%] lg:max-w-[580px]"
             aria-hidden="true"
           >
             <Image
@@ -350,7 +344,7 @@ export default function HomePage() {
               width={1312}
               height={1199}
               priority
-              className="h-full w-auto object-contain object-bottom lg:w-full lg:h-auto"
+              className="block h-auto w-full object-contain object-bottom lg:h-auto lg:w-full"
             />
           </div>
 
