@@ -163,7 +163,7 @@ export function HeroSearchWidget() {
   }
 
   return (
-    <div className="bg-white rounded-2xl shadow-2xl overflow-visible max-[430px]:shadow-xl">
+    <div className="bg-white rounded-3xl border border-white/80 shadow-[0_24px_70px_rgba(4,24,20,0.24)] ring-1 ring-black/5 overflow-visible">
       {/* ── Category tabs row ─────────────────────────────────────────────── */}
       {/* Mobile (≤430px): exactly three tabs (All Properties / For Rent / For Sale)
           in an equal 3-column grid — no horizontal scrolling. The remaining tabs
