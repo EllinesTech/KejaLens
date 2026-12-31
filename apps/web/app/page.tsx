@@ -311,14 +311,14 @@ export default function HomePage() {
           dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}
         />
         {/* 2. Hero — full-bleed background, text left ~55%, woman bleeds in from right */}
-        <section className="relative w-full overflow-hidden bg-brand-charcoal lg:min-h-[88vh]">
+        <section className="relative isolate w-full overflow-hidden bg-brand-charcoal pb-8 sm:pb-10 lg:pb-0 lg:mb-16 lg:min-h-[650px]">
           {/* Background: Nairobi skyline fills the whole hero, slow Ken Burns zoom */}
           <Image
             src="/images/hero/nairobi-skyline.jpg"
             alt="Nairobi skyline with the KICC tower"
             fill
             priority
-            className="object-cover object-center hero-bg-zoom"
+            className="object-cover object-[58%_center] hero-bg-zoom"
             sizes="100vw"
             placeholder="blur"
             blurDataURL="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAYAAACNMs+9AAAAFklEQVR42mN8//8/AxAAAiABBfkG/gDQAQIDAQAD0wAAAABJRU5ErkJggg=="
@@ -326,12 +326,12 @@ export default function HomePage() {
 
           {/* Dark green gradient: strong on the left, fades to transparent right on desktop.
               On mobile: covers whole hero for text legibility. */}
-          <div className="absolute inset-0 bg-gradient-to-b from-brand-charcoal/80 via-brand-charcoal/65 to-brand-charcoal/50 lg:bg-gradient-to-r lg:from-brand-charcoal/95 lg:from-0% lg:via-brand-charcoal/80 lg:via-45% lg:to-transparent lg:to-75%" />
+          <div className="absolute inset-0 bg-gradient-to-b from-[#092d29]/90 via-[#092d29]/78 to-[#092d29]/65 lg:bg-gradient-to-r lg:from-[#092d29]/95 lg:from-0% lg:via-[#092d29]/82 lg:via-50% lg:to-[#092d29]/25 lg:to-100%" />
 
           {/* Content column — full width on mobile, left 54% on desktop.
               On mobile pb ensures room for search widget pinned to bottom. */}
           <div
-            className="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 flex flex-col justify-start min-h-[360px] sm:min-h-[440px] lg:min-h-[88vh] pt-12 sm:pt-16 pb-8 lg:pb-40"
+            className="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 flex flex-col justify-center min-h-[340px] sm:min-h-[420px] lg:min-h-[650px] pt-12 sm:pt-16 pb-12 lg:pb-44"
           >
             {/* On mobile this column is wider because the lady is top-anchored at a
                 short height; on lg+ it narrows to the left 54% desktop layout.
@@ -343,7 +343,7 @@ export default function HomePage() {
               <div className="flex items-center gap-3 max-[430px]:flex-col max-[430px]:items-start max-[430px]:gap-1">
                 <div className="flex items-center gap-3 max-[430px]:gap-2">
                   <span className="block h-px w-8 bg-brand-gold hero-eyebrow-line max-[430px]:hidden" aria-hidden="true" />
-                  <span className="text-brand-gold text-xs sm:text-sm font-semibold uppercase tracking-[0.22em] hero-eyebrow-label max-[430px]:text-[11px] max-[430px]:tracking-[0.12em] max-[430px]:leading-[1.6]">
+                  <span className="inline-flex items-center gap-2 text-brand-gold text-[11px] sm:text-sm font-bold uppercase tracking-[0.2em] hero-eyebrow-label max-[430px]:text-[10px] max-[430px]:tracking-[0.16em] max-[430px]:leading-[1.6]">
                     <span className="max-[430px]:block">Kenya Property,</span>
                     <span className="max-[430px]:block min-[431px]:inline"> Made Clearer</span>
                   </span>
@@ -356,7 +356,7 @@ export default function HomePage() {
                   Mobile (≤430px): three clean lines — "Find a Place That" /
                   "Feels Like" / "Yours" — kept inside a narrower left column so
                   the text never runs into the woman on the right. */}
-              <h1 className="font-serif text-[20px] min-[431px]:text-3xl sm:text-5xl lg:text-6xl text-white leading-[1.1] max-[430px]:text-[clamp(2rem,8vw,2.75rem)] max-[430px]:leading-[1.08]">
+              <h1 className="max-w-[13ch] font-serif text-4xl min-[431px]:text-3xl sm:text-5xl lg:text-6xl text-white leading-[1.04] tracking-[-0.035em] max-[430px]:text-[clamp(2.35rem,10vw,3.1rem)] max-[430px]:leading-[1.02]">
                 <span className="hidden min-[431px]:block hero-heading-line-1">Find a Place That{' '}</span>
                 <span className="hidden min-[431px]:block hero-heading-line-2 relative">Feels Like Yours</span>
                 <span className="block min-[431px]:hidden">Find a Place</span>
@@ -372,19 +372,19 @@ export default function HomePage() {
               </h1>
 
               {/* Subtitle — always visible; on mobile the narrower content column keeps it from overlapping the lady */}
-              <p className="text-white/85 text-sm sm:text-base lg:text-lg max-w-lg leading-relaxed hero-subtitle">
+              <p className="text-white/85 text-[14px] sm:text-base lg:text-lg max-w-lg leading-relaxed hero-subtitle">
                 <span className="max-[430px]:hidden">Explore verified homes, land and commercial spaces across all 47 counties — priced
                 in KES, no guesswork.</span>
                 <span className="hidden max-[430px]:inline">Explore verified homes, land and commercial spaces across all 47 counties.</span>
               </p>
 
               {/* Trust badges: icon above label, pipe dividers between */}
-              <ul className="flex flex-wrap items-center gap-y-2 lg:gap-y-3 max-[430px]:hidden">
+              <ul className="flex flex-wrap items-center gap-y-2 gap-x-1.5 lg:gap-y-3">
                 {heroTrustItems.map(({ label, icon: Icon }, i) => (
                   <React.Fragment key={label}>
-                    <li className={`flex flex-col items-center gap-1 px-2 sm:px-4 first:pl-0 hero-badge-${i}`}>
+                    <li className={`flex flex-row items-center gap-1.5 px-2 py-1 sm:flex-col sm:gap-1 sm:px-4 sm:py-0 first:pl-0 hero-badge-${i} rounded-full bg-white/10 ring-1 ring-white/10`}>
                       <Icon size={18} className="text-brand-gold" aria-hidden="true" />
-                      <span className="text-white text-[10px] sm:text-xs font-medium">{label}</span>
+                      <span className="text-white text-[9px] sm:text-xs font-medium whitespace-nowrap">{label}</span>
                     </li>
                     {i < heroTrustItems.length - 1 && (
                       <span className="hidden sm:block w-px h-8 bg-white/25" aria-hidden="true" />
@@ -396,11 +396,11 @@ export default function HomePage() {
           </div>
 
           {/* Search bar — pinned to the bottom of the hero, overlaps the section below */}
-          <div className="relative z-40 px-4 sm:px-6 lg:px-8 pb-8 sm:pb-10 hero-search-widget lg:absolute lg:left-0 lg:right-0 lg:bottom-[-60px] lg:pb-0">
+          <div className="relative z-40 mx-auto -mt-10 w-full max-w-7xl px-4 sm:px-6 lg:px-8 pb-0 hero-search-widget lg:absolute lg:left-0 lg:right-0 lg:bottom-[-60px] lg:mt-0 lg:pb-0">
             <div className="mx-auto max-w-7xl">
               <HeroSearchWidget />
               {/* Popular searches — visible on mobile too (xs and up) */}
-              <div className="flex items-center gap-2 mt-3 pb-1 overflow-x-auto scrollbar-hide -mx-4 px-4 md:flex-wrap md:justify-center md:overflow-visible">
+              <div className="flex items-center gap-2 mt-3 pb-1 overflow-x-auto scrollbar-hide -mx-1 px-1 md:flex-wrap md:justify-start md:overflow-visible">
                 <span className="bg-black/50 text-white text-xs font-semibold rounded-full px-3 py-1.5 flex items-center gap-1.5 shrink-0 shadow-sm">
                   🔥 <span>Popular:</span>
                 </span>
@@ -419,7 +419,7 @@ export default function HomePage() {
         </section>
 
         {/* 4. Property Categories — pt accounts for the hero search bar overlapping from above */}
-        <section className="bg-background pt-8 md:pt-32 pb-16 md:pb-20">
+        <section className="bg-background pt-10 md:pt-20 pb-16 md:pb-20">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <span className="section-kicker block text-center mb-2">Start where you are</span>
             <h2 className="font-serif text-3xl text-ink text-center mb-10">Browse by Category</h2>
