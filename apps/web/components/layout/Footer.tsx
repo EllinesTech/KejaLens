@@ -1,6 +1,7 @@
 import React from 'react';
 import Image from 'next/image';
 import { COMPANY_INFO } from '../../lib/company-info';
+import { FooterInstallLink } from './FooterInstallLink';
 
 const exploreLinks = [
   { label: 'Rent', href: '/rent' },
@@ -178,7 +179,17 @@ export function Footer() {
             <h3 className="text-sm font-semibold text-white mb-4 uppercase tracking-wider">
               Company
             </h3>
-            <FooterLinkList links={companyLinks} />
+            <ul className="flex flex-col gap-2">
+              {companyLinks.map((link) => (
+                <li key={link.href}>
+                  <a href={link.href} className="text-sm text-white/70 hover:text-white transition-colors">
+                    {link.label}
+                  </a>
+                </li>
+              ))}
+              {/* Install link — client component, hidden when already installed */}
+              <FooterInstallLink />
+            </ul>
           </div>
 
           {/* Legal */}
