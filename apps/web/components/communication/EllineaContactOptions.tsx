@@ -14,17 +14,28 @@ export function EllineaContactOptions() {
         Prefer another way to reach us?
       </p>
       <div className="flex flex-col gap-1.5">
-        {/* Phone */}
-        <a
-          href="tel:+254728807213"
-          aria-label="Call +254 728 807 213 or +254 715 660 702"
-          className="flex items-center gap-2.5 text-sm text-brand-charcoal hover:text-brand-emerald transition-colors group"
-        >
-          <span className="w-7 h-7 rounded-full bg-blue-50 flex items-center justify-center shrink-0 group-hover:bg-blue-100 transition-colors">
+        {/* Phone — two separate callable numbers */}
+        <div className="flex items-center gap-2.5 group">
+          <span className="w-7 h-7 rounded-full bg-blue-50 flex items-center justify-center shrink-0">
             <Phone size={13} className="text-blue-600" aria-hidden="true" />
           </span>
-          <span className="text-xs">+254 728 807 213 / +254 715 660 702</span>
-        </a>
+          <div className="flex flex-col gap-0.5">
+            <a
+              href="tel:+254728807213"
+              aria-label="Call +254 728 807 213"
+              className="text-xs text-brand-charcoal hover:text-brand-emerald transition-colors leading-tight"
+            >
+              +254 728 807 213
+            </a>
+            <a
+              href="tel:+254715660702"
+              aria-label="Call +254 715 660 702"
+              className="text-xs text-brand-charcoal hover:text-brand-emerald transition-colors leading-tight"
+            >
+              +254 715 660 702
+            </a>
+          </div>
+        </div>
 
         {/* WhatsApp */}
         <a
