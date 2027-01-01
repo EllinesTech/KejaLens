@@ -385,14 +385,14 @@ export default function HomePage() {
                 </p>
 
                 {/* Trust indicators — 2x2 compact grid on mobile, flex-wrap on sm+ */}
-                <ul className="grid grid-cols-2 gap-1 w-full sm:flex sm:flex-wrap sm:items-center sm:gap-3">
+                <ul className="flex flex-wrap gap-1.5 sm:gap-3">
                   {heroTrustItems.map(({ label, icon: Icon }, i) => (
                     <li
                       key={label}
-                      className={`hero-badge-${i} flex items-center gap-1 px-1.5 py-1 sm:px-3.5 sm:py-2 rounded-full bg-white/10 ring-1 ring-white/15 backdrop-blur-sm overflow-hidden`}
+                      className={`hero-badge-${i} inline-flex items-center gap-1 px-2 py-1 sm:px-3.5 sm:py-2 rounded-full bg-white/10 ring-1 ring-white/15 backdrop-blur-sm whitespace-nowrap`}
                     >
                       <Icon size={11} className="text-brand-gold shrink-0" aria-hidden="true" />
-                      <span className="text-white text-[9px] sm:text-xs font-medium leading-tight">{label}</span>
+                      <span className="text-white text-[10px] sm:text-xs font-medium">{label}</span>
                     </li>
                   ))}
                 </ul>
