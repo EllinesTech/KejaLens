@@ -35,7 +35,8 @@ export function EllineaChatLauncher({ isOpen, onToggle, apiBase }: Props) {
       aria-label={isOpen ? 'Close Ellinea chat' : 'Open Ellinea chat assistant'}
       aria-expanded={isOpen}
       className={[
-        'fixed bottom-[calc(env(safe-area-inset-bottom)+0.75rem)] md:bottom-[5.5rem] right-4 z-50',
+        // On mobile: sit above cookie banner (approx 64px) + safe-area. At md+ (768px+): 5.5rem from bottom.
+        'fixed bottom-[calc(env(safe-area-inset-bottom)+5rem)] md:bottom-[5.5rem] right-4 z-[55]',
         'w-14 h-14 rounded-full',
         'bg-brand-emerald hover:bg-primary-hover',
         'text-white',

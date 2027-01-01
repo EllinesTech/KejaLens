@@ -285,7 +285,8 @@ export function EllineaChatWindow({ isOpen, onMinimise, onClose, apiBase }: Prop
   return (
     <div
       className={[
-        'fixed bottom-[calc(env(safe-area-inset-bottom)+0.75rem)] md:bottom-6 right-4 z-50',
+        // On mobile: position above cookie banner. At md+: 6px from bottom.
+        'fixed bottom-[calc(env(safe-area-inset-bottom)+5rem)] md:bottom-6 right-4 z-[55]',
         'w-80 md:w-96 max-w-[calc(100vw-2rem)]',
         'bg-white rounded-2xl shadow-[0_8px_40px_rgba(8,122,63,0.18)] border border-brand-gold/20',
         'flex flex-col overflow-hidden',

@@ -94,7 +94,7 @@ export function CookieConsentBanner() {
       role="dialog"
       aria-modal="true"
       aria-label="Cookie consent"
-      className="fixed bottom-0 inset-x-0 z-[60] bg-white border-t border-surface shadow-xl p-3 sm:p-6 max-sm:overflow-y-auto"
+      className="fixed bottom-0 inset-x-0 z-[60] bg-white border-t border-surface shadow-xl p-3 sm:p-6 overflow-x-hidden max-sm:overflow-y-auto"
     >
       {!showPreferences ? (
         <div className="mx-auto max-w-4xl flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-4">
@@ -115,24 +115,24 @@ export function CookieConsentBanner() {
             </p>
           </div>
           {/* Buttons: single row on mobile (all three fit at xs), flex-wrap on desktop */}
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 w-full sm:w-auto">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 w-full sm:w-auto flex-wrap">
             <button
               onClick={() => setShowPreferences(true)}
-              className="flex-1 sm:flex-none px-2 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm border border-surface rounded-lg hover:bg-surface whitespace-nowrap"
+              className="flex-1 min-w-[4.5rem] sm:flex-none px-2 sm:px-4 py-1.5 sm:py-2 text-[11px] sm:text-sm border border-surface rounded-lg hover:bg-surface whitespace-nowrap"
             >
               <span className="sm:hidden">Preferences</span>
               <span className="hidden sm:inline">Manage Preferences</span>
             </button>
             <button
               onClick={rejectNonEssential}
-              className="flex-1 sm:flex-none px-2 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm border border-surface rounded-lg hover:bg-surface whitespace-nowrap"
+              className="flex-1 min-w-[4rem] sm:flex-none px-2 sm:px-4 py-1.5 sm:py-2 text-[11px] sm:text-sm border border-surface rounded-lg hover:bg-surface whitespace-nowrap"
             >
               <span className="sm:hidden">Reject</span>
               <span className="hidden sm:inline">Reject Non-Essential</span>
             </button>
             <button
               onClick={acceptAll}
-              className="flex-1 sm:flex-none px-2 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm bg-primary text-white rounded-lg hover:bg-primary-hover whitespace-nowrap"
+              className="flex-1 min-w-[4rem] sm:flex-none px-2 sm:px-4 py-1.5 sm:py-2 text-[11px] sm:text-sm bg-primary text-white rounded-lg hover:bg-primary-hover whitespace-nowrap"
             >
               Accept All
             </button>

@@ -332,12 +332,12 @@ export default function HomePage() {
             aria-hidden="true"
           />
           {/* Mobile overlay: text lives in left ~55%, portrait must show clearly on the right.
-              Keep left text area readable (≥0.90) then drop fast — portrait visible from 60% on. */}
+              Keep left text area readable (≥0.90) then drop fast — portrait visible from 58% on. */}
           <div
             className="absolute inset-0 pointer-events-none sm:hidden"
             style={{
               background:
-                'linear-gradient(to right, rgba(4,25,18,0.93) 0%, rgba(4,25,18,0.90) 42%, rgba(4,25,18,0.55) 56%, rgba(4,25,18,0.12) 68%, rgba(4,25,18,0.00) 82%)',
+                'linear-gradient(to right, rgba(4,25,18,0.93) 0%, rgba(4,25,18,0.88) 38%, rgba(4,25,18,0.50) 52%, rgba(4,25,18,0.10) 64%, rgba(4,25,18,0.00) 76%)',
             }}
             aria-hidden="true"
           />
@@ -356,8 +356,9 @@ export default function HomePage() {
             <div className="flex flex-col gap-5 sm:gap-6 lg:gap-7 py-8 pb-16 sm:py-16 sm:pb-16 lg:py-28 lg:pb-28">
 
               {/* Top text block — strictly contained on mobile so nothing bleeds past the viewport.
-                  Width is 58% on mobile (leaves right 42% for portrait), max-2xl on sm+. */}
-              <div className="flex flex-col gap-4 sm:gap-6 max-w-2xl max-[539px]:w-[calc(100%-72px)] max-[539px]:min-w-0">
+                  Width is 58% on mobile (leaves right 42% for portrait), max-2xl on sm+.
+                  At ≤319px we cap at 60% so the portrait remains visible even on the smallest screens. */}
+              <div className="flex flex-col gap-4 sm:gap-6 max-w-2xl max-[539px]:w-[60%] max-[539px]:min-w-0 min-[375px]:max-[539px]:w-[calc(100%-88px)]">
                 {/* Eyebrow — allow wrapping, no whitespace-nowrap */}
                 <div className="flex items-center gap-2">
                   <span className="hidden sm:block h-px w-8 bg-brand-gold hero-eyebrow-line" aria-hidden="true" />
