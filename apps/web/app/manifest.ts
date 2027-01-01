@@ -16,26 +16,26 @@ export default function manifest(): MetadataRoute.Manifest {
     // Brand emerald: the KejaLens primary colour.
     theme_color: '#087653',
     icons: [
+      // Standard any-purpose icons (transparent background, artwork fills the frame)
       {
         src: '/icon-192.png',
         sizes: '192x192',
         type: 'image/png',
+        purpose: 'any',
       },
       {
         src: '/icon-512.png',
         sizes: '512x512',
         type: 'image/png',
+        purpose: 'any',
       },
-      // Brand icon paths (also used for existing installs)
+      // Maskable icons: artwork centred with 10% padding (80% safe zone)
+      // Used by Android adaptive icon system
       {
-        src: '/brand/app-icon-192.png',
+        src: '/brand/app-icon-maskable-192.png',
         sizes: '192x192',
         type: 'image/png',
-      },
-      {
-        src: '/brand/app-icon-512.png',
-        sizes: '512x512',
-        type: 'image/png',
+        purpose: 'maskable',
       },
       {
         src: '/brand/app-icon-maskable-512.png',
@@ -43,6 +43,7 @@ export default function manifest(): MetadataRoute.Manifest {
         type: 'image/png',
         purpose: 'maskable',
       },
+      // Apple Touch Icon
       {
         src: '/brand/apple-touch-icon.png',
         sizes: '180x180',

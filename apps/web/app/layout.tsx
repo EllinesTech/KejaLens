@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from 'next';
 import { Inter, Playfair_Display } from 'next/font/google';
 import ServiceWorkerRegister from '../components/layout/ServiceWorkerRegister';
+import SplashScreen from '../components/layout/SplashScreen';
+import InstallPrompt from '../components/layout/InstallPrompt';
 import { AuthProvider } from '../lib/auth-context';
 import { CookieConsentBanner } from '../components/consent/CookieConsentBanner';
 import { FloatingCommLoader } from '../components/communication/FloatingCommLoader';
@@ -41,15 +43,14 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: [
-      { url: '/brand/icon-512.png', sizes: '32x32', type: 'image/png' },
-      { url: '/brand/icon-512.png', sizes: '48x48', type: 'image/png' },
-      { url: '/brand/icon-512.png', sizes: '64x64', type: 'image/png' },
-      { url: '/brand/icon-512.png', sizes: '128x128', type: 'image/png' },
-      { url: '/brand/app-icon-192.png', sizes: '192x192', type: 'image/png' },
-      { url: '/brand/app-icon-512.png', sizes: '512x512', type: 'image/png' },
+      { url: '/favicon.ico', type: 'image/x-icon' },
+      { url: '/favicon-16x16.png', sizes: '16x16', type: 'image/png' },
+      { url: '/favicon-32x32.png', sizes: '32x32', type: 'image/png' },
+      { url: '/icon-192.png', sizes: '192x192', type: 'image/png' },
+      { url: '/icon-512.png', sizes: '512x512', type: 'image/png' },
     ],
     apple: [{ url: '/brand/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
-    shortcut: '/brand/icon-512.png',
+    shortcut: '/favicon.ico',
   },
   openGraph: {
     title: 'KejaLens™ | Find. Rent. Buy. Invest.',
@@ -121,12 +122,14 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="en-KE" className={`${inter.variable} ${playfair.variable}`}>
       <body>
         <AuthProvider>
+          <SplashScreen />
           {appleStartupImages.map(({ href, media }) => (
             <link key={href} rel="apple-touch-startup-image" href={href} media={media} />
           ))}
           {children}
           <CookieConsentBanner />
           <FloatingCommLoader />
+          <InstallPrompt />
           <ServiceWorkerRegister />
         </AuthProvider>
       </body>
