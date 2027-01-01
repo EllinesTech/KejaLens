@@ -106,11 +106,11 @@ export function usePWAInstall(): PWAInstallState {
 
     // Listen for display-mode changes (e.g. user installs via browser UI).
     let mql: MediaQueryList | null = null;
+    const onDisplayModeChange = (e: MediaQueryListEvent) => {
+      if (e.matches) setIsInstalled(true);
+    };
     try {
       mql = window.matchMedia('(display-mode: standalone)');
-      const onDisplayModeChange = (e: MediaQueryListEvent) => {
-        if (e.matches) setIsInstalled(true);
-      };
       mql.addEventListener('change', onDisplayModeChange);
     } catch {
       // Browser does not support matchMedia.
@@ -133,13 +133,13 @@ export function usePWAInstall(): PWAInstallState {
     window.addEventListener('beforeinstallprompt', onBeforeInstallPrompt);
 
     return () => {
-      window.removeEventListener('appinstalled', onAppInstalled);
-      window.removeEventListener('beforeinstallprompt', onBeforeInstallPrompt);
       try {
-        mql?.removeEventListener('change', () => {});
+        mql?.removeEventListener('change', onDisplayModeChange);
       } catch {
         // ignore
       }
+      window.removeEventListener('appinstalled', onAppInstalled);
+      window.removeEventListener('beforeinstallprompt', onBeforeInstallPrompt);
     };
   }, []);
 
