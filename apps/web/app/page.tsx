@@ -382,7 +382,9 @@ export default function HomePage() {
                 </h1>
 
                 <p className="text-white/85 text-sm sm:text-lg max-w-[42ch] leading-relaxed hero-subtitle">
-                  Discover verified homes, land and commercial spaces across Kenya, with transparent prices in KES and local support you can trust.
+                  Whether you're looking for a student room, affordable bedsitter,
+                  apartment, family home, short stay or your next investment,
+                  KejaLens brings property possibilities closer to you
                 </p>
 
                 {/* Trust indicators — 2x2 compact grid on mobile, flex-wrap on sm+ */}
