@@ -151,12 +151,38 @@ describe('ListingsController', () => {
   });
 
   describe('PATCH /listings/:id', () => {
-    it('updates and returns the listing for a valid body', async () => {
+    it('updates and returns the listing for a valid body, passing the actor to the service', async () => {
       const updated = { id: 'listing-1', status: 'PUBLISHED' };
       listingsServiceMock.update.mockResolvedValue(updated);
-      const result = await controller.update('listing-1', { status: 'PUBLISHED' }, { user: { userId: 'admin-1', roles: ['ADMIN'] } } as any);
-      expect(listingsServiceMock.update).toHaveBeenCalledWith('listing-1', { status: 'PUBLISHED' });
+      const fakeReq = { user: { userId: 'admin-1', roles: ['ADMIN'] } } as any;
+      const result = await controller.update('listing-1', { status: 'PUBLISHED' }, fakeReq);
+      expect(listingsServiceMock.update).toHaveBeenCalledWith(
+        'listing-1',
+        { status: 'PUBLISHED' },
+        { userId: 'admin-1', roles: ['ADMIN'] },
+      );
       expect(result).toEqual(updated);
+    });
+
+    it('passes the owner actor to the service when called by the listing owner', async () => {
+      const updated = { id: 'listing-1', title: 'Updated title' };
+      listingsServiceMock.update.mockResolvedValue(updated);
+      const fakeReq = { user: { userId: 'owner-1', roles: ['OWNER'] } } as any;
+      await controller.update('listing-1', { title: 'Updated title' }, fakeReq);
+      expect(listingsServiceMock.update).toHaveBeenCalledWith(
+        'listing-1',
+        { title: 'Updated title' },
+        { userId: 'owner-1', roles: ['OWNER'] },
+      );
+    });
+
+    it('rejects an invalid body with BadRequestException', async () => {
+      const fakeReq = { user: { userId: 'admin-1', roles: ['ADMIN'] } } as any;
+      // title must be at least 10 characters per the schema
+      await expect(
+        controller.update('listing-1', { title: 'abc' }, fakeReq),
+      ).rejects.toThrow(BadRequestException);
+      expect(listingsServiceMock.update).not.toHaveBeenCalled();
     });
   });
 

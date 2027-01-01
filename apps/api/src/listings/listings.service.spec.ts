@@ -39,6 +39,9 @@ const prismaMock = {
   savedSearch: {
     findMany: jest.fn().mockResolvedValue([]),
   },
+  savedProperty: {
+    findMany: jest.fn().mockResolvedValue([]),
+  },
   user: {
     upsert: jest.fn().mockResolvedValue({ id: 'seed-user-1' }),
   },
@@ -145,6 +148,7 @@ describe('ListingsService', () => {
     prismaMock.notification.create.mockResolvedValue({});
     prismaMock.subscription.findFirst.mockResolvedValue(null);
     prismaMock.listing.count.mockResolvedValue(0);
+    prismaMock.savedProperty.findMany.mockResolvedValue([]);
   });
 
   // ─── create ────────────────────────────────────────────────────────────────
@@ -618,6 +622,108 @@ describe('ListingsService', () => {
       await expect(
         service.update('missing', { title: 'An updated valid title' }, { userId: 'user-123', roles: ['ADMIN'] }),
       ).rejects.toThrow(NotFoundException);
+    });
+
+    // ── DEF-001 ownership authorisation ───────────────────────────────────────
+
+    it('allows the listing owner to update their own listing (regression: DEF-001)', async () => {
+      prismaMock.listing.findUnique.mockResolvedValue(fakeListing({ status: 'DRAFT', advertiserId: 'user-123' }));
+      const updated = fakeListing({ status: 'DRAFT', title: 'New title updated by owner' });
+      prismaMock.listing.update.mockResolvedValue(updated);
+
+      const result = await service.update(
+        'listing-1',
+        { title: 'New title updated by owner' },
+        { userId: 'user-123', roles: ['OWNER'] },
+      );
+
+      expect(result.title).toBe('New title updated by owner');
+      expect(prismaMock.listing.update).toHaveBeenCalledTimes(1);
+    });
+
+    it('throws ForbiddenException when a different authenticated user tries to update the listing (DEF-001 regression)', async () => {
+      prismaMock.listing.findUnique.mockResolvedValue(fakeListing({ status: 'DRAFT', advertiserId: 'user-123' }));
+
+      await expect(
+        service.update(
+          'listing-1',
+          { title: 'Malicious update attempt' },
+          { userId: 'attacker-999', roles: [] },
+        ),
+      ).rejects.toThrow(ForbiddenException);
+
+      expect(prismaMock.listing.update).not.toHaveBeenCalled();
+    });
+
+    it('allows ADMIN to update a listing they do not own', async () => {
+      prismaMock.listing.findUnique.mockResolvedValue(fakeListing({ status: 'SUBMITTED', advertiserId: 'user-123' }));
+      const updated = fakeListing({ status: 'SUBMITTED', title: 'Admin corrected title' });
+      prismaMock.listing.update.mockResolvedValue(updated);
+
+      const result = await service.update(
+        'listing-1',
+        { title: 'Admin corrected title' },
+        { userId: 'admin-1', roles: ['ADMIN'] },
+      );
+
+      expect(result.title).toBe('Admin corrected title');
+      expect(prismaMock.listing.update).toHaveBeenCalledTimes(1);
+    });
+
+    it('allows SUPER_ADMIN to update a listing they do not own', async () => {
+      prismaMock.listing.findUnique.mockResolvedValue(fakeListing({ status: 'SUBMITTED', advertiserId: 'user-123' }));
+      const updated = fakeListing({ status: 'SUBMITTED', title: 'Super admin corrected title' });
+      prismaMock.listing.update.mockResolvedValue(updated);
+
+      const result = await service.update(
+        'listing-1',
+        { title: 'Super admin corrected title' },
+        { userId: 'superadmin-1', roles: ['SUPER_ADMIN'] },
+      );
+
+      expect(result.title).toBe('Super admin corrected title');
+      expect(prismaMock.listing.update).toHaveBeenCalledTimes(1);
+    });
+
+    it('throws ForbiddenException when a MODERATOR (non-admin role) tries to update another user\'s listing', async () => {
+      prismaMock.listing.findUnique.mockResolvedValue(fakeListing({ status: 'DRAFT', advertiserId: 'user-123' }));
+
+      await expect(
+        service.update(
+          'listing-1',
+          { title: 'Moderator update attempt' },
+          { userId: 'mod-1', roles: ['MODERATOR'] },
+        ),
+      ).rejects.toThrow(ForbiddenException);
+
+      expect(prismaMock.listing.update).not.toHaveBeenCalled();
+    });
+
+    it('throws NotFoundException (not ForbiddenException) for a missing listing regardless of actor', async () => {
+      prismaMock.listing.findUnique.mockResolvedValue(null);
+
+      await expect(
+        service.update(
+          'nonexistent',
+          { title: 'Any title update here' },
+          { userId: 'attacker-999', roles: [] },
+        ),
+      ).rejects.toThrow(NotFoundException);
+    });
+
+    it('preserves content-change resubmit logic when owner updates a PUBLISHED listing', async () => {
+      prismaMock.listing.findUnique.mockResolvedValue(fakeListing({ status: 'PUBLISHED', advertiserId: 'user-123' }));
+      const updated = fakeListing({ status: 'SUBMITTED', title: 'Owner updated title on published listing' });
+      prismaMock.listing.update.mockResolvedValue(updated);
+
+      await service.update(
+        'listing-1',
+        { title: 'Owner updated title on published listing' },
+        { userId: 'user-123', roles: ['OWNER'] },
+      );
+
+      const updateData = prismaMock.listing.update.mock.calls[0][0].data;
+      expect(updateData.status).toBe('SUBMITTED');
     });
   });
 

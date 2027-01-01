@@ -253,10 +253,10 @@ export class ListingsController {
   async update(
     @Param('id') id: string,
     @Body() body: unknown,
-    @Req() req?: FastifyRequest & { user?: { userId: string; roles: string[] } },
+    @Req() req: FastifyRequest & { user?: { userId: string; roles: string[] } },
   ) {
     const parsed = parseOrThrow(updateListingBodySchema, body);
-    return this.listings.update(id, parsed);
+    return this.listings.update(id, parsed, req.user!);
   }
 
   @Post(':id/submit')

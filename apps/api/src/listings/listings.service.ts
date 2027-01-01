@@ -791,10 +791,17 @@ export class ListingsService {
     return listing;
   }
 
-  async update(id: string, body: UpdateListingBody, actor?: { userId: string; roles: string[] }): Promise<Listing> {
+  async update(id: string, body: UpdateListingBody, actor: { userId: string; roles: string[] }): Promise<Listing> {
     const existing = await this.prisma.listing.findUnique({ where: { id } });
     if (!existing) {
       throw new NotFoundException(`Listing ${id} not found`);
+    }
+
+    // DEF-001: mandatory ownership authorisation.
+    // Only the listing owner, ADMIN, or SUPER_ADMIN may update a listing.
+    const isAdmin = actor.roles.includes('ADMIN') || actor.roles.includes('SUPER_ADMIN');
+    if (!isAdmin && existing.advertiserId !== actor.userId) {
+      throw new ForbiddenException('Not authorised to update this listing');
     }
 
     const data: Prisma.ListingUpdateInput = {};
@@ -842,7 +849,7 @@ export class ListingsService {
     }
 
     // Task 14.4 — PRICE_CHANGE via NotificationService
-    if (body.priceAmount !== undefined && String(body.priceAmount) !== String(existing.priceAmount) && actor) {
+    if (body.priceAmount !== undefined && String(body.priceAmount) !== String(existing.priceAmount)) {
       await this.notifications.dispatch({
         userId: existing.advertiserId,
         event: 'PRICE_CHANGE',
