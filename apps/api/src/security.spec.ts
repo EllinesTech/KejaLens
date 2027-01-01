@@ -209,7 +209,7 @@ beforeAll(async () => {
   app.setGlobalPrefix('api/v1');
 
   await app.init();
-  await app.getHttpAdapter().getInstance().ready();
+  await (app.getHttpAdapter() as unknown as FastifyAdapter).getInstance().ready();
 
   request = supertest(app.getHttpServer());
 });
