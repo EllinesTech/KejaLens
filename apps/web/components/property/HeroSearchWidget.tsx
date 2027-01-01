@@ -80,7 +80,7 @@ export function HeroSearchWidget() {
   const [propertyType, setPropertyType] = useState('');
   const [priceRange, setPriceRange] = useState('');
   const [geoMessage, setGeoMessage] = useState('');
-  // Mobile-only "Advanced Filters" disclosure for the remaining category tabs.
+  // Mobile-only "More Filters" disclosure for the remaining category tabs.
   const [advancedOpen, setAdvancedOpen] = useState(false);
 
   const locationEntries = useMemo(buildLocationEntries, []);
@@ -165,66 +165,97 @@ export function HeroSearchWidget() {
   return (
     <div className="bg-white rounded-3xl border border-white/80 shadow-[0_24px_70px_rgba(4,24,20,0.24)] ring-1 ring-black/5 overflow-visible">
       {/* ── Category tabs row ─────────────────────────────────────────────── */}
-      {/* Mobile (≤430px): exactly three tabs (All Properties / For Rent / For Sale)
-          in an equal 3-column grid — no horizontal scrolling. The remaining tabs
-          move into the "Advanced Filters" row below. */}
-      <div
-        className="flex items-center gap-1 px-3 pt-3 pb-2 overflow-x-auto scrollbar-hide -mx-3 px-3 snap-x snap-mandatory max-[430px]:grid max-[430px]:grid-cols-3 max-[430px]:gap-1.5 max-[430px]:overflow-visible max-[430px]:snap-none max-[430px]:pb-0"
-        role="tablist"
-        aria-label="Search by category"
-      >
-        {categoryTabs.map(({ key, label, icon: Icon }) => {
-          const isActive = activeCategory === key;
-          return (
-            <button
-              key={label}
-              type="button"
-              role="tab"
-              aria-selected={isActive}
-              onClick={() => handleTabClick(key)}
-              className={[
-                'shrink-0 inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-sm font-medium transition-colors whitespace-nowrap min-h-[44px]',
-                // Mobile sizing: 40px pills, centred in their grid cell.
-                'max-[430px]:min-h-0 max-[430px]:h-10 max-[430px]:px-1 max-[430px]:gap-1 max-[430px]:rounded-lg max-[430px]:text-[11px] max-[430px]:justify-center max-[430px]:whitespace-nowrap',
-                // Tabs beyond the first three are hidden on mobile; shown via Advanced Filters.
-                key === 'LAND' || key === 'COMMERCIAL' || key === 'SHORT_STAY' || key === 'DEVELOPMENT'
-                  ? 'max-[430px]:hidden'
-                  : '',
-                isActive
-                  ? 'bg-primary text-white shadow-sm'
-                  : 'text-ink-secondary hover:text-primary hover:bg-surface',
-              ].join(' ')}
-            >
-              <Icon
-                aria-hidden="true"
+      {/*
+        Desktop / tablet (≥540px): all seven tabs in a horizontally-scrollable
+        row with scrollbar hidden. A right-edge fade signals more content.
+        Tabs never wrap; the row scrolls if the panel is narrower than all tabs.
+
+        Mobile (<540px): show the first three tabs (All / Rent / Sale) in a
+        three-column grid. The remaining four tabs live in the "More Filters"
+        disclosure below so they are always reachable.
+      */}
+      {/* Wrapper provides relative positioning for the scroll-fade overlay */}
+      <div className="relative">
+        <div
+          className={[
+            // Base: full horizontal scroll rail, no wrap, hidden scrollbar
+            'flex items-center gap-1 px-3 pt-3 pb-2 overflow-x-auto scrollbar-hide pr-8',
+            // Mobile: switch to a 3-col grid for the first 3 tabs (rest hidden)
+            'max-[539px]:grid max-[539px]:grid-cols-3 max-[539px]:gap-1.5 max-[539px]:overflow-visible max-[539px]:pb-0 max-[539px]:pr-3',
+          ].join(' ')}
+          role="tablist"
+          aria-label="Search by category"
+        >
+          {categoryTabs.map(({ key, label, icon: Icon }) => {
+            const isActive = activeCategory === key;
+            // On mobile, hide the last 4 tabs — they appear in the More Filters panel
+            const mobileHidden =
+              key === 'LAND' ||
+              key === 'COMMERCIAL' ||
+              key === 'SHORT_STAY' ||
+              key === 'DEVELOPMENT';
+
+            return (
+              <button
+                key={label}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                onClick={() => handleTabClick(key)}
                 className={[
-                  // Show icon for first 3 tabs on mobile; hide for desktop size class revert
-                  key === 'LAND' || key === 'COMMERCIAL' || key === 'SHORT_STAY' || key === 'DEVELOPMENT'
-                    ? 'max-[430px]:hidden'
-                    : 'max-[430px]:w-[14px] max-[430px]:h-[14px]',
-                  isActive ? 'text-white' : 'text-brand-gold',
+                  // Desktop/tablet base — slightly tighter padding at sm/md to fit all 7 tabs
+                  'shrink-0 inline-flex items-center gap-1 px-2.5 py-2.5 sm:px-3 lg:px-3.5 lg:gap-1.5 rounded-xl text-xs sm:text-sm font-medium transition-colors whitespace-nowrap min-h-[44px] snap-start',
+                  // Mobile overrides
+                  'max-[539px]:min-h-0 max-[539px]:h-10 max-[539px]:px-1 max-[539px]:gap-1',
+                  'max-[539px]:rounded-lg max-[539px]:text-[11px] max-[539px]:justify-center',
+                  mobileHidden ? 'max-[539px]:hidden' : '',
+                  // Active / inactive colours
+                  isActive
+                    ? 'bg-primary text-white shadow-sm'
+                    : 'text-ink-secondary hover:text-primary hover:bg-surface',
                 ].join(' ')}
-                size={15}
-              />
-              <span>{label}</span>
-            </button>
-          );
-        })}
+              >
+                <Icon
+                  aria-hidden="true"
+                  size={15}
+                  className={[
+                    // Hide icon at sm breakpoint to save space; show at lg+
+                    'hidden lg:inline-block',
+                    mobileHidden ? 'max-[539px]:hidden' : 'max-[539px]:inline-block max-[539px]:w-[14px] max-[539px]:h-[14px]',
+                    isActive ? 'text-white' : 'text-brand-gold',
+                  ].join(' ')}
+                />
+                <span>{label}</span>
+              </button>
+            );
+          })}
+        </div>
+        {/* Right-edge fade signals more tabs can be scrolled into view (hidden on mobile grid) */}
+        <div
+          className="absolute right-0 top-0 bottom-0 w-10 pointer-events-none max-[539px]:hidden"
+          style={{
+            background: 'linear-gradient(to right, transparent, rgba(255,255,255,0.95))',
+            borderRadius: '0 1.5rem 0 0',
+          }}
+          aria-hidden="true"
+        />
       </div>
 
       {/* ── Search fields row ─────────────────────────────────────────────── */}
       <form
         onSubmit={handleSearch}
         aria-label="Property search"
-        className="px-3 pb-3 max-[430px]:pt-2 max-[430px]:pb-2"
+        className="px-3 pb-3 max-[539px]:pt-2 max-[539px]:pb-2"
       >
-        {/* On xl screens: single row with 3 fields + button. On smaller: stack fields then button */}
-        <div className="flex flex-col xl:flex-row xl:items-stretch gap-2 xl:gap-0 max-[430px]:gap-2">
+        {/* xl: single row — Location | Type + Price | Button
+            539–xl: column stack
+            ≤539px: column stack with type/price side-by-side */}
+        <div className="flex flex-col xl:flex-row xl:items-stretch gap-2 xl:gap-0">
 
           {/* Location field */}
           <div className="relative xl:flex-[2] xl:min-w-0">
-            <div className="flex flex-col border border-surface xl:border-r-0 xl:rounded-l-xl xl:rounded-r-none rounded-xl px-3.5 py-3 min-h-[48px] focus-within:ring-2 focus-within:ring-primary focus-within:z-10 bg-white h-full max-[430px]:h-[50px] max-[430px]:py-0 max-[430px]:justify-center">
-              <span className="text-[11px] font-semibold text-ink-secondary mb-1 max-[430px]:hidden">Where?</span>
+            <div className="flex flex-col border border-surface xl:border-r-0 xl:rounded-l-xl xl:rounded-r-none rounded-xl px-3.5 py-3 min-h-[48px] focus-within:ring-2 focus-within:ring-primary focus-within:z-10 bg-white h-full">
+              <span className="text-[11px] font-semibold text-ink-secondary mb-1 max-[539px]:hidden">Where?</span>
               <div className="flex items-center gap-2">
                 <MapPin size={16} className="text-primary shrink-0" aria-hidden="true" />
                 <input
@@ -271,65 +302,67 @@ export function HeroSearchWidget() {
             )}
           </div>
 
-          {/* Property Type + Price Range — side by side (50/50) on mobile via a
-              two-column grid wrapper; stacked between 431px and xl; joined into
-              the single desktop row at xl with the same flex ratios as before. */}
-          <div className="flex flex-col gap-2 max-[430px]:grid max-[430px]:grid-cols-2 max-[430px]:gap-2 xl:flex-row xl:gap-0 xl:flex-[3] xl:min-w-0">
-          {/* Property Type field */}
-          <div className="xl:flex-[1.5] xl:min-w-0">
-            <div className="flex flex-col border border-surface xl:border-r-0 xl:rounded-none rounded-xl px-3.5 py-3 min-h-[48px] focus-within:ring-2 focus-within:ring-primary focus-within:z-10 bg-white h-full max-[430px]:h-[56px] max-[430px]:py-1.5 max-[430px]:px-3 max-[430px]:justify-center">
-              <span className="block text-[11px] font-semibold text-ink-secondary mb-1 max-[430px]:text-[10px] max-[430px]:text-gray-500 max-[430px]:mb-0.5">Property Type</span>
-              <div className="flex items-center gap-1.5 max-[430px]:gap-1">
-                <Home size={16} className="text-[#c4913a] shrink-0 max-[430px]:w-[13px] max-[430px]:h-[13px]" aria-hidden="true" />
-                <select
-                  value={propertyType}
-                  onChange={(e) => setPropertyType(e.target.value)}
-                  aria-label="Property type"
-                  className="bg-transparent text-sm max-[430px]:text-[12px] text-ink focus:outline-none w-full appearance-none cursor-pointer min-w-0"
-                >
-                  <option value="">All Types</option>
-                  {typeOptions.map((option) => (
-                    <option key={option.value} value={option.value}>
-                      {option.label}
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown size={14} className="text-ink-secondary shrink-0 pointer-events-none" aria-hidden="true" />
-              </div>
-            </div>
-          </div>
+          {/* Property Type + Price Range wrapper
+              Mobile (≤539px): column stack (full-width, no side-by-side grid — prevents label clipping)
+              539px–xl: column stack (each field full-width)
+              xl: single flex row, joined to location and button */}
+          <div className="flex flex-col gap-2 xl:flex-row xl:gap-0 xl:flex-[3] xl:min-w-0">
 
-          {/* Price Range field */}
-          <div className="xl:flex-[1.5] xl:min-w-0">
-            <div className="flex flex-col border border-surface xl:rounded-none rounded-xl px-3.5 py-3 min-h-[48px] focus-within:ring-2 focus-within:ring-primary focus-within:z-10 bg-white h-full max-[430px]:h-[56px] max-[430px]:py-1.5 max-[430px]:px-3 max-[430px]:justify-center">
-              <span className="block text-[11px] font-semibold text-ink-secondary mb-1 max-[430px]:text-[10px] max-[430px]:text-gray-500 max-[430px]:mb-0.5">
-                Price Range
-              </span>
-              <div className="flex items-center gap-1.5 max-[430px]:gap-1">
-                <Tag size={16} className="text-[#c4913a] shrink-0 max-[430px]:w-[13px] max-[430px]:h-[13px]" aria-hidden="true" />
-                <select
-                  value={priceRange}
-                  onChange={(e) => setPriceRange(e.target.value)}
-                  aria-label={rentAware ? 'Rent range' : 'Price range'}
-                  className="bg-transparent text-sm max-[430px]:text-[12px] text-ink focus:outline-none w-full appearance-none cursor-pointer min-w-0"
-                >
-                  {PRICE_RANGE_OPTIONS.map((opt) => (
-                    <option key={opt.value} value={opt.value}>
-                      {opt.label}
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown size={14} className="text-ink-secondary shrink-0 pointer-events-none" aria-hidden="true" />
+            {/* Property Type field */}
+            <div className="xl:flex-[1.5] xl:min-w-0">
+              <div className="flex flex-col border border-surface xl:border-r-0 xl:rounded-none rounded-xl px-3.5 py-3 min-h-[48px] focus-within:ring-2 focus-within:ring-primary focus-within:z-10 bg-white h-full">
+                <span className="block text-[11px] font-semibold text-ink-secondary mb-1">Property Type</span>
+                <div className="flex items-center gap-1.5">
+                  <Home size={16} className="text-[#c4913a] shrink-0" aria-hidden="true" />
+                  <select
+                    value={propertyType}
+                    onChange={(e) => setPropertyType(e.target.value)}
+                    aria-label="Property type"
+                    className="bg-transparent text-sm text-ink focus:outline-none w-full appearance-none cursor-pointer"
+                  >
+                    <option value="">All Types</option>
+                    {typeOptions.map((option) => (
+                      <option key={option.value} value={option.value}>
+                        {option.label}
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown size={14} className="text-ink-secondary shrink-0 pointer-events-none" aria-hidden="true" />
+                </div>
               </div>
             </div>
-          </div>
+
+            {/* Price Range field */}
+            <div className="xl:flex-[1.5] xl:min-w-0">
+              <div className="flex flex-col border border-surface xl:rounded-none rounded-xl px-3.5 py-3 min-h-[48px] focus-within:ring-2 focus-within:ring-primary focus-within:z-10 bg-white h-full">
+                <span className="block text-[11px] font-semibold text-ink-secondary mb-1">
+                  Price Range
+                </span>
+                <div className="flex items-center gap-1.5">
+                  <Tag size={16} className="text-[#c4913a] shrink-0" aria-hidden="true" />
+                  <select
+                    value={priceRange}
+                    onChange={(e) => setPriceRange(e.target.value)}
+                    aria-label={rentAware ? 'Rent range' : 'Price range'}
+                    className="bg-transparent text-sm text-ink focus:outline-none w-full appearance-none cursor-pointer"
+                  >
+                    {PRICE_RANGE_OPTIONS.map((opt) => (
+                      <option key={opt.value} value={opt.value}>
+                        {opt.label}
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown size={14} className="text-ink-secondary shrink-0 pointer-events-none" aria-hidden="true" />
+                </div>
+              </div>
+            </div>
           </div>
 
           {/* Search button */}
           <button
             type="submit"
             aria-label="Search properties"
-            className="w-full xl:w-auto xl:ml-2 xl:self-center shrink-0 inline-flex items-center justify-center gap-2 bg-primary hover:bg-primary-hover text-white text-sm font-semibold px-4 py-3.5 xl:py-2.5 xl:rounded-xl rounded-xl transition-colors whitespace-nowrap max-[430px]:h-11 max-[430px]:py-0"
+            className="w-full xl:w-auto xl:ml-2 xl:self-center shrink-0 inline-flex items-center justify-center gap-2 bg-primary hover:bg-primary-hover text-white text-sm font-semibold px-4 py-3.5 xl:py-2.5 xl:rounded-xl rounded-xl transition-colors whitespace-nowrap max-[539px]:h-11 max-[539px]:py-0"
           >
             <Search size={16} aria-hidden="true" />
             <span>Search Properties</span>
@@ -337,15 +370,16 @@ export function HeroSearchWidget() {
         </div>
       </form>
 
-      {/* ── Advanced Filters row (mobile only) ───────────────────────────────
-          Collapsed by default. Expands to the remaining category tabs so every
-          existing filter option stays reachable on mobile; hidden ≥431px. */}
-      <div className="hidden max-[430px]:block px-3 pb-3">
-          <button
+      {/* ── More Filters row (mobile only, ≤539px) ───────────────────────────
+          Collapsed by default. Expands to the remaining 4 category tabs so
+          every existing filter stays reachable on small screens. Hidden ≥540px
+          because the full tab row is always visible there. */}
+      <div className="hidden max-[539px]:block px-3 pb-3">
+        <button
           type="button"
           onClick={() => setAdvancedOpen((open) => !open)}
           aria-expanded={advancedOpen}
-          aria-controls="hero-advanced-filters"
+          aria-controls="hero-more-filters"
           className="w-full h-[38px] flex items-center justify-center gap-1.5 rounded-xl border border-surface text-sm font-medium text-primary hover:text-primary-hover transition-colors"
         >
           <ChevronDown
@@ -353,10 +387,10 @@ export function HeroSearchWidget() {
             aria-hidden="true"
             className={advancedOpen ? 'rotate-180 transition-transform' : 'transition-transform'}
           />
-          <span>Advanced Filters</span>
+          <span>More Filters</span>
         </button>
         {advancedOpen && (
-          <div id="hero-advanced-filters" className="grid grid-cols-2 gap-1.5 pt-2">
+          <div id="hero-more-filters" className="grid grid-cols-2 gap-1.5 pt-2">
             {categoryTabs.slice(3).map(({ key, label, icon: Icon }) => {
               const isActive = activeCategory === key;
               return (

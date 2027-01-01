@@ -45,7 +45,7 @@ export function EllineaProactiveBubble({ onOpen }: Props) {
 
   return (
     <div
-      className="fixed bottom-40 md:bottom-24 right-4 z-50 max-w-xs ellinea-bubble-enter"
+      className="fixed bottom-[calc(env(safe-area-inset-bottom)+5.5rem)] md:bottom-[7.5rem] right-4 z-50 max-w-[calc(100vw-2rem)] sm:max-w-xs ellinea-bubble-enter"
       role="dialog"
       aria-label="Welcome message from Ellinea"
       aria-live="polite"

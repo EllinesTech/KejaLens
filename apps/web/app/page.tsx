@@ -310,116 +310,129 @@ export default function HomePage() {
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}
         />
-        {/* 2. Hero — full-bleed background, text left ~55%, woman bleeds in from right */}
-        <section className="relative isolate w-full overflow-hidden bg-brand-charcoal pb-8 sm:pb-10 lg:pb-0 lg:mb-16 lg:min-h-[650px]">
-          {/* Background: Nairobi skyline fills the whole hero, slow Ken Burns zoom */}
+        {/* 2. Hero — full-bleed background image with overlay */}
+        <section className="relative isolate w-full overflow-hidden bg-[#071f1b]">
+          {/* Full-bleed hero photo — woman on right, Nairobi office/skyline visible */}
           <Image
-            src="/images/hero/nairobi-skyline.jpg"
-            alt="Nairobi skyline with the KICC tower"
+            src="/images/hero/elegant-real-estate-executive-portrait.webp"
+            alt="Elegant real estate professional in a modern Nairobi office"
             fill
             priority
-            className="object-cover object-[58%_center] hero-bg-zoom"
+            className="object-cover object-[68%_top] sm:object-[62%_top] lg:object-[68%_top]"
             sizes="100vw"
-            placeholder="blur"
-            blurDataURL="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAYAAACNMs+9AAAAFklEQVR42mN8//8/AxAAAiABBfkG/gDQAQIDAQAD0wAAAABJRU5ErkJggg=="
           />
 
-          {/* Dark green gradient: strong on the left, fades to transparent right on desktop.
-              On mobile: covers whole hero for text legibility. */}
-          <div className="absolute inset-0 bg-gradient-to-b from-[#092d29]/90 via-[#092d29]/78 to-[#092d29]/65 lg:bg-gradient-to-r lg:from-[#092d29]/95 lg:from-0% lg:via-[#092d29]/82 lg:via-50% lg:to-[#092d29]/25 lg:to-100%" />
-
-          {/* Content column — full width on mobile, left 54% on desktop.
-              On mobile pb ensures room for search widget pinned to bottom. */}
+          {/* Desktop/tablet overlay: opaque behind text (left), fades right so portrait shows. */}
           <div
-            className="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8 flex flex-col justify-center min-h-[340px] sm:min-h-[420px] lg:min-h-[650px] pt-12 sm:pt-16 pb-12 lg:pb-44"
-          >
-            {/* On mobile this column is wider because the lady is top-anchored at a
-                short height; on lg+ it narrows to the left 54% desktop layout.
-                At the narrowest breakpoint (320px) we keep the column to 60% so
-                the description text does not run behind the woman's image. */}
-            <div className="w-full max-w-3xl flex flex-col gap-4 sm:gap-5 lg:w-[58%]">
+            className="absolute inset-0 pointer-events-none hidden sm:block"
+            style={{
+              background:
+                'linear-gradient(to right, rgba(4,25,18,0.92) 0%, rgba(4,25,18,0.85) 38%, rgba(4,25,18,0.50) 58%, rgba(4,25,18,0.15) 78%, rgba(4,25,18,0.02) 100%)',
+            }}
+            aria-hidden="true"
+          />
+          {/* Mobile overlay: text lives in left ~55%, portrait must show clearly on the right.
+              Keep left text area readable (≥0.90) then drop fast — portrait visible from 60% on. */}
+          <div
+            className="absolute inset-0 pointer-events-none sm:hidden"
+            style={{
+              background:
+                'linear-gradient(to right, rgba(4,25,18,0.93) 0%, rgba(4,25,18,0.90) 42%, rgba(4,25,18,0.55) 56%, rgba(4,25,18,0.12) 68%, rgba(4,25,18,0.00) 82%)',
+            }}
+            aria-hidden="true"
+          />
+          {/* Bottom fade so the search widget blends into the section */}
+          <div
+            className="absolute inset-x-0 bottom-0 h-32 pointer-events-none"
+            style={{ background: 'linear-gradient(to top, rgba(4,25,18,0.6), transparent)' }}
+            aria-hidden="true"
+          />
 
-              {/* Eyebrow: gold lines + label */}
-              <div className="flex items-center gap-3 max-[430px]:flex-col max-[430px]:items-start max-[430px]:gap-1">
-                <div className="flex items-center gap-3 max-[430px]:gap-2">
-                  <span className="block h-px w-8 bg-brand-gold hero-eyebrow-line max-[430px]:hidden" aria-hidden="true" />
-                  <span className="inline-flex items-center gap-2 text-brand-gold text-[11px] sm:text-sm font-bold uppercase tracking-[0.2em] hero-eyebrow-label max-[430px]:text-[10px] max-[430px]:tracking-[0.16em] max-[430px]:leading-[1.6]">
-                    <span className="max-[430px]:block">Kenya Property,</span>
-                    <span className="max-[430px]:block min-[431px]:inline"> Made Clearer</span>
+          {/* Subtle grid overlay for depth */}
+          <div className="absolute inset-0 grid-overlay opacity-10" aria-hidden="true" />
+
+          {/* Content: left-aligned text + search widget */}
+          <div className="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="flex flex-col gap-5 sm:gap-6 lg:gap-7 py-8 pb-16 sm:py-16 sm:pb-16 lg:py-28 lg:pb-28">
+
+              {/* Top text block — strictly contained on mobile so nothing bleeds past the viewport.
+                  Width is 58% on mobile (leaves right 42% for portrait), max-2xl on sm+. */}
+              <div className="flex flex-col gap-4 sm:gap-6 max-w-2xl max-[539px]:w-[calc(100%-72px)] max-[539px]:min-w-0">
+                {/* Eyebrow — allow wrapping, no whitespace-nowrap */}
+                <div className="flex items-center gap-2">
+                  <span className="hidden sm:block h-px w-8 bg-brand-gold hero-eyebrow-line" aria-hidden="true" />
+                  <span className="text-brand-gold text-[10px] sm:text-xs font-bold uppercase tracking-[0.16em] hero-eyebrow-label leading-snug">
+                    Kenya Property, Made Clearer
                   </span>
-                  <span className="block h-px w-8 bg-brand-gold hero-eyebrow-line max-[430px]:hidden" style={{ transformOrigin: 'right center' }} aria-hidden="true" />
+                  <span className="hidden sm:block h-px w-8 bg-brand-gold hero-eyebrow-line" aria-hidden="true" />
                 </div>
-                <span className="hidden max-[430px]:block h-px w-10 bg-brand-gold mt-0.5" aria-hidden="true" />
+
+                {/* Headline */}
+                <h1 className="font-serif text-[1.6rem] sm:text-5xl lg:text-[3.6rem] xl:text-[4rem] text-white leading-[1.07] tracking-[-0.02em] hero-heading-line-1">
+                  Find a Place That{' '}
+                  <span className="relative inline-block hero-heading-line-2">
+                    Feels Like Yours
+                    <span
+                      className="absolute left-0 -bottom-1 w-full h-[3px] rounded-full hero-gold-underline"
+                      style={{ background: 'linear-gradient(90deg, #c4913a 0%, #e8b96a 100%)' }}
+                      aria-hidden="true"
+                    />
+                  </span>
+                </h1>
+
+                <p className="text-white/85 text-sm sm:text-lg max-w-[42ch] leading-relaxed hero-subtitle">
+                  Discover verified homes, land and commercial spaces across Kenya, with transparent prices in KES and local support you can trust.
+                </p>
+
+                {/* Trust indicators — 2x2 compact grid on mobile, flex-wrap on sm+ */}
+                <ul className="grid grid-cols-2 gap-1 w-full sm:flex sm:flex-wrap sm:items-center sm:gap-3">
+                  {heroTrustItems.map(({ label, icon: Icon }, i) => (
+                    <li
+                      key={label}
+                      className={`hero-badge-${i} flex items-center gap-1 px-1.5 py-1 sm:px-3.5 sm:py-2 rounded-full bg-white/10 ring-1 ring-white/15 backdrop-blur-sm overflow-hidden`}
+                    >
+                      <Icon size={11} className="text-brand-gold shrink-0" aria-hidden="true" />
+                      <span className="text-white text-[9px] sm:text-xs font-medium leading-tight">{label}</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
 
-              {/* Headline with gold underline on "Feels Like Yours".
-                  Mobile (≤430px): three clean lines — "Find a Place That" /
-                  "Feels Like" / "Yours" — kept inside a narrower left column so
-                  the text never runs into the woman on the right. */}
-              <h1 className="max-w-[13ch] font-serif text-4xl min-[431px]:text-3xl sm:text-5xl lg:text-6xl text-white leading-[1.04] tracking-[-0.035em] max-[430px]:text-[clamp(2.35rem,10vw,3.1rem)] max-[430px]:leading-[1.02]">
-                <span className="hidden min-[431px]:block hero-heading-line-1">Find a Place That{' '}</span>
-                <span className="hidden min-[431px]:block hero-heading-line-2 relative">Feels Like Yours</span>
-                <span className="block min-[431px]:hidden">Find a Place</span>
-                <span className="block min-[431px]:hidden">That Feels</span>
-                <span className="block min-[431px]:hidden relative w-fit">
-                  Like Yours
-                  <span
-                    className="absolute left-0 -bottom-1 w-full h-[2px] rounded-full hero-gold-underline"
-                    style={{ background: 'linear-gradient(90deg, #c4913a 0%, #e8b96a 100%)', transformOrigin: 'left center' }}
+              {/* Search widget — allowed to be wider than the text block so all
+                  seven tabs and field controls have enough room at every viewport */}
+              <div className="hero-search-widget w-full max-w-3xl lg:max-w-4xl">
+                <HeroSearchWidget />
+                {/* Popular searches — horizontally scrollable with right-edge fade */}
+                <div className="relative mt-3">
+                  <div className="flex items-center gap-2 overflow-x-auto scrollbar-hide pb-0.5 pr-8">
+                  <span className="shrink-0 flex items-center gap-1.5 text-white/60 text-[11px] font-semibold uppercase tracking-wide whitespace-nowrap">
+                    🔥 Popular:
+                  </span>
+                  {popularSearches.map(({ label, href }) => (
+                    <Link
+                      key={href}
+                      href={href}
+                      className="shrink-0 bg-white/10 hover:bg-white/20 text-white/90 text-[11px] font-medium rounded-full px-3 py-1.5 transition-colors whitespace-nowrap ring-1 ring-white/15"
+                    >
+                      {label}
+                    </Link>
+                  ))}
+                  </div>
+                  {/* Right-edge fade cue */}
+                  <div
+                    className="absolute right-0 top-0 bottom-0 w-10 pointer-events-none"
+                    style={{ background: 'linear-gradient(to right, transparent, rgba(4,25,18,0.75))' }}
                     aria-hidden="true"
                   />
-                </span>
-              </h1>
-
-              {/* Subtitle — always visible; on mobile the narrower content column keeps it from overlapping the lady */}
-              <p className="text-white/85 text-[14px] sm:text-base lg:text-lg max-w-lg leading-relaxed hero-subtitle">
-                <span className="max-[430px]:hidden">Explore verified homes, land and commercial spaces across all 47 counties — priced
-                in KES, no guesswork.</span>
-                <span className="hidden max-[430px]:inline">Explore verified homes, land and commercial spaces across all 47 counties.</span>
-              </p>
-
-              {/* Trust badges: icon above label, pipe dividers between */}
-              <ul className="flex flex-wrap items-center gap-y-2 gap-x-1.5 lg:gap-y-3">
-                {heroTrustItems.map(({ label, icon: Icon }, i) => (
-                  <React.Fragment key={label}>
-                    <li className={`flex flex-row items-center gap-1.5 px-2 py-1 sm:flex-col sm:gap-1 sm:px-4 sm:py-0 first:pl-0 hero-badge-${i} rounded-full bg-white/10 ring-1 ring-white/10`}>
-                      <Icon size={18} className="text-brand-gold" aria-hidden="true" />
-                      <span className="text-white text-[9px] sm:text-xs font-medium whitespace-nowrap">{label}</span>
-                    </li>
-                    {i < heroTrustItems.length - 1 && (
-                      <span className="hidden sm:block w-px h-8 bg-white/25" aria-hidden="true" />
-                    )}
-                  </React.Fragment>
-                ))}
-              </ul>
-            </div>
-          </div>
-
-          {/* Search bar — pinned to the bottom of the hero, overlaps the section below */}
-          <div className="relative z-40 mx-auto -mt-10 w-full max-w-7xl px-4 sm:px-6 lg:px-8 pb-0 hero-search-widget lg:absolute lg:left-0 lg:right-0 lg:bottom-[-60px] lg:mt-0 lg:pb-0">
-            <div className="mx-auto max-w-7xl">
-              <HeroSearchWidget />
-              {/* Popular searches — visible on mobile too (xs and up) */}
-              <div className="flex items-center gap-2 mt-3 pb-1 overflow-x-auto scrollbar-hide -mx-1 px-1 md:flex-wrap md:justify-start md:overflow-visible">
-                <span className="bg-black/50 text-white text-xs font-semibold rounded-full px-3 py-1.5 flex items-center gap-1.5 shrink-0 shadow-sm">
-                  🔥 <span>Popular:</span>
-                </span>
-                {popularSearches.map(({ label, href }) => (
-                  <Link
-                    key={href}
-                    href={href}
-                    className="bg-primary hover:bg-primary-hover text-white text-xs font-medium rounded-full px-3 py-1.5 transition-colors whitespace-nowrap shrink-0 shadow-sm"
-                  >
-                    {label}
-                  </Link>
-                ))}
+                </div>
               </div>
+
             </div>
           </div>
         </section>
 
-        {/* 4. Property Categories — pt accounts for the hero search bar overlapping from above */}
-        <section className="bg-background pt-10 md:pt-20 pb-16 md:pb-20">
+        {/* 4. Property Categories */}
+        <section className="bg-background pt-16 md:pt-20 pb-16 md:pb-20">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <span className="section-kicker block text-center mb-2">Start where you are</span>
             <h2 className="font-serif text-3xl text-ink text-center mb-10">Browse by Category</h2>
@@ -471,7 +484,8 @@ export default function HomePage() {
             <span className="section-kicker block mb-2">From Nairobi to the coast</span>
             <h2 className="font-serif text-3xl text-ink mb-8">Popular Locations</h2>
             {/* Scrollable on mobile, 4-col grid on desktop */}
-            <div className="flex gap-4 overflow-x-auto pb-4 md:grid md:grid-cols-4 md:overflow-visible md:pb-0">
+            <div className="relative">
+              <div className="flex gap-4 overflow-x-auto pb-4 pr-8 md:grid md:grid-cols-4 md:overflow-visible md:pb-0 md:pr-0">
               {popularLocations.map(({ name, count, photo, photoAlt }) => (
                 <Link
                   key={name}
@@ -496,6 +510,13 @@ export default function HomePage() {
                   </div>
                 </Link>
               ))}
+              </div>
+              {/* Right-edge fade cue — only visible on mobile scroll rail, hidden at md grid */}
+              <div
+                className="absolute right-0 top-0 bottom-4 w-10 pointer-events-none md:hidden"
+                style={{ background: 'linear-gradient(to right, transparent, #edece7)' }}
+                aria-hidden="true"
+              />
             </div>
           </div>
         </section>

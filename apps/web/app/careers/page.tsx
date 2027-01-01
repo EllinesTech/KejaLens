@@ -35,7 +35,7 @@ const perks = [
 
 const leadership = [
   {
-    image: '/images/people/elijah-portrait.png',
+    image: '/team/elijah-founder.png',
     name: 'Elijah Mwangi M.',
     role: 'Director & Founder',
     bio: 'Elijah founded KejaLens to bring transparency and trust to property search across Kenya.',
@@ -43,7 +43,7 @@ const leadership = [
   {
     image: '/images/people/irene-portrait-new.png',
     name: 'Irene W. Wachira',
-    role: 'Head of Sales & Marketing',
+    role: 'Business Development Manager',
     bio: 'Irene leads commercial growth at KejaLens, building the brand and driving property sales with warmth and sharp market instincts.',
   },
 ];

@@ -94,38 +94,45 @@ export function CookieConsentBanner() {
       role="dialog"
       aria-modal="true"
       aria-label="Cookie consent"
-      className="fixed bottom-0 inset-x-0 z-50 bg-white border-t border-surface shadow-xl p-4 sm:p-6"
+      className="fixed bottom-0 inset-x-0 z-[60] bg-white border-t border-surface shadow-xl p-3 sm:p-6 max-sm:overflow-y-auto"
     >
       {!showPreferences ? (
-        <div className="mx-auto max-w-4xl flex flex-col sm:flex-row items-start sm:items-center gap-4">
+        <div className="mx-auto max-w-4xl flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-4">
           <div className="flex-1">
-            <p className="text-sm text-ink-secondary">
+            {/* Full text on sm+; shorter single-line on mobile to keep banner compact */}
+            <p className="hidden sm:block text-sm text-ink-secondary">
               We use essential cookies to run this website. You can choose to allow optional cookies
               to improve your experience.{' '}
-              <a
-                href="/cookie-policy"
-                className="underline text-primary hover:text-primary-hover"
-              >
+              <a href="/cookie-policy" className="underline text-primary hover:text-primary-hover">
+                Cookie Policy
+              </a>
+            </p>
+            <p className="sm:hidden text-xs text-ink-secondary">
+              We use cookies to improve your experience.{' '}
+              <a href="/cookie-policy" className="underline text-primary hover:text-primary-hover">
                 Cookie Policy
               </a>
             </p>
           </div>
-          <div className="flex flex-wrap gap-2 shrink-0">
+          {/* Buttons: single row on mobile (all three fit at xs), flex-wrap on desktop */}
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 w-full sm:w-auto">
             <button
               onClick={() => setShowPreferences(true)}
-              className="px-4 py-2 text-sm border border-surface rounded-lg hover:bg-surface"
+              className="flex-1 sm:flex-none px-2 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm border border-surface rounded-lg hover:bg-surface whitespace-nowrap"
             >
-              Manage Preferences
+              <span className="sm:hidden">Preferences</span>
+              <span className="hidden sm:inline">Manage Preferences</span>
             </button>
             <button
               onClick={rejectNonEssential}
-              className="px-4 py-2 text-sm border border-surface rounded-lg hover:bg-surface"
+              className="flex-1 sm:flex-none px-2 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm border border-surface rounded-lg hover:bg-surface whitespace-nowrap"
             >
-              Reject Non-Essential
+              <span className="sm:hidden">Reject</span>
+              <span className="hidden sm:inline">Reject Non-Essential</span>
             </button>
             <button
               onClick={acceptAll}
-              className="px-4 py-2 text-sm bg-primary text-white rounded-lg hover:bg-primary-hover"
+              className="flex-1 sm:flex-none px-2 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm bg-primary text-white rounded-lg hover:bg-primary-hover whitespace-nowrap"
             >
               Accept All
             </button>
