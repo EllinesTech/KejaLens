@@ -3,11 +3,12 @@
 import React, { useEffect, useState } from 'react';
 import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
-import { ChevronDown, Home, Menu, UserCircle, X } from 'lucide-react';
+import { ChevronDown, Download, Home, Menu, UserCircle, X } from 'lucide-react';
+import { usePWAInstall } from '../../hooks/usePWAInstall';
 import { NAV_HOME, NAV_SECTIONS, NAV_ACCOUNT_LINKS, NAV_ACTION_HREFS } from '../../lib/navigation';
 import { ButtonLink } from '../ui/Button';
 import { useAuth } from '../../lib/auth-context';
-import { getEnv } from '../../lib/env';
+import { apiFetch } from '../../lib/api-client';
 import { useUnreadCount } from '../../lib/use-unread-count';
 
 /**
@@ -29,6 +30,7 @@ export function MobileNav() {
   const router = useRouter();
   const { user, refresh } = useAuth();
   const { count: unreadCount } = useUnreadCount();
+  const { isInstalled } = usePWAInstall();
 
   // Close the drawer whenever the route changes.
   useEffect(() => {
@@ -46,11 +48,9 @@ export function MobileNav() {
   const handleSignOut = async () => {
     closeDrawer();
     try {
-      const apiUrl = getEnv().NEXT_PUBLIC_API_URL.replace(/\/$/, '');
-      await fetch(`${apiUrl}/auth/logout`, {
-        method: 'POST',
-        credentials: 'include',
-      });
+      // Central CSRF-aware client: owns base URL, credentials and the
+      // X-CSRF-Token header required by the double-submit-cookie guard.
+      await apiFetch('/auth/logout', { method: 'POST' });
     } catch {
       // best-effort: proceed regardless
     }
@@ -251,6 +251,20 @@ export function MobileNav() {
           <UserCircle size={16} aria-hidden="true" />
           Login
         </a>
+        )}
+
+        {/* Install App entry — always available below the auth CTAs */}
+        {!isInstalled && (
+          <a
+            href="/install"
+            onClick={closeDrawer}
+            data-testid="mobile-install-link"
+            aria-label="Install the KejaLens app"
+            className="flex items-center gap-2 py-2.5 text-sm font-medium text-brand-gold/90 hover:text-brand-gold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold focus-visible:ring-offset-2 focus-visible:ring-offset-[#0d4a2a] rounded-sm"
+          >
+            <Download size={16} aria-hidden="true" />
+            Install App
+          </a>
         )}
 
         {/* CTA buttons */}

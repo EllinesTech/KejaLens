@@ -6,6 +6,11 @@ const config: Config = {
   content: ['./app/**/*.{ts,tsx}', './components/**/*.{ts,tsx}', './lib/**/*.{ts,tsx}'],
   theme: {
     extend: {
+      // Very-narrow-phone breakpoint: invitation buttons stack below 384px
+      // while staying side-by-side from 390px upwards.
+      screens: {
+        xs: '24rem',
+      },
       colors: {
         // KejaLens brand tokens
         'brand-emerald': '#087A3F',

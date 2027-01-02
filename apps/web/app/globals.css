@@ -439,3 +439,60 @@
     display: none;
   }
 }
+
+
+/* ─── First-visit install invitation — stacking coordination ─────────────── */
+
+/*
+ * While the one-time install invitation card is visible, <body> carries
+ * kl-install-invitation-visible. These rules keep every bottom-anchored
+ * widget readable and reachable:
+ *
+ *  1. Footer clearance: the invitation is a fixed overlay, so without extra
+ *     room the footer's "Install KejaLens App" link can end up behind the
+ *     card at max scroll. The gated padding-bottom reserves enough space
+ *     to scroll the footer link clear of the card at every width.
+ *  2. Chat greeting bubble: lifted above the invitation card's top edge so
+ *     the two never overlap (390px / 320px defect). The launcher and chat
+ *     window rise with it on mobile only; their md+ positions are untouched.
+ *
+ * The class is removed the moment the invitation hides (dismissed, installed,
+ * or the route is /install), so all offsets fall back to their defaults.
+ */
+
+body.kl-install-invitation-visible .kl-footer-inner {
+  padding-bottom: 28rem;
+}
+
+@media (min-width: 768px) {
+  body.kl-install-invitation-visible .kl-footer-inner {
+    padding-bottom: 15rem;
+  }
+}
+
+/* Lift the Ellinea greeting bubble clear of the invitation card, and keep
+   it compact on phones so it never reaches the footer link zone.
+   (Specificity beats the single-class Tailwind bottom utilities.) */
+body.kl-install-invitation-visible .ellinea-proactive-bubble {
+  bottom: calc(env(safe-area-inset-bottom) + 25rem);
+}
+@media (min-width: 768px) {
+  body.kl-install-invitation-visible .ellinea-proactive-bubble {
+    bottom: calc(env(safe-area-inset-bottom) + 22rem);
+  }
+}
+
+@media (max-width: 767px) {
+  body.kl-install-invitation-visible .ellinea-proactive-bubble {
+    max-width: 15rem;
+  }
+  body.kl-install-invitation-visible .ellinea-proactive-bubble > div {
+    padding: 10px 12px;
+    border-radius: 14px;
+  }
+  body.kl-install-invitation-visible .ellinea-proactive-bubble p {
+    font-size: 12px;
+    line-height: 1.35;
+  }
+}
+

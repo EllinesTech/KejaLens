@@ -117,7 +117,8 @@ export function Footer() {
 
   return (
     <footer className="bg-gradient-to-b from-night to-night-deep text-white">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-14">
+      {/* kl-footer-inner: stable hook for invitation-banner clearance CSS */}
+      <div className="kl-footer-inner mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-14">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
           {/* Brand column */}
           <div className="flex flex-col gap-4">

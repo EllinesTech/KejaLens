@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { getEnv } from '../../lib/env';
+import { apiFetch } from '../../lib/api-client';
 
 const CONSENT_KEY = 'kl_consent_v1';
 const POLICY_VERSION = '1';
@@ -31,11 +31,8 @@ function writeConsent(categories: ConsentCategory[]) {
   };
   localStorage.setItem(CONSENT_KEY, JSON.stringify(data));
   // Post to API (session optional)
-  const apiUrl = getEnv().NEXT_PUBLIC_API_URL.replace(/\/$/, '');
-  fetch(`${apiUrl}/consent`, {
+  apiFetch('/consent', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    credentials: 'include',
     body: JSON.stringify({ categories, policyVersion: POLICY_VERSION }),
   }).catch(() => {
     /* fail silently */

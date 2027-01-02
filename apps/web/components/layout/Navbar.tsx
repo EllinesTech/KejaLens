@@ -5,6 +5,7 @@ import { Home } from 'lucide-react';
 import { MegaMenu } from './MegaMenu';
 import { MobileNav } from './MobileNav';
 import { HeaderActions } from './HeaderActions';
+import { HeaderInstallButton } from './HeaderInstallButton';
 import { NAV_ACTION_HREFS } from '../../lib/navigation';
 
 /**
@@ -58,6 +59,9 @@ export function Navbar() {
             <Home size={12} aria-hidden="true" />
             List Your Property
           </Link>
+
+          {/* Install App — always available entry to /install (hidden when installed) */}
+          <HeaderInstallButton />
 
           {/* Auth-conditional: Login+SignUp (logged-out) or MyAccount+Bell (logged-in) */}
           <HeaderActions />

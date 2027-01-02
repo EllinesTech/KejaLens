@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { usePathname } from 'next/navigation';
 import { X } from 'lucide-react';
 
 const WELCOME_SEEN_KEY = 'ellinea_welcome_seen';
@@ -12,8 +13,15 @@ interface Props {
 
 export function EllineaProactiveBubble({ onOpen }: Props) {
   const [visible, setVisible] = useState(false);
+  const pathname = usePathname();
+
+  // The greeting popup is a floating overlay. On /install it would sit on top
+  // of the primary install CTA and the Android/iOS instruction cards, so it is
+  // suppressed there. The launcher (and full chat) remain fully available.
+  const onInstallRoute = pathname === '/install' || pathname?.startsWith('/install/') === true;
 
   useEffect(() => {
+    if (onInstallRoute) return;
     // Don't show if already seen this session
     if (typeof window !== 'undefined' && sessionStorage.getItem(WELCOME_SEEN_KEY)) return;
 
@@ -27,7 +35,7 @@ export function EllineaProactiveBubble({ onOpen }: Props) {
     }, SHOW_DELAY_MS);
 
     return () => clearTimeout(timer);
-  }, []);
+  }, [onInstallRoute]);
 
   function dismiss() {
     setVisible(false);
@@ -41,11 +49,11 @@ export function EllineaProactiveBubble({ onOpen }: Props) {
     onOpen();
   }
 
-  if (!visible) return null;
+  if (!visible || onInstallRoute) return null;
 
   return (
     <div
-      className="fixed bottom-[calc(env(safe-area-inset-bottom)+9.5rem)] md:bottom-[7.5rem] right-4 z-[55] max-w-[calc(100vw-2rem)] sm:max-w-xs ellinea-bubble-enter"
+      className="ellinea-proactive-bubble fixed bottom-[calc(env(safe-area-inset-bottom)+12rem)] md:bottom-[14rem] right-4 z-[55] max-w-[calc(100vw-2rem)] sm:max-w-xs ellinea-bubble-enter"
       role="dialog"
       aria-label="Welcome message from Ellinea"
       aria-live="polite"

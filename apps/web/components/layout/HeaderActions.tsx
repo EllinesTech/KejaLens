@@ -16,7 +16,7 @@ import {
 } from 'lucide-react';
 import { NAV_ACTION_HREFS, NAV_ACCOUNT_LINKS } from '../../lib/navigation';
 import { useAuth } from '../../lib/auth-context';
-import { getEnv } from '../../lib/env';
+import { apiFetch } from '../../lib/api-client';
 import { useUnreadCount } from '../../lib/use-unread-count';
 
 /**
@@ -53,11 +53,7 @@ export function HeaderActions() {
   const handleSignOut = async () => {
     setMenuOpen(false);
     try {
-      const apiUrl = getEnv().NEXT_PUBLIC_API_URL.replace(/\/$/, '');
-      await fetch(`${apiUrl}/auth/logout`, {
-        method: 'POST',
-        credentials: 'include',
-      });
+      await apiFetch('/auth/logout', { method: 'POST' });
     } catch {
       // best-effort: proceed regardless
     }
