@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import { getEnv } from '../../../../../lib/env';
+import { apiFetch } from '../../../../../lib/api-client';
 import { RowListSkeleton } from '../../../../../components/ui/Skeleton';
 import { Button } from '../../../../../components/ui/Button';
 
@@ -113,10 +114,8 @@ export default function BackupRecoveryPage() {
   useEffect(() => { void loadAll(); }, [loadAll]);
 
   const toggleCategory = async (category: BackupCategory, enabled: boolean) => {
-    await fetch(`${apiBase()}/admin/backup/config`, {
+    await apiFetch('/admin/backup/config', {
       method: 'PATCH',
-      credentials: 'include',
-      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ category, enabled }),
     });
     setConfigs((prev) =>
@@ -127,10 +126,8 @@ export default function BackupRecoveryPage() {
   const triggerBackup = async (category: string) => {
     setTriggerPending(category);
     try {
-      const res = await fetch(`${apiBase()}/admin/backup/trigger`, {
+      const res = await apiFetch('/admin/backup/trigger', {
         method: 'POST',
-        credentials: 'include',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ category }),
       });
       if (res.ok) {
@@ -144,9 +141,8 @@ export default function BackupRecoveryPage() {
   };
 
   const verifyRun = async (runId: string) => {
-    const res = await fetch(`${apiBase()}/admin/backup/runs/${runId}/verify`, {
+    const res = await apiFetch(`/admin/backup/runs/${runId}/verify`, {
       method: 'POST',
-      credentials: 'include',
     });
     if (res.ok) {
       const d = await res.json() as { integrityOk: boolean };
@@ -165,10 +161,8 @@ export default function BackupRecoveryPage() {
   };
 
   const saveNotifSettings = async () => {
-    const res = await fetch(`${apiBase()}/admin/backup/notifications`, {
+    const res = await apiFetch('/admin/backup/notifications', {
       method: 'PATCH',
-      credentials: 'include',
-      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(notifSettings),
     });
     showToast(res.ok ? 'Notification settings saved' : 'Save failed', res.ok);
@@ -176,10 +170,8 @@ export default function BackupRecoveryPage() {
 
   const requestRestoreToken = async () => {
     if (!selectedRunId) return;
-    const res = await fetch(`${apiBase()}/admin/backup/restore/token`, {
+    const res = await apiFetch('/admin/backup/restore/token', {
       method: 'POST',
-      credentials: 'include',
-      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ runId: selectedRunId }),
     });
     if (res.ok) {
@@ -193,10 +185,8 @@ export default function BackupRecoveryPage() {
 
   const confirmRestoreToStaging = async () => {
     if (!selectedRunId || !restoreToken) return;
-    const res = await fetch(`${apiBase()}/admin/backup/restore/initiate`, {
+    const res = await apiFetch('/admin/backup/restore/initiate', {
       method: 'POST',
-      credentials: 'include',
-      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ runId: selectedRunId, confirmationToken: restoreToken }),
     });
     if (res.ok) {
@@ -210,10 +200,8 @@ export default function BackupRecoveryPage() {
 
   const approveProductionRestore = async () => {
     if (!selectedRunId || !secondAdminId || !secondToken) return;
-    const res = await fetch(`${apiBase()}/admin/backup/restore/approve-production`, {
+    const res = await apiFetch('/admin/backup/restore/approve-production', {
       method: 'POST',
-      credentials: 'include',
-      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ runId: selectedRunId, secondAdminId, secondToken }),
     });
     if (res.ok) {
@@ -305,10 +293,8 @@ export default function BackupRecoveryPage() {
                   defaultValue={cfg?.cronExpression ?? '0 2 * * *'}
                   title="Cron expression (e.g. 0 2 * * * = daily at 02:00 UTC)"
                   onBlur={(e) => {
-                    void fetch(`${apiBase()}/admin/backup/config`, {
+                    void apiFetch('/admin/backup/config', {
                       method: 'PATCH',
-                      credentials: 'include',
-                      headers: { 'Content-Type': 'application/json' },
                       body: JSON.stringify({ category: cat, cronExpression: e.target.value }),
                     });
                   }}
@@ -322,10 +308,8 @@ export default function BackupRecoveryPage() {
                   defaultValue={cfg?.retentionDays ?? 30}
                   min={1}
                   onBlur={(e) => {
-                    void fetch(`${apiBase()}/admin/backup/config`, {
+                    void apiFetch('/admin/backup/config', {
                       method: 'PATCH',
-                      credentials: 'include',
-                      headers: { 'Content-Type': 'application/json' },
                       body: JSON.stringify({ category: cat, retentionDays: parseInt(e.target.value, 10) }),
                     });
                   }}

@@ -14,7 +14,7 @@
  */
 
 import React, { useEffect, useRef, useState } from 'react';
-import { getEnv } from '../../../lib/env';
+import { apiFetch } from '../../../lib/api-client';
 
 // ---------------------------------------------------------------------------
 // Types
@@ -74,16 +74,13 @@ type FlowStep =
 // ---------------------------------------------------------------------------
 // API helpers (no credentials exposed)
 // ---------------------------------------------------------------------------
-function apiBase() {
-  return getEnv().NEXT_PUBLIC_API_URL.replace(/\/$/, '');
-}
-
-async function apiFetch<T>(path: string, options?: RequestInit): Promise<T> {
-  const res = await fetch(`${apiBase()}${path}`, {
-    credentials: 'include',
-    headers: { 'Content-Type': 'application/json' },
-    ...options,
-  });
+/**
+ * Typed wrapper over the shared CSRF-aware client: keeps this component's
+ * "throw on non-2xx, return parsed JSON" contract while letting api-client
+ * own the base URL, credentials and X-CSRF-Token attachment.
+ */
+async function apiJson<T>(path: string, options?: RequestInit): Promise<T> {
+  const res = await apiFetch(path, options);
   if (!res.ok) {
     const text = await res.text().catch(() => res.statusText);
     throw new Error(text || `HTTP ${res.status}`);
@@ -110,7 +107,7 @@ export function PaymentFlow({ onDone }: { onDone?: () => void }) {
 
   // Load packages on mount
   useEffect(() => {
-    apiFetch<Package[]>('/subscriptions/packages').then(setPackages).catch(() => {});
+    apiJson<Package[]>('/subscriptions/packages').then(setPackages).catch(() => {});
   }, []);
 
   function clearError() { setError(null); }
@@ -124,7 +121,7 @@ export function PaymentFlow({ onDone }: { onDone?: () => void }) {
     setLoading(true);
     try {
       // Load enabled payment methods
-      const methodsData = await apiFetch<PaymentMethod[]>('/payments/methods');
+      const methodsData = await apiJson<PaymentMethod[]>('/payments/methods');
       setMethods(methodsData);
       setStep('select-method');
     } catch (e) {
@@ -143,7 +140,7 @@ export function PaymentFlow({ onDone }: { onDone?: () => void }) {
     setLoading(true);
     try {
       // 1. Create a unique pending order
-      const ord = await apiFetch<OrderResult>('/payments/orders', {
+      const ord = await apiJson<OrderResult>('/payments/orders', {
         method: 'POST',
         body: JSON.stringify({ packageId: selectedPkg.id }),
       });
@@ -151,7 +148,7 @@ export function PaymentFlow({ onDone }: { onDone?: () => void }) {
 
       // 2. Initiate via the chosen provider
       if (providerKey === 'PAYSTACK') {
-        const result = await apiFetch<InitiateResult>('/payments/paystack/initiate', {
+        const result = await apiJson<InitiateResult>('/payments/paystack/initiate', {
           method: 'POST',
           body: JSON.stringify({ paymentId: ord.paymentId }),
         });
@@ -162,7 +159,7 @@ export function PaymentFlow({ onDone }: { onDone?: () => void }) {
           window.location.href = result.authorizationUrl;
         }
       } else if (providerKey === 'PAYPAL') {
-        const result = await apiFetch<InitiateResult>('/payments/paypal/create-order', {
+        const result = await apiJson<InitiateResult>('/payments/paypal/create-order', {
           method: 'POST',
           body: JSON.stringify({ paymentId: ord.paymentId }),
         });
@@ -172,7 +169,7 @@ export function PaymentFlow({ onDone }: { onDone?: () => void }) {
           window.location.href = result.authorizationUrl;
         }
       } else if (providerKey === 'POCHI') {
-        const result = await apiFetch<InitiateResult>('/payments/paystack/initiate', {
+        const result = await apiJson<InitiateResult>('/payments/paystack/initiate', {
           method: 'POST',
           // The service dispatches to the Pochi provider for POCHI orders;
           // we reuse the initiate endpoint which returns instructions for Pochi.
@@ -199,7 +196,7 @@ export function PaymentFlow({ onDone }: { onDone?: () => void }) {
     try {
       // This is the ONLY path that can mark a payment as successful.
       // The server independently verifies with Paystack; we never trust URL params.
-      const result = await apiFetch<VerifyResult>(`/payments/paystack/verify/${order.paymentId}`, {
+      const result = await apiJson<VerifyResult>(`/payments/paystack/verify/${order.paymentId}`, {
         method: 'POST',
         body: JSON.stringify({}),
       });
@@ -228,15 +225,14 @@ export function PaymentFlow({ onDone }: { onDone?: () => void }) {
         form.append('paymentId', order.paymentId);
         form.append('customerSubmittedRef', customerRef.trim());
         form.append('screenshot', screenshotFile);
-        const res = await fetch(`${apiBase()}/payments/pochi/submit`, {
+        const res = await apiFetch('/payments/pochi/submit', {
           method: 'POST',
-          credentials: 'include',
           body: form,
         });
         if (!res.ok) throw new Error(await res.text().catch(() => res.statusText));
       } else {
         // JSON submission
-        await apiFetch('/payments/pochi/submit', {
+        await apiJson('/payments/pochi/submit', {
           method: 'POST',
           body: JSON.stringify({ paymentId: order.paymentId, customerSubmittedRef: customerRef.trim() }),
         });

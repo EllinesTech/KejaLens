@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { Phone, MessageCircle, Send } from 'lucide-react';
 import { useAuth } from '../../lib/auth-context';
 import { getEnv } from '../../lib/env';
+import { apiFetch } from '../../lib/api-client';
 
 interface ContactPanelProps {
   listingId: string;
@@ -67,11 +68,8 @@ export function ContactPanel({ listingId, listingTitle }: ContactPanelProps) {
       return;
     }
     try {
-      const apiUrl = getEnv().NEXT_PUBLIC_API_URL.replace(/\/$/, '');
-      const res = await fetch(`${apiUrl}/listings/${listingId}/enquiry`, {
+      const res = await apiFetch(`/listings/${listingId}/enquiry`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
         body: JSON.stringify({ senderEmail, message }),
       });
       if (res.ok) {

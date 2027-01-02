@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { Input } from '../ui/Input';
 import { Button } from '../ui/Button';
 import { getEnv } from '../../lib/env';
+import { apiFetch } from '../../lib/api-client';
 import { useAuth } from '../../lib/auth-context';
 import MediaUploader from './MediaUploader';
 
@@ -291,7 +292,6 @@ export default function ListingEditor({ listingId }: ListingEditorProps) {
 
     setSubmitting(true);
     try {
-      const apiUrl = getEnv().NEXT_PUBLIC_API_URL.replace(/\/$/, '');
       const body: Record<string, unknown> = {
         transactionType,
         propertyType,
@@ -323,14 +323,10 @@ export default function ListingEditor({ listingId }: ListingEditorProps) {
       if (latitude) body.latitude = parseFloat(latitude);
       if (longitude) body.longitude = parseFloat(longitude);
 
-      const url = isEditMode
-        ? `${apiUrl}/listings/${listingId}`
-        : `${apiUrl}/listings`;
+      const url = isEditMode ? `/listings/${listingId}` : '/listings';
 
-      const res = await fetch(url, {
+      const res = await apiFetch(url, {
         method: isEditMode ? 'PATCH' : 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
         body: JSON.stringify(body),
       });
 

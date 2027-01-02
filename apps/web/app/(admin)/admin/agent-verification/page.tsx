@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import { getEnv } from '../../../../lib/env';
+import { apiFetch } from '../../../../lib/api-client';
 import { RowListSkeleton } from '../../../../components/ui/Skeleton';
 
 function apiBase() {
@@ -49,9 +50,8 @@ export default function AgentVerificationPage() {
   async function approve(id: string) {
     setActing(id);
     try {
-      const r = await fetch(`${apiBase()}/admin/verifications/${id}/approve`, {
+      const r = await apiFetch(`/admin/verifications/${id}/approve`, {
         method: 'POST',
-        credentials: 'include',
       });
       if (r.ok) setItems((prev) => prev.filter((v) => v.id !== id));
       else alert('Failed to approve.');
@@ -65,10 +65,8 @@ export default function AgentVerificationPage() {
     if (!reason) return;
     setActing(id);
     try {
-      const r = await fetch(`${apiBase()}/admin/verifications/${id}/reject`, {
+      const r = await apiFetch(`/admin/verifications/${id}/reject`, {
         method: 'POST',
-        credentials: 'include',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ reason }),
       });
       if (r.ok) setItems((prev) => prev.filter((v) => v.id !== id));

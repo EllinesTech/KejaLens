@@ -110,12 +110,12 @@ test('dashboard skeleton is visible while saved-properties loads', async ({ page
   await mockMeAsSeeker(page);
 
   // Delay the saved-properties response so we can catch the skeleton
-  await page.route(`${API}/saved-properties`, async (route) => {
+  await page.route(`${API}/me/saved-properties`, async (route) => {
     await new Promise((resolve) => setTimeout(resolve, 3_000));
     await route.fulfill({
       status: 200,
       contentType: 'application/json',
-      body: JSON.stringify([]),
+      body: JSON.stringify({ items: [], total: 0, page: 1, pageSize: 20 }),
     });
   });
 
@@ -168,11 +168,12 @@ test('Saved Properties section renders 2 property cards when API returns 2', asy
     },
   ];
 
-  await page.route(`${API}/saved-properties`, (route) =>
+  await page.route(`${API}/me/saved-properties`, (route) =>
     route.fulfill({
       status: 200,
       contentType: 'application/json',
-      body: JSON.stringify(mockSaved),
+      // Real contract: { items, total, page, pageSize }
+      body: JSON.stringify({ items: mockSaved, total: mockSaved.length, page: 1, pageSize: 20 }),
     }),
   );
 
@@ -294,7 +295,7 @@ test('error state shows "Try again" button when saved-properties API returns 500
   await mockMeAsSeeker(page);
 
   // Return 500 for the saved-properties endpoint
-  await page.route(`${API}/saved-properties`, (route) =>
+  await page.route(`${API}/me/saved-properties`, (route) =>
     route.fulfill({ status: 500, body: 'Internal Server Error' }),
   );
 

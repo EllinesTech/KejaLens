@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { getEnv } from '../../../../lib/env';
+import { apiFetch } from '../../../../lib/api-client';
 
 interface Employee {
   id: string;
@@ -38,10 +39,8 @@ export default function AdminEmployeesPage() {
     setInviting(true);
     setInviteResult({});
     try {
-      const res = await fetch(`${apiBase}/admin/employees/invite`, {
+      const res = await apiFetch('/admin/employees/invite', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
         body: JSON.stringify({ email: inviteEmail.trim(), fullName: inviteFullName.trim(), role: 'EMPLOYEE' }),
       });
       if (res.ok) {

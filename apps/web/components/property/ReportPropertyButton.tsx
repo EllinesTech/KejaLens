@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { Flag } from 'lucide-react';
-import { getEnv } from '../../lib/env';
+import { apiFetch } from '../../lib/api-client';
 
 interface ReportPropertyButtonProps {
   listingId: string;
@@ -25,11 +25,8 @@ export function ReportPropertyButton({ listingId }: ReportPropertyButtonProps) {
     setLoading(true);
     setError('');
     try {
-      const apiUrl = getEnv().NEXT_PUBLIC_API_URL.replace(/\/$/, '');
-      const res = await fetch(`${apiUrl}/reports`, {
+      const res = await apiFetch('/reports', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
         body: JSON.stringify({
           target: 'LISTING',
           targetListingId: listingId,

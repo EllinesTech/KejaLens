@@ -7,6 +7,7 @@ import { PlusCircle, Edit, Archive, Bell } from 'lucide-react';
 import { useAuth } from '../../lib/auth-context';
 import { useAuthGuard } from '../../lib/auth-guard';
 import { getEnv } from '../../lib/env';
+import { apiFetch } from '../../lib/api-client';
 import { CardGridSkeleton, RowListSkeleton } from '../../components/ui/Skeleton';
 import { ErrorState } from '../../components/ui/ErrorState';
 import { Navbar } from '../../components/layout/Navbar';
@@ -95,9 +96,8 @@ function MyListingsSection() {
   }, [load]);
 
   async function archiveListing(id: string) {
-    await fetch(`${apiBase()}/listings/${id}/archive`, {
+    await apiFetch(`/listings/${id}/archive`, {
       method: 'POST',
-      credentials: 'include',
     });
     setFs((prev) =>
       prev.state === 'ok'

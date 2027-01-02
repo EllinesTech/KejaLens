@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import { getEnv } from '../../../../lib/env';
+import { apiFetch } from '../../../../lib/api-client';
 import { RowListSkeleton } from '../../../../components/ui/Skeleton';
 
 function apiBase() {
@@ -45,9 +46,8 @@ export default function ListingModerationPage() {
   async function approve(id: string) {
     setActing(id);
     try {
-      const r = await fetch(`${apiBase()}/admin/listings/${id}/publish`, {
+      const r = await apiFetch(`/admin/listings/${id}/publish`, {
         method: 'POST',
-        credentials: 'include',
       });
       if (r.ok) {
         setListings((prev) => prev.filter((l) => l.id !== id));
@@ -65,10 +65,8 @@ export default function ListingModerationPage() {
     if (!reason) return;
     setActing(id);
     try {
-      const r = await fetch(`${apiBase()}/admin/listings/${id}/reject`, {
+      const r = await apiFetch(`/admin/listings/${id}/reject`, {
         method: 'POST',
-        credentials: 'include',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ reason }),
       });
       if (r.ok) {

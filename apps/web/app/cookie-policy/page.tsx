@@ -197,6 +197,20 @@ export default function CookiePolicyPage() {
                         <td className="py-2 align-top">24 h inactivity / 14 days absolute</td>
                       </tr>
                       <tr>
+                        <td className="py-2 pr-4 font-mono text-xs align-top">csrf_token</td>
+                        <td className="py-2 pr-4 align-top">
+                          <span className="inline-block rounded-full bg-primary/10 text-primary text-xs px-2 py-0.5 font-medium">
+                            Strictly Necessary
+                          </span>
+                        </td>
+                        <td className="py-2 pr-4 align-top">
+                          CSRF protection for state-changing requests. HttpOnly and SameSite=Strict;
+                          set by the API domain and paired with the request header the site sends on
+                          your behalf when you submit a form.
+                        </td>
+                        <td className="py-2 align-top">Session duration</td>
+                      </tr>
+                      <tr>
                         <td className="py-2 pr-4 font-mono text-xs align-top">kejalens_consent</td>
                         <td className="py-2 pr-4 align-top">
                           <span className="inline-block rounded-full bg-primary/10 text-primary text-xs px-2 py-0.5 font-medium">

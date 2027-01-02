@@ -3,8 +3,8 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { Send } from 'lucide-react';
+import { apiFetch } from '../../lib/api-client';
 import { useAuth } from '../../lib/auth-context';
-import { getEnv } from '../../lib/env';
 
 interface EnquiryFormProps {
   listingId: string;
@@ -33,17 +33,14 @@ export function EnquiryForm({ listingId, listingSlug }: EnquiryFormProps) {
 
     setLoading(true);
     try {
-      const apiUrl = getEnv().NEXT_PUBLIC_API_URL.replace(/\/$/, '');
       const body: Record<string, string> = {
         senderEmail: email,
         message,
       };
       if (phone.trim()) body.senderPhone = phone.trim();
 
-      const res = await fetch(`${apiUrl}/listings/${listingId}/enquiry`, {
+      const res = await apiFetch(`/listings/${listingId}/enquiry`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
         body: JSON.stringify(body),
       });
 

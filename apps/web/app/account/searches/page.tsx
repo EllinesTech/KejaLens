@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { Bell, BellOff, Trash2 } from 'lucide-react';
 import { useAuth } from '../../../lib/auth-context';
 import { getEnv } from '../../../lib/env';
+import { apiFetch } from '../../../lib/api-client';
 import { Navbar } from '../../../components/layout/Navbar';
 import { Footer } from '../../../components/layout/Footer';
 import { COMPANY_INFO } from '../../../lib/company-info';
@@ -50,9 +51,8 @@ export default function SavedSearchesPage() {
     setUpdating(id);
     setError(null);
     try {
-      const r = await fetch(`${getEnv().NEXT_PUBLIC_API_URL}/me/saved-searches/${id}`, {
+      const r = await apiFetch(`/me/saved-searches/${id}`, {
         method: 'DELETE',
-        credentials: 'include',
       });
       if (r.ok) {
         setSearches((prev) => prev.filter((s) => s.id !== id));
@@ -75,10 +75,8 @@ export default function SavedSearchesPage() {
       prev.map((s) => (s.id === search.id ? { ...s, alertEnabled: newAlertEnabled } : s)),
     );
     try {
-      const r = await fetch(`${getEnv().NEXT_PUBLIC_API_URL}/me/saved-searches/${search.id}`, {
+      const r = await apiFetch(`/me/saved-searches/${search.id}`, {
         method: 'PATCH',
-        credentials: 'include',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ alertEnabled: newAlertEnabled }),
       });
       if (!r.ok) {

@@ -1,5 +1,12 @@
 import { render, screen, fireEvent, waitFor, act } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+
+// The shared CSRF client derives the API base from lib/env; pin it to the
+// historical test base so URL assertions stay meaningful.
+vi.mock('../lib/env', () => ({
+  getEnv: () => ({ NEXT_PUBLIC_API_URL: 'http://test/api' }),
+}));
+
 import { EllineaChatWindow } from '../components/communication/EllineaChatWindow';
 
 // Mutable per-test handoff response so tests can flip success/failure/assignment.
@@ -11,6 +18,9 @@ function jsonResponse(body: Record<string, unknown>) {
 
 const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
   const url = String(input);
+  if (url.endsWith('/csrf-token')) {
+    return jsonResponse({ csrfToken: 'testcsrf' });
+  }
   if (url.endsWith('/ellinea/chat')) {
     const payload = JSON.parse(String(init?.body ?? '{}')) as {
       conversationId?: string;
@@ -68,9 +78,7 @@ describe('EllineaChatWindow human handoff', () => {
     handoffResponse = undefined;
     window.localStorage.clear();
     window.sessionStorage.clear();
-  });
-
-  afterEach(() => {
+  });  afterEach(() => {
     vi.unstubAllGlobals();
   });
 
@@ -82,7 +90,6 @@ describe('EllineaChatWindow human handoff', () => {
     );
     expect(screen.getByText(/Find me a home/)).toBeInTheDocument();
   });
-
   it('confirms connection only after the backend confirms assignment', async () => {
     await startConversation();
     handoffResponse = {
@@ -175,7 +182,9 @@ describe('EllineaChatWindow human handoff', () => {
     expect(
       await screen.findByText(/please send a message first so i know how to help/i),
     ).toBeInTheDocument();
-    expect(fetchMock).not.toHaveBeenCalled();
+    expect(
+      fetchMock.mock.calls.filter(([u]) => !String(u).endsWith('/csrf-token')),
+    ).toHaveLength(0);
   });
 
   it('persists the conversation id and transcript so a reload can resume the thread', async () => {

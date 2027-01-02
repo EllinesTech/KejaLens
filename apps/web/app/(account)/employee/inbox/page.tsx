@@ -4,6 +4,7 @@ import { useEffect, useState, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '../../../../lib/auth-context';
 import { getEnv } from '../../../../lib/env';
+import { apiFetch } from '../../../../lib/api-client';
 
 interface Conversation {
   id: string;
@@ -77,10 +78,8 @@ export default function EmployeeInboxPage() {
     if (!user || claiming) return;
     setClaiming(id);
     try {
-      await fetch(`${apiBase}/conversations/${id}/assign`, {
+      await apiFetch(`/conversations/${id}/assign`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
         body: JSON.stringify({ assignedToId: user.id }),
       });
       await fetchConversations();

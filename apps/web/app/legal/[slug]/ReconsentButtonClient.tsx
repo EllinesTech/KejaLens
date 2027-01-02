@@ -1,7 +1,7 @@
 'use client';
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { getEnv } from '../../../lib/env';
+import { apiFetch } from '../../../lib/api-client';
 
 export default function ReconsentButtonClient() {
   const [loading, setLoading] = useState(false);
@@ -13,11 +13,8 @@ export default function ReconsentButtonClient() {
     setLoading(true);
     setError(null);
     try {
-      const apiBase = getEnv().NEXT_PUBLIC_API_URL.replace(/\/$/, '');
-      const r = await fetch(`${apiBase}/consent/accept`, {
+      const r = await apiFetch('/consent/accept', {
         method: 'POST',
-        credentials: 'include',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ type: 'TERMS_OF_SERVICE', version: 'v1.0' }),
       });
       if (!r.ok) throw new Error('Failed to record consent');

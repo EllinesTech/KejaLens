@@ -8,7 +8,7 @@ import { Footer } from '../../components/layout/Footer';
 import { Input } from '../../components/ui/Input';
 import { Button } from '../../components/ui/Button';
 import { PasswordStrength } from '../../components/auth/PasswordStrength';
-import { getEnv } from '../../lib/env';
+import { apiFetch } from '../../lib/api-client';
 
 type Role = 'tenant' | 'owner' | 'agent';
 
@@ -47,10 +47,8 @@ export default function RegisterPage() {
     }
     setSubmitting(true);
     try {
-      const apiUrl = getEnv().NEXT_PUBLIC_API_URL.replace(/\/$/, '');
-      const res = await fetch(`${apiUrl}/auth/register`, {
+      const res = await apiFetch('/auth/register', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           email: email.trim(),
           password,

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { ArrowLeft, CheckCircle } from 'lucide-react';
 import { Navbar } from '../../../components/layout/Navbar';
 import { Footer } from '../../../components/layout/Footer';
+import { apiFetch } from '../../../lib/api-client';
 
 const CATEGORIES = [
   { value: '', label: 'General enquiry' },
@@ -37,10 +38,8 @@ export default function ContactSupportPage() {
     }
     setLoading(true);
     try {
-      const res = await fetch('/api/v1/support/tickets', {
+      const res = await apiFetch('/support/tickets', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
         body: JSON.stringify({ subject: subject.trim(), message: message.trim(), category: category || undefined }),
       });
       if (!res.ok) {

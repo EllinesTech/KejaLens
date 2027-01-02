@@ -4,6 +4,7 @@ import { Suspense, useEffect, useState, useRef, useCallback } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from '../../../../lib/auth-context';
 import { getEnv } from '../../../../lib/env';
+import { apiFetch } from '../../../../lib/api-client';
 import { Navbar } from '../../../../components/layout/Navbar';
 import { Footer } from '../../../../components/layout/Footer';
 import { Send, ArrowLeft } from 'lucide-react';
@@ -58,9 +59,8 @@ function ConversationThread() {
   const markRead = useCallback(async () => {
     if (!conversationId || !user) return;
     try {
-      await fetch(`${apiBase}/conversations/${conversationId}/read`, {
+      await apiFetch(`/conversations/${conversationId}/read`, {
         method: 'POST',
-        credentials: 'include',
       });
     } catch { /* silent */ }
   }, [conversationId, user, apiBase]);
@@ -107,10 +107,8 @@ function ConversationThread() {
     const text = replyText.trim();
     setReplyText('');
     try {
-      await fetch(`${apiBase}/conversations/${conversationId}/messages`, {
+      await apiFetch(`/conversations/${conversationId}/messages`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
         body: JSON.stringify({ body: text, type: 'TEXT' }),
       });
       await fetchMessages();
@@ -121,9 +119,8 @@ function ConversationThread() {
 
   async function requestHuman() {
     if (!conversationId) return;
-    await fetch(`${apiBase}/conversations/${conversationId}/handover`, {
+    await apiFetch(`/conversations/${conversationId}/handover`, {
       method: 'POST',
-      credentials: 'include',
     });
     fetchConversation();
   }

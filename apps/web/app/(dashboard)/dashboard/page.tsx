@@ -7,6 +7,7 @@ import { Bell, BellOff, BellRing, Settings } from 'lucide-react';
 import { useAuth } from '../../../lib/auth-context';
 import { useAuthGuard } from '../../../lib/auth-guard';
 import { getEnv } from '../../../lib/env';
+import { apiFetch } from '../../../lib/api-client';
 import { CardGridSkeleton, RowListSkeleton } from '../../../components/ui/Skeleton';
 import { ErrorState } from '../../../components/ui/ErrorState';
 
@@ -65,7 +66,7 @@ function SavedPropertiesSection() {
   const load = useCallback(() => {
     setLoading(true);
     setError(false);
-    fetch(`${apiBase()}/saved-properties`, { credentials: 'include' })
+    fetch(`${apiBase()}/me/saved-properties`, { credentials: 'include' })
       .then((r) => {
         if (!r.ok) throw new Error('non-2xx');
         return r.json();
@@ -162,10 +163,8 @@ function SavedSearchesSection() {
       prev ? prev.map((x) => (x.id === s.id ? { ...x, alertEnabled: next } : x)) : prev,
     );
     try {
-      const r = await fetch(`${apiBase()}/saved-searches/${s.id}`, {
+      const r = await apiFetch(`/saved-searches/${s.id}`, {
         method: 'PATCH',
-        credentials: 'include',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ alertEnabled: next }),
       });
       if (!r.ok) {
@@ -343,10 +342,8 @@ function WebPushSection() {
         userVisibleOnly: true,
         applicationServerKey: vapidKey,
       });
-      await fetch(`${apiBase()}/notifications/preferences`, {
+      await apiFetch('/notifications/preferences', {
         method: 'PATCH',
-        credentials: 'include',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ webPush: true, pushSubscription: sub.toJSON() }),
       });
       setStatus('subscribed');
@@ -365,10 +362,8 @@ function WebPushSection() {
       const reg = await navigator.serviceWorker.ready;
       const sub = await reg.pushManager.getSubscription();
       if (sub) await sub.unsubscribe();
-      await fetch(`${apiBase()}/notifications/preferences`, {
+      await apiFetch('/notifications/preferences', {
         method: 'PATCH',
-        credentials: 'include',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ webPush: false }),
       });
       setStatus('idle');

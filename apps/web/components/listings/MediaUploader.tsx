@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useCallback, useRef, useState } from 'react';
-import { getEnv } from '../../lib/env';
+import { apiFetch } from '../../lib/api-client';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -47,14 +47,11 @@ export default function MediaUploader({ listingId, onUploaded }: Props) {
   const uploadFile = useCallback(
     async (entry: FileEntry) => {
       const { file, id } = entry;
-      const apiBase = getEnv().NEXT_PUBLIC_API_URL.replace(/\/$/, '');
 
       try {
         // 1. Get presigned URL
-        const presignRes = await fetch(`${apiBase}/api/v1/listings/media/presign`, {
+        const presignRes = await apiFetch('/listings/media/presign', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          credentials: 'include',
           body: JSON.stringify({
             listingId,
             filename: file.name,
@@ -98,10 +95,8 @@ export default function MediaUploader({ listingId, onUploaded }: Props) {
         });
 
         // 3. Confirm upload
-        const confirmRes = await fetch(`${apiBase}/api/v1/listings/media/confirm`, {
+        const confirmRes = await apiFetch('/listings/media/confirm', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          credentials: 'include',
           body: JSON.stringify({
             listingId,
             storageKey,

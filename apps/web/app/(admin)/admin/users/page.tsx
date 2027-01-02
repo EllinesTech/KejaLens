@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import { getEnv } from '../../../../lib/env';
+import { apiFetch } from '../../../../lib/api-client';
 import { RowListSkeleton } from '../../../../components/ui/Skeleton';
 
 function apiBase() {
@@ -64,10 +65,8 @@ export default function UserManagementPage() {
     if (!reason) return;
     setSuspending(user.id);
     try {
-      const r = await fetch(`${apiBase()}/admin/users/${user.id}/suspend`, {
+      const r = await apiFetch(`/admin/users/${user.id}/suspend`, {
         method: 'POST',
-        credentials: 'include',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ reason }),
       });
       if (r.ok) {

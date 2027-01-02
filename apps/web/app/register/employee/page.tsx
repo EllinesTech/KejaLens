@@ -2,7 +2,7 @@
 
 import { Suspense, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { getEnv } from '../../../lib/env';
+import { apiFetch } from '../../../lib/api-client';
 import { Navbar } from '../../../components/layout/Navbar';
 import { Footer } from '../../../components/layout/Footer';
 
@@ -16,10 +16,6 @@ function EmployeeAcceptInviteForm() {
   const [confirm, setConfirm] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
-
-  const apiBase = (() => {
-    try { return getEnv().NEXT_PUBLIC_API_URL; } catch { return ''; }
-  })();
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -40,10 +36,8 @@ function EmployeeAcceptInviteForm() {
 
     setSubmitting(true);
     try {
-      const res = await fetch(`${apiBase}/auth/employee/accept-invite`, {
+      const res = await apiFetch('/auth/employee/accept-invite', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
         body: JSON.stringify({ token, password, fullName: fullName.trim() || undefined }),
       });
       if (res.ok) {

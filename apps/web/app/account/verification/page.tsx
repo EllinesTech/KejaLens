@@ -3,6 +3,7 @@ import { useEffect, useState, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '../../../lib/auth-context';
 import { getEnv } from '../../../lib/env';
+import { apiFetch } from '../../../lib/api-client';
 import { Navbar } from '../../../components/layout/Navbar';
 import { Footer } from '../../../components/layout/Footer';
 
@@ -63,9 +64,8 @@ export default function VerificationPage() {
     try {
       const formData = new FormData();
       files.forEach((f) => formData.append('files', f));
-      const uploadRes = await fetch(`${getEnv().NEXT_PUBLIC_API_URL}/verification/documents`, {
+      const uploadRes = await apiFetch('/verification/documents', {
         method: 'POST',
-        credentials: 'include',
         body: formData,
       });
       if (!uploadRes.ok) {
@@ -73,10 +73,8 @@ export default function VerificationPage() {
         return;
       }
       const { documentIds } = (await uploadRes.json()) as { documentIds: string[] };
-      const submitRes = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/me/verification/submit`, {
+      const submitRes = await apiFetch('/me/verification/submit', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
         body: JSON.stringify({ level, documentIds }),
       });
       setMessage(

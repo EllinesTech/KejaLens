@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import { Flag } from 'lucide-react';
 import { Modal } from '../ui/Modal';
-import { getEnv } from '../../lib/env';
+import { apiFetch } from '../../lib/api-client';
 
 interface ReportListingButtonProps {
   listingId: string;
@@ -51,11 +51,8 @@ export function ReportListingButton({ listingId }: ReportListingButtonProps) {
     setLoading(true);
     setError('');
     try {
-      const apiUrl = getEnv().NEXT_PUBLIC_API_URL.replace(/\/$/, '');
-      const res = await fetch(`${apiUrl}/fraud-reports`, {
+      const res = await apiFetch('/fraud-reports', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
         body: JSON.stringify({
           listingId,
           reason,

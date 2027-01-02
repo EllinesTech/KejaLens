@@ -7,7 +7,7 @@ import { Navbar } from '../../components/layout/Navbar';
 import { Footer } from '../../components/layout/Footer';
 import { Input } from '../../components/ui/Input';
 import { Button } from '../../components/ui/Button';
-import { getEnv } from '../../lib/env';
+import { apiFetch } from '../../lib/api-client';
 import { useAuth } from '../../lib/auth-context';
 
 interface LoginResponse {
@@ -31,13 +31,10 @@ export default function LoginPage() {
     setErrors([]);
     setSubmitting(true);
     try {
-      const apiUrl = getEnv().NEXT_PUBLIC_API_URL.replace(/\/$/, '');
       const payload: Record<string, string> = { email: email.trim(), password };
       if (needsTotp && totpCode.trim()) payload.totpCode = totpCode.trim();
-      const res = await fetch(`${apiUrl}/auth/login`, {
+      const res = await apiFetch('/auth/login', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
         body: JSON.stringify(payload),
       });
       const data = (await res.json().catch(() => ({}))) as LoginResponse;

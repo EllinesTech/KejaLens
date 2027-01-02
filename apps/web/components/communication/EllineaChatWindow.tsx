@@ -8,6 +8,7 @@ import type { ChatMessage } from './EllineaMessageBubble';
 import { EllineaTypingIndicator } from './EllineaTypingIndicator';
 import { EllineaQuickActions } from './EllineaQuickActions';
 import { EllineaContactOptions } from './EllineaContactOptions';
+import { apiFetch } from '../../lib/api-client';
 
 const OPENING_MESSAGE: ChatMessage = {
   id: 'ellinea-opening',
@@ -64,7 +65,7 @@ function readStoredConversation(): { conversationId: string | null; messages: Ch
   }
 }
 
-export function EllineaChatWindow({ isOpen, onMinimise, onClose, apiBase }: Props) {
+export function EllineaChatWindow({ isOpen, onMinimise, onClose }: Props) {
   const stored = useRef(readStoredConversation()).current;
   const [messages, setMessages] = useState<ChatMessage[]>(
     stored.messages.length > 0 ? stored.messages : [OPENING_MESSAGE],
@@ -132,10 +133,8 @@ export function EllineaChatWindow({ isOpen, onMinimise, onClose, apiBase }: Prop
         if (conversationId) bodyPayload.conversationId = conversationId;
 
         const postChat = (payload: Record<string, unknown>) =>
-          fetch(`${apiBase}/ellinea/chat`, {
+          apiFetch('/ellinea/chat', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            credentials: 'include',
             body: JSON.stringify(payload),
           });
 
@@ -201,7 +200,7 @@ export function EllineaChatWindow({ isOpen, onMinimise, onClose, apiBase }: Prop
         setSending(false);
       }
     },
-    [sending, conversationId, apiBase],
+    [sending, conversationId],
   );
 
   async function handleHandoff() {
@@ -222,10 +221,8 @@ export function EllineaChatWindow({ isOpen, onMinimise, onClose, apiBase }: Prop
     setHandoffState('pending');
 
     try {
-      const res = await fetch(`${apiBase}/ellinea/handoff`, {
+      const res = await apiFetch('/ellinea/handoff', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
         body: JSON.stringify({ conversationId }),
       });
 
@@ -285,8 +282,8 @@ export function EllineaChatWindow({ isOpen, onMinimise, onClose, apiBase }: Prop
   return (
     <div
       className={[
-        // On mobile: full-width, anchored above cookie banner. At md+: fixed width, 6px from bottom.
-        'fixed bottom-[calc(env(safe-area-inset-bottom)+5rem)] md:bottom-6 right-0 md:right-4 z-[55]',
+        // Anchored clear of the cookie-consent strip on every width.
+        'ellinea-chat-window fixed bottom-[calc(env(safe-area-inset-bottom)+8rem)] md:bottom-[10rem] right-0 md:right-4 z-[55]',
         'w-full md:w-96',
         'bg-white md:rounded-2xl shadow-[0_8px_40px_rgba(8,122,63,0.18)] border-t md:border border-brand-gold/20',
         'flex flex-col overflow-hidden',

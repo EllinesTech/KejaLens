@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import { useAuth } from '../../../../lib/auth-context';
-import { getEnv } from '../../../../lib/env';
+import { apiFetch } from '../../../../lib/api-client';
 
 // ---------------------------------------------------------------------------
 // Types
@@ -56,16 +56,13 @@ interface ReportsSummary {
 // ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------
-function apiBase() {
-  return getEnv().NEXT_PUBLIC_API_URL.replace(/\/$/, '');
-}
-
-async function apiFetch(path: string, options?: RequestInit) {
-  const res = await fetch(`${apiBase()}${path}`, {
-    credentials: 'include',
-    headers: { 'Content-Type': 'application/json' },
-    ...options,
-  });
+/**
+ * Typed wrapper over the shared CSRF-aware client: keeps this page's
+ * "throw on non-2xx, return parsed JSON" contract while letting api-client
+ * own the base URL, credentials and X-CSRF-Token attachment.
+ */
+async function apiJson(path: string, options?: RequestInit) {
+  const res = await apiFetch(path, options);
   if (!res.ok) {
     const text = await res.text().catch(() => res.statusText);
     throw new Error(text || `HTTP ${res.status}`);
@@ -110,7 +107,7 @@ function TransactionsPanel() {
       if (filters.provider) qs.set('provider', filters.provider);
       if (filters.status) qs.set('status', filters.status);
       if (filters.userId) qs.set('userId', filters.userId);
-      const data = await apiFetch(`/admin/payments/transactions?${qs}`);
+      const data = await apiJson(`/admin/payments/transactions?${qs}`);
       setTxns(data as PagedTransactions);
     } catch (e) {
       setError((e as Error).message);
@@ -125,7 +122,7 @@ function TransactionsPanel() {
     setActionLoading(id);
     setActionMsg(null);
     try {
-      await apiFetch(`/admin/payments/${id}/${action}`, { method: 'POST', body: JSON.stringify(extra ?? {}) });
+      await apiJson(`/admin/payments/${id}/${action}`, { method: 'POST', body: JSON.stringify(extra ?? {}) });
       setActionMsg(`${action.charAt(0).toUpperCase() + action.slice(1)} applied`);
       await load();
     } catch (e) {
@@ -268,7 +265,7 @@ function FailuresPanel() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    apiFetch('/admin/payments/failures')
+    apiJson('/admin/payments/failures')
       .then(d => setFailures(d as Transaction[]))
       .catch(e => setError((e as Error).message))
       .finally(() => setLoading(false));
@@ -321,7 +318,7 @@ function ReportsPanel() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    apiFetch('/admin/payments/reports/summary')
+    apiJson('/admin/payments/reports/summary')
       .then(d => setSummary(d as ReportsSummary))
       .catch(e => setError((e as Error).message))
       .finally(() => setLoading(false));
@@ -411,7 +408,7 @@ function SettingsPanel({ isSuperAdmin }: { isSuperAdmin: boolean }) {
   const [credMsg, setCredMsg] = useState<string | null>(null);
 
   useEffect(() => {
-    apiFetch('/admin/payments/settings')
+    apiJson('/admin/payments/settings')
       .then(d => {
         const s = d as PaymentSettings;
         setSettings(s);
@@ -436,7 +433,7 @@ function SettingsPanel({ isSuperAdmin }: { isSuperAdmin: boolean }) {
     setSaving(true);
     setSaveMsg(null);
     try {
-      await apiFetch('/admin/payments/settings', {
+      await apiJson('/admin/payments/settings', {
         method: 'PUT',
         body: JSON.stringify({
           primaryProvider: primary,
@@ -462,7 +459,7 @@ function SettingsPanel({ isSuperAdmin }: { isSuperAdmin: boolean }) {
     setCredMsg(null);
     const creds = credentialInputs[providerKey] ?? {};
     try {
-      await apiFetch(`/admin/payments/credentials/${providerKey}`, {
+      await apiJson(`/admin/payments/credentials/${providerKey}`, {
         method: 'PUT',
         body: JSON.stringify(creds),
       });

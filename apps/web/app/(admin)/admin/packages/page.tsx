@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { useAuth } from '../../../../lib/auth-context';
-import { getEnv } from '../../../../lib/env';
+import { apiFetch } from '../../../../lib/api-client';
 
 interface Package {
   id: string;
@@ -16,16 +16,13 @@ interface Package {
   entitlements: string[];
 }
 
-function apiBase() {
-  return getEnv().NEXT_PUBLIC_API_URL.replace(/\/$/, '');
-}
-
-async function apiFetch(path: string, options?: RequestInit) {
-  const res = await fetch(`${apiBase()}${path}`, {
-    credentials: 'include',
-    headers: { 'Content-Type': 'application/json' },
-    ...options,
-  });
+/**
+ * Typed wrapper over the shared CSRF-aware client: keeps this page's
+ * "throw on non-2xx, return parsed JSON" contract while letting api-client
+ * own the base URL, credentials and X-CSRF-Token attachment.
+ */
+async function apiJson(path: string, options?: RequestInit) {
+  const res = await apiFetch(path, options);
   if (!res.ok) {
     const text = await res.text().catch(() => res.statusText);
     throw new Error(text || `HTTP ${res.status}`);
@@ -45,7 +42,7 @@ export default function PackagesManagementPage() {
   const [saveMsg, setSaveMsg] = useState<string | null>(null);
 
   useEffect(() => {
-    apiFetch('/subscriptions/packages')
+    apiJson('/subscriptions/packages')
       .then(d => setPackages(d as Package[]))
       .catch(e => setError((e as Error).message))
       .finally(() => setLoading(false));
@@ -77,7 +74,7 @@ export default function PackagesManagementPage() {
       if (draft.listingDurationDays !== undefined) payload.listingDurationDays = Number(draft.listingDurationDays);
       if (draft.active !== undefined) payload.active = draft.active;
 
-      await apiFetch(`/admin/payments/packages/${id}`, {
+      await apiJson(`/admin/payments/packages/${id}`, {
         method: 'PUT',
         body: JSON.stringify(payload),
       });

@@ -4,6 +4,7 @@ import { Suspense, useEffect, useState, useRef, useCallback } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from '../../../../../lib/auth-context';
 import { getEnv } from '../../../../../lib/env';
+import { apiFetch } from '../../../../../lib/api-client';
 import { Send, Lock, ArrowLeft } from 'lucide-react';
 
 interface Message {
@@ -86,10 +87,8 @@ function EmployeeConversationThread() {
     const text = replyText.trim();
     setReplyText('');
     try {
-      await fetch(`${apiBase}/conversations/${conversationId}/messages`, {
+      await apiFetch(`/conversations/${conversationId}/messages`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
         body: JSON.stringify({ body: text, type: isNote ? 'INTERNAL_NOTE' : 'TEXT' }),
       });
       await fetchMessages();
@@ -100,10 +99,8 @@ function EmployeeConversationThread() {
 
   async function assignToMe() {
     if (!user || !conversationId) return;
-    await fetch(`${apiBase}/conversations/${conversationId}/assign`, {
+    await apiFetch(`/conversations/${conversationId}/assign`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      credentials: 'include',
       body: JSON.stringify({ assignedToId: user.id }),
     });
     fetchConversation();
@@ -111,18 +108,16 @@ function EmployeeConversationThread() {
 
   async function requestHandover() {
     if (!conversationId) return;
-    await fetch(`${apiBase}/conversations/${conversationId}/handover`, {
+    await apiFetch(`/conversations/${conversationId}/handover`, {
       method: 'POST',
-      credentials: 'include',
     });
     fetchConversation();
   }
 
   async function closeConversation() {
     if (!conversationId) return;
-    await fetch(`${apiBase}/conversations/${conversationId}/close`, {
+    await apiFetch(`/conversations/${conversationId}/close`, {
       method: 'POST',
-      credentials: 'include',
     });
     fetchConversation();
   }

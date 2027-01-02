@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '../../../lib/auth-context';
 import { getEnv } from '../../../lib/env';
+import { apiFetch } from '../../../lib/api-client';
 import { Navbar } from '../../../components/layout/Navbar';
 import { Footer } from '../../../components/layout/Footer';
 
@@ -34,10 +35,8 @@ export default function ProfilePage() {
     setSaving(true);
     setMessage('');
     try {
-      const res = await fetch(`${getEnv().NEXT_PUBLIC_API_URL}/me`, {
+      const res = await apiFetch('/me', {
         method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
         body: JSON.stringify({ fullName, phone }),
       });
       setMessage(res.ok ? 'Profile updated.' : 'Update failed — please try again.');

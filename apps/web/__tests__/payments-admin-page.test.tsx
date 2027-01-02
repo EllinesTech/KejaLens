@@ -413,6 +413,13 @@ describe('PaymentFlow — Pochi la Biashara is always PENDING after customer sub
     // Mock fetch to respond to different endpoints
     global.fetch = vi.fn((url: unknown) => {
       const urlStr = String(url);
+      if (urlStr.includes('/csrf-token')) {
+        return Promise.resolve({
+          ok: true,
+          status: 200,
+          json: () => Promise.resolve({ csrfToken: 'fixedcsrf' }),
+        } as Response);
+      }
       if (urlStr.includes('/subscriptions/packages')) {
         return Promise.resolve({
           ok: true,
@@ -541,6 +548,13 @@ describe('PaymentFlow — Pochi la Biashara is always PENDING after customer sub
     const verifyCalled = vi.fn();
     global.fetch = vi.fn((url: unknown, _options?: unknown) => {
       const urlStr = String(url);
+      if (urlStr.includes('/csrf-token')) {
+        return Promise.resolve({
+          ok: true,
+          status: 200,
+          json: () => Promise.resolve({ csrfToken: 'fixedcsrf' }),
+        } as Response);
+      }
       if (urlStr.includes('/payments/paystack/verify')) {
         verifyCalled();
         return Promise.resolve({
