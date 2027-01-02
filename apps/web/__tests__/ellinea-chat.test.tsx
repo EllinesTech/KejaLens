@@ -78,7 +78,9 @@ describe('EllineaChatWindow human handoff', () => {
     handoffResponse = undefined;
     window.localStorage.clear();
     window.sessionStorage.clear();
-  });  afterEach(() => {
+  });
+
+  afterEach(() => {
     vi.unstubAllGlobals();
   });
 
@@ -90,6 +92,7 @@ describe('EllineaChatWindow human handoff', () => {
     );
     expect(screen.getByText(/Find me a home/)).toBeInTheDocument();
   });
+
   it('confirms connection only after the backend confirms assignment', async () => {
     await startConversation();
     handoffResponse = {
