@@ -97,8 +97,21 @@ async function bootstrap() {
   app.useGlobalFilters(new ThrottlerExceptionFilter());
 
   // CSRF double-submit cookie protection for all state-mutating routes.
+  // Registered as a Fastify lifecycle hook rather than `app.use` middleware:
+  // Nest's fastify adapter routes `app.use` handlers through @fastify/middie,
+  // which only exposes the raw Node req/res (no req.cookies / reply.setCookie),
+  // so the CsrfMiddleware contract requires the real FastifyRequest/Reply here.
+  // The hook is added after the @fastify/cookie registration so its onRequest
+  // cookie parsing runs first, and before app.init()/listen so every route
+  // captures it.
   const csrf = new CsrfMiddleware();
-  app.use((req: never, res: never, next: () => void) => csrf.use(req, res, next));
+  fastifyInstance.addHook('onRequest', (req, reply, done) => {
+    try {
+      csrf.use(req, reply, done);
+    } catch (err) {
+      done(err as Error);
+    }
+  });
 
   // CORS: WEB_ORIGIN is the authoritative allowlist (comma-separated) for the
   // deployed API. The fallback keeps local development working and also admits
