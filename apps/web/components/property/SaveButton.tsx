@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { Heart } from 'lucide-react';
 import { useAuth } from '../../lib/auth-context';
-import { getEnv } from '../../lib/env';
+import { apiFetch } from '../../lib/api-client';
 
 interface SaveButtonProps {
   listingId: string;
@@ -17,9 +17,11 @@ export function SaveButton({ listingId, slug }: SaveButtonProps) {
 
   useEffect(() => {
     if (!user) return;
-    const apiUrl = getEnv().NEXT_PUBLIC_API_URL.replace(/\/$/, '');
     setChecking(true);
-    fetch(`${apiUrl}/saved-properties`, { credentials: 'include' })
+    // Real API contract: GET /me/saved-properties returns
+    // { items: SavedProperty[], total, page, pageSize } (a bare array is also
+    // tolerated defensively). GETs need no CSRF token.
+    apiFetch('/me/saved-properties')
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
         if (!data) return;
@@ -38,19 +40,19 @@ export function SaveButton({ listingId, slug }: SaveButtonProps) {
       window.location.href = `/login?next=/properties/${slug}`;
       return;
     }
-    // Optimistic toggle
-    setSaved((prev) => !prev);
-    const apiUrl = getEnv().NEXT_PUBLIC_API_URL.replace(/\/$/, '');
+    // Optimistic toggle against the real API contract:
+    //   save   → POST   /me/saved-properties/:listingId (no body)
+    //   unsave → DELETE /me/saved-properties/:listingId (no body)
+    // Both are mutations, so they go through the CSRF-aware client.
+    const willSave = !saved;
+    const listingPath = `/me/saved-properties/${encodeURIComponent(listingId)}`;
+    setSaved(willSave);
     try {
-      await fetch(`${apiUrl}/saved-properties`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include',
-        body: JSON.stringify({ listingId }),
-      });
+      const res = await apiFetch(listingPath, { method: willSave ? 'POST' : 'DELETE' });
+      if (!res.ok) throw new Error(`saved-properties request failed: ${res.status}`);
     } catch {
       // Revert on failure
-      setSaved((prev) => !prev);
+      setSaved(!willSave);
     }
   }
 
