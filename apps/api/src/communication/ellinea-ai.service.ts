@@ -276,6 +276,34 @@ export class EllineaAiService {
   }
 
   /**
+   * Load the most recent conversational turns, oldest first, for prompt
+   * context. Only visitor TEXT and Ellinea AI_RESPONSE rows are included:
+   * internal notes and system rows must never reach the provider prompt, and
+   * coercing them into user turns both muddies the reply and can produce a
+   * request the provider rejects as malformed. Reading newest-first and
+   * reversing keeps the LAST `limit` turns (a plain ascending take would
+   * return the thread's oldest messages instead).
+   */
+  private async loadRecentTurns(
+    conversationId: string,
+    limit: number,
+  ): Promise<Array<{ role: 'user' | 'assistant'; content: string }>> {
+    const rows = await this.prisma.message.findMany({
+      where: { conversationId, deletedAt: null, type: { in: ['TEXT', 'AI_RESPONSE'] } },
+      orderBy: { createdAt: 'desc' },
+      take: limit,
+      select: { type: true, body: true },
+    });
+    return rows
+      .slice()
+      .reverse()
+      .map((m) => ({
+        role: m.type === 'AI_RESPONSE' ? ('assistant' as const) : ('user' as const),
+        content: m.body,
+      }));
+  }
+
+  /**
    * Generate an AI summary of the conversation and add it as an INTERNAL_NOTE,
    * then call requestHandover to set status NEEDS_HUMAN. When an agent is
    * available, assign the conversation first so the assignment record exists and
@@ -379,10 +407,9 @@ export class EllineaAiService {
       try {
         const { default: OpenAI } = await import('openai');
         const openai = new OpenAI({ apiKey });
-        const history = await this.messages.listMessages(conversationId, undefined, 20);
+        const history = await this.loadRecentTurns(conversationId, 20);
         const turns = history
-          .filter((m) => m.type === 'TEXT' || m.type === 'AI_RESPONSE')
-          .map((m) => `${m.type === 'TEXT' ? 'Visitor' : 'Ellinea'}: ${m.body}`)
+          .map((m) => `${m.role === 'user' ? 'Visitor' : 'Ellinea'}: ${m.content}`)
           .join('\n');
         const summaryResponse = await openai.chat.completions.create({
           model: 'gpt-4o-mini',
@@ -571,17 +598,13 @@ export class EllineaAiService {
       };
     }
 
-    // Load last 10 messages for context
-    const history = await this.messages.listMessages(conversationId, undefined, 10);
+    // Load last 10 turns for context (visitor TEXT + Ellinea replies only,
+    // newest slice, oldest first) so the provider receives a clean transcript.
+    const contextMessages = await this.loadRecentTurns(conversationId, 10);
 
     try {
       const { default: OpenAI } = await import('openai');
       const openai = new OpenAI({ apiKey });
-
-      const contextMessages = history.map((m) => ({
-        role: (m.type === 'AI_RESPONSE' ? 'assistant' : 'user') as 'user' | 'assistant',
-        content: m.body,
-      }));
 
       // OpenAI function-calling tools
       const tools: import('openai').OpenAI.Chat.Completions.ChatCompletionTool[] = [
@@ -665,7 +688,15 @@ export class EllineaAiService {
       // Handle tool calls if any
       const assistantMessage = response.choices[0]?.message;
       if (assistantMessage?.tool_calls && assistantMessage.tool_calls.length > 0) {
-        toolMessages.push(assistantMessage);
+        // Normalise the provider's assistant turn instead of forwarding the raw
+        // SDK object: an explicit string content (never null) plus the tool
+        // calls keeps the request well-formed for every OpenAI-compatible
+        // provider, some of which reject null/extra fields outright.
+        toolMessages.push({
+          role: 'assistant',
+          content: assistantMessage.content ?? '',
+          tool_calls: assistantMessage.tool_calls,
+        });
 
         for (const toolCall of assistantMessage.tool_calls) {
           const fnName = toolCall.function.name;
@@ -798,7 +829,11 @@ export class EllineaAiService {
           });
         }
 
-        // Follow-up call with tool results
+        // Follow-up call with tool results. The `tools`/`tool_choice`
+        // parameters are re-declared here: a request whose messages carry an
+        // assistant tool_calls turn plus tool results, but which does not
+        // declare its tools, is rejected by OpenAI-compatible providers as an
+        // improperly formed request.
         const followUp = await openai.chat.completions.create({
           model: 'gpt-4o-mini',
           messages: [
@@ -806,10 +841,16 @@ export class EllineaAiService {
             ...contextMessages,
             ...toolMessages,
           ],
+          tools,
+          tool_choice: 'auto',
         });
-        finalReply = followUp.choices[0]?.message?.content ?? UNAVAILABLE_REPLY;
+        // Blank provider content (null or empty string) must not be persisted
+        // as an empty AI reply: fall back to the honest unavailable message.
+        const followUpContent = followUp.choices[0]?.message?.content;
+        finalReply = followUpContent && followUpContent.trim() ? followUpContent : UNAVAILABLE_REPLY;
       } else {
-        finalReply = assistantMessage?.content ?? UNAVAILABLE_REPLY;
+        const directContent = assistantMessage?.content;
+        finalReply = directContent && directContent.trim() ? directContent : UNAVAILABLE_REPLY;
       }
 
       await this.conversations.addMessage(conversationId, {

@@ -7,6 +7,20 @@ import {
 import { MessageService } from './message.service';
 import { ConversationService } from './conversation.service';
 
+// Mocked OpenAI SDK. EllineaAiService imports `openai` dynamically inside
+// chat()/performHandoff(), so this module factory intercepts every provider
+// request and routes it to one shared create mock the specs can assert on.
+const mockOpenAiCreate = jest.fn();
+jest.mock('openai', () => ({
+  __esModule: true,
+  default: class MockOpenAI {
+    public readonly chat: { completions: { create: typeof mockOpenAiCreate } };
+    constructor() {
+      this.chat = { completions: { create: mockOpenAiCreate } };
+    }
+  },
+}));
+
 const conversationRow = {
   channel: 'WEB_CHAT',
   visitorId: 'visitor-1',
@@ -34,6 +48,7 @@ const prismaMock = {
   },
   message: {
     findFirst: jest.fn().mockResolvedValue(null),
+    findMany: jest.fn().mockResolvedValue([]),
     create: jest.fn().mockResolvedValue({ id: 'msg-new' }),
   },
   enquiry: {
@@ -805,6 +820,195 @@ describe('EllineaAiService', () => {
       expect(SYSTEM_PROMPT).toContain('/properties/<slug>');
       expect(SYSTEM_PROMPT).toContain('/explore');
       expect(SYSTEM_PROMPT).not.toContain('/listings/');
+    });
+  });
+
+  describe('provider request construction (malformed-request regression)', () => {
+    const toolCall = {
+      id: 'call-9',
+      type: 'function' as const,
+      function: { name: 'search_properties', arguments: '{"q":"apartment"}' },
+    };
+    const expectedToolNames = ['search_properties', 'create_enquiry', 'request_handoff'];
+    const expectedContext = [
+      { role: 'user', content: 'visitor-oldest' },
+      { role: 'assistant', content: 'ai-oldest' },
+      { role: 'user', content: 'visitor-newest' },
+      { role: 'assistant', content: 'ai-newest' },
+    ];
+
+    beforeEach(() => {
+      process.env.OPENAI_API_KEY = 'test-key';
+      // Rows as Prisma returns them for the desc-ordered newest-first query.
+      prismaMock.message.findMany.mockResolvedValue([
+        { type: 'AI_RESPONSE', body: 'ai-newest' },
+        { type: 'TEXT', body: 'visitor-newest' },
+        { type: 'AI_RESPONSE', body: 'ai-oldest' },
+        { type: 'TEXT', body: 'visitor-oldest' },
+      ]);
+      listingsMock.searchListings.mockResolvedValue({ total: 0, hits: [] });
+      conversationsMock.addMessage.mockResolvedValue({});
+      mockOpenAiCreate.mockReset();
+      mockOpenAiCreate.mockResolvedValue({
+        choices: [{ message: { role: 'assistant', content: 'plain answer' } }],
+      });
+    });
+
+    afterEach(() => {
+      delete process.env.OPENAI_API_KEY;
+    });
+
+    it('builds the provider context from TEXT/AI_RESPONSE rows only, newest 10, oldest first', async () => {
+      await service.chat('convo-1', 'find me a house', undefined, 'visitor-1');
+
+      // The context query itself must carry the type filter, soft-delete
+      // filter, newest-first ordering and the LAST-N take.
+      expect(prismaMock.message.findMany).toHaveBeenCalledWith({
+        where: {
+          conversationId: 'convo-1',
+          deletedAt: null,
+          type: { in: ['TEXT', 'AI_RESPONSE'] },
+        },
+        orderBy: { createdAt: 'desc' },
+        take: 10,
+        select: { type: true, body: true },
+      });
+
+      // And the initial request must serialise those rows oldest-first with
+      // TEXT -> user and AI_RESPONSE -> assistant roles, behind the system turn.
+      const initialRequest = mockOpenAiCreate.mock.calls[0][0];
+      expect(initialRequest.model).toBe('gpt-4o-mini');
+      expect(initialRequest.messages).toEqual([
+        { role: 'system', content: SYSTEM_PROMPT },
+        ...expectedContext,
+      ]);
+      expect(initialRequest.tools.map((t: { function: { name: string } }) => t.function.name)).toEqual(
+        expectedToolNames,
+      );
+      expect(initialRequest.tool_choice).toBe('auto');
+    });
+
+    it('re-declares tools/tool_choice on the tool-result follow-up and matches tool_call ids', async () => {
+      mockOpenAiCreate
+        .mockResolvedValueOnce({
+          choices: [{ message: { role: 'assistant', content: null, tool_calls: [toolCall] } }],
+        })
+        .mockResolvedValueOnce({
+          choices: [{ message: { role: 'assistant', content: 'nothing matched nearby' } }],
+        });
+
+      const result = await service.chat('convo-1', 'any apartments?', undefined, 'visitor-1');
+
+      expect(mockOpenAiCreate).toHaveBeenCalledTimes(2);
+      const followUpRequest = mockOpenAiCreate.mock.calls[1][0];
+      // A follow-up whose messages reference tool calls must still declare its
+      // tools, or OpenAI-compatible providers reject it as malformed.
+      expect(followUpRequest.tool_choice).toBe('auto');
+      expect(
+        followUpRequest.tools.map((t: { function: { name: string } }) => t.function.name),
+      ).toEqual(expectedToolNames);
+      expect(followUpRequest.messages).toEqual([
+        { role: 'system', content: SYSTEM_PROMPT },
+        ...expectedContext,
+        // Normalised assistant turn: string content (never null) + tool_calls.
+        { role: 'assistant', content: '', tool_calls: [toolCall] },
+        // Tool result keyed by the provider's tool_call id.
+        { role: 'tool', tool_call_id: 'call-9', content: '{"found":0,"hits":[]}' },
+      ]);
+      expect(listingsMock.searchListings).toHaveBeenCalledWith(
+        expect.objectContaining({ q: 'apartment', pageSize: 5 }),
+      );
+      expect(result.text).toBe('nothing matched nearby');
+      expect(conversationsMock.addMessage).toHaveBeenCalledWith(
+        'convo-1',
+        expect.objectContaining({
+          body: 'nothing matched nearby',
+          type: 'AI_RESPONSE',
+        }),
+      );
+    });
+
+    it('answers directly without a follow-up when the provider returns no tool calls', async () => {
+      const result = await service.chat('convo-1', 'how does renting work?', undefined, 'visitor-1');
+
+      expect(mockOpenAiCreate).toHaveBeenCalledTimes(1);
+      expect(result.text).toBe('plain answer');
+      expect(conversationsMock.addMessage).toHaveBeenCalledWith(
+        'convo-1',
+        expect.objectContaining({ body: 'plain answer', type: 'AI_RESPONSE' }),
+      );
+    });
+
+    it('falls back to the unavailable reply when provider content is blank', async () => {
+      mockOpenAiCreate.mockResolvedValue({
+        choices: [{ message: { role: 'assistant', content: '   ' } }],
+      });
+
+      const result = await service.chat('convo-1', 'hello', undefined, 'visitor-1');
+
+      expect(result.text).toContain('Ellinea is currently unavailable');
+      expect(conversationsMock.addMessage).toHaveBeenCalledWith(
+        'convo-1',
+        expect.objectContaining({
+          body: expect.stringContaining('Ellinea is currently unavailable'),
+          type: 'AI_RESPONSE',
+        }),
+      );
+    });
+
+    it('returns the honest unavailable reply and still persists it when the provider errors', async () => {
+      mockOpenAiCreate.mockRejectedValue(new Error('provider 500'));
+
+      const result = await service.chat('convo-1', 'hello', undefined, 'visitor-1');
+
+      expect(result.unavailable).toBe(true);
+      expect(result.text).toContain('Ellinea is currently unavailable');
+      expect(messagesMock.sendMessage).toHaveBeenCalledTimes(1);
+      expect(conversationsMock.addMessage).toHaveBeenCalledWith(
+        'convo-1',
+        expect.objectContaining({
+          body: expect.stringContaining('Ellinea is currently unavailable'),
+          type: 'AI_RESPONSE',
+        }),
+      );
+    });
+
+    it('summarises the handoff from the same filtered context window (20 turns)', async () => {
+      mockOpenAiCreate.mockResolvedValue({
+        choices: [{ message: { role: 'assistant', content: 'Visitor wants a cheap apartment.' } }],
+      });
+
+      await service.triggerHandoff(
+        'convo-1',
+        { requesterId: 'visitor-1', visitorId: 'visitor-1' },
+        'test-key',
+      );
+
+      expect(prismaMock.message.findMany).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: expect.objectContaining({
+            conversationId: 'convo-1',
+            type: { in: ['TEXT', 'AI_RESPONSE'] },
+          }),
+          take: 20,
+        }),
+      );
+      const summaryRequest = mockOpenAiCreate.mock.calls[0][0];
+      expect(summaryRequest.messages).toEqual([
+        expect.objectContaining({ role: 'system' }),
+        {
+          role: 'user',
+          content:
+            'Visitor: visitor-oldest\nEllinea: ai-oldest\nVisitor: visitor-newest\nEllinea: ai-newest',
+        },
+      ]);
+      expect(conversationsMock.addMessage).toHaveBeenCalledWith(
+        'convo-1',
+        expect.objectContaining({
+          body: '[AI SUMMARY] Visitor wants a cheap apartment.',
+          type: 'INTERNAL_NOTE',
+        }),
+      );
     });
   });
 });
